@@ -1,3 +1,17 @@
+## 2.48.0
+
+### 🚀 Features
+
+- TCC-14338 Add NonArchived field to ListMergeRequestsOptions ([!2944](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2944)) by [Federico Mannucci](https://gitlab.com/federico.mannucci)
+
+### 🔄 Other Changes
+
+- Add new skill for providing additional instructions to the quick win agent ([!2951](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2951)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [2.48.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.47.0...v2.48.0) (2026-07-13)
+
 ## 2.47.0
 
 ### 🚀 Features
