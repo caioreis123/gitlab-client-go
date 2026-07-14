@@ -1,3 +1,7 @@
+# Right now, we're going to pin to the 0.0.10 workflow image, because the 0.0.11 image removed the `make` binary and the `apt` binary
+# used to install it. We'll eventually build a custom image.
+image: registry.gitlab.com/gitlab-org/duo-workflow/default-docker-image/workflow-generic-image:v0.0.10
+
 # Install mise and the project toolchain before any flow runs
 setup_script:
   - curl https://mise.run | sh
