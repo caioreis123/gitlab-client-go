@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -408,4 +409,93 @@ func TestAuditEventsService_GetProjectAuditEvent(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, ae)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestAuditEventsService_ListProjectAuditEvents_ObjectChange(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a project audit event whose details.change is an object, not a string
+	mux.HandleFunc("/api/v4/projects/6/audit_events", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `[
+		  {
+		    "id": 1,
+		    "event_name": "project_group_link_updated",
+		    "details": { "change": { "access_level": { "from": "Reporter", "to": "Planner" } } }
+		  }
+		]`)
+	})
+
+	// WHEN listing the project's audit events
+	events, resp, err := client.AuditEvents.ListProjectAuditEvents(6, nil)
+
+	// THEN it decodes without error, the raw object bytes are preserved
+	// in ChangeObject and Change stays empty.
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Len(t, events, 1)
+	assert.JSONEq(t,
+		`{"access_level":{"from":"Reporter","to":"Planner"}}`,
+		string(events[0].Details.ChangeObject),
+	)
+	assert.Empty(t, events[0].Details.Change)
+}
+
+func TestAuditEventsService_ListProjectAuditEvents_StringChange(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN the common case where details.change is a plain string
+	mux.HandleFunc("/api/v4/projects/6/audit_events", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `[
+		  { "id": 1, "event_name": "project_archived", "details": { "change": "archived" } }
+		]`)
+	})
+
+	// WHEN listing the project's audit events
+	events, resp, err := client.AuditEvents.ListProjectAuditEvents(6, nil)
+
+	// THEN details.change is decoded into Change and ChangeObject stays empty
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Len(t, events, 1)
+	assert.Equal(t, "archived", events[0].Details.Change)
+	assert.Empty(t, events[0].Details.ChangeObject)
+}
+
+func TestAuditEventsService_ListGroupAuditEvents_ChangesArray(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a group audit event that emits a plural details.changes array
+	mux.HandleFunc("/api/v4/groups/6/audit_events", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `[
+		  {
+		    "id": 1,
+		    "event_name": "group_share_with_group_link_updated",
+		    "details": {
+		      "changes": [
+		        { "change": "access_level", "from": "Reporter", "to": "Planner" }
+		      ]
+		    }
+		  }
+		]`)
+	})
+
+	// WHEN listing the group's audit events
+	events, resp, err := client.AuditEvents.ListGroupAuditEvents(6, nil)
+
+	// THEN the changes array is decoded
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Len(t, events, 1)
+	assert.Len(t, events[0].Details.Changes, 1)
+
+	change := events[0].Details.Changes[0]
+	assert.Equal(t, "access_level", change.Change)
+	assert.Equal(t, "Reporter", change.From)
+	assert.Equal(t, "Planner", change.To)
 }

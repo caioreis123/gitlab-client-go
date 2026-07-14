@@ -1,6 +1,7 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
 )
@@ -81,24 +82,68 @@ type AuditEvent struct {
 //
 // GitLab API docs: https://docs.gitlab.com/api/audit_events/
 type AuditEventDetails struct {
-	With          string `json:"with"`
-	Add           string `json:"add"`
-	As            string `json:"as"`
-	Change        string `json:"change"`
-	From          string `json:"from"`
-	To            string `json:"to"`
-	Remove        string `json:"remove"`
-	CustomMessage string `json:"custom_message"`
-	AuthorName    string `json:"author_name"`
-	AuthorEmail   string `json:"author_email"`
-	AuthorClass   string `json:"author_class"`
-	TargetID      any    `json:"target_id"`
-	TargetType    string `json:"target_type"`
-	TargetDetails string `json:"target_details"`
-	IPAddress     string `json:"ip_address"`
-	EntityPath    string `json:"entity_path"`
-	FailedLogin   string `json:"failed_login"`
-	EventName     string `json:"event_name"`
+	With          string             `json:"with"`
+	Add           string             `json:"add"`
+	As            string             `json:"as"`
+	Change        string             `json:"change"`
+	ChangeObject  json.RawMessage    `json:"-"`
+	Changes       []AuditEventChange `json:"changes"`
+	From          string             `json:"from"`
+	To            string             `json:"to"`
+	Remove        string             `json:"remove"`
+	CustomMessage string             `json:"custom_message"`
+	AuthorName    string             `json:"author_name"`
+	AuthorEmail   string             `json:"author_email"`
+	AuthorClass   string             `json:"author_class"`
+	TargetID      any                `json:"target_id"`
+	TargetType    string             `json:"target_type"`
+	TargetDetails string             `json:"target_details"`
+	IPAddress     string             `json:"ip_address"`
+	EntityPath    string             `json:"entity_path"`
+	FailedLogin   string             `json:"failed_login"`
+	EventName     string             `json:"event_name"`
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface.
+//
+// The audit events API returns "change" as a plain string for most events but
+// as an object for others (e.g. project_group_link_updated). A string value is
+// decoded into Change; any non-string shape is preserved in ChangeObject for
+// the caller to decode.
+func (d *AuditEventDetails) UnmarshalJSON(data []byte) error {
+	type alias AuditEventDetails
+	raw := struct {
+		*alias
+		Change json.RawMessage `json:"change"`
+	}{
+		alias: (*alias)(d),
+	}
+
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+
+	switch {
+	case len(raw.Change) == 0:
+		// No "change" field present.
+	case json.Unmarshal(raw.Change, &d.Change) == nil:
+		// "change" was a JSON string, decoded into Change.
+	default:
+		// "change" was an object or other non-string shape; keep it raw.
+		d.ChangeObject = raw.Change
+	}
+
+	return nil
+}
+
+// AuditEventChange represents a single entry in the plural "changes" array
+// that some audit events emit.
+//
+// GitLab API docs: https://docs.gitlab.com/api/audit_events/
+type AuditEventChange struct {
+	Change string `json:"change"`
+	From   string `json:"from"`
+	To     string `json:"to"`
 }
 
 // ListAuditEventsOptions represents the available ListProjectAuditEvents(),
