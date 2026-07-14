@@ -1,3 +1,18 @@
+## 2.48.1
+
+### 🐛 Bug Fixes
+
+- fix(audit_events): Add support for object-valued details.change (stored in `details.ChangeObject`) and the details.changes array ([!2949](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2949)) by [Cesar Hinojosa](https://gitlab.com/cesarihinojosa)
+
+
+
+## [2.48.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.48.0...v2.48.1) (2026-07-14)
+
+
+### Bug Fixes
+
+* **audit_events:** Add support for object-valued details.change (stored in `details.ChangeObject`) and the details.changes array ([7f7f38f](https://gitlab.com/gitlab-org/api/client-go/commit/7f7f38f1a476f97ff7633972afbaee380424e019))
+
 ## 2.48.0
 
 ### 🚀 Features
