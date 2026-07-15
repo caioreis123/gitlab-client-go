@@ -1,4 +1,5 @@
-query ListWorkItems($fullPath: ID!) {
+
+    query ListWorkItems($fullPath: ID!) {
         namespace(fullPath: $fullPath) {
             workItems() {
                 nodes {
@@ -43,13 +44,6 @@ query ListWorkItems($fullPath: ID!) {
 				}
 			}
 		}
-		color {
-			color
-			textColor
-		}
-		healthStatus {
-			healthStatus
-		}
 		hierarchy {
 			hasParent
 			parent {
@@ -57,11 +51,6 @@ query ListWorkItems($fullPath: ID!) {
 				namespace {
 					fullPath
 				}
-			}
-		}
-		iteration {
-			iteration {
-				id
 			}
 		}
 		labels {
@@ -97,14 +86,6 @@ query ListWorkItems($fullPath: ID!) {
 		startAndDueDate {
 			startDate
 			dueDate
-		}
-		status {
-			status {
-				name
-			}
-		}
-		weight {
-			weight
 		}
 	}
 

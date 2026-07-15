@@ -5,10 +5,14 @@ package gitlab
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"text/template"
 	"time"
+
+	"gitlab.com/gitlab-org/api/client-go/v2/internal/graphqlfields"
 )
 
 type (
@@ -101,8 +105,136 @@ const (
 	WorkItemStateEventReopen WorkItemStateEvent = "REOPEN"
 )
 
-// workItemTemplate defines the common fields for a work item in GraphQL queries.
-// It's chained from userCoreBasicTemplate so nested templates work.
+const workItemContainer = "features"
+
+// workItemCEFields are available on both Community and Enterprise instances.
+var workItemCEFields = []graphqlfields.Field{
+	{Name: "id", Fragment: "id"},
+	{Name: "iid", Fragment: "iid"},
+	{Name: "type", Fragment: `workItemType {
+  name
+}`},
+	{Name: "state", Fragment: "state"},
+	{Name: "title", Fragment: "title"},
+	{Name: "description", Fragment: "description"},
+	{Name: "confidential", Fragment: "confidential"},
+	{Name: "author", Fragment: `author {
+  {{ template "UserCoreBasic" }}
+}`},
+	{Name: "createdAt", Fragment: "createdAt"},
+	{Name: "updatedAt", Fragment: "updatedAt"},
+	{Name: "closedAt", Fragment: "closedAt"},
+	{Name: "webUrl", Fragment: "webUrl"},
+
+	{Name: "assignees", Container: workItemContainer, Fragment: `assignees {
+	assignees {
+		nodes {
+			{{ template "UserCoreBasic" }}
+		}
+	}
+}`},
+	{Name: "hierarchy", Container: workItemContainer, Fragment: `hierarchy {
+	hasParent
+	parent {
+		iid
+		namespace {
+			fullPath
+		}
+	}
+}`},
+	{Name: "labels", Container: workItemContainer, Fragment: `labels {
+	labels {
+		nodes {
+			id
+			title
+			color
+			description
+			descriptionHtml
+			textColor
+		}
+	}
+}`},
+	{Name: "linkedItems", Container: workItemContainer, Fragment: `linkedItems {
+	linkedItems {
+		nodes {
+			workItem {
+				iid
+				namespace {
+					fullPath
+				}
+			}
+			linkType
+		}
+	}
+}`},
+	{Name: "milestone", Container: workItemContainer, Fragment: `milestone {
+	milestone {
+		id
+	}
+}`},
+	{Name: "startAndDueDate", Container: workItemContainer, Fragment: `startAndDueDate {
+	startDate
+	dueDate
+}`},
+}
+
+// workItemEEFields exist only in the Enterprise schema and error against CE.
+var workItemEEFields = []graphqlfields.Field{
+	{Name: "color", Container: workItemContainer, Fragment: `color {
+	color
+	textColor
+}`},
+	{Name: "healthStatus", Container: workItemContainer, Fragment: `healthStatus {
+	healthStatus
+}`},
+	{Name: "iteration", Container: workItemContainer, Fragment: `iteration {
+	iteration {
+		id
+	}
+}`},
+	{Name: "status", Container: workItemContainer, Fragment: `status {
+	status {
+		name
+	}
+}`},
+	{Name: "weight", Container: workItemContainer, Fragment: `weight {
+	weight
+}`},
+}
+
+// workItemFields is the full registry accepted by ReturnedFields.
+var workItemFields = append(append([]graphqlfields.Field{}, workItemCEFields...), workItemEEFields...)
+
+// WorkItemDefaultListFields returns the CE-safe default field set used
+// by ListWorkItems when ReturnedFields is unset. Append EE field names
+// (only against EE instances) to opt in:
+//
+//	opts := &gitlab.ListWorkItemsOptions{
+//	    ReturnedFields: append(gitlab.WorkItemDefaultListFields(), "weight", "healthStatus"),
+//	}
+//
+// EXPERIMENTAL: may change between minor versions.
+func WorkItemDefaultListFields() []string {
+	out := make([]string, len(workItemCEFields))
+	for i, f := range workItemCEFields {
+		out[i] = f.Name
+	}
+	return out
+}
+
+func buildWorkItemFieldsFragment(fields []string) (string, error) {
+	if len(fields) == 0 {
+		fields = WorkItemDefaultListFields()
+	}
+	fragment, err := graphqlfields.BuildFragment(workItemFields, fields)
+	if err != nil {
+		return "", fmt.Errorf("work item field: %w", err)
+	}
+	return fragment, nil
+}
+
+// workItemTemplate is the static WorkItem fragment used by Get/Create/Update.
+// ListWorkItems renders its own fragment via graphqlfields.
 var workItemTemplate = template.Must(template.Must(userCoreBasicTemplate.Clone()).New("WorkItem").Parse(`
 	id
 	iid
@@ -332,9 +464,20 @@ type ListWorkItemsOptions struct {
 	Before *string
 	First  *int64
 	Last   *int64
+
+	// ReturnedFields selects which work-item fields the GraphQL query
+	// requests. When nil or empty, WorkItemDefaultListFields is used
+	// (CE-safe). Unknown names return an error before the request. EE-only
+	// fields ("color", "healthStatus", "iteration", "status", "weight")
+	// error against Community Edition instances.
+	//
+	// Fields not selected are zero-valued on the returned WorkItem.
+	//
+	// EXPERIMENTAL: may change between minor versions.
+	ReturnedFields []string
 }
 
-var listWorkItemsTemplate = template.Must(template.Must(workItemTemplate.Clone()).New("ListWorkItems").Parse(`
+const listWorkItemsQueryShell = `
     query ListWorkItems($fullPath: ID!{{ if .Decls }}, {{ .Decls }}{{ end }}) {
         namespace(fullPath: $fullPath) {
             workItems({{ if .Args }}{{ .Args }}{{ end }}) {
@@ -350,11 +493,47 @@ var listWorkItemsTemplate = template.Must(template.Must(workItemTemplate.Clone()
             }
         }
     }
-`))
+`
 
 type listWorkItemsQueryData struct {
 	Decls string
 	Args  string
+}
+
+// listWorkItemsTemplateCache memoizes parsed templates by canonicalized
+// field-set signature, keeping paginated callers from re-parsing per page.
+var listWorkItemsTemplateCache sync.Map
+
+func buildListWorkItemsTemplate(fields []string) (*template.Template, error) {
+	if len(fields) == 0 {
+		fields = WorkItemDefaultListFields()
+	}
+
+	sorted := slices.Clone(fields)
+	slices.Sort(sorted)
+	sig := strings.Join(sorted, "\x00")
+
+	if cached, ok := listWorkItemsTemplateCache.Load(sig); ok {
+		return cached.(*template.Template), nil
+	}
+
+	fragment, err := buildWorkItemFieldsFragment(fields)
+	if err != nil {
+		return nil, err
+	}
+
+	t, err := userCoreBasicTemplate.Clone()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := t.New("WorkItem").Parse(fragment); err != nil {
+		return nil, fmt.Errorf("parsing dynamic WorkItem fragment: %w", err)
+	}
+	if _, err := t.New("ListWorkItems").Parse(listWorkItemsQueryShell); err != nil {
+		return nil, fmt.Errorf("parsing ListWorkItems shell: %w", err)
+	}
+	actual, _ := listWorkItemsTemplateCache.LoadOrStore(sig, t)
+	return actual.(*template.Template), nil
 }
 
 type workItemQueryVar struct {
@@ -547,8 +726,13 @@ func buildListWorkItemsQuery(fullPath string, opt *ListWorkItemsOptions) (string
 	decls := strings.Join(declParts, ", ")
 	args := strings.Join(argParts, ", ")
 
+	listTemplate, err := buildListWorkItemsTemplate(opt.ReturnedFields)
+	if err != nil {
+		return "", nil, err
+	}
+
 	var queryBuilder strings.Builder
-	if err := listWorkItemsTemplate.Execute(&queryBuilder, listWorkItemsQueryData{Decls: decls, Args: args}); err != nil {
+	if err := listTemplate.ExecuteTemplate(&queryBuilder, "ListWorkItems", listWorkItemsQueryData{Decls: decls, Args: args}); err != nil {
 		return "", nil, err
 	}
 	return queryBuilder.String(), varsMap, nil

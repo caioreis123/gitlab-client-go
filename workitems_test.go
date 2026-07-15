@@ -1732,3 +1732,113 @@ func TestBuildListWorkItemsQuery_PartialFields(t *testing.T) {
 	assert.Contains(t, vars, "first")
 	assert.NotContains(t, vars, "assigneeUsernames")
 }
+
+// ---------------------------------------------------------------------------
+// ListWorkItems field-selection tests
+// ---------------------------------------------------------------------------
+
+// Guards against structural regressions in the query shell (variable
+// declarations, indentation, pageInfo block, etc.) that Contains/NotContains
+// checks won't catch.
+func TestListWorkItems_DefaultQueryMatchesGoldenFile(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		assertQueryMatches(t, q.Query, "testdata/query_list_work_items.graphql")
+		writeResponse(t, w, strings.NewReader(`{"data":{"namespace":{"workItems":{"nodes":[]}}}}`))
+	})
+
+	_, _, err := client.WorkItems.ListWorkItems("OWNER/REPO", nil)
+	require.NoError(t, err)
+}
+
+func TestListWorkItems_DefaultReturnedFieldsAreCESafe(t *testing.T) {
+	t.Parallel()
+
+	query, _, err := buildListWorkItemsQuery("my/project", &ListWorkItemsOptions{})
+	require.NoError(t, err)
+
+	for _, frag := range []string{
+		"workItemType {",
+		"hierarchy {",
+		"labels {",
+		"linkedItems {",
+		"milestone {",
+		"startAndDueDate {",
+	} {
+		assert.Contains(t, query, frag)
+	}
+
+	for _, frag := range []string{
+		"color {",
+		"healthStatus {",
+		"iteration {",
+		"status {",
+		"weight {",
+	} {
+		assert.NotContains(t, query, frag)
+	}
+}
+
+func TestListWorkItems_ReturnedFieldsControlsQueryShape(t *testing.T) {
+	t.Parallel()
+
+	query, _, err := buildListWorkItemsQuery("my/project", &ListWorkItemsOptions{
+		ReturnedFields: []string{"iid", "title", "state", "webUrl"},
+	})
+	require.NoError(t, err)
+
+	for _, frag := range []string{"iid", "title", "state", "webUrl"} {
+		assert.Contains(t, query, frag)
+	}
+
+	// Default-but-unrequested fields and the features block must be absent.
+	assert.NotContains(t, query, "features {")
+	assert.NotContains(t, query, "description")
+	assert.NotContains(t, query, "createdAt")
+	assert.NotContains(t, query, "author {")
+}
+
+func TestListWorkItems_EnterpriseFieldsCanBeOptedIn(t *testing.T) {
+	t.Parallel()
+
+	fields := append(WorkItemDefaultListFields(), "weight", "healthStatus", "iteration")
+
+	query, _, err := buildListWorkItemsQuery("my/project", &ListWorkItemsOptions{
+		ReturnedFields: fields,
+	})
+	require.NoError(t, err)
+
+	assert.Contains(t, query, "weight {")
+	assert.Contains(t, query, "healthStatus {")
+	assert.Contains(t, query, "iteration {")
+
+	assert.NotContains(t, query, "color {")
+	assert.NotContains(t, query, "status {")
+}
+
+func TestListWorkItems_UnknownFieldReturnsError(t *testing.T) {
+	t.Parallel()
+
+	_, _, err := buildListWorkItemsQuery("my/project", &ListWorkItemsOptions{
+		ReturnedFields: []string{"iid", "totallyMadeUp"},
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "work item field")
+	assert.Contains(t, err.Error(), "unknown field")
+	assert.Contains(t, err.Error(), "totallyMadeUp")
+}
+
+func TestWorkItemCEAndEEFieldsAreDisjoint(t *testing.T) {
+	t.Parallel()
+
+	ee := make(map[string]struct{}, len(workItemEEFields))
+	for _, f := range workItemEEFields {
+		ee[f.Name] = struct{}{}
+	}
+	for _, f := range workItemCEFields {
+		_, isEE := ee[f.Name]
+		assert.False(t, isEE, "%q appears in both workItemCEFields and workItemEEFields", f.Name)
+	}
+}
