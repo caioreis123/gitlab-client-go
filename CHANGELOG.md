@@ -1,3 +1,18 @@
+## 2.49.0
+
+### 🚀 Features
+
+- Update `ListWorkItems` to return only CE fields by default. ListWorkItemOptions now includes ReturnedFields which allows users to opt in to EE fields ([!2936](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2936)) by [Kai Armstrong](https://gitlab.com/phikai)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/google/cel-go to v0.29.2 ([!2956](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2956)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- Pin Duo agent image to 0.0.10 for Duo executions during library development ([!2952](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2952)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [2.49.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.48.1...v2.49.0) (2026-07-15)
+
 ## 2.48.1
 
 ### 🐛 Bug Fixes
