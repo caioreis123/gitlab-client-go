@@ -1,3 +1,17 @@
+## 2.50.0
+
+### 🚀 Features
+
+- Add mr_default_title_template to projects ([!2958](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2958)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/google/cel-go to v0.29.2 ([!2957](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2957)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.50.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.49.0...v2.50.0) (2026-07-16)
+
 ## 2.49.0
 
 ### 🚀 Features
