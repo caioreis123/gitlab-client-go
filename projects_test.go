@@ -347,6 +347,7 @@ func TestEditProject(t *testing.T) {
 		MaxArtifactsSize:                       Ptr(int64(100)),
 		CIRestrictPipelineCancellationRole:     Ptr(developerRole),
 		CIPipelineVariablesMinimumOverrideRole: Ptr(developerPipelineVariablesRole),
+		MRDefaultTitleTemplate:                 Ptr("Default MR title"),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -355,6 +356,7 @@ func TestEditProject(t *testing.T) {
 			"max_artifacts_size":                          100.0,
 			"ci_restrict_pipeline_cancellation_role":      "developer",
 			"ci_pipeline_variables_minimum_override_role": "developer",
+			"mr_default_title_template":                   "Default MR title",
 		})
 
 		// Print the start of the mock example from https://docs.gitlab.com/api/projects/#edit-a-project
@@ -372,7 +374,8 @@ func TestEditProject(t *testing.T) {
 			"readme_url": "http://example.com/diaspora/diaspora-project-site/blob/main/README.md",
 			"ci_restrict_pipeline_cancellation_role": "developer",
 			"ci_pipeline_variables_minimum_override_role": "developer",
-			"ci_delete_pipelines_in_seconds": 14
+			"ci_delete_pipelines_in_seconds": 14,
+			"mr_default_title_template": "Default MR title"
 		}`)
 	})
 
@@ -382,6 +385,7 @@ func TestEditProject(t *testing.T) {
 	assert.Equal(t, developerRole, project.CIRestrictPipelineCancellationRole)
 	assert.Equal(t, developerPipelineVariablesRole, project.CIPipelineVariablesMinimumOverrideRole)
 	assert.Equal(t, int64(14), project.CIDeletePipelinesInSeconds)
+	assert.Equal(t, "Default MR title", project.MRDefaultTitleTemplate)
 }
 
 func TestEditProjectWithReviewerAssignmentStrategy(t *testing.T) {
@@ -560,19 +564,25 @@ func TestCreateProject(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPost)
-		fmt.Fprint(w, `{"id":1}`)
+		testBodyJSON(t, r, map[string]any{
+			"name":                      "n",
+			"merge_method":              "rebase_merge",
+			"mr_default_title_template": "Default MR title",
+		})
+		fmt.Fprint(w, `{"id":1,"mr_default_title_template":"Default MR title"}`)
 	})
 
 	opt := &CreateProjectOptions{
-		Name:        Ptr("n"),
-		MergeMethod: Ptr(RebaseMerge),
+		Name:                   Ptr("n"),
+		MergeMethod:            Ptr(RebaseMerge),
+		MRDefaultTitleTemplate: Ptr("Default MR title"),
 	}
 
 	project, resp, err := client.Projects.CreateProject(opt)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 
-	want := &Project{ID: 1}
+	want := &Project{ID: 1, MRDefaultTitleTemplate: "Default MR title"}
 	assert.Equal(t, want, project)
 }
 
