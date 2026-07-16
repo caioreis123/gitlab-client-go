@@ -489,6 +489,7 @@ type Project struct {
 	SecurityAndComplianceEnabled              bool                                        `json:"security_and_compliance_enabled"`
 	SecurityAndComplianceAccessLevel          AccessControlValue                          `json:"security_and_compliance_access_level"`
 	MergeRequestDefaultTargetSelf             bool                                        `json:"mr_default_target_self"`
+	MRDefaultTitleTemplate                    string                                      `json:"mr_default_title_template"`
 	ModelExperimentsAccessLevel               AccessControlValue                          `json:"model_experiments_access_level"`
 	ModelRegistryAccessLevel                  AccessControlValue                          `json:"model_registry_access_level"`
 	PreReceiveSecretDetectionEnabled          bool                                        `json:"pre_receive_secret_detection_enabled"`
@@ -934,6 +935,7 @@ type CreateProjectOptions struct {
 	WikiAccessLevel                           *AccessControlValue                  `url:"wiki_access_level,omitempty" json:"wiki_access_level,omitempty"`
 	MergeRequestTitleRegex                    *string                              `url:"merge_request_title_regex,omitempty" json:"merge_request_title_regex,omitempty"`
 	MergeRequestTitleRegexDescription         *string                              `url:"merge_request_title_regex_description,omitempty" json:"merge_request_title_regex_description,omitempty"`
+	MRDefaultTitleTemplate                    *string                              `url:"mr_default_title_template,omitempty" json:"mr_default_title_template,omitempty"`
 	// Deprecated: Use PackageRegistryAccessLevel instead.
 	PackagesEnabled *bool `url:"packages_enabled,omitempty" json:"packages_enabled,omitempty"`
 	// Deprecated: use Merge Request Approvals API instead
@@ -1091,6 +1093,7 @@ type EditProjectOptions struct {
 	MaxArtifactsSize                          *int64                                       `url:"max_artifacts_size,omitempty" json:"max_artifacts_size,omitempty"`
 	MergeCommitTemplate                       *string                                      `url:"merge_commit_template,omitempty" json:"merge_commit_template,omitempty"`
 	MergeRequestDefaultTargetSelf             *bool                                        `url:"mr_default_target_self,omitempty" json:"mr_default_target_self,omitempty"`
+	MRDefaultTitleTemplate                    *string                                      `url:"mr_default_title_template,omitempty" json:"mr_default_title_template,omitempty"`
 	MergeMethod                               *MergeMethodValue                            `url:"merge_method,omitempty" json:"merge_method,omitempty"`
 	MergePipelinesEnabled                     *bool                                        `url:"merge_pipelines_enabled,omitempty" json:"merge_pipelines_enabled,omitempty"`
 	MergeRequestsAccessLevel                  *AccessControlValue                          `url:"merge_requests_access_level,omitempty" json:"merge_requests_access_level,omitempty"`
