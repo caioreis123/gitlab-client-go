@@ -67,6 +67,7 @@ type WorkItem struct {
 	LinkedItems  []LinkedWorkItem
 	MilestoneID  *int64
 	Parent       *WorkItemIID
+	Children     []WorkItemIID
 	StartDate    *ISOTime
 	Weight       *int64
 }
@@ -84,6 +85,29 @@ func (wi WorkItem) GID() string {
 type WorkItemIID struct {
 	NamespacePath string
 	IID           int64
+}
+
+type workItemIIDGQL struct {
+	IID       string `json:"iid"`
+	Namespace struct {
+		FullPath string `json:"fullPath"`
+	} `json:"namespace"`
+}
+
+func (w *workItemIIDGQL) unwrap() *WorkItemIID {
+	if w == nil {
+		return nil
+	}
+
+	iid, err := strconv.ParseInt(w.IID, 10, 64)
+	if err != nil {
+		return nil
+	}
+
+	return &WorkItemIID{
+		NamespacePath: w.Namespace.FullPath,
+		IID:           iid,
+	}
 }
 
 // LinkedWorkItem represents a linked work item with its relationship type.
@@ -139,6 +163,15 @@ var workItemCEFields = []graphqlfields.Field{
 		iid
 		namespace {
 			fullPath
+		}
+	}
+	hasChildren
+	children {
+		nodes {
+			iid
+			namespace {
+				fullPath
+			}
 		}
 	}
 }`},
@@ -273,6 +306,15 @@ var workItemTemplate = template.Must(template.Must(userCoreBasicTemplate.Clone()
 				iid
 				namespace {
 					fullPath
+				}
+			}
+			hasChildren
+			children {
+				nodes {
+					iid
+					namespace {
+						fullPath
+					}
 				}
 			}
 		}
@@ -1646,7 +1688,8 @@ func (f workItemFeaturesGQL) unwrap(wi *WorkItem) {
 	wi.Assignees = f.Assignees.unwrap()
 	wi.Color = f.Color.unwrap()
 	wi.HealthStatus = f.HealthStatus.unwrap()
-	wi.Parent = f.Hierarchy.unwrap()
+	wi.Parent = f.Hierarchy.unwrapParent()
+	wi.Children = f.Hierarchy.unwrapChildren()
 	wi.IterationID = f.Iteration.unwrap()
 	wi.Labels = f.Labels.unwrap()
 	wi.LinkedItems = f.LinkedItems.unwrap()
@@ -1712,29 +1755,37 @@ func (h *workItemWidgetHealthStatusGQL) unwrap() *string {
 //
 // API docs: https://docs.gitlab.com/api/graphql/reference/#workitemwidgethierarchy
 type workItemWidgetHierarchyGQL struct {
-	HasParent bool `json:"hasParent"`
-	Parent    *struct {
-		IID       string `json:"iid"`
-		Namespace struct {
-			FullPath string `json:"fullPath"`
-		} `json:"namespace"`
-	} `json:"parent"`
+	HasParent   bool                            `json:"hasParent"`
+	Parent      *workItemIIDGQL                 `json:"parent"`
+	HasChildren bool                            `json:"hasChildren"`
+	Children    *connectionGQL[*workItemIIDGQL] `json:"children"`
 }
 
-func (h *workItemWidgetHierarchyGQL) unwrap() *WorkItemIID {
+func (h *workItemWidgetHierarchyGQL) unwrapParent() *WorkItemIID {
 	if h == nil || !h.HasParent || h.Parent == nil {
 		return nil
 	}
 
-	iid, err := strconv.ParseInt(h.Parent.IID, 10, 64)
-	if err != nil {
+	return h.Parent.unwrap()
+}
+
+func (h *workItemWidgetHierarchyGQL) unwrapChildren() []WorkItemIID {
+	if h == nil || !h.HasChildren || h.Children == nil || len(h.Children.Nodes) == 0 {
 		return nil
 	}
 
-	return &WorkItemIID{
-		NamespacePath: h.Parent.Namespace.FullPath,
-		IID:           iid,
+	children := make([]WorkItemIID, 0, len(h.Children.Nodes))
+
+	for _, node := range h.Children.Nodes {
+		child := node.unwrap()
+		if child == nil {
+			continue
+		}
+
+		children = append(children, *child)
 	}
+
+	return children
 }
 
 // workItemWidgetIterationGQL represents a iteration widget.
@@ -1780,13 +1831,8 @@ func (l *workItemWidgetLabelsGQL) unwrap() []LabelDetails {
 // API docs: https://docs.gitlab.com/api/graphql/reference/#workitemwidgetlinkeditems
 type workItemWidgetLinkedItemsGQL struct {
 	LinkedItems *connectionGQL[struct {
-		WorkItem *struct {
-			IID       string `json:"iid"`
-			Namespace struct {
-				FullPath string `json:"fullPath"`
-			} `json:"namespace"`
-		} `json:"workItem"`
-		LinkType string `json:"linkType"`
+		WorkItem *workItemIIDGQL `json:"workItem"`
+		LinkType string          `json:"linkType"`
 	}] `json:"linkedItems"`
 }
 
@@ -1797,22 +1843,15 @@ func (li *workItemWidgetLinkedItemsGQL) unwrap() []LinkedWorkItem {
 
 	var ret []LinkedWorkItem
 
-	for _, item := range li.LinkedItems.Nodes {
-		if item.WorkItem == nil {
-			continue
-		}
-
-		iid, err := strconv.ParseInt(item.WorkItem.IID, 10, 64)
-		if err != nil {
+	for _, node := range li.LinkedItems.Nodes {
+		wi := node.WorkItem.unwrap()
+		if wi == nil {
 			continue
 		}
 
 		ret = append(ret, LinkedWorkItem{
-			WorkItemIID: WorkItemIID{
-				NamespacePath: item.WorkItem.Namespace.FullPath,
-				IID:           iid,
-			},
-			LinkType: item.LinkType,
+			WorkItemIID: *wi,
+			LinkType:    node.LinkType,
 		})
 	}
 

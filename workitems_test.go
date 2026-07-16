@@ -174,6 +174,12 @@ func TestGetWorkItem_SuccessfulResponse(t *testing.T) {
 			NamespacePath: "gitlab-com/gl-infra/platform/runway/team",
 			IID:           673,
 		},
+		Children: []WorkItemIID{
+			{
+				NamespacePath: "gitlab-com/gl-infra/platform/runway",
+				IID:           34,
+			},
+		},
 		StartDate: Ptr(ISOTime(time.Date(2025, time.August, 1, 0, 0, 0, 0, time.UTC))),
 		Weight:    Ptr(int64(8)),
 	}, got)
