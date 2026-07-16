@@ -57,6 +57,15 @@ query GetWorkItem($fullPath: ID!, $iid: String!) {
 					fullPath
 				}
 			}
+			hasChildren
+			children {
+				nodes {
+					iid
+					namespace {
+						fullPath
+					}
+				}
+			}
 		}
 		iteration {
 			iteration {

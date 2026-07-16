@@ -51,6 +51,17 @@
                             "namespace": {
                                 "fullPath": "gitlab-com/gl-infra/platform/runway/team"
                             }
+                        },
+                        "hasChildren": true,
+                        "children": {
+                            "nodes": [
+                                {
+                                    "iid": "34",
+                                    "namespace": {
+                                        "fullPath": "gitlab-com/gl-infra/platform/runway"
+                                    }
+                                }
+                            ]
                         }
                     },
                     "iteration": {

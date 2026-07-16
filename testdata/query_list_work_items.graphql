@@ -52,6 +52,15 @@
 					fullPath
 				}
 			}
+			hasChildren
+			children {
+				nodes {
+					iid
+					namespace {
+						fullPath
+					}
+				}
+			}
 		}
 		labels {
 			labels {
