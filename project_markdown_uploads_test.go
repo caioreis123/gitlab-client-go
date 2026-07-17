@@ -84,6 +84,25 @@ func TestMarkdownUploads_UploadProjectMarkdown_Retry(t *testing.T) {
 	assert.Equal(t, want, upload)
 }
 
+// TestMarkdownUploads_UploadProjectMarkdown_NoRetryOn5xx verifies that with
+// WithOnlyIdempotentRetries, an upload (a POST) is not retried on a 5xx,
+// which could otherwise store it twice.
+func TestMarkdownUploads_UploadProjectMarkdown_NoRetryOn5xx(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t, WithOnlyIdempotentRetries())
+
+	var requests int
+	mux.HandleFunc("/api/v4/projects/1/uploads", func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+	})
+
+	b := strings.NewReader("dummy")
+	_, _, err := client.ProjectMarkdownUploads.UploadProjectMarkdown(1, b, "test.txt")
+	assert.Error(t, err)
+	assert.Equal(t, 1, requests, "the upload must not be retried on a 5xx")
+}
+
 func TestMarkdownUploads_ListProjectMarkdownUploads(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

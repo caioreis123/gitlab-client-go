@@ -56,15 +56,15 @@ var (
 // setup sets up a test HTTP server along with a gitlab.Client that is
 // configured to talk to that test server.  Tests should register handlers on
 // mux which provide mock responses for the API method being tested.
-func setup(t *testing.T) (*http.ServeMux, *Client) {
+func setup(t *testing.T, options ...ClientOptionFunc) (*http.ServeMux, *Client) {
 	// Setup on subpath, but pass in an empty subpath.
-	return setupOnSubpath(t, "")
+	return setupOnSubpath(t, "", options...)
 }
 
 // setupOnSubpath sets up a test HTTP server along with a gitlab.Client that is
 // configured to talk to that test server, but it sets up the client to use a baseURL
 // configured on a subpath instead of the root of the domain.
-func setupOnSubpath(t *testing.T, path string) (*http.ServeMux, *Client) {
+func setupOnSubpath(t *testing.T, path string, options ...ClientOptionFunc) (*http.ServeMux, *Client) {
 	// mux is the HTTP request multiplexer used with the test server.
 	mux := http.NewServeMux()
 
@@ -73,13 +73,13 @@ func setupOnSubpath(t *testing.T, path string) (*http.ServeMux, *Client) {
 	t.Cleanup(server.Close)
 
 	// client is the GitLab client being tested.
-	client, err := NewClient("",
-		WithBaseURL(server.URL+path),
+	client, err := NewClient("", append([]ClientOptionFunc{
+		WithBaseURL(server.URL + path),
 		// Disable backoff to speed up tests that expect errors.
 		WithCustomBackoff(func(_, _ time.Duration, _ int, _ *http.Response) time.Duration {
 			return 0
 		}),
-	)
+	}, options...)...)
 	require.NoError(t, err)
 
 	return mux, client
@@ -1180,35 +1180,134 @@ func TestClient_DefaultRetryPolicy_RetryOnIdempotentRequests_ByMethod(t *testing
 	t.Parallel()
 
 	tests := []struct {
-		method        string
-		expectedRetry bool
+		method string
+		// expectedRetry is the default; expectedRetryOnlyIdempotent applies
+		// with the WithOnlyIdempotentRetries option.
+		expectedRetry               bool
+		expectedRetryOnlyIdempotent bool
 	}{
-		{
-			method:        http.MethodGet,
-			expectedRetry: true,
-		},
-		{
-			method:        http.MethodPost,
-			expectedRetry: false,
-		},
+		{method: http.MethodGet, expectedRetry: true, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodHead, expectedRetry: true, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodOptions, expectedRetry: true, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodTrace, expectedRetry: true, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodConnect, expectedRetry: true, expectedRetryOnlyIdempotent: false},
+		{method: http.MethodPut, expectedRetry: false, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodDelete, expectedRetry: false, expectedRetryOnlyIdempotent: true},
+		{method: "QUERY", expectedRetry: false, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodPost, expectedRetry: false, expectedRetryOnlyIdempotent: false},
+		{method: http.MethodPatch, expectedRetry: false, expectedRetryOnlyIdempotent: false},
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.method, func(t *testing.T) {
+		for name, opts := range map[string][]ClientOptionFunc{
+			"default":         {WithCustomRetryMax(1)},
+			"only idempotent": {WithCustomRetryMax(1), WithOnlyIdempotentRetries()},
+		} {
+			t.Run(tt.method+" "+name, func(t *testing.T) {
+				t.Parallel()
+
+				// GIVEN
+				client, err := NewClient("", opts...)
+				require.NoError(t, err)
+
+				expectedRetry := tt.expectedRetry
+				if name == "only idempotent" {
+					expectedRetry = tt.expectedRetryOnlyIdempotent
+				}
+
+				// WHEN
+				retry, err := client.retryHTTPCheck(t.Context(), &http.Response{Request: &http.Request{Method: tt.method}}, errors.New("dummy"))
+
+				// THEN
+				assert.Equal(t, expectedRetry, retry)
+				assert.NoError(t, err)
+			})
+		}
+	}
+}
+
+// TestClient_DefaultRetryPolicy_RetryOn5xxStatus_ByMethod verifies a 5xx is
+// retried for any method by default, while with WithOnlyIdempotentRetries it
+// is only retried for safe or idempotent methods, so a POST is not duplicated.
+func TestClient_DefaultRetryPolicy_RetryOn5xxStatus_ByMethod(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		method string
+		// expectedRetryOnlyIdempotent applies with the
+		// WithOnlyIdempotentRetries option; the default is always to retry.
+		expectedRetryOnlyIdempotent bool
+	}{
+		{method: http.MethodGet, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodHead, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodOptions, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodTrace, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodPut, expectedRetryOnlyIdempotent: true},
+		{method: http.MethodDelete, expectedRetryOnlyIdempotent: true},
+		{method: "QUERY", expectedRetryOnlyIdempotent: true},
+		{method: http.MethodPost, expectedRetryOnlyIdempotent: false},
+		{method: http.MethodPatch, expectedRetryOnlyIdempotent: false},
+		{method: http.MethodConnect, expectedRetryOnlyIdempotent: false},
+	}
+
+	for _, tt := range tests {
+		for name, opts := range map[string][]ClientOptionFunc{
+			"default":         {WithCustomRetryMax(1)},
+			"only idempotent": {WithCustomRetryMax(1), WithOnlyIdempotentRetries()},
+		} {
+			t.Run(tt.method+" "+name, func(t *testing.T) {
+				t.Parallel()
+
+				// GIVEN
+				client, err := NewClient("", opts...)
+				require.NoError(t, err)
+
+				expectedRetry := true
+				if name == "only idempotent" {
+					expectedRetry = tt.expectedRetryOnlyIdempotent
+				}
+
+				resp := &http.Response{
+					StatusCode: http.StatusInternalServerError,
+					Request:    &http.Request{Method: tt.method},
+				}
+
+				// WHEN
+				retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+				// THEN
+				assert.Equal(t, expectedRetry, retry)
+				assert.NoError(t, err)
+			})
+		}
+	}
+}
+
+// TestClient_DefaultRetryPolicy_RetryOnTooManyRequests_AnyMethod verifies a
+// 429 is retried for any method, even with WithOnlyIdempotentRetries; a
+// rate-limited request is rejected before the server processes it, so a retry
+// cannot duplicate a side effect.
+func TestClient_DefaultRetryPolicy_RetryOnTooManyRequests_AnyMethod(t *testing.T) {
+	t.Parallel()
+
+	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPatch} {
+		t.Run(method, func(t *testing.T) {
 			t.Parallel()
 
 			// GIVEN
-			client, err := NewClient(
-				"",
-				WithCustomRetryMax(1),
-			)
+			client, err := NewClient("", WithCustomRetryMax(1), WithOnlyIdempotentRetries())
 			require.NoError(t, err)
 
+			resp := &http.Response{
+				StatusCode: http.StatusTooManyRequests,
+				Request:    &http.Request{Method: method},
+			}
+
 			// WHEN
-			retry, err := client.retryHTTPCheck(t.Context(), &http.Response{Request: &http.Request{Method: tt.method}}, errors.New("dummy"))
+			retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
 
 			// THEN
-			assert.Equal(t, tt.expectedRetry, retry)
+			assert.True(t, retry)
 			assert.NoError(t, err)
 		})
 	}
