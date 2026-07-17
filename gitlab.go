@@ -124,6 +124,10 @@ type Client struct {
 	// disableRetries is used to disable the default retry logic.
 	disableRetries bool
 
+	// onlyIdempotentRetries restricts automatic retries to safe or idempotent
+	// HTTP methods. Set via WithOnlyIdempotentRetries.
+	onlyIdempotentRetries bool
+
 	// configureLimiterOnce is used to make sure the limiter is configured exactly
 	// once and block all other calls until the initial (one) call is done.
 	configureLimiterOnce sync.Once
@@ -689,14 +693,10 @@ func (c *Client) retryHTTPCheck(ctx context.Context, resp *http.Response, err er
 	}
 
 	if err != nil {
-		// We should be able to retry requests with assumed idempotent HTTP methods.
-		// In a future iteration we might want to annotate requests that are idempotent
-		// to further improve this logic here.
-		if resp != nil && resp.Request != nil {
-			switch resp.Request.Method {
-			case http.MethodConnect, http.MethodOptions, http.MethodTrace, http.MethodHead, http.MethodGet:
-				return true, nil
-			}
+		// Retry a method that is safe to repeat: doing so cannot duplicate a
+		// side effect, even if the error occurred after the request was written.
+		if resp != nil && resp.Request != nil && c.isMethodRetryable(resp.Request.Method) {
+			return true, nil
 		}
 
 		// Only retry errors that we know happened before writing to the wire
@@ -765,12 +765,54 @@ func (c *Client) retryHTTPCheck(ctx context.Context, resp *http.Response, err er
 	// invalid response codes as well, like 0 and 999.
 	// Status code 0 is especially important for AWS ALB:
 	// https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html#response-code-000
+	//
+	// With WithOnlyIdempotentRetries, only do so for an idempotent method,
+	// since the server may have already acted on the request. A nil Request
+	// keeps the prior behavior.
 	if resp.StatusCode == 0 || (resp.StatusCode >= 500 && resp.StatusCode != http.StatusNotImplemented) {
-		// return true, fmt.Errorf("unexpected HTTP status %s", resp.Status)
-		return true, nil
+		if !c.onlyIdempotentRetries || resp.Request == nil || isMethodIdempotent(resp.Request.Method) {
+			return true, nil
+		}
 	}
 
 	return false, nil
+}
+
+// isMethodRetryable reports whether a request using the given method may be
+// retried after a network error.
+func (c *Client) isMethodRetryable(method string) bool {
+	if c.onlyIdempotentRetries {
+		return isMethodIdempotent(method)
+	}
+
+	// We should be able to retry requests with assumed idempotent HTTP methods.
+	// In a future iteration we might want to annotate requests that are idempotent
+	// to further improve this logic here.
+	switch method {
+	case http.MethodConnect, http.MethodOptions, http.MethodTrace, http.MethodHead, http.MethodGet:
+		return true
+	default:
+		return false
+	}
+}
+
+// isMethodIdempotent reports whether the given method is idempotent (RFC 9110
+// §9.2.2, plus QUERY from RFC 10008), making it safe to retry automatically;
+// retrying a non-idempotent method such as POST could duplicate a side effect
+// the server already applied.
+func isMethodIdempotent(method string) bool {
+	switch method {
+	case http.MethodGet,
+		http.MethodHead,
+		http.MethodOptions,
+		http.MethodTrace,
+		http.MethodPut,
+		http.MethodDelete,
+		"QUERY": // No net/http constant for QUERY yet.
+		return true
+	default:
+		return false
+	}
 }
 
 // retryHTTPBackoff provides a generic callback for Client.Backoff which

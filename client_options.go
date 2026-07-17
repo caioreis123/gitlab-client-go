@@ -143,6 +143,22 @@ func WithoutRetries() ClientOptionFunc {
 	}
 }
 
+// WithOnlyIdempotentRetries restricts automatic retries to requests using an
+// idempotent HTTP method: GET, HEAD, OPTIONS, TRACE, PUT, DELETE or QUERY
+// (RFC 9110 §9.2.2, plus QUERY from RFC 10008). Notably, a 5xx response to a
+// POST is then not retried, as the server may have already applied its side
+// effect, e.g. creating a duplicate comment. A 429 response is still retried
+// for any method, as a rate-limited request is rejected before it is
+// processed.
+//
+// This is expected to become the default behavior in the next major release.
+func WithOnlyIdempotentRetries() ClientOptionFunc {
+	return func(c *Client) error {
+		c.onlyIdempotentRetries = true
+		return nil
+	}
+}
+
 // WithRequestOptions can be used to configure default request options applied to every request.
 func WithRequestOptions(options ...RequestOptionFunc) ClientOptionFunc {
 	return func(c *Client) error {
