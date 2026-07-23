@@ -12,7 +12,6 @@ fmt: ## Format code
 	@buf format -w
 	@gofumpt -l -w *.go testing/*.go
 	@gofumpt -l -w config/*.go
-	@gofumpt -l -w graphql_test/*.go
 
 lint: ## Run linter
 	@go list -f '{{.Dir}}' -m | xargs golangci-lint run
