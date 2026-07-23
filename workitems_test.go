@@ -1,4 +1,4 @@
-package gitlab_test
+package gitlab
 
 import (
 	"bytes"
@@ -14,7 +14,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	gitlab "gitlab.com/gitlab-org/api/client-go/v2"
 )
 
 //go:embed testdata/get_workitem.json
@@ -541,9 +540,9 @@ func TestListWorkItems_Pagination(t *testing.T) {
 	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
 		defer r.Body.Close()
 
-		assert.Equal(t, http.MethodPost, r.Method)
+		testMethod(t, r, http.MethodPost)
 
-		var q gitlab.GraphQLQuery
+		var q GraphQLQuery
 
 		if err := json.NewDecoder(r.Body).Decode(&q); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -570,10 +569,10 @@ func TestListWorkItems_Pagination(t *testing.T) {
 		}
 	})
 
-	opt := gitlab.ListWorkItemsOptions{
-		State:          gitlab.Ptr("opened"),
-		AuthorUsername: gitlab.Ptr("fforster"),
-		First:          gitlab.Ptr(int64(2)),
+	opt := ListWorkItemsOptions{
+		State:          Ptr("opened"),
+		AuthorUsername: Ptr("fforster"),
+		First:          Ptr(int64(2)),
 	}
 
 	// WHEN ScanAndCollect is used to paginate through all work items

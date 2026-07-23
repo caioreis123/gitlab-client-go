@@ -21,7 +21,7 @@ func SetupIntegrationClient(t *testing.T) *gitlab.Client {
 	t.Helper()
 
 	// Get the token from environment
-	token := os.Getenv("GITLAB_TOKEN")
+	token := os.Getenv("GITLAB_TOKEN_TEST")
 	if token == "" {
 		t.Skip("GITLAB_TOKEN environment variable not set")
 	}
