@@ -1,0 +1,110 @@
+
+    query ListWorkItems($fullPath: ID!) {
+        namespace(fullPath: $fullPath) {
+            workItems() {
+                nodes {
+                    
+	id
+	iid
+	workItemType {
+	  name
+	}
+	state
+	title
+	description
+	confidential
+	author {
+	  
+	id
+	username
+	name
+	state
+	createdAt
+	avatarUrl
+	webUrl
+
+	}
+	createdAt
+	updatedAt
+	closedAt
+	webUrl
+	features {
+		assignees {
+			assignees {
+				nodes {
+					
+	id
+	username
+	name
+	state
+	createdAt
+	avatarUrl
+	webUrl
+
+				}
+			}
+		}
+		hierarchy {
+			hasParent
+			parent {
+				iid
+				namespace {
+					fullPath
+				}
+			}
+			hasChildren
+			children {
+				nodes {
+					iid
+					namespace {
+						fullPath
+					}
+				}
+			}
+		}
+		labels {
+			labels {
+				nodes {
+					id
+					title
+					color
+					description
+					descriptionHtml
+					textColor
+				}
+			}
+		}
+		linkedItems {
+			linkedItems {
+				nodes {
+					workItem {
+						iid
+						namespace {
+							fullPath
+						}
+					}
+					linkType
+				}
+			}
+		}
+		milestone {
+			milestone {
+				id
+			}
+		}
+		startAndDueDate {
+			startDate
+			dueDate
+		}
+	}
+
+                }
+                pageInfo {
+                    endCursor
+                    hasNextPage
+                    startCursor
+                    hasPreviousPage
+                }
+            }
+        }
+    }

@@ -35,7 +35,6 @@ include:
     inputs:
       stage: lint
 
-
   # Add Work Type Classification labels to merge requests,
   # see https://gitlab.com/gitlab-com/gl-infra/common-ci-tasks/-/blob/main/autolabels.md
   - project: "gitlab-com/gl-infra/common-ci-tasks"
@@ -66,8 +65,8 @@ stages:
   parallel:
     matrix:
       - GOLANG_IMAGE_VERSION:
-        - '1.25'
-        - '1.26'
+          - "1.25"
+          - "1.26"
 
 .go:base:
   extends:
@@ -121,7 +120,7 @@ golangci-lint:
   needs: []
   variables:
     REPORT_FILENAME: "gl-code-quality-report.json"
-  image: golang:1.25-bookworm
+  image: golang:1.26-bookworm
   script:
     - go list -f '{{.Dir}}' -m | xargs golangci-lint run
   artifacts:
@@ -144,7 +143,7 @@ verify-generated-code:
     - .go:base
   stage: lint
   needs: []
-  image: golang:1.25-bookworm
+  image: golang:1.26-bookworm
   script:
     - make generate
     - |
@@ -157,36 +156,15 @@ verify-generated-code:
         exit 1;
       }
 
-Download GraphQL schema:
-  stage: test
-  needs: []
-  image: node:25-alpine
-  script:
-    - |
-      if [ ! -f graphql_test/schema/gitlab.graphql ]; then
-        npm install -g get-graphql-schema
-        get-graphql-schema "${CI_API_GRAPHQL_URL}" --sdl > graphql_test/schema/gitlab.graphql
-      fi
-  cache:
-    key: $CI_COMMIT_REF_SLUG
-    paths:
-      - graphql_test/schema/gitlab.graphql
-    policy: pull-push
-  artifacts:
-    paths:
-      - graphql_test/schema/gitlab.graphql
-
 tests:unit:
   extends:
     - .go:versions
   stage: test
-  needs:
-    - Download GraphQL schema
   image: golang:$GOLANG_IMAGE_VERSION
   variables:
     # configure tooling versions
-    GOTESTSUM_VERSION: 'v1.13.0'
-    GOCOVER_COBERTURA_VERSION: 'v1.4.0'
+    GOTESTSUM_VERSION: "v1.13.0"
+    GOCOVER_COBERTURA_VERSION: "v1.4.0"
 
     # configure artifact files
     JUNIT_FILENAME: tests.xml
@@ -215,10 +193,10 @@ tests:integration:
   rules:
     - if: $ENABLE_EE_ACCEPTANCE_TESTS == "true"
   needs: []
-  image: golang:1.25-bookworm
+  image: golang:1.26-bookworm
   timeout: 2 hours
   services:
-    - docker:29.4.0-dind
+    - docker:29.6.1-dind
   variables:
     # Docker-in-docker configuration
     DOCKER_HOST: tcp://docker:2376
@@ -234,8 +212,8 @@ tests:integration:
     GITLAB_TOKEN: "glpat-ACCTEST1234567890123"
 
     # configure tooling versions
-    GOTESTSUM_VERSION: 'v1.13.0'
-    GOCOVER_COBERTURA_VERSION: 'v1.4.0'
+    GOTESTSUM_VERSION: "v1.13.0"
+    GOCOVER_COBERTURA_VERSION: "v1.4.0"
     MISE_VERSION: v2025.6.1
 
     # configure artifact files
@@ -263,7 +241,6 @@ tests:integration:
     - mv "${COVERPROFILE_FILENAME}.tmp" "$COVERPROFILE_FILENAME"
     - go run github.com/boumenot/gocover-cobertura@${GOCOVER_COBERTURA_VERSION} < $COVERPROFILE_FILENAME > $COVERPROFILE_XML_FILENAME
     - go tool cover -func $COVERPROFILE_FILENAME
-
 
 # Update rules on SAST to ensure the jobs show up in the pipeline
 # this prevents forks that don't have `ultimate` from skipping SAST scans

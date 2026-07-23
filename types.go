@@ -58,6 +58,22 @@ const (
 	PublicAccessControl   AccessControlValue = "public"
 )
 
+// ReviewerAssignmentStrategyValue represents a reviewer assignment strategy
+// within GitLab, used for automatically assigning reviewers to merge
+// requests.
+//
+// GitLab API docs: https://docs.gitlab.com/api/projects/
+type ReviewerAssignmentStrategyValue string
+
+// List of available reviewer assignment strategy values.
+//
+// GitLab API docs: https://docs.gitlab.com/api/projects/
+const (
+	DisabledReviewerAssignmentStrategy   ReviewerAssignmentStrategyValue = "disabled"
+	CodeOwnersReviewerAssignmentStrategy ReviewerAssignmentStrategyValue = "code_owners"
+	DAPPoweredReviewerAssignmentStrategy ReviewerAssignmentStrategyValue = "dap_powered"
+)
+
 // AccessLevelValue represents a permission level within GitLab.
 //
 // GitLab API docs: https://docs.gitlab.com/user/permissions/#roles
@@ -67,15 +83,16 @@ type AccessLevelValue int
 //
 // GitLab API docs: https://docs.gitlab.com/api/access_requests/#valid-access-levels
 const (
-	NoPermissions            AccessLevelValue = 0
-	MinimalAccessPermissions AccessLevelValue = 5
-	GuestPermissions         AccessLevelValue = 10
-	PlannerPermissions       AccessLevelValue = 15
-	ReporterPermissions      AccessLevelValue = 20
-	DeveloperPermissions     AccessLevelValue = 30
-	MaintainerPermissions    AccessLevelValue = 40
-	OwnerPermissions         AccessLevelValue = 50
-	AdminPermissions         AccessLevelValue = 60
+	NoPermissions              AccessLevelValue = 0
+	MinimalAccessPermissions   AccessLevelValue = 5
+	GuestPermissions           AccessLevelValue = 10
+	PlannerPermissions         AccessLevelValue = 15
+	ReporterPermissions        AccessLevelValue = 20
+	SecurityManagerPermissions AccessLevelValue = 25
+	DeveloperPermissions       AccessLevelValue = 30
+	MaintainerPermissions      AccessLevelValue = 40
+	OwnerPermissions           AccessLevelValue = 50
+	AdminPermissions           AccessLevelValue = 60
 )
 
 type AccessLevelDetails struct {
@@ -662,7 +679,7 @@ const (
 )
 
 var notificationLevelNames = [...]string{
-	"disabled",
+	"disabled", //nolint:goconst
 	"participating",
 	"watch",
 	"global",
@@ -774,6 +791,22 @@ const (
 	OldestFirst      ResourceGroupProcessMode = "oldest_first"
 	NewestFirst      ResourceGroupProcessMode = "newest_first"
 	NewestReadyFirst ResourceGroupProcessMode = "newest_ready_first"
+)
+
+// SearchType represents a search type within GitLab.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/user/search/#specify-a-search-type
+type SearchType string
+
+// List of available search types.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/user/search/#specify-a-search-type
+const (
+	BasicSearch    SearchType = "basic"
+	AdvancedSearch SearchType = "advanced"
+	ZoektSearch    SearchType = "zoekt"
 )
 
 // SharedRunnersSettingValue determines whether shared runners are enabled for a
@@ -963,4 +996,18 @@ const (
 	DuoAvailabilityDefaultOn  DuoAvailabilityValue = "default_on"
 	DuoAvailabilityDefaultOff DuoAvailabilityValue = "default_off"
 	DuoAvailabilityNeverOn    DuoAvailabilityValue = "never_on" // Displayed as "Always Off" in the UI
+)
+
+// OrbitResponseFormatValue represents the response format for Orbit
+// API endpoints that support multiple output shapes.
+//
+// GitLab API docs: https://docs.gitlab.com/api/orbit/
+type OrbitResponseFormatValue string
+
+// List of available Orbit response format values.
+//
+// GitLab API docs: https://docs.gitlab.com/api/orbit/
+const (
+	OrbitResponseFormatRaw OrbitResponseFormatValue = "raw"
+	OrbitResponseFormatLLM OrbitResponseFormatValue = "llm"
 )

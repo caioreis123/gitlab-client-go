@@ -203,6 +203,17 @@ type (
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/project_webhooks/#delete-a-url-variable
 		DeleteProjectWebhookURLVariable(pid any, hook int64, key string, options ...RequestOptionFunc) (*Response, error)
+
+		// project_serviceaccounts.go
+		ListProjectServiceAccounts(pid any, opt *ListProjectServiceAccountsOptions, options ...RequestOptionFunc) ([]*ProjectServiceAccount, *Response, error)
+		CreateProjectServiceAccount(pid any, opt *CreateProjectServiceAccountOptions, options ...RequestOptionFunc) (*ProjectServiceAccount, *Response, error)
+		UpdateProjectServiceAccount(pid any, serviceAccount int64, opt *UpdateProjectServiceAccountOptions, options ...RequestOptionFunc) (*ProjectServiceAccount, *Response, error)
+		DeleteProjectServiceAccount(pid any, serviceAccount int64, opt *DeleteProjectServiceAccountOptions, options ...RequestOptionFunc) (*Response, error)
+		ListProjectServiceAccountPersonalAccessTokens(pid any, serviceAccount int64, opt *ListProjectServiceAccountPersonalAccessTokensOptions, options ...RequestOptionFunc) ([]*PersonalAccessToken, *Response, error)
+		CreateProjectServiceAccountPersonalAccessToken(pid any, serviceAccount int64, opt *CreateProjectServiceAccountPersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error)
+		RevokeProjectServiceAccountPersonalAccessToken(pid any, serviceAccount, token int64, options ...RequestOptionFunc) (*Response, error)
+		RotateProjectServiceAccountPersonalAccessToken(pid any, serviceAccount, token int64, opt *RotateProjectServiceAccountPersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error)
+
 		// CreateProjectForkRelation creates a forked from/to relation between
 		// existing projects.
 		//
@@ -474,13 +485,16 @@ type Project struct {
 	ExternalAuthorizationClassificationLabel  string                                      `json:"external_authorization_classification_label"`
 	RequirementsEnabled                       bool                                        `json:"requirements_enabled"`
 	RequirementsAccessLevel                   AccessControlValue                          `json:"requirements_access_level"`
+	ReviewerAssignmentStrategy                ReviewerAssignmentStrategyValue             `json:"reviewer_assignment_strategy"`
 	SecurityAndComplianceEnabled              bool                                        `json:"security_and_compliance_enabled"`
 	SecurityAndComplianceAccessLevel          AccessControlValue                          `json:"security_and_compliance_access_level"`
 	MergeRequestDefaultTargetSelf             bool                                        `json:"mr_default_target_self"`
+	MRDefaultTitleTemplate                    string                                      `json:"mr_default_title_template"`
 	ModelExperimentsAccessLevel               AccessControlValue                          `json:"model_experiments_access_level"`
 	ModelRegistryAccessLevel                  AccessControlValue                          `json:"model_registry_access_level"`
 	PreReceiveSecretDetectionEnabled          bool                                        `json:"pre_receive_secret_detection_enabled"`
 	AutoDuoCodeReviewEnabled                  bool                                        `json:"auto_duo_code_review_enabled"`
+	ProtectMergeRequestPipelines              bool                                        `json:"protect_merge_request_pipelines"`
 	MergeRequestTitleRegex                    string                                      `json:"merge_request_title_regex"`
 	MergeRequestTitleRegexDescription         string                                      `json:"merge_request_title_regex_description"`
 	// Deprecated: Use PackageRegistryAccessLevel instead.
@@ -706,7 +720,8 @@ type ListProjectsOptions struct {
 }
 
 func (s *ProjectsService) ListProjects(opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
-	return do[[]*Project](s.client,
+	return do[[]*Project](
+		s.client,
 		withPath("projects"),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -714,7 +729,8 @@ func (s *ProjectsService) ListProjects(opt *ListProjectsOptions, options ...Requ
 }
 
 func (s *ProjectsService) ListUserProjects(uid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
-	return do[[]*Project](s.client,
+	return do[[]*Project](
+		s.client,
 		withPath("users/%s/projects", UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -730,7 +746,8 @@ func (s *ProjectsService) ListUserProjects(uid any, opt *ListProjectsOptions, op
 // GitLab API docs:
 // https://docs.gitlab.com/api/projects/#list-projects-a-user-has-contributed-to
 func (s *ProjectsService) ListUserContributedProjects(uid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
-	return do[[]*Project](s.client,
+	return do[[]*Project](
+		s.client,
 		withPath("users/%s/contributed_projects", UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -738,7 +755,8 @@ func (s *ProjectsService) ListUserContributedProjects(uid any, opt *ListProjects
 }
 
 func (s *ProjectsService) ListUserStarredProjects(uid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
-	return do[[]*Project](s.client,
+	return do[[]*Project](
+		s.client,
 		withPath("users/%s/starred_projects", UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -764,7 +782,8 @@ type ListProjectUserOptions struct {
 }
 
 func (s *ProjectsService) ListProjectsUsers(pid any, opt *ListProjectUserOptions, options ...RequestOptionFunc) ([]*ProjectUser, *Response, error) {
-	return do[[]*ProjectUser](s.client,
+	return do[[]*ProjectUser](
+		s.client,
 		withPath("projects/%s/users", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -795,7 +814,8 @@ type ListProjectGroupOptions struct {
 }
 
 func (s *ProjectsService) ListProjectsGroups(pid any, opt *ListProjectGroupOptions, options ...RequestOptionFunc) ([]*ProjectGroup, *Response, error) {
-	return do[[]*ProjectGroup](s.client,
+	return do[[]*ProjectGroup](
+		s.client,
 		withPath("projects/%s/groups", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -809,7 +829,8 @@ func (s *ProjectsService) ListProjectsGroups(pid any, opt *ListProjectGroupOptio
 type ProjectLanguages map[string]float32
 
 func (s *ProjectsService) GetProjectLanguages(pid any, options ...RequestOptionFunc) (*ProjectLanguages, *Response, error) {
-	return do[*ProjectLanguages](s.client,
+	return do[*ProjectLanguages](
+		s.client,
 		withPath("projects/%s/languages", ProjectID{pid}),
 		withRequestOpts(options...),
 	)
@@ -825,7 +846,8 @@ type GetProjectOptions struct {
 }
 
 func (s *ProjectsService) GetProject(pid any, opt *GetProjectOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withPath("projects/%s", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -888,11 +910,14 @@ type CreateProjectOptions struct {
 	MonitorAccessLevel                        *AccessControlValue                  `url:"monitor_access_level,omitempty" json:"monitor_access_level,omitempty"`
 	RemoveSourceBranchAfterMerge              *bool                                `url:"remove_source_branch_after_merge,omitempty" json:"remove_source_branch_after_merge,omitempty"`
 	PrintingMergeRequestLinkEnabled           *bool                                `url:"printing_merge_request_link_enabled,omitempty" json:"printing_merge_request_link_enabled,omitempty"`
+	ProtectMergeRequestPipelines              *bool                                `url:"protect_merge_request_pipelines,omitempty" json:"protect_merge_request_pipelines,omitempty"`
+	PublicJobs                                *bool                                `url:"public_jobs,omitempty" json:"public_jobs,omitempty"`
 	RepositoryAccessLevel                     *AccessControlValue                  `url:"repository_access_level,omitempty" json:"repository_access_level,omitempty"`
 	RepositoryStorage                         *string                              `url:"repository_storage,omitempty" json:"repository_storage,omitempty"`
 	RequestAccessEnabled                      *bool                                `url:"request_access_enabled,omitempty" json:"request_access_enabled,omitempty"`
 	RequirementsAccessLevel                   *AccessControlValue                  `url:"requirements_access_level,omitempty" json:"requirements_access_level,omitempty"`
 	ResolveOutdatedDiffDiscussions            *bool                                `url:"resolve_outdated_diff_discussions,omitempty" json:"resolve_outdated_diff_discussions,omitempty"`
+	ReviewerAssignmentStrategy                *ReviewerAssignmentStrategyValue     `url:"reviewer_assignment_strategy,omitempty" json:"reviewer_assignment_strategy,omitempty"`
 	SecurityAndComplianceAccessLevel          *AccessControlValue                  `url:"security_and_compliance_access_level,omitempty" json:"security_and_compliance_access_level,omitempty"`
 	SharedRunnersEnabled                      *bool                                `url:"shared_runners_enabled,omitempty" json:"shared_runners_enabled,omitempty"`
 	GroupRunnersEnabled                       *bool                                `url:"group_runners_enabled,omitempty" json:"group_runners_enabled,omitempty"`
@@ -910,6 +935,7 @@ type CreateProjectOptions struct {
 	WikiAccessLevel                           *AccessControlValue                  `url:"wiki_access_level,omitempty" json:"wiki_access_level,omitempty"`
 	MergeRequestTitleRegex                    *string                              `url:"merge_request_title_regex,omitempty" json:"merge_request_title_regex,omitempty"`
 	MergeRequestTitleRegexDescription         *string                              `url:"merge_request_title_regex_description,omitempty" json:"merge_request_title_regex_description,omitempty"`
+	MRDefaultTitleTemplate                    *string                              `url:"mr_default_title_template,omitempty" json:"mr_default_title_template,omitempty"`
 	// Deprecated: Use PackageRegistryAccessLevel instead.
 	PackagesEnabled *bool `url:"packages_enabled,omitempty" json:"packages_enabled,omitempty"`
 	// Deprecated: use Merge Request Approvals API instead
@@ -1067,6 +1093,7 @@ type EditProjectOptions struct {
 	MaxArtifactsSize                          *int64                                       `url:"max_artifacts_size,omitempty" json:"max_artifacts_size,omitempty"`
 	MergeCommitTemplate                       *string                                      `url:"merge_commit_template,omitempty" json:"merge_commit_template,omitempty"`
 	MergeRequestDefaultTargetSelf             *bool                                        `url:"mr_default_target_self,omitempty" json:"mr_default_target_self,omitempty"`
+	MRDefaultTitleTemplate                    *string                                      `url:"mr_default_title_template,omitempty" json:"mr_default_title_template,omitempty"`
 	MergeMethod                               *MergeMethodValue                            `url:"merge_method,omitempty" json:"merge_method,omitempty"`
 	MergePipelinesEnabled                     *bool                                        `url:"merge_pipelines_enabled,omitempty" json:"merge_pipelines_enabled,omitempty"`
 	MergeRequestsAccessLevel                  *AccessControlValue                          `url:"merge_requests_access_level,omitempty" json:"merge_requests_access_level,omitempty"`
@@ -1096,11 +1123,13 @@ type EditProjectOptions struct {
 	RemoveSourceBranchAfterMerge              *bool                                        `url:"remove_source_branch_after_merge,omitempty" json:"remove_source_branch_after_merge,omitempty"`
 	PreventMergeWithoutJiraIssue              *bool                                        `url:"prevent_merge_without_jira_issue,omitempty" json:"prevent_merge_without_jira_issue,omitempty"`
 	PrintingMergeRequestLinkEnabled           *bool                                        `url:"printing_merge_request_link_enabled,omitempty" json:"printing_merge_request_link_enabled,omitempty"`
+	ProtectMergeRequestPipelines              *bool                                        `url:"protect_merge_request_pipelines,omitempty" json:"protect_merge_request_pipelines,omitempty"`
 	RepositoryAccessLevel                     *AccessControlValue                          `url:"repository_access_level,omitempty" json:"repository_access_level,omitempty"`
 	RepositoryStorage                         *string                                      `url:"repository_storage,omitempty" json:"repository_storage,omitempty"`
 	RequestAccessEnabled                      *bool                                        `url:"request_access_enabled,omitempty" json:"request_access_enabled,omitempty"`
 	RequirementsAccessLevel                   *AccessControlValue                          `url:"requirements_access_level,omitempty" json:"requirements_access_level,omitempty"`
 	ResolveOutdatedDiffDiscussions            *bool                                        `url:"resolve_outdated_diff_discussions,omitempty" json:"resolve_outdated_diff_discussions,omitempty"`
+	ReviewerAssignmentStrategy                *ReviewerAssignmentStrategyValue             `url:"reviewer_assignment_strategy,omitempty" json:"reviewer_assignment_strategy,omitempty"`
 	SecurityAndComplianceAccessLevel          *AccessControlValue                          `url:"security_and_compliance_access_level,omitempty" json:"security_and_compliance_access_level,omitempty"`
 	ServiceDeskEnabled                        *bool                                        `url:"service_desk_enabled,omitempty" json:"service_desk_enabled,omitempty"`
 	SharedRunnersEnabled                      *bool                                        `url:"shared_runners_enabled,omitempty" json:"shared_runners_enabled,omitempty"`
@@ -1180,7 +1209,8 @@ type ForkProjectOptions struct {
 }
 
 func (s *ProjectsService) ForkProject(pid any, opt *ForkProjectOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/fork", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1189,7 +1219,8 @@ func (s *ProjectsService) ForkProject(pid any, opt *ForkProjectOptions, options 
 }
 
 func (s *ProjectsService) StarProject(pid any, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/star", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1210,7 +1241,8 @@ type ListProjectInvitedGroupOptions struct {
 }
 
 func (s *ProjectsService) ListProjectsInvitedGroups(pid any, opt *ListProjectInvitedGroupOptions, options ...RequestOptionFunc) ([]*ProjectGroup, *Response, error) {
-	return do[[]*ProjectGroup](s.client,
+	return do[[]*ProjectGroup](
+		s.client,
 		withPath("projects/%s/invited_groups", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -1218,7 +1250,8 @@ func (s *ProjectsService) ListProjectsInvitedGroups(pid any, opt *ListProjectInv
 }
 
 func (s *ProjectsService) UnstarProject(pid any, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/unstar", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1226,7 +1259,8 @@ func (s *ProjectsService) UnstarProject(pid any, options ...RequestOptionFunc) (
 }
 
 func (s *ProjectsService) ArchiveProject(pid any, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/archive", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1234,7 +1268,8 @@ func (s *ProjectsService) ArchiveProject(pid any, options ...RequestOptionFunc) 
 }
 
 func (s *ProjectsService) UnarchiveProject(pid any, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/unarchive", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1242,7 +1277,8 @@ func (s *ProjectsService) UnarchiveProject(pid any, options ...RequestOptionFunc
 }
 
 func (s *ProjectsService) RestoreProject(pid any, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/restore", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1259,7 +1295,8 @@ type DeleteProjectOptions struct {
 }
 
 func (s *ProjectsService) DeleteProject(pid any, opt *DeleteProjectOptions, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1278,7 +1315,8 @@ type ShareWithGroupOptions struct {
 }
 
 func (s *ProjectsService) ShareProjectWithGroup(pid any, opt *ShareWithGroupOptions, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/share", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1288,252 +1326,10 @@ func (s *ProjectsService) ShareProjectWithGroup(pid any, opt *ShareWithGroupOpti
 }
 
 func (s *ProjectsService) DeleteSharedProjectFromGroup(pid any, groupID int64, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s/share/%d", ProjectID{pid}, groupID),
-		withRequestOpts(options...),
-	)
-	return resp, err
-}
-
-// HookCustomHeader represents a project or group hook custom header
-// Note: "Key" is returned from the Get operation, but "Value" is not
-// The List operation doesn't return any headers at all for Projects,
-// but does return headers for Groups
-type HookCustomHeader struct {
-	Key   string `json:"key"`
-	Value string `json:"value"`
-}
-
-// HookURLVariable represents a project or group hook URL variable
-type HookURLVariable struct {
-	Key   string `json:"key"`
-	Value string `json:"value"`
-}
-
-// ProjectHook represents a project hook.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#list-webhooks-for-a-project
-type ProjectHook struct {
-	ID                        int64               `json:"id"`
-	URL                       string              `json:"url"`
-	Name                      string              `json:"name"`
-	Description               string              `json:"description"`
-	ProjectID                 int64               `json:"project_id"`
-	PushEvents                bool                `json:"push_events"`
-	PushEventsBranchFilter    string              `json:"push_events_branch_filter"`
-	IssuesEvents              bool                `json:"issues_events"`
-	ConfidentialIssuesEvents  bool                `json:"confidential_issues_events"`
-	MergeRequestsEvents       bool                `json:"merge_requests_events"`
-	TagPushEvents             bool                `json:"tag_push_events"`
-	NoteEvents                bool                `json:"note_events"`
-	ConfidentialNoteEvents    bool                `json:"confidential_note_events"`
-	JobEvents                 bool                `json:"job_events"`
-	PipelineEvents            bool                `json:"pipeline_events"`
-	WikiPageEvents            bool                `json:"wiki_page_events"`
-	DeploymentEvents          bool                `json:"deployment_events"`
-	ReleasesEvents            bool                `json:"releases_events"`
-	MilestoneEvents           bool                `json:"milestone_events"`
-	FeatureFlagEvents         bool                `json:"feature_flag_events"`
-	EmojiEvents               bool                `json:"emoji_events"`
-	EnableSSLVerification     bool                `json:"enable_ssl_verification"`
-	RepositoryUpdateEvents    bool                `json:"repository_update_events"`
-	AlertStatus               string              `json:"alert_status"`
-	DisabledUntil             *time.Time          `json:"disabled_until"`
-	URLVariables              []HookURLVariable   `json:"url_variables"`
-	CreatedAt                 *time.Time          `json:"created_at"`
-	ResourceAccessTokenEvents bool                `json:"resource_access_token_events"`
-	CustomWebhookTemplate     string              `json:"custom_webhook_template"`
-	CustomHeaders             []*HookCustomHeader `json:"custom_headers"`
-	VulnerabilityEvents       bool                `json:"vulnerability_events"`
-	BranchFilterStrategy      string              `json:"branch_filter_strategy"`
-}
-
-// ListProjectHooksOptions represents the available ListProjectHooks() options.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#list-webhooks-for-a-project
-type ListProjectHooksOptions struct {
-	ListOptions
-}
-
-func (s *ProjectsService) ListProjectHooks(pid any, opt *ListProjectHooksOptions, options ...RequestOptionFunc) ([]*ProjectHook, *Response, error) {
-	return do[[]*ProjectHook](s.client,
-		withPath("projects/%s/hooks", ProjectID{pid}),
-		withAPIOpts(opt),
-		withRequestOpts(options...),
-	)
-}
-
-func (s *ProjectsService) GetProjectHook(pid any, hook int64, options ...RequestOptionFunc) (*ProjectHook, *Response, error) {
-	return do[*ProjectHook](s.client,
-		withPath("projects/%s/hooks/%d", ProjectID{pid}, hook),
-		withRequestOpts(options...),
-	)
-}
-
-// AddProjectHookOptions represents the available AddProjectHook() options.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#add-a-webhook-to-a-project
-type AddProjectHookOptions struct {
-	Name                      *string              `url:"name,omitempty" json:"name,omitempty"`
-	Description               *string              `url:"description,omitempty" json:"description,omitempty"`
-	ConfidentialIssuesEvents  *bool                `url:"confidential_issues_events,omitempty" json:"confidential_issues_events,omitempty"`
-	ConfidentialNoteEvents    *bool                `url:"confidential_note_events,omitempty" json:"confidential_note_events,omitempty"`
-	DeploymentEvents          *bool                `url:"deployment_events,omitempty" json:"deployment_events,omitempty"`
-	EnableSSLVerification     *bool                `url:"enable_ssl_verification,omitempty" json:"enable_ssl_verification,omitempty"`
-	IssuesEvents              *bool                `url:"issues_events,omitempty" json:"issues_events,omitempty"`
-	JobEvents                 *bool                `url:"job_events,omitempty" json:"job_events,omitempty"`
-	MergeRequestsEvents       *bool                `url:"merge_requests_events,omitempty" json:"merge_requests_events,omitempty"`
-	NoteEvents                *bool                `url:"note_events,omitempty" json:"note_events,omitempty"`
-	PipelineEvents            *bool                `url:"pipeline_events,omitempty" json:"pipeline_events,omitempty"`
-	PushEvents                *bool                `url:"push_events,omitempty" json:"push_events,omitempty"`
-	PushEventsBranchFilter    *string              `url:"push_events_branch_filter,omitempty" json:"push_events_branch_filter,omitempty"`
-	ReleasesEvents            *bool                `url:"releases_events,omitempty" json:"releases_events,omitempty"`
-	EmojiEvents               *bool                `url:"emoji_events,omitempty" json:"emoji_events,omitempty"`
-	TagPushEvents             *bool                `url:"tag_push_events,omitempty" json:"tag_push_events,omitempty"`
-	Token                     *string              `url:"token,omitempty" json:"token,omitempty"`
-	URL                       *string              `url:"url,omitempty" json:"url,omitempty"`
-	WikiPageEvents            *bool                `url:"wiki_page_events,omitempty" json:"wiki_page_events,omitempty"`
-	ResourceAccessTokenEvents *bool                `url:"resource_access_token_events,omitempty" json:"resource_access_token_events,omitempty"`
-	CustomWebhookTemplate     *string              `url:"custom_webhook_template,omitempty" json:"custom_webhook_template,omitempty"`
-	CustomHeaders             *[]*HookCustomHeader `url:"custom_headers,omitempty" json:"custom_headers,omitempty"`
-	VulnerabilityEvents       *bool                `url:"vulnerability_events,omitempty" json:"vulnerability_events,omitempty"`
-	BranchFilterStrategy      *string              `url:"branch_filter_strategy,omitempty" json:"branch_filter_strategy,omitempty"`
-}
-
-func (s *ProjectsService) AddProjectHook(pid any, opt *AddProjectHookOptions, options ...RequestOptionFunc) (*ProjectHook, *Response, error) {
-	return do[*ProjectHook](s.client,
-		withMethod(http.MethodPost),
-		withPath("projects/%s/hooks", ProjectID{pid}),
-		withAPIOpts(opt),
-		withRequestOpts(options...),
-	)
-}
-
-// EditProjectHookOptions represents the available EditProjectHook() options.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#edit-a-project-webhook
-type EditProjectHookOptions struct {
-	Name                      *string              `url:"name,omitempty" json:"name,omitempty"`
-	Description               *string              `url:"description,omitempty" json:"description,omitempty"`
-	ConfidentialIssuesEvents  *bool                `url:"confidential_issues_events,omitempty" json:"confidential_issues_events,omitempty"`
-	ConfidentialNoteEvents    *bool                `url:"confidential_note_events,omitempty" json:"confidential_note_events,omitempty"`
-	DeploymentEvents          *bool                `url:"deployment_events,omitempty" json:"deployment_events,omitempty"`
-	EnableSSLVerification     *bool                `url:"enable_ssl_verification,omitempty" json:"enable_ssl_verification,omitempty"`
-	IssuesEvents              *bool                `url:"issues_events,omitempty" json:"issues_events,omitempty"`
-	JobEvents                 *bool                `url:"job_events,omitempty" json:"job_events,omitempty"`
-	MergeRequestsEvents       *bool                `url:"merge_requests_events,omitempty" json:"merge_requests_events,omitempty"`
-	NoteEvents                *bool                `url:"note_events,omitempty" json:"note_events,omitempty"`
-	PipelineEvents            *bool                `url:"pipeline_events,omitempty" json:"pipeline_events,omitempty"`
-	PushEvents                *bool                `url:"push_events,omitempty" json:"push_events,omitempty"`
-	PushEventsBranchFilter    *string              `url:"push_events_branch_filter,omitempty" json:"push_events_branch_filter,omitempty"`
-	ReleasesEvents            *bool                `url:"releases_events,omitempty" json:"releases_events,omitempty"`
-	EmojiEvents               *bool                `url:"emoji_events,omitempty" json:"emoji_events,omitempty"`
-	TagPushEvents             *bool                `url:"tag_push_events,omitempty" json:"tag_push_events,omitempty"`
-	Token                     *string              `url:"token,omitempty" json:"token,omitempty"`
-	URL                       *string              `url:"url,omitempty" json:"url,omitempty"`
-	WikiPageEvents            *bool                `url:"wiki_page_events,omitempty" json:"wiki_page_events,omitempty"`
-	ResourceAccessTokenEvents *bool                `url:"resource_access_token_events,omitempty" json:"resource_access_token_events,omitempty"`
-	CustomWebhookTemplate     *string              `url:"custom_webhook_template,omitempty" json:"custom_webhook_template,omitempty"`
-	CustomHeaders             *[]*HookCustomHeader `url:"custom_headers,omitempty" json:"custom_headers,omitempty"`
-	VulnerabilityEvents       *bool                `url:"vulnerability_events,omitempty" json:"vulnerability_events,omitempty"`
-	BranchFilterStrategy      *string              `url:"branch_filter_strategy,omitempty" json:"branch_filter_strategy,omitempty"`
-}
-
-func (s *ProjectsService) EditProjectHook(pid any, hook int64, opt *EditProjectHookOptions, options ...RequestOptionFunc) (*ProjectHook, *Response, error) {
-	return do[*ProjectHook](s.client,
-		withMethod(http.MethodPut),
-		withPath("projects/%s/hooks/%d", ProjectID{pid}, hook),
-		withAPIOpts(opt),
-		withRequestOpts(options...),
-	)
-}
-
-func (s *ProjectsService) DeleteProjectHook(pid any, hook int64, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
-		withMethod(http.MethodDelete),
-		withPath("projects/%s/hooks/%d", ProjectID{pid}, hook),
-		withRequestOpts(options...),
-	)
-	return resp, err
-}
-
-// TriggerTestProjectHook Trigger a test hook for a specified project.
-//
-// In GitLab 17.0 and later, this endpoint has a special rate limit.
-// In GitLab 17.0 the rate was three requests per minute for each project hook.
-// In GitLab 17.1 this was changed to five requests per minute for each project
-// and authenticated user.
-//
-// To disable this limit on self-managed GitLab and GitLab Dedicated,
-// an administrator can disable the feature flag named web_hook_test_api_endpoint_rate_limit.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#trigger-a-test-project-webhook
-func (s *ProjectsService) TriggerTestProjectHook(pid any, hook int64, event ProjectHookEvent, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
-		withMethod(http.MethodPost),
-		withPath("projects/%s/hooks/%d/test/%s", ProjectID{pid}, hook, string(event)),
-		withRequestOpts(options...),
-	)
-	return resp, err
-}
-
-// SetHookCustomHeaderOptions represents the available SetProjectCustomHeader()
-// options.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#set-a-custom-header
-type SetHookCustomHeaderOptions struct {
-	Value *string `json:"value,omitempty"`
-}
-
-func (s *ProjectsService) SetProjectCustomHeader(pid any, hook int64, key string, opt *SetHookCustomHeaderOptions, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
-		withMethod(http.MethodPut),
-		withPath("projects/%s/hooks/%d/custom_headers/%s", ProjectID{pid}, hook, key),
-		withAPIOpts(opt),
-		withRequestOpts(options...),
-	)
-	return resp, err
-}
-
-func (s *ProjectsService) DeleteProjectCustomHeader(pid any, hook int64, key string, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
-		withMethod(http.MethodDelete),
-		withPath("projects/%s/hooks/%d/custom_headers/%s", ProjectID{pid}, hook, key),
-		withRequestOpts(options...),
-	)
-	return resp, err
-}
-
-// SetProjectWebhookURLVariableOptions represents the available
-// SetProjectWebhookURLVariable() options.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/project_webhooks/#set-a-url-variable
-type SetProjectWebhookURLVariableOptions struct {
-	Value *string `json:"value,omitempty"`
-}
-
-func (s *ProjectsService) SetProjectWebhookURLVariable(pid any, hook int64, key string, opt *SetProjectWebhookURLVariableOptions, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
-		withMethod(http.MethodPut),
-		withPath("projects/%s/hooks/%d/url_variables/%s", ProjectID{pid}, hook, key),
-		withAPIOpts(opt),
-		withRequestOpts(options...),
-	)
-	return resp, err
-}
-
-func (s *ProjectsService) DeleteProjectWebhookURLVariable(pid any, hook int64, key string, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
-		withMethod(http.MethodDelete),
-		withPath("projects/%s/hooks/%d/url_variables/%s", ProjectID{pid}, hook, key),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1552,7 +1348,8 @@ type ProjectForkRelation struct {
 }
 
 func (s *ProjectsService) CreateProjectForkRelation(pid any, fork int64, options ...RequestOptionFunc) (*ProjectForkRelation, *Response, error) {
-	return do[*ProjectForkRelation](s.client,
+	return do[*ProjectForkRelation](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/fork/%d", ProjectID{pid}, fork),
 		withRequestOpts(options...),
@@ -1560,7 +1357,8 @@ func (s *ProjectsService) CreateProjectForkRelation(pid any, fork int64, options
 }
 
 func (s *ProjectsService) DeleteProjectForkRelation(pid any, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s/fork", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1569,7 +1367,8 @@ func (s *ProjectsService) DeleteProjectForkRelation(pid any, options ...RequestO
 }
 
 func (s *ProjectsService) UploadAvatar(pid any, avatar io.Reader, filename string, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s", ProjectID{pid}),
 		withUpload(avatar, filename, UploadAvatar),
@@ -1578,7 +1377,8 @@ func (s *ProjectsService) UploadAvatar(pid any, avatar io.Reader, filename strin
 }
 
 func (s *ProjectsService) DownloadAvatar(pid any, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
-	buf, resp, err := do[bytes.Buffer](s.client,
+	buf, resp, err := do[bytes.Buffer](
+		s.client,
 		withPath("projects/%s/avatar", ProjectID{pid}),
 		withRequestOpts(options...),
 	)
@@ -1589,7 +1389,8 @@ func (s *ProjectsService) DownloadAvatar(pid any, options ...RequestOptionFunc) 
 }
 
 func (s *ProjectsService) ListProjectForks(pid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
-	return do[[]*Project](s.client,
+	return do[[]*Project](
+		s.client,
 		withPath("projects/%s/forks", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -1620,7 +1421,8 @@ type ProjectPushRules struct {
 }
 
 func (s *ProjectsService) GetProjectPushRules(pid any, options ...RequestOptionFunc) (*ProjectPushRules, *Response, error) {
-	return do[*ProjectPushRules](s.client,
+	return do[*ProjectPushRules](
+		s.client,
 		withPath("projects/%s/push_rule", ProjectID{pid}),
 		withRequestOpts(options...),
 	)
@@ -1648,7 +1450,8 @@ type AddProjectPushRuleOptions struct {
 }
 
 func (s *ProjectsService) AddProjectPushRule(pid any, opt *AddProjectPushRuleOptions, options ...RequestOptionFunc) (*ProjectPushRules, *Response, error) {
-	return do[*ProjectPushRules](s.client,
+	return do[*ProjectPushRules](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/push_rule", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1678,7 +1481,8 @@ type EditProjectPushRuleOptions struct {
 }
 
 func (s *ProjectsService) EditProjectPushRule(pid any, opt *EditProjectPushRuleOptions, options ...RequestOptionFunc) (*ProjectPushRules, *Response, error) {
-	return do[*ProjectPushRules](s.client,
+	return do[*ProjectPushRules](
+		s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s/push_rule", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1687,7 +1491,8 @@ func (s *ProjectsService) EditProjectPushRule(pid any, opt *EditProjectPushRuleO
 }
 
 func (s *ProjectsService) DeleteProjectPushRule(pid any, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s/push_rule", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1717,7 +1522,8 @@ type ProjectApprovals struct {
 }
 
 func (s *ProjectsService) GetApprovalConfiguration(pid any, options ...RequestOptionFunc) (*ProjectApprovals, *Response, error) {
-	return do[*ProjectApprovals](s.client,
+	return do[*ProjectApprovals](
+		s.client,
 		withPath("projects/%s/approvals", ProjectID{pid}),
 		withRequestOpts(options...),
 	)
@@ -1743,7 +1549,8 @@ type ChangeApprovalConfigurationOptions struct {
 }
 
 func (s *ProjectsService) ChangeApprovalConfiguration(pid any, opt *ChangeApprovalConfigurationOptions, options ...RequestOptionFunc) (*ProjectApprovals, *Response, error) {
-	return do[*ProjectApprovals](s.client,
+	return do[*ProjectApprovals](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/approvals", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1761,7 +1568,8 @@ type GetProjectApprovalRulesListsOptions struct {
 }
 
 func (s *ProjectsService) GetProjectApprovalRules(pid any, opt *GetProjectApprovalRulesListsOptions, options ...RequestOptionFunc) ([]*ProjectApprovalRule, *Response, error) {
-	return do[[]*ProjectApprovalRule](s.client,
+	return do[[]*ProjectApprovalRule](
+		s.client,
 		withPath("projects/%s/approval_rules", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -1769,7 +1577,8 @@ func (s *ProjectsService) GetProjectApprovalRules(pid any, opt *GetProjectApprov
 }
 
 func (s *ProjectsService) GetProjectApprovalRule(pid any, ruleID int64, options ...RequestOptionFunc) (*ProjectApprovalRule, *Response, error) {
-	return do[*ProjectApprovalRule](s.client,
+	return do[*ProjectApprovalRule](
+		s.client,
 		withPath("projects/%s/approval_rules/%d", ProjectID{pid}, ruleID),
 		withRequestOpts(options...),
 	)
@@ -1793,7 +1602,8 @@ type CreateProjectLevelRuleOptions struct {
 }
 
 func (s *ProjectsService) CreateProjectApprovalRule(pid any, opt *CreateProjectLevelRuleOptions, options ...RequestOptionFunc) (*ProjectApprovalRule, *Response, error) {
-	return do[*ProjectApprovalRule](s.client,
+	return do[*ProjectApprovalRule](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/approval_rules", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1817,7 +1627,8 @@ type UpdateProjectLevelRuleOptions struct {
 }
 
 func (s *ProjectsService) UpdateProjectApprovalRule(pid any, approvalRule int64, opt *UpdateProjectLevelRuleOptions, options ...RequestOptionFunc) (*ProjectApprovalRule, *Response, error) {
-	return do[*ProjectApprovalRule](s.client,
+	return do[*ProjectApprovalRule](
+		s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s/approval_rules/%d", ProjectID{pid}, approvalRule),
 		withAPIOpts(opt),
@@ -1826,7 +1637,8 @@ func (s *ProjectsService) UpdateProjectApprovalRule(pid any, approvalRule int64,
 }
 
 func (s *ProjectsService) DeleteProjectApprovalRule(pid any, approvalRule int64, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s/approval_rules/%d", ProjectID{pid}, approvalRule),
 		withRequestOpts(options...),
@@ -1855,7 +1667,8 @@ type ProjectPullMirrorDetails struct {
 }
 
 func (s *ProjectsService) GetProjectPullMirrorDetails(pid any, options ...RequestOptionFunc) (*ProjectPullMirrorDetails, *Response, error) {
-	return do[*ProjectPullMirrorDetails](s.client,
+	return do[*ProjectPullMirrorDetails](
+		s.client,
 		withPath("projects/%s/mirror/pull", ProjectID{pid}),
 		withRequestOpts(options...),
 	)
@@ -1877,7 +1690,8 @@ type ConfigureProjectPullMirrorOptions struct {
 }
 
 func (s *ProjectsService) ConfigureProjectPullMirror(pid any, opt *ConfigureProjectPullMirrorOptions, options ...RequestOptionFunc) (*ProjectPullMirrorDetails, *Response, error) {
-	return do[*ProjectPullMirrorDetails](s.client,
+	return do[*ProjectPullMirrorDetails](
+		s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s/mirror/pull", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1886,7 +1700,8 @@ func (s *ProjectsService) ConfigureProjectPullMirror(pid any, opt *ConfigureProj
 }
 
 func (s *ProjectsService) StartMirroringProject(pid any, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/mirror/pull", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1903,7 +1718,8 @@ type TransferProjectOptions struct {
 }
 
 func (s *ProjectsService) TransferProject(pid any, opt *TransferProjectOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
-	return do[*Project](s.client,
+	return do[*Project](
+		s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s/transfer", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -1912,7 +1728,8 @@ func (s *ProjectsService) TransferProject(pid any, opt *TransferProjectOptions, 
 }
 
 func (s *ProjectsService) StartHousekeepingProject(pid any, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](s.client,
+	_, resp, err := do[none](
+		s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/housekeeping", ProjectID{pid}),
 		withRequestOpts(options...),
@@ -1932,7 +1749,8 @@ type ProjectRepositoryStorage struct {
 }
 
 func (s *ProjectsService) GetRepositoryStorage(pid any, options ...RequestOptionFunc) (*ProjectRepositoryStorage, *Response, error) {
-	return do[*ProjectRepositoryStorage](s.client,
+	return do[*ProjectRepositoryStorage](
+		s.client,
 		withPath("projects/%s/storage", ProjectID{pid}),
 		withRequestOpts(options...),
 	)
@@ -1957,7 +1775,8 @@ type ListProjectStarrersOptions struct {
 }
 
 func (s *ProjectsService) ListProjectStarrers(pid any, opts *ListProjectStarrersOptions, options ...RequestOptionFunc) ([]*ProjectStarrer, *Response, error) {
-	return do[[]*ProjectStarrer](s.client,
+	return do[[]*ProjectStarrer](
+		s.client,
 		withPath("projects/%s/starrers", ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),

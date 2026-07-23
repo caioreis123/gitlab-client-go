@@ -221,3 +221,28 @@ func TestEditMergeRequestTitleRegex_Integration(t *testing.T) {
 	assert.Equal(t, mergeTitle, retrievedProject.MergeRequestTitleRegex)
 	assert.Equal(t, mergeTitleDescription, retrievedProject.MergeRequestTitleRegexDescription)
 }
+
+func TestEditMRDefaultTitleTemplate_Integration(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GitLab client and a test project
+	client := SetupIntegrationClient(t)
+	project := CreateTestProject(t, client)
+
+	titleTemplate := fmt.Sprintf("Default MR title %d", time.Now().UnixNano())
+
+	// WHEN editing the project to set the MR default title template
+	editProj, _, err := client.Projects.EditProject(project.ID, &gitlab.EditProjectOptions{
+		MRDefaultTitleTemplate: gitlab.Ptr(titleTemplate),
+	})
+	require.NoError(t, err, "Failed to edit MRDefaultTitleTemplate")
+
+	// THEN verify the value returned from the edit API
+	assert.Equal(t, titleTemplate, editProj.MRDefaultTitleTemplate)
+
+	// AND verify by retrieving the project again
+	retrievedProject, _, err := client.Projects.GetProject(project.ID, nil)
+	require.NoError(t, err, "Failed to retrieve project after edit")
+
+	assert.Equal(t, titleTemplate, retrievedProject.MRDefaultTitleTemplate)
+}

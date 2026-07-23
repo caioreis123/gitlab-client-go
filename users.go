@@ -290,6 +290,11 @@ type (
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/user_service_accounts/#list-all-service-account-users
 		ListServiceAccounts(opt *ListServiceAccountsOptions, options ...RequestOptionFunc) ([]*ServiceAccount, *Response, error)
+		// UpdateInstanceServiceAccount updates an instance service account.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/service_accounts/#update-an-instance-service-account
+		UpdateInstanceServiceAccount(serviceAccount int64, opt *UpdateServiceAccountOptions, options ...RequestOptionFunc) (*ServiceAccount, *Response, error)
 		// UploadAvatar uploads an avatar to the current user.
 		//
 		// GitLab API docs:
@@ -352,11 +357,13 @@ type BasicUser struct {
 // ServiceAccount represents a GitLab service account.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/user_service_accounts/
+// https://docs.gitlab.com/api/service_accounts/
 type ServiceAccount struct {
-	ID       int64  `json:"id"`
-	Username string `json:"username"`
-	Name     string `json:"name"`
+	ID               int64  `json:"id"`
+	Username         string `json:"username"`
+	Name             string `json:"name"`
+	Email            string `json:"email,omitempty"`
+	UnconfirmedEmail string `json:"unconfirmed_email,omitempty"`
 }
 
 // User represents a GitLab user.
@@ -400,6 +407,7 @@ type User struct {
 	TwoFactorEnabled               bool               `json:"two_factor_enabled"`
 	Note                           string             `json:"note"`
 	Identities                     []*UserIdentity    `json:"identities"`
+	SCIMIdentities                 []*SCIMIdentity    `json:"scim_identities"`
 	External                       bool               `json:"external"`
 	PrivateProfile                 bool               `json:"private_profile"`
 	SharedRunnersMinutesLimit      int64              `json:"shared_runners_minutes_limit"`
@@ -415,6 +423,13 @@ type User struct {
 type UserIdentity struct {
 	Provider  string `json:"provider"`
 	ExternUID string `json:"extern_uid"`
+}
+
+// SCIMIdentity represents a SCIM identity for a user.
+type SCIMIdentity struct {
+	ExternUID string `json:"extern_uid"`
+	GroupID   int64  `json:"group_id"`
+	Active    bool   `json:"active"`
 }
 
 // UserAvatar represents a GitLab user avatar.
@@ -550,6 +565,7 @@ func (s *UsersService) CreateUser(opt *CreateUserOptions, options ...RequestOpti
 // GitLab API docs: https://docs.gitlab.com/api/users/#modify-a-user
 type ModifyUserOptions struct {
 	Admin               *bool       `url:"admin,omitempty" json:"admin,omitempty"`
+	Auditor             *bool       `url:"auditor,omitempty" json:"auditor,omitempty"`
 	Avatar              *UserAvatar `url:"-" json:"avatar,omitempty"`
 	Bio                 *string     `url:"bio,omitempty" json:"bio,omitempty"`
 	CanCreateGroup      *bool       `url:"can_create_group,omitempty" json:"can_create_group,omitempty"`
@@ -1361,6 +1377,15 @@ func (s *UsersService) CreateServiceAccountUser(opts *CreateServiceAccountUserOp
 func (s *UsersService) ListServiceAccounts(opt *ListServiceAccountsOptions, options ...RequestOptionFunc) ([]*ServiceAccount, *Response, error) {
 	return do[[]*ServiceAccount](s.client,
 		withPath("service_accounts"),
+		withAPIOpts(opt),
+		withRequestOpts(options...),
+	)
+}
+
+func (s *UsersService) UpdateInstanceServiceAccount(serviceAccount int64, opt *UpdateServiceAccountOptions, options ...RequestOptionFunc) (*ServiceAccount, *Response, error) {
+	return do[*ServiceAccount](s.client,
+		withMethod(http.MethodPatch),
+		withPath("service_accounts/%d", serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

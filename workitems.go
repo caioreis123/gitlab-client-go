@@ -5,10 +5,14 @@ package gitlab
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"text/template"
 	"time"
+
+	"gitlab.com/gitlab-org/api/client-go/v2/internal/graphqlfields"
 )
 
 type (
@@ -18,6 +22,7 @@ type (
 		ListWorkItems(fullPath string, opt *ListWorkItemsOptions, options ...RequestOptionFunc) ([]*WorkItem, *Response, error)
 		UpdateWorkItem(fullPath string, iid int64, opt *UpdateWorkItemOptions, options ...RequestOptionFunc) (*WorkItem, *Response, error)
 		DeleteWorkItem(fullPath string, iid int64, options ...RequestOptionFunc) (*Response, error)
+		ListWorkItemTypes(namespacePath string, opt *ListWorkItemTypesOptions, options ...RequestOptionFunc) ([]WorkItemType, *Response, error)
 	}
 
 	// WorkItemsService handles communication with the work item related methods
@@ -62,6 +67,7 @@ type WorkItem struct {
 	LinkedItems  []LinkedWorkItem
 	MilestoneID  *int64
 	Parent       *WorkItemIID
+	Children     []WorkItemIID
 	StartDate    *ISOTime
 	Weight       *int64
 }
@@ -79,6 +85,29 @@ func (wi WorkItem) GID() string {
 type WorkItemIID struct {
 	NamespacePath string
 	IID           int64
+}
+
+type workItemIIDGQL struct {
+	IID       string `json:"iid"`
+	Namespace struct {
+		FullPath string `json:"fullPath"`
+	} `json:"namespace"`
+}
+
+func (w *workItemIIDGQL) unwrap() *WorkItemIID {
+	if w == nil {
+		return nil
+	}
+
+	iid, err := strconv.ParseInt(w.IID, 10, 64)
+	if err != nil {
+		return nil
+	}
+
+	return &WorkItemIID{
+		NamespacePath: w.Namespace.FullPath,
+		IID:           iid,
+	}
 }
 
 // LinkedWorkItem represents a linked work item with its relationship type.
@@ -100,8 +129,145 @@ const (
 	WorkItemStateEventReopen WorkItemStateEvent = "REOPEN"
 )
 
-// workItemTemplate defines the common fields for a work item in GraphQL queries.
-// It's chained from userCoreBasicTemplate so nested templates work.
+const workItemContainer = "features"
+
+// workItemCEFields are available on both Community and Enterprise instances.
+var workItemCEFields = []graphqlfields.Field{
+	{Name: "id", Fragment: "id"},
+	{Name: "iid", Fragment: "iid"},
+	{Name: "type", Fragment: `workItemType {
+  name
+}`},
+	{Name: "state", Fragment: "state"},
+	{Name: "title", Fragment: "title"},
+	{Name: "description", Fragment: "description"},
+	{Name: "confidential", Fragment: "confidential"},
+	{Name: "author", Fragment: `author {
+  {{ template "UserCoreBasic" }}
+}`},
+	{Name: "createdAt", Fragment: "createdAt"},
+	{Name: "updatedAt", Fragment: "updatedAt"},
+	{Name: "closedAt", Fragment: "closedAt"},
+	{Name: "webUrl", Fragment: "webUrl"},
+
+	{Name: "assignees", Container: workItemContainer, Fragment: `assignees {
+	assignees {
+		nodes {
+			{{ template "UserCoreBasic" }}
+		}
+	}
+}`},
+	{Name: "hierarchy", Container: workItemContainer, Fragment: `hierarchy {
+	hasParent
+	parent {
+		iid
+		namespace {
+			fullPath
+		}
+	}
+	hasChildren
+	children {
+		nodes {
+			iid
+			namespace {
+				fullPath
+			}
+		}
+	}
+}`},
+	{Name: "labels", Container: workItemContainer, Fragment: `labels {
+	labels {
+		nodes {
+			id
+			title
+			color
+			description
+			descriptionHtml
+			textColor
+		}
+	}
+}`},
+	{Name: "linkedItems", Container: workItemContainer, Fragment: `linkedItems {
+	linkedItems {
+		nodes {
+			workItem {
+				iid
+				namespace {
+					fullPath
+				}
+			}
+			linkType
+		}
+	}
+}`},
+	{Name: "milestone", Container: workItemContainer, Fragment: `milestone {
+	milestone {
+		id
+	}
+}`},
+	{Name: "startAndDueDate", Container: workItemContainer, Fragment: `startAndDueDate {
+	startDate
+	dueDate
+}`},
+}
+
+// workItemEEFields exist only in the Enterprise schema and error against CE.
+var workItemEEFields = []graphqlfields.Field{
+	{Name: "color", Container: workItemContainer, Fragment: `color {
+	color
+	textColor
+}`},
+	{Name: "healthStatus", Container: workItemContainer, Fragment: `healthStatus {
+	healthStatus
+}`},
+	{Name: "iteration", Container: workItemContainer, Fragment: `iteration {
+	iteration {
+		id
+	}
+}`},
+	{Name: "status", Container: workItemContainer, Fragment: `status {
+	status {
+		name
+	}
+}`},
+	{Name: "weight", Container: workItemContainer, Fragment: `weight {
+	weight
+}`},
+}
+
+// workItemFields is the full registry accepted by ReturnedFields.
+var workItemFields = append(append([]graphqlfields.Field{}, workItemCEFields...), workItemEEFields...)
+
+// WorkItemDefaultListFields returns the CE-safe default field set used
+// by ListWorkItems when ReturnedFields is unset. Append EE field names
+// (only against EE instances) to opt in:
+//
+//	opts := &gitlab.ListWorkItemsOptions{
+//	    ReturnedFields: append(gitlab.WorkItemDefaultListFields(), "weight", "healthStatus"),
+//	}
+//
+// EXPERIMENTAL: may change between minor versions.
+func WorkItemDefaultListFields() []string {
+	out := make([]string, len(workItemCEFields))
+	for i, f := range workItemCEFields {
+		out[i] = f.Name
+	}
+	return out
+}
+
+func buildWorkItemFieldsFragment(fields []string) (string, error) {
+	if len(fields) == 0 {
+		fields = WorkItemDefaultListFields()
+	}
+	fragment, err := graphqlfields.BuildFragment(workItemFields, fields)
+	if err != nil {
+		return "", fmt.Errorf("work item field: %w", err)
+	}
+	return fragment, nil
+}
+
+// workItemTemplate is the static WorkItem fragment used by Get/Create/Update.
+// ListWorkItems renders its own fragment via graphqlfields.
 var workItemTemplate = template.Must(template.Must(userCoreBasicTemplate.Clone()).New("WorkItem").Parse(`
 	id
 	iid
@@ -140,6 +306,15 @@ var workItemTemplate = template.Must(template.Must(userCoreBasicTemplate.Clone()
 				iid
 				namespace {
 					fullPath
+				}
+			}
+			hasChildren
+			children {
+				nodes {
+					iid
+					namespace {
+						fullPath
+					}
 				}
 			}
 		}
@@ -331,112 +506,279 @@ type ListWorkItemsOptions struct {
 	Before *string
 	First  *int64
 	Last   *int64
+
+	// ReturnedFields selects which work-item fields the GraphQL query
+	// requests. When nil or empty, WorkItemDefaultListFields is used
+	// (CE-safe). Unknown names return an error before the request. EE-only
+	// fields ("color", "healthStatus", "iteration", "status", "weight")
+	// error against Community Edition instances.
+	//
+	// Fields not selected are zero-valued on the returned WorkItem.
+	//
+	// EXPERIMENTAL: may change between minor versions.
+	ReturnedFields []string
 }
 
-// listWorkItemsTemplate is chained from workItemTemplate so it has access to both
-// UserCoreBasic and WorkItem templates.
-var listWorkItemsTemplate = template.Must(template.Must(workItemTemplate.Clone()).New("ListWorkItems").Parse(`
-	query ListWorkItems(
-		$fullPath: ID!
-		$assigneeUsernames: [String!]
-		$assigneeWildcardId: AssigneeWildcardId
-		$authorUsername: String
-		$confidential: Boolean
-		$crmContactId: String
-		$crmOrganizationId: String
-		$healthStatusFilter: HealthStatusFilter
-		$ids: [WorkItemID!]
-		$iids: [String!]
-		$includeAncestors: Boolean
-		$includeDescendants: Boolean
-		$iterationCadenceId: [IterationsCadenceID!]
-		$iterationId: [ID]
-		$iterationWildcardId: IterationWildcardId
-		$labelName: [String!]
-		$milestoneTitle: [String!]
-		$milestoneWildcardId: MilestoneWildcardId
-		$myReactionEmoji: String
-		$parentIds: [WorkItemID!]
-		$releaseTag: [String!]
-		$releaseTagWildcardId: ReleaseTagWildcardId
-		$state: IssuableState
-		$subscribed: SubscriptionStatus
-		$types: [IssueType!]
-		$weight: String
-		$weightWildcardId: WeightWildcardId
-		$closedAfter: Time
-		$closedBefore: Time
-		$createdAfter: Time
-		$createdBefore: Time
-		$dueAfter: Time
-		$dueBefore: Time
-		$updatedAfter: Time
-		$updatedBefore: Time
-		$sort: WorkItemSort
-		$search: String
-		$in: [IssuableSearchableField!]
-		$after: String
-		$before: String
-		$first: Int
-		$last: Int
-	) {
-		namespace(fullPath: $fullPath) {
-			workItems(
-				assigneeUsernames: $assigneeUsernames
-				assigneeWildcardId: $assigneeWildcardId
-				authorUsername: $authorUsername
-				confidential: $confidential
-				crmContactId: $crmContactId
-				crmOrganizationId: $crmOrganizationId
-				healthStatusFilter: $healthStatusFilter
-				ids: $ids
-				iids: $iids
-				includeAncestors: $includeAncestors
-				includeDescendants: $includeDescendants
-				iterationCadenceId: $iterationCadenceId
-				iterationId: $iterationId
-				iterationWildcardId: $iterationWildcardId
-				labelName: $labelName
-				milestoneTitle: $milestoneTitle
-				milestoneWildcardId: $milestoneWildcardId
-				myReactionEmoji: $myReactionEmoji
-				parentIds: $parentIds
-				releaseTag: $releaseTag
-				releaseTagWildcardId: $releaseTagWildcardId
-				state: $state
-				subscribed: $subscribed
-				types: $types
-				weight: $weight
-				weightWildcardId: $weightWildcardId
-				closedAfter: $closedAfter
-				closedBefore: $closedBefore
-				createdAfter: $createdAfter
-				createdBefore: $createdBefore
-				dueAfter: $dueAfter
-				dueBefore: $dueBefore
-				updatedAfter: $updatedAfter
-				updatedBefore: $updatedBefore
-				sort: $sort
-				search: $search
-				in: $in
-				after: $after
-				before: $before
-				first: $first
-				last: $last
-			) {
-				nodes {
-					{{ template "WorkItem" }}
-				}
-				pageInfo {
-					endCursor
-					hasNextPage
-					startCursor
-					hasPreviousPage
-				}
-			}
-		}
+const listWorkItemsQueryShell = `
+    query ListWorkItems($fullPath: ID!{{ if .Decls }}, {{ .Decls }}{{ end }}) {
+        namespace(fullPath: $fullPath) {
+            workItems({{ if .Args }}{{ .Args }}{{ end }}) {
+                nodes {
+                    {{ template "WorkItem" }}
+                }
+                pageInfo {
+                    endCursor
+                    hasNextPage
+                    startCursor
+                    hasPreviousPage
+                }
+            }
+        }
+    }
+`
+
+type listWorkItemsQueryData struct {
+	Decls string
+	Args  string
+}
+
+// listWorkItemsTemplateCache memoizes parsed templates by canonicalized
+// field-set signature, keeping paginated callers from re-parsing per page.
+var listWorkItemsTemplateCache sync.Map
+
+func buildListWorkItemsTemplate(fields []string) (*template.Template, error) {
+	if len(fields) == 0 {
+		fields = WorkItemDefaultListFields()
 	}
-`))
+
+	sorted := slices.Clone(fields)
+	slices.Sort(sorted)
+	sig := strings.Join(sorted, "\x00")
+
+	if cached, ok := listWorkItemsTemplateCache.Load(sig); ok {
+		return cached.(*template.Template), nil
+	}
+
+	fragment, err := buildWorkItemFieldsFragment(fields)
+	if err != nil {
+		return nil, err
+	}
+
+	t, err := userCoreBasicTemplate.Clone()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := t.New("WorkItem").Parse(fragment); err != nil {
+		return nil, fmt.Errorf("parsing dynamic WorkItem fragment: %w", err)
+	}
+	if _, err := t.New("ListWorkItems").Parse(listWorkItemsQueryShell); err != nil {
+		return nil, fmt.Errorf("parsing ListWorkItems shell: %w", err)
+	}
+	actual, _ := listWorkItemsTemplateCache.LoadOrStore(sig, t)
+	return actual.(*template.Template), nil
+}
+
+type workItemQueryVar struct {
+	name    string
+	gqlType string
+	value   any
+}
+
+func buildListWorkItemsQuery(fullPath string, opt *ListWorkItemsOptions) (string, map[string]any, error) {
+	if opt == nil {
+		opt = &ListWorkItemsOptions{}
+	}
+
+	var qvars []workItemQueryVar
+	varsMap := make(map[string]any)
+
+	if len(opt.AssigneeUsernames) > 0 {
+		qvars = append(qvars, workItemQueryVar{"assigneeUsernames", "[String!]", opt.AssigneeUsernames})
+	}
+
+	if opt.AssigneeWildcardID != nil {
+		qvars = append(qvars, workItemQueryVar{"assigneeWildcardId", "AssigneeWildcardId", opt.AssigneeWildcardID})
+	}
+
+	if opt.AuthorUsername != nil {
+		qvars = append(qvars, workItemQueryVar{"authorUsername", "String", opt.AuthorUsername})
+	}
+
+	if opt.Confidential != nil {
+		qvars = append(qvars, workItemQueryVar{"confidential", "Boolean", opt.Confidential})
+	}
+
+	if opt.CRMContactID != nil {
+		qvars = append(qvars, workItemQueryVar{"crmContactId", "String", opt.CRMContactID})
+	}
+
+	if opt.CRMOrganizationID != nil {
+		qvars = append(qvars, workItemQueryVar{"crmOrganizationId", "String", opt.CRMOrganizationID})
+	}
+
+	if opt.HealthStatusFilter != nil {
+		qvars = append(qvars, workItemQueryVar{"healthStatusFilter", "HealthStatusFilter", opt.HealthStatusFilter})
+	}
+
+	if len(opt.IDs) > 0 {
+		qvars = append(qvars, workItemQueryVar{"ids", "[WorkItemID!]", opt.IDs})
+	}
+
+	if len(opt.IIDs) > 0 {
+		qvars = append(qvars, workItemQueryVar{"iids", "[String!]", opt.IIDs})
+	}
+
+	if opt.IncludeAncestors != nil {
+		qvars = append(qvars, workItemQueryVar{"includeAncestors", "Boolean", opt.IncludeAncestors})
+	}
+
+	if opt.IncludeDescendants != nil {
+		qvars = append(qvars, workItemQueryVar{"includeDescendants", "Boolean", opt.IncludeDescendants})
+	}
+
+	if len(opt.IterationCadenceID) > 0 {
+		qvars = append(qvars, workItemQueryVar{"iterationCadenceId", "[IterationsCadenceID!]", opt.IterationCadenceID})
+	}
+
+	if len(opt.IterationID) > 0 {
+		qvars = append(qvars, workItemQueryVar{"iterationId", "[ID]", opt.IterationID})
+	}
+
+	if opt.IterationWildcardID != nil {
+		qvars = append(qvars, workItemQueryVar{"iterationWildcardId", "IterationWildcardId", opt.IterationWildcardID})
+	}
+
+	if len(opt.LabelName) > 0 {
+		qvars = append(qvars, workItemQueryVar{"labelName", "[String!]", opt.LabelName})
+	}
+
+	if len(opt.MilestoneTitle) > 0 {
+		qvars = append(qvars, workItemQueryVar{"milestoneTitle", "[String!]", opt.MilestoneTitle})
+	}
+
+	if opt.MilestoneWildcardID != nil {
+		qvars = append(qvars, workItemQueryVar{"milestoneWildcardId", "MilestoneWildcardId", opt.MilestoneWildcardID})
+	}
+
+	if opt.MyReactionEmoji != nil {
+		qvars = append(qvars, workItemQueryVar{"myReactionEmoji", "String", opt.MyReactionEmoji})
+	}
+
+	if len(opt.ParentIDs) > 0 {
+		qvars = append(qvars, workItemQueryVar{"parentIds", "[WorkItemID!]", opt.ParentIDs})
+	}
+
+	if len(opt.ReleaseTag) > 0 {
+		qvars = append(qvars, workItemQueryVar{"releaseTag", "[String!]", opt.ReleaseTag})
+	}
+
+	if opt.ReleaseTagWildcardID != nil {
+		qvars = append(qvars, workItemQueryVar{"releaseTagWildcardId", "ReleaseTagWildcardId", opt.ReleaseTagWildcardID})
+	}
+
+	if opt.State != nil {
+		qvars = append(qvars, workItemQueryVar{"state", "IssuableState", opt.State})
+	}
+
+	if opt.Subscribed != nil {
+		qvars = append(qvars, workItemQueryVar{"subscribed", "SubscriptionStatus", opt.Subscribed})
+	}
+
+	if len(opt.Types) > 0 {
+		qvars = append(qvars, workItemQueryVar{"types", "[IssueType!]", opt.Types})
+	}
+
+	if opt.Weight != nil {
+		qvars = append(qvars, workItemQueryVar{"weight", "String", opt.Weight})
+	}
+
+	if opt.WeightWildcardID != nil {
+		qvars = append(qvars, workItemQueryVar{"weightWildcardId", "WeightWildcardId", opt.WeightWildcardID})
+	}
+
+	if opt.ClosedAfter != nil {
+		qvars = append(qvars, workItemQueryVar{"closedAfter", "Time", opt.ClosedAfter})
+	}
+
+	if opt.ClosedBefore != nil {
+		qvars = append(qvars, workItemQueryVar{"closedBefore", "Time", opt.ClosedBefore})
+	}
+
+	if opt.CreatedAfter != nil {
+		qvars = append(qvars, workItemQueryVar{"createdAfter", "Time", opt.CreatedAfter})
+	}
+
+	if opt.CreatedBefore != nil {
+		qvars = append(qvars, workItemQueryVar{"createdBefore", "Time", opt.CreatedBefore})
+	}
+
+	if opt.DueAfter != nil {
+		qvars = append(qvars, workItemQueryVar{"dueAfter", "Time", opt.DueAfter})
+	}
+
+	if opt.DueBefore != nil {
+		qvars = append(qvars, workItemQueryVar{"dueBefore", "Time", opt.DueBefore})
+	}
+
+	if opt.UpdatedAfter != nil {
+		qvars = append(qvars, workItemQueryVar{"updatedAfter", "Time", opt.UpdatedAfter})
+	}
+
+	if opt.UpdatedBefore != nil {
+		qvars = append(qvars, workItemQueryVar{"updatedBefore", "Time", opt.UpdatedBefore})
+	}
+
+	if opt.Sort != nil {
+		qvars = append(qvars, workItemQueryVar{"sort", "WorkItemSort", opt.Sort})
+	}
+
+	if opt.Search != nil {
+		qvars = append(qvars, workItemQueryVar{"search", "String", opt.Search})
+	}
+
+	if len(opt.In) > 0 {
+		qvars = append(qvars, workItemQueryVar{"in", "[IssuableSearchableField!]", opt.In})
+	}
+
+	if opt.After != nil {
+		qvars = append(qvars, workItemQueryVar{"after", "String", opt.After})
+	}
+
+	if opt.Before != nil {
+		qvars = append(qvars, workItemQueryVar{"before", "String", opt.Before})
+	}
+
+	if opt.First != nil {
+		qvars = append(qvars, workItemQueryVar{"first", "Int", opt.First}) //nolint:goconst
+	}
+
+	if opt.Last != nil {
+		qvars = append(qvars, workItemQueryVar{"last", "Int", opt.Last}) //nolint:goconst
+	}
+
+	varsMap["fullPath"] = fullPath
+	declParts := make([]string, 0, len(qvars))
+	argParts := make([]string, 0, len(qvars))
+	for _, qv := range qvars {
+		declParts = append(declParts, fmt.Sprintf("$%s: %s", qv.name, qv.gqlType))
+		argParts = append(argParts, fmt.Sprintf("%s: $%s", qv.name, qv.name))
+
+		varsMap[qv.name] = qv.value
+	}
+	decls := strings.Join(declParts, ", ")
+	args := strings.Join(argParts, ", ")
+
+	listTemplate, err := buildListWorkItemsTemplate(opt.ReturnedFields)
+	if err != nil {
+		return "", nil, err
+	}
+
+	var queryBuilder strings.Builder
+	if err := listTemplate.ExecuteTemplate(&queryBuilder, "ListWorkItems", listWorkItemsQueryData{Decls: decls, Args: args}); err != nil {
+		return "", nil, err
+	}
+	return queryBuilder.String(), varsMap, nil
+}
 
 // ListWorkItems lists workitems in a given namespace (group or project).
 //
@@ -444,61 +786,11 @@ var listWorkItemsTemplate = template.Must(template.Must(workItemTemplate.Clone()
 //
 // Experimental: The Work Items API is a work in progress and may introduce breaking changes even between minor versions.
 func (s *WorkItemsService) ListWorkItems(fullPath string, opt *ListWorkItemsOptions, options ...RequestOptionFunc) ([]*WorkItem, *Response, error) {
-	var queryBuilder strings.Builder
-
-	if err := listWorkItemsTemplate.Execute(&queryBuilder, nil); err != nil {
+	queryStr, vars, err := buildListWorkItemsQuery(fullPath, opt)
+	if err != nil {
 		return nil, nil, err
 	}
-
-	vars := map[string]any{
-		"fullPath":             fullPath,
-		"assigneeUsernames":    opt.AssigneeUsernames,
-		"assigneeWildcardId":   opt.AssigneeWildcardID,
-		"authorUsername":       opt.AuthorUsername,
-		"confidential":         opt.Confidential,
-		"crmContactId":         opt.CRMContactID,
-		"crmOrganizationId":    opt.CRMOrganizationID,
-		"healthStatusFilter":   opt.HealthStatusFilter,
-		"ids":                  opt.IDs,
-		"iids":                 opt.IIDs,
-		"includeAncestors":     opt.IncludeAncestors,
-		"includeDescendants":   opt.IncludeDescendants,
-		"iterationCadenceId":   opt.IterationCadenceID,
-		"iterationId":          opt.IterationID,
-		"iterationWildcardId":  opt.IterationWildcardID,
-		"labelName":            opt.LabelName,
-		"milestoneTitle":       opt.MilestoneTitle,
-		"milestoneWildcardId":  opt.MilestoneWildcardID,
-		"myReactionEmoji":      opt.MyReactionEmoji,
-		"parentIds":            opt.ParentIDs,
-		"releaseTag":           opt.ReleaseTag,
-		"releaseTagWildcardId": opt.ReleaseTagWildcardID,
-		"state":                opt.State,
-		"subscribed":           opt.Subscribed,
-		"types":                opt.Types,
-		"weight":               opt.Weight,
-		"weightWildcardId":     opt.WeightWildcardID,
-		"closedAfter":          opt.ClosedAfter,
-		"closedBefore":         opt.ClosedBefore,
-		"createdAfter":         opt.CreatedAfter,
-		"createdBefore":        opt.CreatedBefore,
-		"dueAfter":             opt.DueAfter,
-		"dueBefore":            opt.DueBefore,
-		"updatedAfter":         opt.UpdatedAfter,
-		"updatedBefore":        opt.UpdatedBefore,
-		"sort":                 opt.Sort,
-		"search":               opt.Search,
-		"in":                   opt.In,
-		"after":                opt.After,
-		"before":               opt.Before,
-		"first":                opt.First,
-		"last":                 opt.Last,
-	}
-
-	query := GraphQLQuery{
-		Query:     queryBuilder.String(),
-		Variables: vars,
-	}
+	query := GraphQLQuery{Query: queryStr, Variables: vars}
 
 	var result struct {
 		Data struct {
@@ -530,6 +822,103 @@ func (s *WorkItemsService) ListWorkItems(fullPath string, opt *ListWorkItemsOpti
 	resp.PageInfo = &result.Data.Namespace.WorkItems.PageInfo
 
 	return ret, resp, nil
+}
+
+var listWorkItemTypesTemplate = template.Must(template.New("listWorkItemTypes").Parse(`
+query ListWorkItemTypes(
+  $namespacePath: ID!,
+  $name: IssueType,
+  $onlyAvailable: Boolean,
+  $after: String,
+  $before: String,
+  $first: Int,
+  $last: Int
+) {
+  namespace(fullPath: $namespacePath) {
+    workItemTypes(
+      name: $name,
+      onlyAvailable: $onlyAvailable,
+      after: $after,
+      before: $before,
+      first: $first,
+      last: $last
+    ) {
+      nodes {
+        id
+        name
+        enabled
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+        startCursor
+        hasPreviousPage
+      }
+    }
+  }
+}
+`))
+
+// ListWorkItemTypes lists all work item types (system-defined and custom)
+// for a given namespace.
+//
+// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/#workitemtype
+//
+// Experimental: The Work Items API is a work in progress and may introduce
+// breaking changes even between minor versions.
+func (s *WorkItemsService) ListWorkItemTypes(
+	namespacePath string,
+	opt *ListWorkItemTypesOptions,
+	options ...RequestOptionFunc,
+) ([]WorkItemType, *Response, error) {
+	var queryBuilder strings.Builder
+
+	if opt == nil {
+		opt = &ListWorkItemTypesOptions{}
+	}
+	if err := listWorkItemTypesTemplate.Execute(&queryBuilder, nil); err != nil {
+		return nil, nil, err
+	}
+
+	vars := map[string]any{
+		"namespacePath": namespacePath,
+		"name":          opt.Name,
+		"onlyAvailable": opt.OnlyAvailable,
+		"after":         opt.After,
+		"before":        opt.Before,
+		"first":         opt.First,
+		"last":          opt.Last,
+	}
+
+	query := GraphQLQuery{
+		Query:     queryBuilder.String(),
+		Variables: vars,
+	}
+
+	var result struct {
+		Data struct {
+			Namespace struct {
+				WorkItemTypes connectionGQL[WorkItemType] `json:"workItemTypes"`
+			} `json:"namespace"`
+		}
+		GenericGraphQLErrors
+	}
+
+	resp, err := s.client.GraphQL.Do(query, &result, options...)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	if len(result.Errors) != 0 {
+		return nil, resp, &GraphQLResponseError{
+			Err:    errors.New("GraphQL query failed"),
+			Errors: result.GenericGraphQLErrors,
+		}
+	}
+
+	resp.PageInfo = &result.Data.Namespace.WorkItemTypes.PageInfo
+
+	return result.Data.Namespace.WorkItemTypes.Nodes, resp, nil
 }
 
 // CreateWorkItemOptions represents the available CreateWorkItem() options.
@@ -893,8 +1282,9 @@ func (s *WorkItemsService) CreateWorkItem(fullPath string, workItemTypeID WorkIt
 
 	if len(result.Data.WorkItemCreate.Errors) != 0 {
 		err := &ErrorResponse{
-			Message:  strings.Join(result.Data.WorkItemCreate.Errors, "; "),
-			Response: resp.Response,
+			StatusCode: resp.Response.StatusCode,
+			Message:    strings.Join(result.Data.WorkItemCreate.Errors, "; "),
+			Response:   resp.Response,
 		}
 
 		return nil, resp, err
@@ -1298,7 +1688,8 @@ func (f workItemFeaturesGQL) unwrap(wi *WorkItem) {
 	wi.Assignees = f.Assignees.unwrap()
 	wi.Color = f.Color.unwrap()
 	wi.HealthStatus = f.HealthStatus.unwrap()
-	wi.Parent = f.Hierarchy.unwrap()
+	wi.Parent = f.Hierarchy.unwrapParent()
+	wi.Children = f.Hierarchy.unwrapChildren()
 	wi.IterationID = f.Iteration.unwrap()
 	wi.Labels = f.Labels.unwrap()
 	wi.LinkedItems = f.LinkedItems.unwrap()
@@ -1364,29 +1755,37 @@ func (h *workItemWidgetHealthStatusGQL) unwrap() *string {
 //
 // API docs: https://docs.gitlab.com/api/graphql/reference/#workitemwidgethierarchy
 type workItemWidgetHierarchyGQL struct {
-	HasParent bool `json:"hasParent"`
-	Parent    *struct {
-		IID       string `json:"iid"`
-		Namespace struct {
-			FullPath string `json:"fullPath"`
-		} `json:"namespace"`
-	} `json:"parent"`
+	HasParent   bool                            `json:"hasParent"`
+	Parent      *workItemIIDGQL                 `json:"parent"`
+	HasChildren bool                            `json:"hasChildren"`
+	Children    *connectionGQL[*workItemIIDGQL] `json:"children"`
 }
 
-func (h *workItemWidgetHierarchyGQL) unwrap() *WorkItemIID {
+func (h *workItemWidgetHierarchyGQL) unwrapParent() *WorkItemIID {
 	if h == nil || !h.HasParent || h.Parent == nil {
 		return nil
 	}
 
-	iid, err := strconv.ParseInt(h.Parent.IID, 10, 64)
-	if err != nil {
+	return h.Parent.unwrap()
+}
+
+func (h *workItemWidgetHierarchyGQL) unwrapChildren() []WorkItemIID {
+	if h == nil || !h.HasChildren || h.Children == nil || len(h.Children.Nodes) == 0 {
 		return nil
 	}
 
-	return &WorkItemIID{
-		NamespacePath: h.Parent.Namespace.FullPath,
-		IID:           iid,
+	children := make([]WorkItemIID, 0, len(h.Children.Nodes))
+
+	for _, node := range h.Children.Nodes {
+		child := node.unwrap()
+		if child == nil {
+			continue
+		}
+
+		children = append(children, *child)
 	}
+
+	return children
 }
 
 // workItemWidgetIterationGQL represents a iteration widget.
@@ -1432,13 +1831,8 @@ func (l *workItemWidgetLabelsGQL) unwrap() []LabelDetails {
 // API docs: https://docs.gitlab.com/api/graphql/reference/#workitemwidgetlinkeditems
 type workItemWidgetLinkedItemsGQL struct {
 	LinkedItems *connectionGQL[struct {
-		WorkItem *struct {
-			IID       string `json:"iid"`
-			Namespace struct {
-				FullPath string `json:"fullPath"`
-			} `json:"namespace"`
-		} `json:"workItem"`
-		LinkType string `json:"linkType"`
+		WorkItem *workItemIIDGQL `json:"workItem"`
+		LinkType string          `json:"linkType"`
 	}] `json:"linkedItems"`
 }
 
@@ -1449,22 +1843,15 @@ func (li *workItemWidgetLinkedItemsGQL) unwrap() []LinkedWorkItem {
 
 	var ret []LinkedWorkItem
 
-	for _, item := range li.LinkedItems.Nodes {
-		if item.WorkItem == nil {
-			continue
-		}
-
-		iid, err := strconv.ParseInt(item.WorkItem.IID, 10, 64)
-		if err != nil {
+	for _, node := range li.LinkedItems.Nodes {
+		wi := node.WorkItem.unwrap()
+		if wi == nil {
 			continue
 		}
 
 		ret = append(ret, LinkedWorkItem{
-			WorkItemIID: WorkItemIID{
-				NamespacePath: item.WorkItem.Namespace.FullPath,
-				IID:           iid,
-			},
-			LinkType: item.LinkType,
+			WorkItemIID: *wi,
+			LinkType:    node.LinkType,
 		})
 	}
 
@@ -1535,6 +1922,32 @@ func (w *workItemWidgetWeightGQL) unwrap() *int64 {
 	}
 
 	return w.Weight
+}
+
+// WorkItemType represents a GitLab work item type.
+//
+// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/#workitemtype
+//
+// Experimental: The Work Items API is a work in progress and may introduce
+// breaking changes even between minor versions.
+type WorkItemType struct {
+	ID      WorkItemTypeID `json:"id"`
+	Name    string         `json:"name"`
+	Enabled bool           `json:"enabled"`
+}
+
+// ListWorkItemTypesOptions specifies the optional parameters to the
+// WorkItemsService.ListWorkItemTypes method.
+//
+// Experimental: The Work Items API is a work in progress and may introduce
+// breaking changes even between minor versions.
+type ListWorkItemTypesOptions struct {
+	Name          *string `json:"name,omitempty"`
+	OnlyAvailable *bool   `json:"onlyAvailable,omitempty"`
+	After         *string `json:"after,omitempty"`
+	Before        *string `json:"before,omitempty"`
+	First         *int64  `json:"first,omitempty"`
+	Last          *int64  `json:"last,omitempty"`
 }
 
 // WorkItemTypeID represents the global ID of a work item type.

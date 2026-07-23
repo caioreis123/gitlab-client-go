@@ -122,6 +122,7 @@ func TestCommitCommentEventUnmarshal(t *testing.T) {
 			ProjectID:    5,
 			LineCode:     "bec9703f7a456cd2b4ab5fb3220ae016e3e394e3_0_1",
 			CommitID:     "cfe32cf61b73a0d5e9f13e774abde7ff789b1660",
+			DiscussionID: "e1c5835f5f99414806f6fe45b28s48cfebb89ee1",
 			System:       false,
 			StDiff: &Diff{
 				Diff:        "--- /dev/null\n+++ b/six\n@@ -0,0 +1 @@\n+Subproject commit 409f37c4f05865e4fb208c771485f211a22c4c2d\n",
@@ -170,6 +171,7 @@ func TestJobEventUnmarshal(t *testing.T) {
 		Tag:                 false,
 		BeforeSHA:           "0000000000000000000000000000000000000000",
 		SHA:                 "95d49d1efbd941908580e79d65e4b5ecaf4a8305",
+		RetriesCount:        1,
 		BuildID:             3580121225,
 		BuildName:           "auto_deploy:start",
 		BuildStage:          "coordinated:tag",
@@ -177,20 +179,43 @@ func TestJobEventUnmarshal(t *testing.T) {
 		BuildCreatedAt:      "2023-01-10 13:50:02 UTC",
 		BuildStartedAt:      "2023-01-10 13:50:05 UTC",
 		BuildFinishedAt:     "2023-01-10 13:50:54 UTC",
+		BuildCreatedAtISO:   "2023-01-10T13:50:02Z",
+		BuildStartedAtISO:   "2023-01-10T13:50:05Z",
+		BuildFinishedAtISO:  "2023-01-10T13:50:54Z",
 		BuildDuration:       49.503592,
 		BuildQueuedDuration: 0.193009,
 		BuildAllowFailure:   false,
 		BuildFailureReason:  "unknown_failure",
-		RetriesCount:        1,
 		PipelineID:          743121198,
-		ProjectID:           31537070,
-		ProjectName:         "John Smith / release-tools-fake",
+		Runner: JobEventRunner{
+			ID:          12270837,
+			Description: "4-blue.shared.runners-manager.gitlab.com/default",
+			RunnerType:  "instance_type",
+			Active:      true,
+			IsShared:    true,
+			Tags:        []string{"linux", "docker"},
+		},
+		ProjectID:   31537070,
+		ProjectName: "John Smith / release-tools-fake",
 		User: &EventUser{
 			ID:        2967854,
 			Name:      "John Smith",
 			Username:  "jsmithy2",
 			AvatarURL: "https://gitlab.com/uploads/-/system/user/avatar/2967852/avatar.png",
 			Email:     "john@smith.com",
+		},
+		Commit: JobEventCommit{
+			ID:          743121198,
+			Name:        "Build pipeline",
+			SHA:         "95d49d1efbd941908580e79d65e4b5ecaf4a8305",
+			Message:     "Remove test jobs and add back other jobs",
+			AuthorName:  "John Smith",
+			AuthorEmail: "john@smith.com",
+			AuthorURL:   "https://gitlab.com/jsmithy2",
+			Status:      "running",
+			Duration:    128,
+			StartedAt:   "2023-01-10 13:50:05 UTC",
+			FinishedAt:  "2022-10-12 08:09:29 UTC",
 		},
 		Repository: &Repository{
 			Name:              "release-tools-fake",
@@ -208,35 +233,35 @@ func TestJobEventUnmarshal(t *testing.T) {
 			SSHURL:            "",
 			HTTPURL:           "",
 		},
+		Project: JobEventProject{
+			ID:                1,
+			Name:              "Gitlab Test",
+			Description:       "Atque in sunt eos similique dolores voluptatem.",
+			WebURL:            "http://192.168.64.1:3005/gitlab-org/gitlab-test",
+			AvatarURL:         "",
+			GitSSHURL:         "git@192.168.64.1:gitlab-org/gitlab-test.git",
+			GitHTTPURL:        "http://192.168.64.1:3005/gitlab-org/gitlab-test.git",
+			Namespace:         "Gitlab Org",
+			VisibilityLevel:   20,
+			PathWithNamespace: "gitlab-org/gitlab-test",
+			DefaultBranch:     "master",
+			CIConfigPath:      "",
+		},
+		Environment: EventEnvironment{
+			Name:           "production",
+			Action:         "start",
+			DeploymentTier: "production",
+		},
+		SourcePipeline: EventSourcePipeline{
+			Project: EventSourcePipelineProject{
+				ID:                41,
+				WebURL:            "https://gitlab.example.com/gitlab-org/upstream-project",
+				PathWithNamespace: "gitlab-org/upstream-project",
+			},
+			PipelineID: 30,
+			JobID:      3401,
+		},
 	}
-	expectedEvent.Commit.ID = 743121198
-	expectedEvent.Commit.Name = "Build pipeline"
-	expectedEvent.Commit.SHA = "95d49d1efbd941908580e79d65e4b5ecaf4a8305"
-	expectedEvent.Commit.Message = "Remove test jobs and add back other jobs"
-	expectedEvent.Commit.AuthorName = "John Smith"
-	expectedEvent.Commit.AuthorEmail = "john@smith.com"
-	expectedEvent.Commit.AuthorURL = "https://gitlab.com/jsmithy2"
-	expectedEvent.Commit.Status = "running"
-	expectedEvent.Commit.Duration = 128
-	expectedEvent.Commit.StartedAt = "2023-01-10 13:50:05 UTC"
-	expectedEvent.Commit.FinishedAt = "2022-10-12 08:09:29 UTC"
-
-	expectedEvent.Runner.ID = 12270837
-	expectedEvent.Runner.Description = "4-blue.shared.runners-manager.gitlab.com/default"
-	expectedEvent.Runner.RunnerType = "instance_type"
-	expectedEvent.Runner.Active = true
-	expectedEvent.Runner.IsShared = true
-	expectedEvent.Runner.Tags = []string{"linux", "docker"}
-
-	expectedEvent.Environment.Name = "production"
-	expectedEvent.Environment.Action = "start"
-	expectedEvent.Environment.DeploymentTier = "production"
-
-	expectedEvent.SourcePipeline.Project.ID = 41
-	expectedEvent.SourcePipeline.Project.WebURL = "https://gitlab.example.com/gitlab-org/upstream-project"
-	expectedEvent.SourcePipeline.Project.PathWithNamespace = "gitlab-org/upstream-project"
-	expectedEvent.SourcePipeline.PipelineID = 30
-	expectedEvent.SourcePipeline.JobID = 3401
 
 	assert.Equal(t, expectedEvent, event, "event should be equal to the expected one")
 }
@@ -415,6 +440,7 @@ func TestIssueCommentEventUnmarshal(t *testing.T) {
 			UpdatedAt:    "2015-05-17 17:06:40 UTC",
 			ProjectID:    5,
 			NoteableID:   92,
+			DiscussionID: "e1c5835f5f99414806f6fe45b28s48cfebb89ee1",
 			System:       false,
 			Description:  "Hello world",
 			Action:       CommentEventActionCreate,
@@ -655,12 +681,14 @@ func TestMergeCommentEventUnmarshal(t *testing.T) {
 		ObjectAttributes: MergeCommentEventObjectAttributes{
 			ID:           1244,
 			Note:         "This MR needs work.",
+			Description:  "This MR needs work.",
 			NoteableType: "MergeRequest",
 			AuthorID:     1,
 			CreatedAt:    "2015-05-17 18:21:36 UTC",
 			UpdatedAt:    "2015-05-17 18:21:36 UTC",
 			ProjectID:    5,
 			NoteableID:   7,
+			DiscussionID: "e1c5835f5f99414806f6fe45b28s48cfebb89ee1",
 			Action:       CommentEventActionCreate,
 			URL:          "http://example.com/gitlab-org/gitlab-test/merge_requests/1#note_1244",
 		},
@@ -1526,6 +1554,7 @@ func TestSnippetCommentEventUnmarshal(t *testing.T) {
 	assert.Equal(t, "Snippet", event.ObjectAttributes.NoteableType)
 	assert.Equal(t, int64(1), event.ObjectAttributes.AuthorID)
 	assert.Equal(t, int64(53), event.ObjectAttributes.NoteableID)
+	assert.Equal(t, "e1c5835f5f99414806f6fe45b28s48cfebb89ee1", event.ObjectAttributes.DiscussionID)
 	assert.Equal(t, CommentEventActionCreate, event.ObjectAttributes.Action)
 	assert.Equal(t, "http://example.com/gitlab-org/gitlab-test/snippets/53#note_1245", event.ObjectAttributes.URL)
 
@@ -2014,4 +2043,319 @@ func TestVulnerabilityEventUnmarshal(t *testing.T) {
 	assert.Len(t, event.ObjectAttributes.Issues, 1)
 	assert.Equal(t, "Fix SQL Injection vulnerability", event.ObjectAttributes.Issues[0].Title)
 	assert.Equal(t, "https://example.com/flightjs/Flight/-/issues/10", event.ObjectAttributes.Issues[0].URL)
+}
+
+// parseDuration unit tests
+
+func TestParseDuration_RawNumber(t *testing.T) {
+	t.Parallel()
+	got, err := parseDuration([]byte(`17.1`))
+	require.NoError(t, err)
+	assert.Equal(t, 17.1, got)
+}
+
+func TestParseDuration_QuotedNumber(t *testing.T) {
+	t.Parallel()
+	got, err := parseDuration([]byte(`"17.1"`))
+	require.NoError(t, err)
+	assert.Equal(t, 17.1, got)
+}
+
+func TestParseDuration_Zero(t *testing.T) {
+	t.Parallel()
+	got, err := parseDuration([]byte(`0`))
+	require.NoError(t, err)
+	assert.Equal(t, 0.0, got)
+}
+
+func TestParseDuration_Null(t *testing.T) {
+	t.Parallel()
+	got, err := parseDuration([]byte(`null`))
+	require.NoError(t, err)
+	assert.Equal(t, 0.0, got)
+}
+
+func TestParseDuration_EmptyQuotedString(t *testing.T) {
+	t.Parallel()
+	got, err := parseDuration([]byte(`""`))
+	require.NoError(t, err)
+	assert.Equal(t, 0.0, got)
+}
+
+func TestParseDuration_EmptyBytes(t *testing.T) {
+	t.Parallel()
+	got, err := parseDuration([]byte(``))
+	require.NoError(t, err)
+	assert.Equal(t, 0.0, got)
+}
+
+func TestParseDuration_InvalidString(t *testing.T) {
+	t.Parallel()
+	_, err := parseDuration([]byte(`"not-a-number"`))
+	require.Error(t, err)
+}
+
+// JobEvent marshal/unmarshal tests for quoted durations
+
+func TestJobEventUnmarshal_QuotedDurations(t *testing.T) {
+	t.Parallel()
+
+	raw := `{
+		"object_kind": "build",
+		"build_id": 1,
+		"build_duration": "49.5",
+		"build_queued_duration": "0.19"
+	}`
+
+	var event JobEvent
+	require.NoError(t, json.Unmarshal([]byte(raw), &event))
+	assert.Equal(t, 49.5, event.BuildDuration)
+	assert.Equal(t, 0.19, event.BuildQueuedDuration)
+}
+
+func TestJobEventUnmarshal_NullDurations(t *testing.T) {
+	t.Parallel()
+
+	raw := `{
+		"object_kind": "build",
+		"build_id": 1,
+		"build_duration": null,
+		"build_queued_duration": null
+	}`
+
+	var event JobEvent
+	require.NoError(t, json.Unmarshal([]byte(raw), &event))
+	assert.Equal(t, 0.0, event.BuildDuration)
+	assert.Equal(t, 0.0, event.BuildQueuedDuration)
+}
+
+func TestJobEventMarshal_ProducesNumeric(t *testing.T) {
+	t.Parallel()
+
+	event := JobEvent{
+		BuildDuration:       49.5,
+		BuildQueuedDuration: 0.19,
+	}
+
+	data, err := json.Marshal(&event)
+	require.NoError(t, err)
+
+	var raw map[string]any
+	require.NoError(t, json.Unmarshal(data, &raw))
+	assert.Equal(t, 49.5, raw["build_duration"])
+	assert.Equal(t, 0.19, raw["build_queued_duration"])
+}
+
+// PipelineEventBuild marshal/unmarshal tests for quoted durations
+
+func TestPipelineEventBuildUnmarshal_QuotedDurations(t *testing.T) {
+	t.Parallel()
+
+	raw := `{
+		"id": 99,
+		"stage": "test",
+		"name": "unit",
+		"status": "success",
+		"duration": "17.1",
+		"queued_duration": "3.5"
+	}`
+
+	var build PipelineEventBuild
+	require.NoError(t, json.Unmarshal([]byte(raw), &build))
+	assert.Equal(t, 17.1, build.Duration)
+	assert.Equal(t, 3.5, build.QueuedDuration)
+}
+
+func TestPipelineEventBuildUnmarshal_NullDurations(t *testing.T) {
+	t.Parallel()
+
+	raw := `{
+		"id": 99,
+		"stage": "test",
+		"name": "unit",
+		"status": "success",
+		"duration": null,
+		"queued_duration": null
+	}`
+
+	var build PipelineEventBuild
+	require.NoError(t, json.Unmarshal([]byte(raw), &build))
+	assert.Equal(t, 0.0, build.Duration)
+	assert.Equal(t, 0.0, build.QueuedDuration)
+}
+
+func TestPipelineEventBuildMarshal_ProducesNumeric(t *testing.T) {
+	t.Parallel()
+
+	build := PipelineEventBuild{
+		ID:             99,
+		Duration:       17.1,
+		QueuedDuration: 3.5,
+	}
+
+	data, err := json.Marshal(&build)
+	require.NoError(t, err)
+
+	var raw map[string]any
+	require.NoError(t, json.Unmarshal(data, &raw))
+	assert.Equal(t, 17.1, raw["duration"])
+	assert.Equal(t, 3.5, raw["queued_duration"])
+}
+
+// PipelineEventObjectAttributes marshal/unmarshal tests for quoted durations
+
+func TestPipelineEventObjectAttributesUnmarshal_QuotedDurations(t *testing.T) {
+	t.Parallel()
+
+	raw := `{
+		"id": 1,
+		"iid": 1,
+		"ref": "main",
+		"status": "success",
+		"duration": "63",
+		"queued_duration": "12"
+	}`
+
+	var attrs PipelineEventObjectAttributes
+	require.NoError(t, json.Unmarshal([]byte(raw), &attrs))
+	assert.Equal(t, int64(63), attrs.Duration)
+	assert.Equal(t, int64(12), attrs.QueuedDuration)
+}
+
+func TestPipelineEventObjectAttributesUnmarshal_NullDurations(t *testing.T) {
+	t.Parallel()
+
+	raw := `{
+		"id": 1,
+		"iid": 1,
+		"ref": "main",
+		"status": "success",
+		"duration": null,
+		"queued_duration": null
+	}`
+
+	var attrs PipelineEventObjectAttributes
+	require.NoError(t, json.Unmarshal([]byte(raw), &attrs))
+	assert.Equal(t, int64(0), attrs.Duration)
+	assert.Equal(t, int64(0), attrs.QueuedDuration)
+}
+
+func TestPipelineEventObjectAttributesMarshal_ProducesNumeric(t *testing.T) {
+	t.Parallel()
+
+	attrs := PipelineEventObjectAttributes{
+		Duration:       63,
+		QueuedDuration: 12,
+	}
+
+	data, err := json.Marshal(&attrs)
+	require.NoError(t, err)
+
+	var raw map[string]any
+	require.NoError(t, json.Unmarshal(data, &raw))
+	assert.Equal(t, float64(63), raw["duration"])
+	assert.Equal(t, float64(12), raw["queued_duration"])
+}
+
+// Error case tests for UnmarshalJSON on affected structs
+
+func TestJobEventUnmarshal_InvalidJSON(t *testing.T) {
+	t.Parallel()
+	raw := `{not valid json`
+	var event JobEvent
+	require.Error(t, json.Unmarshal([]byte(raw), &event))
+}
+
+func TestJobEventUnmarshal_InvalidDuration(t *testing.T) {
+	t.Parallel()
+	raw := `{
+		"object_kind": "build",
+		"build_id": 1,
+		"build_duration": "not-a-number",
+		"build_queued_duration": "0.19"
+	}`
+	var event JobEvent
+	require.Error(t, json.Unmarshal([]byte(raw), &event))
+}
+
+func TestJobEventUnmarshal_InvalidQueuedDuration(t *testing.T) {
+	t.Parallel()
+	raw := `{
+		"object_kind": "build",
+		"build_id": 1,
+		"build_duration": "49.5",
+		"build_queued_duration": "not-a-number"
+	}`
+	var event JobEvent
+	require.Error(t, json.Unmarshal([]byte(raw), &event))
+}
+
+func TestPipelineEventBuildUnmarshal_InvalidJSON(t *testing.T) {
+	t.Parallel()
+	raw := `{not valid json`
+	var build PipelineEventBuild
+	require.Error(t, json.Unmarshal([]byte(raw), &build))
+}
+
+func TestPipelineEventBuildUnmarshal_InvalidDuration(t *testing.T) {
+	t.Parallel()
+	raw := `{
+		"id": 99,
+		"stage": "test",
+		"name": "unit",
+		"status": "success",
+		"duration": "not-a-number",
+		"queued_duration": "3.5"
+	}`
+	var build PipelineEventBuild
+	require.Error(t, json.Unmarshal([]byte(raw), &build))
+}
+
+func TestPipelineEventBuildUnmarshal_InvalidQueuedDuration(t *testing.T) {
+	t.Parallel()
+	raw := `{
+		"id": 99,
+		"stage": "test",
+		"name": "unit",
+		"status": "success",
+		"duration": "17.1",
+		"queued_duration": "not-a-number"
+	}`
+	var build PipelineEventBuild
+	require.Error(t, json.Unmarshal([]byte(raw), &build))
+}
+
+func TestPipelineEventObjectAttributesUnmarshal_InvalidJSON(t *testing.T) {
+	t.Parallel()
+	raw := `{not valid json`
+	var attrs PipelineEventObjectAttributes
+	require.Error(t, json.Unmarshal([]byte(raw), &attrs))
+}
+
+func TestPipelineEventObjectAttributesUnmarshal_InvalidDuration(t *testing.T) {
+	t.Parallel()
+	raw := `{
+		"id": 1,
+		"iid": 1,
+		"ref": "main",
+		"status": "success",
+		"duration": "not-a-number",
+		"queued_duration": "12"
+	}`
+	var attrs PipelineEventObjectAttributes
+	require.Error(t, json.Unmarshal([]byte(raw), &attrs))
+}
+
+func TestPipelineEventObjectAttributesUnmarshal_InvalidQueuedDuration(t *testing.T) {
+	t.Parallel()
+	raw := `{
+		"id": 1,
+		"iid": 1,
+		"ref": "main",
+		"status": "success",
+		"duration": "63",
+		"queued_duration": "not-a-number"
+	}`
+	var attrs PipelineEventObjectAttributes
+	require.Error(t, json.Unmarshal([]byte(raw), &attrs))
 }

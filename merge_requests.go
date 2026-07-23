@@ -278,6 +278,7 @@ type MergeRequestReviewer struct {
 // https://docs.gitlab.com/api/merge_requests/#list-merge-requests
 type ListMergeRequestsOptions struct {
 	ListOptions
+	// Deprecated: use ApprovedByIDs instead
 	Approved               *string           `url:"approved,omitempty" json:"approved,omitempty"`
 	State                  *string           `url:"state,omitempty" json:"state,omitempty"`
 	OrderBy                *string           `url:"order_by,omitempty" json:"order_by,omitempty"`
@@ -298,6 +299,7 @@ type ListMergeRequestsOptions struct {
 	NotAuthorUsername      *string           `url:"not[author_username],omitempty" json:"not[author_username],omitempty"`
 	AssigneeID             *AssigneeIDValue  `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
 	ApproverIDs            *ApproverIDsValue `url:"approver_ids,omitempty" json:"approver_ids,omitempty"`
+	ApprovedByUsernames    *[]string         `url:"approved_by_usernames,omitempty" json:"approved_by_usernames,omitempty"`
 	ApprovedByIDs          *ApproverIDsValue `url:"approved_by_ids,omitempty" json:"approved_by_ids,omitempty"`
 	ReviewerID             *ReviewerIDValue  `url:"reviewer_id,omitempty" json:"reviewer_id,omitempty"`
 	ReviewerUsername       *string           `url:"reviewer_username,omitempty" json:"reviewer_username,omitempty"`
@@ -308,6 +310,7 @@ type ListMergeRequestsOptions struct {
 	In                     *string           `url:"in,omitempty" json:"in,omitempty"`
 	Draft                  *bool             `url:"draft,omitempty" json:"draft,omitempty"`
 	WIP                    *string           `url:"wip,omitempty" json:"wip,omitempty"`
+	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
 }
 
 // ListMergeRequests gets all merge requests. The state parameter can be used
@@ -361,6 +364,7 @@ type ListProjectMergeRequestsOptions struct {
 	NotAuthorUsername      *string           `url:"not[author_username],omitempty" json:"not[author_username],omitempty"`
 	AssigneeID             *AssigneeIDValue  `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
 	ApproverIDs            *ApproverIDsValue `url:"approver_ids,omitempty" json:"approver_ids,omitempty"`
+	ApprovedByUsernames    *[]string         `url:"approved_by_usernames,omitempty" json:"approved_by_usernames,omitempty"`
 	ApprovedByIDs          *ApproverIDsValue `url:"approved_by_ids,omitempty" json:"approved_by_ids,omitempty"`
 	ReviewerID             *ReviewerIDValue  `url:"reviewer_id,omitempty" json:"reviewer_id,omitempty"`
 	ReviewerUsername       *string           `url:"reviewer_username,omitempty" json:"reviewer_username,omitempty"`
@@ -370,6 +374,7 @@ type ListProjectMergeRequestsOptions struct {
 	Search                 *string           `url:"search,omitempty" json:"search,omitempty"`
 	Draft                  *bool             `url:"draft,omitempty" json:"draft,omitempty"`
 	WIP                    *string           `url:"wip,omitempty" json:"wip,omitempty"`
+	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
 }
 
 // ListProjectMergeRequests gets all merge requests for this project.
@@ -416,6 +421,7 @@ type ListGroupMergeRequestsOptions struct {
 	NotAuthorUsername      *string           `url:"not[author_username],omitempty" json:"not[author_username],omitempty"`
 	AssigneeID             *AssigneeIDValue  `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
 	ApproverIDs            *ApproverIDsValue `url:"approver_ids,omitempty" json:"approver_ids,omitempty"`
+	ApprovedByUsernames    *[]string         `url:"approved_by_usernames,omitempty" json:"approved_by_usernames,omitempty"`
 	ApprovedByIDs          *ApproverIDsValue `url:"approved_by_ids,omitempty" json:"approved_by_ids,omitempty"`
 	ReviewerID             *ReviewerIDValue  `url:"reviewer_id,omitempty" json:"reviewer_id,omitempty"`
 	ReviewerUsername       *string           `url:"reviewer_username,omitempty" json:"reviewer_username,omitempty"`
@@ -426,6 +432,7 @@ type ListGroupMergeRequestsOptions struct {
 	In                     *string           `url:"in,omitempty" json:"in,omitempty"`
 	Draft                  *bool             `url:"draft,omitempty" json:"draft,omitempty"`
 	WIP                    *string           `url:"wip,omitempty" json:"wip,omitempty"`
+	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
 }
 
 // ListGroupMergeRequests gets all merge requests for this group.

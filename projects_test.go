@@ -48,6 +48,22 @@ func TestListProjects(t *testing.T) {
 			`[{"id":1, "ci_id_token_sub_claim_components": ["project_path", "ref_type"]},{"id":2}]`,
 			[]*Project{{ID: 1, CIIdTokenSubClaimComponents: []string{"project_path", "ref_type"}}, {ID: 2}},
 		},
+		{
+			// GIVEN a project response with protect_merge_request_pipelines set to true
+			// WHEN the response is deserialized
+			// THEN the field should be true
+			"with protect_merge_request_pipelines true",
+			`[{"id":1, "protect_merge_request_pipelines": true},{"id":2}]`,
+			[]*Project{{ID: 1, ProtectMergeRequestPipelines: true}, {ID: 2}},
+		},
+		{
+			// GIVEN a project response with protect_merge_request_pipelines set to false
+			// WHEN the response is deserialized
+			// THEN the field should be false
+			"with protect_merge_request_pipelines false",
+			`[{"id":1, "protect_merge_request_pipelines": false},{"id":2}]`,
+			[]*Project{{ID: 1, ProtectMergeRequestPipelines: false}, {ID: 2}},
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -331,6 +347,7 @@ func TestEditProject(t *testing.T) {
 		MaxArtifactsSize:                       Ptr(int64(100)),
 		CIRestrictPipelineCancellationRole:     Ptr(developerRole),
 		CIPipelineVariablesMinimumOverrideRole: Ptr(developerPipelineVariablesRole),
+		MRDefaultTitleTemplate:                 Ptr("Default MR title"),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -339,6 +356,7 @@ func TestEditProject(t *testing.T) {
 			"max_artifacts_size":                          100.0,
 			"ci_restrict_pipeline_cancellation_role":      "developer",
 			"ci_pipeline_variables_minimum_override_role": "developer",
+			"mr_default_title_template":                   "Default MR title",
 		})
 
 		// Print the start of the mock example from https://docs.gitlab.com/api/projects/#edit-a-project
@@ -356,7 +374,8 @@ func TestEditProject(t *testing.T) {
 			"readme_url": "http://example.com/diaspora/diaspora-project-site/blob/main/README.md",
 			"ci_restrict_pipeline_cancellation_role": "developer",
 			"ci_pipeline_variables_minimum_override_role": "developer",
-			"ci_delete_pipelines_in_seconds": 14
+			"ci_delete_pipelines_in_seconds": 14,
+			"mr_default_title_template": "Default MR title"
 		}`)
 	})
 
@@ -366,6 +385,33 @@ func TestEditProject(t *testing.T) {
 	assert.Equal(t, developerRole, project.CIRestrictPipelineCancellationRole)
 	assert.Equal(t, developerPipelineVariablesRole, project.CIPipelineVariablesMinimumOverrideRole)
 	assert.Equal(t, int64(14), project.CIDeletePipelinesInSeconds)
+	assert.Equal(t, "Default MR title", project.MRDefaultTitleTemplate)
+}
+
+func TestEditProjectWithReviewerAssignmentStrategy(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	opt := &EditProjectOptions{
+		ReviewerAssignmentStrategy: Ptr(CodeOwnersReviewerAssignmentStrategy),
+	}
+
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"reviewer_assignment_strategy": "code_owners",
+		})
+
+		fmt.Fprint(w, `{
+			"id": 1,
+			"reviewer_assignment_strategy": "code_owners"
+		}`)
+	})
+
+	project, resp, err := client.Projects.EditProject(1, opt)
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, CodeOwnersReviewerAssignmentStrategy, project.ReviewerAssignmentStrategy)
 }
 
 func TestListStarredProjects(t *testing.T) {
@@ -518,19 +564,25 @@ func TestCreateProject(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPost)
-		fmt.Fprint(w, `{"id":1}`)
+		testBodyJSON(t, r, map[string]any{
+			"name":                      "n",
+			"merge_method":              "rebase_merge",
+			"mr_default_title_template": "Default MR title",
+		})
+		fmt.Fprint(w, `{"id":1,"mr_default_title_template":"Default MR title"}`)
 	})
 
 	opt := &CreateProjectOptions{
-		Name:        Ptr("n"),
-		MergeMethod: Ptr(RebaseMerge),
+		Name:                   Ptr("n"),
+		MergeMethod:            Ptr(RebaseMerge),
+		MRDefaultTitleTemplate: Ptr("Default MR title"),
 	}
 
 	project, resp, err := client.Projects.CreateProject(opt)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 
-	want := &Project{ID: 1}
+	want := &Project{ID: 1, MRDefaultTitleTemplate: "Default MR title"}
 	assert.Equal(t, want, project)
 }
 
@@ -1511,345 +1563,6 @@ func TestProjectModelsOptionalMergeAttribute(t *testing.T) {
 	assert.NotContains(t, string(jsonString), "only_allow_merge_if_all_status_checks_passed")
 }
 
-func TestListProjectHooks(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodGet)
-		fmt.Fprint(w, `[
-	{
-		"id": 1,
-		"url": "http://example.com/hook",
-		"name": "This is the name of an example hook",
-		"description": "This is the description of an example hook",
-		"confidential_note_events": true,
-		"project_id": 1,
-		"push_events": true,
-		"push_events_branch_filter": "main",
-		"issues_events": true,
-		"confidential_issues_events": true,
-		"merge_requests_events": true,
-		"tag_push_events": true,
-		"note_events": true,
-		"job_events": true,
-		"pipeline_events": true,
-		"wiki_page_events": true,
-		"deployment_events": true,
-		"releases_events": true,
-		"emoji_events": true,
-		"enable_ssl_verification": true,
-		"alert_status": "executable",
-		"created_at": "2024-10-13T13:37:00Z",
-		"resource_access_token_events": true,
-		"custom_webhook_template": "my custom template",
-		"custom_headers": [
-			{"key": "Authorization"},
-			{"key": "OtherHeader"}
-		]
-	}
-]`)
-	})
-
-	hooks, resp, err := client.Projects.ListProjectHooks(1, nil)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-
-	createdAt := time.Date(2024, time.October, 13, 13, 37, 0, 0, time.UTC)
-	want := []*ProjectHook{{
-		ID:                        1,
-		URL:                       "http://example.com/hook",
-		Name:                      "This is the name of an example hook",
-		Description:               "This is the description of an example hook",
-		ConfidentialNoteEvents:    true,
-		ProjectID:                 1,
-		PushEvents:                true,
-		PushEventsBranchFilter:    "main",
-		IssuesEvents:              true,
-		ConfidentialIssuesEvents:  true,
-		MergeRequestsEvents:       true,
-		TagPushEvents:             true,
-		NoteEvents:                true,
-		JobEvents:                 true,
-		PipelineEvents:            true,
-		WikiPageEvents:            true,
-		DeploymentEvents:          true,
-		ReleasesEvents:            true,
-		EmojiEvents:               true,
-		EnableSSLVerification:     true,
-		CreatedAt:                 &createdAt,
-		AlertStatus:               "executable",
-		ResourceAccessTokenEvents: true,
-		CustomWebhookTemplate:     "my custom template",
-		CustomHeaders: []*HookCustomHeader{
-			{
-				Key: "Authorization",
-			},
-			{
-				Key: "OtherHeader",
-			},
-		},
-	}}
-
-	assert.Equal(t, want, hooks)
-}
-
-func TestAddProjectHook(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodPost)
-		fmt.Fprint(w, `
-{
-	"id": 1,
-	"url": "http://example.com/hook",
-	"project_id": 1,
-	"push_events": true,
-	"issues_events": true,
-	"merge_requests_events": true,
-	"tag_push_events": true,
-	"emoji_events": true,
-	"enable_ssl_verification": true,
-	"created_at": "2024-10-13T13:37:00Z"
-}`)
-	})
-
-	opt := &AddProjectHookOptions{
-		URL:         Ptr("http://example.com/hook"),
-		EmojiEvents: Ptr(true),
-	}
-
-	hook, resp, err := client.Projects.AddProjectHook(1, opt)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-
-	createdAt := time.Date(2024, time.October, 13, 13, 37, 0, 0, time.UTC)
-	want := &ProjectHook{
-		ID:                    1,
-		URL:                   "http://example.com/hook",
-		ProjectID:             1,
-		PushEvents:            true,
-		IssuesEvents:          true,
-		MergeRequestsEvents:   true,
-		TagPushEvents:         true,
-		EmojiEvents:           true,
-		EnableSSLVerification: true,
-		CreatedAt:             &createdAt,
-	}
-
-	assert.Equal(t, want, hook)
-}
-
-func TestEditProjectHook(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks/1", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodPut)
-		fmt.Fprint(w, `
-{
-	"id": 1,
-	"url": "http://example.com/hook",
-	"project_id": 1,
-	"push_events": false,
-	"issues_events": true,
-	"merge_requests_events": true,
-	"tag_push_events": true,
-	"emoji_events": true,
-	"enable_ssl_verification": true,
-	"created_at": "2024-10-13T13:37:00Z"
-}`)
-	})
-
-	opt := &EditProjectHookOptions{
-		PushEvents:  Ptr(false),
-		EmojiEvents: Ptr(true),
-	}
-
-	hook, resp, err := client.Projects.EditProjectHook(1, 1, opt)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-
-	createdAt := time.Date(2024, time.October, 13, 13, 37, 0, 0, time.UTC)
-	want := &ProjectHook{
-		ID:                    1,
-		URL:                   "http://example.com/hook",
-		ProjectID:             1,
-		PushEvents:            false,
-		IssuesEvents:          true,
-		MergeRequestsEvents:   true,
-		TagPushEvents:         true,
-		EmojiEvents:           true,
-		EnableSSLVerification: true,
-		CreatedAt:             &createdAt,
-	}
-
-	assert.Equal(t, want, hook)
-}
-
-// Test that the "CustomWebhookTemplate" serializes properly
-func TestAddProjectHook_CustomTemplateStuff(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks",
-		func(w http.ResponseWriter, r *http.Request) {
-			testMethod(t, r, http.MethodPost)
-			testBodyJSON(t, r, map[string]any{
-				"custom_webhook_template": `{"example":"{{object_kind}}"}`,
-				"custom_headers": []any{
-					map[string]any{
-						"key":   "Authorization",
-						"value": "stuff",
-					},
-					map[string]any{
-						"key":   "Favorite-Pet",
-						"value": "Cats",
-					},
-				},
-			})
-
-			w.WriteHeader(http.StatusCreated)
-
-			fmt.Fprint(w, `{
-				"custom_webhook_template": "testValue",
-				"custom_headers": [
-					{
-						"key": "Authorization"
-					},
-					{
-						"key": "Favorite-Pet"
-					}
-				]
-			}`)
-		},
-	)
-
-	hook, resp, err := client.Projects.AddProjectHook(1, &AddProjectHookOptions{
-		CustomWebhookTemplate: Ptr(`{"example":"{{object_kind}}"}`),
-		CustomHeaders: &[]*HookCustomHeader{
-			{
-				Key:   "Authorization",
-				Value: "stuff",
-			},
-			{
-				Key:   "Favorite-Pet",
-				Value: "Cats",
-			},
-		},
-	})
-
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusCreated, resp.StatusCode)
-	assert.Equal(t, "testValue", hook.CustomWebhookTemplate)
-	assert.Len(t, hook.CustomHeaders, 2)
-}
-
-// Test that the "CustomWebhookTemplate" serializes properly when editing
-func TestEditProjectHook_CustomTemplateStuff(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks/1",
-		func(w http.ResponseWriter, r *http.Request) {
-			testMethod(t, r, http.MethodPut)
-			testBodyJSON(t, r, map[string]any{
-				"custom_webhook_template": `{"example":"{{object_kind}}"}`,
-				"custom_headers": []any{
-					map[string]any{
-						"key":   "Authorization",
-						"value": "stuff",
-					},
-					map[string]any{
-						"key":   "Favorite-Pet",
-						"value": "Cats",
-					},
-				},
-			})
-
-			w.WriteHeader(http.StatusOK)
-
-			fmt.Fprint(w, `{
-				"custom_webhook_template": "testValue",
-				"custom_headers": [
-					{
-						"key": "Authorization"
-					},
-					{
-						"key": "Favorite-Pet"
-					}
-				]}`)
-		},
-	)
-
-	hook, resp, err := client.Projects.EditProjectHook(1, 1, &EditProjectHookOptions{
-		CustomWebhookTemplate: Ptr(`{"example":"{{object_kind}}"}`),
-		CustomHeaders: &[]*HookCustomHeader{
-			{
-				Key:   "Authorization",
-				Value: "stuff",
-			},
-			{
-				Key:   "Favorite-Pet",
-				Value: "Cats",
-			},
-		},
-	})
-
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-	assert.Equal(t, "testValue", hook.CustomWebhookTemplate)
-	assert.Len(t, hook.CustomHeaders, 2)
-}
-
-func TestDeleteProjectHook(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks/1",
-		func(w http.ResponseWriter, r *http.Request) {
-			testMethod(t, r, http.MethodDelete)
-			w.WriteHeader(http.StatusNoContent)
-		},
-	)
-
-	resp, err := client.Projects.DeleteProjectHook(1, 1)
-
-	assert.NoError(t, err)
-
-	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
-}
-
-func TestSetProjectWebhookURLVariable(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks/2/url_variables/TEST_KEY", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodPut)
-	})
-
-	opt := &SetProjectWebhookURLVariableOptions{
-		Value: Ptr("testValue"),
-	}
-	resp, err := client.Projects.SetProjectWebhookURLVariable(1, 2, "TEST_KEY", opt)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-}
-
-func TestDeleteProjectWebhookURLVariable(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	mux.HandleFunc("/api/v4/projects/1/hooks/2/url_variables/TEST_KEY", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodDelete)
-	})
-
-	resp, err := client.Projects.DeleteProjectWebhookURLVariable(1, 2, "TEST_KEY")
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-}
-
 func TestGetProjectPushRules(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -2024,86 +1737,6 @@ func TestEditProjectPushRules(t *testing.T) {
 	}
 
 	assert.Equal(t, want, rule)
-}
-
-func TestGetProjectWebhookHeader(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	// Removed most of the arguments to keep test slim
-	mux.HandleFunc("/api/v4/projects/1/hooks/1", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodGet)
-		fmt.Fprint(w, `{
-			"id": 1,
-			"custom_webhook_template": "{\"event\":\"{{object_kind}}\"}",
-			"custom_headers": [
-			  {
-				"key": "Authorization"
-			  },
-			  {
-				"key": "OtherKey"
-			  }
-			]
-		  }`)
-	})
-
-	hook, resp, err := client.Projects.GetProjectHook(1, 1)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-
-	want := &ProjectHook{
-		ID:                    1,
-		CustomWebhookTemplate: "{\"event\":\"{{object_kind}}\"}",
-		CustomHeaders: []*HookCustomHeader{
-			{
-				Key: "Authorization",
-			},
-			{
-				Key: "OtherKey",
-			},
-		},
-	}
-
-	assert.Equal(t, want, hook)
-}
-
-func TestSetProjectWebhookHeader(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	// Removed most of the arguments to keep test slim
-	mux.HandleFunc("/api/v4/projects/1/hooks/1/custom_headers/Authorization", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodPut)
-		testBodyJSON(t, r, map[string]any{
-			"value": "testValue",
-		})
-
-		w.WriteHeader(http.StatusNoContent)
-
-		fmt.Fprint(w, ``)
-	})
-
-	resp, err := client.Projects.SetProjectCustomHeader(1, 1, "Authorization", &SetHookCustomHeaderOptions{Value: Ptr("testValue")})
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
-}
-
-func TestDeleteProjectWebhookHeader(t *testing.T) {
-	t.Parallel()
-	mux, client := setup(t)
-
-	// Removed most of the arguments to keep test slim
-	mux.HandleFunc("/api/v4/projects/1/hooks/1/custom_headers/Authorization", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodDelete)
-		w.WriteHeader(http.StatusNoContent)
-		fmt.Fprint(w, ``)
-	})
-
-	resp, err := client.Projects.DeleteProjectCustomHeader(1, 1, "Authorization")
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
 }
 
 func TestStartHousekeepingProject(t *testing.T) {

@@ -112,6 +112,8 @@ func Test_GroupHooksAddGroupHook_Integration(t *testing.T) {
 	assert.True(t, hook.VulnerabilityEvents)
 	assert.True(t, hook.EnableSSLVerification)
 	assert.True(t, hook.ResourceAccessTokenEvents)
+	// RepositoryUpdateEvents and ServiceAccessTokensExpirationEnforced are not
+	// reliably settable on create — omit round-trip assertions.
 }
 
 func Test_GroupHooksEditGroupHook_Integration(t *testing.T) {

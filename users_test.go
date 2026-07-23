@@ -63,6 +63,49 @@ func TestGetUser(t *testing.T) {
 	assert.Equal(t, want, user)
 }
 
+func TestGetUserSCIMIdentities(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a user with multiple SCIM identities (one active, one inactive)
+	mux.HandleFunc("/api/v4/users/5", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteHTTPResponse(t, w, "testdata/get_user_with_scim_identities.json")
+	})
+
+	// WHEN retrieving the user
+	user, _, err := client.Users.GetUser(5, &GetUserOptions{})
+
+	// THEN the SCIM identities are correctly unmarshaled
+	assert.NoError(t, err)
+	assert.NotNil(t, user)
+	assert.Len(t, user.SCIMIdentities, 2)
+	assert.Equal(t, &SCIMIdentity{ExternUID: "scim-uid-abc123", GroupID: 10, Active: true}, user.SCIMIdentities[0])
+	assert.Equal(t, &SCIMIdentity{ExternUID: "scim-uid-old456", GroupID: 20, Active: false}, user.SCIMIdentities[1])
+	// AND the regular identities are still correctly unmarshaled
+	assert.Len(t, user.Identities, 1)
+	assert.Equal(t, &UserIdentity{Provider: "saml", ExternUID: "saml-uid-abc123"}, user.Identities[0])
+}
+
+func TestGetUserNoSCIMIdentities(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a user with no scim_identities field in the response
+	mux.HandleFunc("/api/v4/users/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteHTTPResponse(t, w, "testdata/get_user.json")
+	})
+
+	// WHEN retrieving the user
+	user, _, err := client.Users.GetUser(1, &GetUserOptions{})
+
+	// THEN SCIMIdentities is nil (not an empty slice)
+	assert.NoError(t, err)
+	assert.NotNil(t, user)
+	assert.Nil(t, user.SCIMIdentities)
+}
+
 func TestGetUserAdmin(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -115,6 +158,7 @@ func TestGetUserAdmin(t *testing.T) {
 		TwoFactorEnabled: true,
 		Note:             "DMCA Request: 2018-11-05 | DMCA Violation | Abuse | https://gitlab.zendesk.com/agent/tickets/123",
 		Identities:       []*UserIdentity{{Provider: "github", ExternUID: "2435223452345"}},
+		SCIMIdentities:   []*SCIMIdentity{{ExternUID: "be20d8dcc028677c931e04f387", GroupID: 1, Active: true}},
 		NamespaceID:      42,
 	}
 	assert.Equal(t, want, user)
@@ -958,6 +1002,40 @@ func TestListServiceAccounts(t *testing.T) {
 	assert.Equal(t, want, serviceaccounts)
 }
 
+func TestUpdateInstanceServiceAccount(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	path := "/api/v4/service_accounts/57"
+
+	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPatch)
+		assert.Contains(t, r.Header.Get("Content-Type"), "application/json")
+		fmt.Fprint(w, `{
+			"id": 57,
+			"username": "service_account_6018816a18e515214e0c34c2b33523fc",
+			"name": "Updated Service Account",
+			"email": "service_account_abc@noreply.gitlab.example.com",
+			"unconfirmed_email": "custom_email@example.com"
+		}`)
+	})
+
+	serviceAccount, _, err := client.Users.UpdateInstanceServiceAccount(57, &UpdateServiceAccountOptions{
+		Name:  Ptr("Updated Service Account"),
+		Email: Ptr("custom_email@example.com"),
+	})
+	assert.NoError(t, err)
+
+	want := &ServiceAccount{
+		ID:               57,
+		Username:         "service_account_6018816a18e515214e0c34c2b33523fc",
+		Name:             "Updated Service Account",
+		Email:            "service_account_abc@noreply.gitlab.example.com",
+		UnconfirmedEmail: "custom_email@example.com",
+	}
+	assert.Equal(t, want, serviceAccount)
+}
+
 func TestDeleteUserIdentity(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -1187,6 +1265,45 @@ func TestModifyUserWithViewDiffsFileByFile(t *testing.T) {
 		Username: "john_smith",
 		Email:    "john@example.com",
 		Name:     "John Smith",
+	}
+	assert.Equal(t, want, user)
+}
+
+func TestModifyUserWithAuditor(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	path := "/api/v4/users/1"
+
+	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.Contains(t, r.Header.Get("Content-Type"), "application/json")
+		assert.NotEqual(t, -1, r.ContentLength)
+
+		testJSONBody(t, r, `{
+			"auditor": true
+		}`)
+
+		fmt.Fprint(w, `{
+			"id": 1,
+			"username": "john_smith",
+			"email": "john@example.com",
+			"name": "John Smith",
+			"is_auditor": true
+		}`)
+	})
+
+	user, _, err := client.Users.ModifyUser(1, &ModifyUserOptions{
+		Auditor: Ptr(true),
+	})
+	assert.NoError(t, err)
+
+	want := &User{
+		ID:        1,
+		Username:  "john_smith",
+		Email:     "john@example.com",
+		Name:      "John Smith",
+		IsAuditor: true,
 	}
 	assert.Equal(t, want, user)
 }

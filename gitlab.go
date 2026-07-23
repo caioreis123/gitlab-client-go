@@ -32,6 +32,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -76,7 +77,10 @@ const (
 
 var (
 	// ErrNotFound is returned for 404 Not Found errors
-	ErrNotFound = errors.New("404 Not Found")
+	ErrNotFound = &ErrorResponse{
+		StatusCode: http.StatusNotFound,
+		Message:    "Not Found",
+	}
 
 	// ErrEmptyResponse is returned when the API response is empty but expected to contain data
 	ErrEmptyResponse = errors.New("unexpected empty response")
@@ -120,6 +124,10 @@ type Client struct {
 	// disableRetries is used to disable the default retry logic.
 	disableRetries bool
 
+	// onlyIdempotentRetries restricts automatic retries to safe or idempotent
+	// HTTP methods. Set via WithOnlyIdempotentRetries.
+	onlyIdempotentRetries bool
+
 	// configureLimiterOnce is used to make sure the limiter is configured exactly
 	// once and block all other calls until the initial (one) call is done.
 	configureLimiterOnce sync.Once
@@ -156,166 +164,171 @@ type Client struct {
 	GraphQL GraphQLInterface
 
 	// Services used for talking to different parts of the GitLab API.
-	AccessRequests                   AccessRequestsServiceInterface
-	AdminCompliancePolicySettings    AdminCompliancePolicySettingsServiceInterface
-	AlertManagement                  AlertManagementServiceInterface
-	Appearance                       AppearanceServiceInterface
-	Applications                     ApplicationsServiceInterface
-	ApplicationStatistics            ApplicationStatisticsServiceInterface
-	Attestations                     AttestationsServiceInterface
-	AuditEvents                      AuditEventsServiceInterface
-	Avatar                           AvatarRequestsServiceInterface
-	AwardEmoji                       AwardEmojiServiceInterface
-	Boards                           IssueBoardsServiceInterface
-	Branches                         BranchesServiceInterface
-	BroadcastMessage                 BroadcastMessagesServiceInterface
-	BulkImports                      BulkImportsServiceInterface
-	CIYMLTemplate                    CIYMLTemplatesServiceInterface
-	ClusterAgents                    ClusterAgentsServiceInterface
-	Commits                          CommitsServiceInterface
-	ContainerRegistry                ContainerRegistryServiceInterface
-	ContainerRegistryProtectionRules ContainerRegistryProtectionRulesServiceInterface
-	CustomAttribute                  CustomAttributesServiceInterface
-	DatabaseMigrations               DatabaseMigrationsServiceInterface
-	Dependencies                     DependenciesServiceInterface
-	DependencyListExport             DependencyListExportServiceInterface
-	DependencyProxy                  DependencyProxyServiceInterface
-	DeployKeys                       DeployKeysServiceInterface
-	DeployTokens                     DeployTokensServiceInterface
-	DeploymentMergeRequests          DeploymentMergeRequestsServiceInterface
-	Deployments                      DeploymentsServiceInterface
-	Discussions                      DiscussionsServiceInterface
-	DockerfileTemplate               DockerfileTemplatesServiceInterface
-	DORAMetrics                      DORAMetricsServiceInterface
-	DraftNotes                       DraftNotesServiceInterface
-	EnterpriseUsers                  EnterpriseUsersServiceInterface
-	Environments                     EnvironmentsServiceInterface
-	EpicIssues                       EpicIssuesServiceInterface
-	Epics                            EpicsServiceInterface
-	ErrorTracking                    ErrorTrackingServiceInterface
-	Events                           EventsServiceInterface
-	ExternalStatusChecks             ExternalStatusChecksServiceInterface
-	FeatureFlagUserLists             FeatureFlagUserListsServiceInterface
-	Features                         FeaturesServiceInterface
-	FreezePeriods                    FreezePeriodsServiceInterface
-	GenericPackages                  GenericPackagesServiceInterface
-	GeoNodes                         GeoNodesServiceInterface
-	GeoSites                         GeoSitesServiceInterface
-	GitIgnoreTemplates               GitIgnoreTemplatesServiceInterface
-	GroupAccessTokens                GroupAccessTokensServiceInterface
-	GroupActivityAnalytics           GroupActivityAnalyticsServiceInterface
-	GroupBadges                      GroupBadgesServiceInterface
-	GroupCluster                     GroupClustersServiceInterface
-	GroupCredentials                 GroupCredentialsServiceInterface
-	GroupEpicBoards                  GroupEpicBoardsServiceInterface
-	GroupImportExport                GroupImportExportServiceInterface
-	Integrations                     IntegrationsServiceInterface
-	GroupIssueBoards                 GroupIssueBoardsServiceInterface
-	GroupIterations                  GroupIterationsServiceInterface
-	GroupLabels                      GroupLabelsServiceInterface
-	GroupMarkdownUploads             GroupMarkdownUploadsServiceInterface
-	GroupMembers                     GroupMembersServiceInterface
-	GroupMilestones                  GroupMilestonesServiceInterface
-	GroupProtectedEnvironments       GroupProtectedEnvironmentsServiceInterface
-	GroupProtectedBranches           GroupProtectedBranchesServiceInterface
-	GroupRelationsExport             GroupRelationsExportServiceInterface
-	GroupReleases                    GroupReleasesServiceInterface
-	GroupRepositoryStorageMove       GroupRepositoryStorageMoveServiceInterface
-	GroupSCIM                        GroupSCIMServiceInterface
-	GroupSecuritySettings            GroupSecuritySettingsServiceInterface
-	GroupSSHCertificates             GroupSSHCertificatesServiceInterface
-	GroupVariables                   GroupVariablesServiceInterface
-	GroupWikis                       GroupWikisServiceInterface
-	Groups                           GroupsServiceInterface
-	Import                           ImportServiceInterface
-	InstanceCluster                  InstanceClustersServiceInterface
-	InstanceVariables                InstanceVariablesServiceInterface
-	Invites                          InvitesServiceInterface
-	IssueLinks                       IssueLinksServiceInterface
-	Issues                           IssuesServiceInterface
-	IssuesStatistics                 IssuesStatisticsServiceInterface
-	Jobs                             JobsServiceInterface
-	JobTokenScope                    JobTokenScopeServiceInterface
-	Keys                             KeysServiceInterface
-	Labels                           LabelsServiceInterface
-	License                          LicenseServiceInterface
-	LicenseTemplates                 LicenseTemplatesServiceInterface
-	Markdown                         MarkdownServiceInterface
-	MemberRolesService               MemberRolesServiceInterface
-	MergeRequestApprovals            MergeRequestApprovalsServiceInterface
-	MergeRequestApprovalSettings     MergeRequestApprovalSettingsServiceInterface
-	MergeRequestContextCommits       MergeRequestContextCommitsServiceInterface
-	MergeRequests                    MergeRequestsServiceInterface
-	MergeTrains                      MergeTrainsServiceInterface
-	Metadata                         MetadataServiceInterface
-	Milestones                       MilestonesServiceInterface
-	ModelRegistry                    ModelRegistryServiceInterface
-	Namespaces                       NamespacesServiceInterface
-	Notes                            NotesServiceInterface
-	NotificationSettings             NotificationSettingsServiceInterface
-	Packages                         PackagesServiceInterface
-	Pages                            PagesServiceInterface
-	PagesDomains                     PagesDomainsServiceInterface
-	PersonalAccessTokens             PersonalAccessTokensServiceInterface
-	PipelineSchedules                PipelineSchedulesServiceInterface
-	PipelineTriggers                 PipelineTriggersServiceInterface
-	Pipelines                        PipelinesServiceInterface
-	PlanLimits                       PlanLimitsServiceInterface
-	ProjectAccessTokens              ProjectAccessTokensServiceInterface
-	ProjectAliases                   ProjectAliasesServiceInterface
-	ProjectBadges                    ProjectBadgesServiceInterface
-	ProjectCluster                   ProjectClustersServiceInterface
-	ProjectFeatureFlags              ProjectFeatureFlagServiceInterface
-	ProjectImportExport              ProjectImportExportServiceInterface
-	ProjectIterations                ProjectIterationsServiceInterface
-	ProjectMarkdownUploads           ProjectMarkdownUploadsServiceInterface
-	ProjectMembers                   ProjectMembersServiceInterface
-	ProjectMirrors                   ProjectMirrorServiceInterface
-	ProjectRepositoryStorageMove     ProjectRepositoryStorageMoveServiceInterface
-	ProjectSecuritySettings          ProjectSecuritySettingsServiceInterface
-	ProjectSnippets                  ProjectSnippetsServiceInterface
-	ProjectStatistics                ProjectStatisticsServiceInterface
-	ProjectTemplates                 ProjectTemplatesServiceInterface
-	ProjectVariables                 ProjectVariablesServiceInterface
-	ProjectVulnerabilities           ProjectVulnerabilitiesServiceInterface
-	Projects                         ProjectsServiceInterface
-	ProtectedBranches                ProtectedBranchesServiceInterface
-	ProtectedEnvironments            ProtectedEnvironmentsServiceInterface
-	ProtectedPackages                ProtectedPackagesServiceInterface
-	ProtectedTags                    ProtectedTagsServiceInterface
-	ReleaseLinks                     ReleaseLinksServiceInterface
-	Releases                         ReleasesServiceInterface
-	Repositories                     RepositoriesServiceInterface
-	RepositoryFiles                  RepositoryFilesServiceInterface
-	RepositorySubmodules             RepositorySubmodulesServiceInterface
-	ResourceGroup                    ResourceGroupServiceInterface
-	ResourceIterationEvents          ResourceIterationEventsServiceInterface
-	ResourceLabelEvents              ResourceLabelEventsServiceInterface
-	ResourceMilestoneEvents          ResourceMilestoneEventsServiceInterface
-	ResourceStateEvents              ResourceStateEventsServiceInterface
-	ResourceWeightEvents             ResourceWeightEventsServiceInterface
-	RunnerControllers                RunnerControllersServiceInterface
-	RunnerControllerScopes           RunnerControllerScopesServiceInterface
-	RunnerControllerTokens           RunnerControllerTokensServiceInterface
-	Runners                          RunnersServiceInterface
-	Search                           SearchServiceInterface
-	SecureFiles                      SecureFilesServiceInterface
-	Services                         ServicesServiceInterface
-	Settings                         SettingsServiceInterface
-	Sidekiq                          SidekiqServiceInterface
-	SnippetRepositoryStorageMove     SnippetRepositoryStorageMoveServiceInterface
-	Snippets                         SnippetsServiceInterface
-	SystemHooks                      SystemHooksServiceInterface
-	Tags                             TagsServiceInterface
-	TerraformStates                  TerraformStatesServiceInterface
-	Todos                            TodosServiceInterface
-	Topics                           TopicsServiceInterface
-	UsageData                        UsageDataServiceInterface
-	Users                            UsersServiceInterface
-	Validate                         ValidateServiceInterface
-	Version                          VersionServiceInterface
-	Wikis                            WikisServiceInterface
-	WorkItems                        WorkItemsServiceInterface
+	AccessRequests                      AccessRequestsServiceInterface
+	AdminCompliancePolicySettings       AdminCompliancePolicySettingsServiceInterface
+	AlertManagement                     AlertManagementServiceInterface
+	Appearance                          AppearanceServiceInterface
+	Applications                        ApplicationsServiceInterface
+	ApplicationStatistics               ApplicationStatisticsServiceInterface
+	Attestations                        AttestationsServiceInterface
+	AuditEvents                         AuditEventsServiceInterface
+	Avatar                              AvatarRequestsServiceInterface
+	AwardEmoji                          AwardEmojiServiceInterface
+	Boards                              IssueBoardsServiceInterface
+	Branches                            BranchesServiceInterface
+	BroadcastMessage                    BroadcastMessagesServiceInterface
+	BulkImports                         BulkImportsServiceInterface
+	CIYMLTemplate                       CIYMLTemplatesServiceInterface
+	ClusterAgents                       ClusterAgentsServiceInterface
+	Commits                             CommitsServiceInterface
+	ContainerRegistry                   ContainerRegistryServiceInterface
+	ContainerRegistryProtectionRules    ContainerRegistryProtectionRulesServiceInterface
+	ContainerRegistryTagProtectionRules ContainerRegistryTagProtectionRulesServiceInterface
+	CustomAttribute                     CustomAttributesServiceInterface
+	DatabaseMigrations                  DatabaseMigrationsServiceInterface
+	Dependencies                        DependenciesServiceInterface
+	DependencyListExport                DependencyListExportServiceInterface
+	DependencyProxy                     DependencyProxyServiceInterface
+	DeployKeys                          DeployKeysServiceInterface
+	DeployTokens                        DeployTokensServiceInterface
+	DeploymentMergeRequests             DeploymentMergeRequestsServiceInterface
+	Deployments                         DeploymentsServiceInterface
+	Discussions                         DiscussionsServiceInterface
+	DockerfileTemplate                  DockerfileTemplatesServiceInterface
+	DORAMetrics                         DORAMetricsServiceInterface
+	DraftNotes                          DraftNotesServiceInterface
+	EnterpriseUsers                     EnterpriseUsersServiceInterface
+	Environments                        EnvironmentsServiceInterface
+	EpicIssues                          EpicIssuesServiceInterface
+	Epics                               EpicsServiceInterface
+	ErrorTracking                       ErrorTrackingServiceInterface
+	Events                              EventsServiceInterface
+	ExternalStatusChecks                ExternalStatusChecksServiceInterface
+	FeatureFlagUserLists                FeatureFlagUserListsServiceInterface
+	Features                            FeaturesServiceInterface
+	FreezePeriods                       FreezePeriodsServiceInterface
+	GenericPackages                     GenericPackagesServiceInterface
+	GeoNodes                            GeoNodesServiceInterface
+	GeoSites                            GeoSitesServiceInterface
+	GitIgnoreTemplates                  GitIgnoreTemplatesServiceInterface
+	GroupAccessTokens                   GroupAccessTokensServiceInterface
+	GroupActivityAnalytics              GroupActivityAnalyticsServiceInterface
+	GroupBadges                         GroupBadgesServiceInterface
+	GroupCluster                        GroupClustersServiceInterface
+	GroupCredentials                    GroupCredentialsServiceInterface
+	GroupEpicBoards                     GroupEpicBoardsServiceInterface
+	GroupImportExport                   GroupImportExportServiceInterface
+	Integrations                        IntegrationsServiceInterface
+	GroupIssueBoards                    GroupIssueBoardsServiceInterface
+	GroupIterations                     GroupIterationsServiceInterface
+	GroupLabels                         GroupLabelsServiceInterface
+	GroupMarkdownUploads                GroupMarkdownUploadsServiceInterface
+	GroupMembers                        GroupMembersServiceInterface
+	GroupMilestones                     GroupMilestonesServiceInterface
+	GroupProtectedEnvironments          GroupProtectedEnvironmentsServiceInterface
+	GroupProtectedBranches              GroupProtectedBranchesServiceInterface
+	GroupRelationsExport                GroupRelationsExportServiceInterface
+	GroupReleases                       GroupReleasesServiceInterface
+	GroupRepositoryStorageMove          GroupRepositoryStorageMoveServiceInterface
+	GroupSCIM                           GroupSCIMServiceInterface
+	GroupSecuritySettings               GroupSecuritySettingsServiceInterface
+	GroupSSHCertificates                GroupSSHCertificatesServiceInterface
+	GroupVariables                      GroupVariablesServiceInterface
+	GroupWikis                          GroupWikisServiceInterface
+	Groups                              GroupsServiceInterface
+	Import                              ImportServiceInterface
+	InstanceCluster                     InstanceClustersServiceInterface
+	InstanceVariables                   InstanceVariablesServiceInterface
+	Invites                             InvitesServiceInterface
+	IssueLinks                          IssueLinksServiceInterface
+	Issues                              IssuesServiceInterface
+	IssuesStatistics                    IssuesStatisticsServiceInterface
+	Jobs                                JobsServiceInterface
+	JobTokenScope                       JobTokenScopeServiceInterface
+	Keys                                KeysServiceInterface
+	Labels                              LabelsServiceInterface
+	License                             LicenseServiceInterface
+	LicenseTemplates                    LicenseTemplatesServiceInterface
+	Markdown                            MarkdownServiceInterface
+	MemberRolesService                  MemberRolesServiceInterface
+	MergeRequestApprovals               MergeRequestApprovalsServiceInterface
+	MergeRequestApprovalSettings        MergeRequestApprovalSettingsServiceInterface
+	MergeRequestContextCommits          MergeRequestContextCommitsServiceInterface
+	MergeRequests                       MergeRequestsServiceInterface
+	MergeTrains                         MergeTrainsServiceInterface
+	Metadata                            MetadataServiceInterface
+	Milestones                          MilestonesServiceInterface
+	ModelRegistry                       ModelRegistryServiceInterface
+	Namespaces                          NamespacesServiceInterface
+	Notes                               NotesServiceInterface
+	NotificationSettings                NotificationSettingsServiceInterface
+	Orbit                               OrbitServiceInterface
+	Packages                            PackagesServiceInterface
+	Pages                               PagesServiceInterface
+	PagesDomains                        PagesDomainsServiceInterface
+	PersonalAccessTokens                PersonalAccessTokensServiceInterface
+	PipelineSchedules                   PipelineSchedulesServiceInterface
+	PipelineTriggers                    PipelineTriggersServiceInterface
+	Pipelines                           PipelinesServiceInterface
+	PlanLimits                          PlanLimitsServiceInterface
+	ProjectAccessTokens                 ProjectAccessTokensServiceInterface
+	ProjectAliases                      ProjectAliasesServiceInterface
+	ProjectBadges                       ProjectBadgesServiceInterface
+	ProjectCluster                      ProjectClustersServiceInterface
+	ProjectFeatureFlags                 ProjectFeatureFlagServiceInterface
+	ProjectImportExport                 ProjectImportExportServiceInterface
+	ProjectIterations                   ProjectIterationsServiceInterface
+	ProjectMarkdownUploads              ProjectMarkdownUploadsServiceInterface
+	ProjectMembers                      ProjectMembersServiceInterface
+	ProjectMirrors                      ProjectMirrorServiceInterface
+	ProjectRepositoryStorageMove        ProjectRepositoryStorageMoveServiceInterface
+	ProjectSecuritySettings             ProjectSecuritySettingsServiceInterface
+	ProjectSnippets                     ProjectSnippetsServiceInterface
+	ProjectStatistics                   ProjectStatisticsServiceInterface
+	ProjectTemplates                    ProjectTemplatesServiceInterface
+	ProjectVariables                    ProjectVariablesServiceInterface
+	ProjectVulnerabilities              ProjectVulnerabilitiesServiceInterface
+	Projects                            ProjectsServiceInterface
+	ProtectedBranches                   ProtectedBranchesServiceInterface
+	ProtectedEnvironments               ProtectedEnvironmentsServiceInterface
+	ProtectedPackages                   ProtectedPackagesServiceInterface
+	ProtectedTags                       ProtectedTagsServiceInterface
+	ReleaseLinks                        ReleaseLinksServiceInterface
+	Releases                            ReleasesServiceInterface
+	Repositories                        RepositoriesServiceInterface
+	RepositoryFiles                     RepositoryFilesServiceInterface
+	RepositorySubmodules                RepositorySubmodulesServiceInterface
+	ResourceGroup                       ResourceGroupServiceInterface
+	ResourceIterationEvents             ResourceIterationEventsServiceInterface
+	ResourceLabelEvents                 ResourceLabelEventsServiceInterface
+	ResourceMilestoneEvents             ResourceMilestoneEventsServiceInterface
+	ResourceStateEvents                 ResourceStateEventsServiceInterface
+	ResourceWeightEvents                ResourceWeightEventsServiceInterface
+	RunnerControllers                   RunnerControllersServiceInterface
+	RunnerControllerScopes              RunnerControllerScopesServiceInterface
+	RunnerControllerTokens              RunnerControllerTokensServiceInterface
+	Runners                             RunnersServiceInterface
+	Search                              SearchServiceInterface
+	SecurityAttributes                  SecurityAttributesServiceInterface
+	SecurityCategories                  SecurityCategoriesServiceInterface
+	SecurityScanProfiles                SecurityScanProfilesServiceInterface
+	SecureFiles                         SecureFilesServiceInterface
+	Services                            ServicesServiceInterface
+	Settings                            SettingsServiceInterface
+	Sidekiq                             SidekiqServiceInterface
+	SnippetRepositoryStorageMove        SnippetRepositoryStorageMoveServiceInterface
+	Snippets                            SnippetsServiceInterface
+	SystemHooks                         SystemHooksServiceInterface
+	Tags                                TagsServiceInterface
+	TerraformStates                     TerraformStatesServiceInterface
+	Todos                               TodosServiceInterface
+	Topics                              TopicsServiceInterface
+	UsageData                           UsageDataServiceInterface
+	Users                               UsersServiceInterface
+	Validate                            ValidateServiceInterface
+	Version                             VersionServiceInterface
+	Wikis                               WikisServiceInterface
+	WorkItems                           WorkItemsServiceInterface
 }
 
 // Interceptor is used to build a *http.Client request pipeline,
@@ -498,6 +511,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Commits = &CommitsService{client: c}
 	c.ContainerRegistry = &ContainerRegistryService{client: c}
 	c.ContainerRegistryProtectionRules = &ContainerRegistryProtectionRulesService{client: c}
+	c.ContainerRegistryTagProtectionRules = &ContainerRegistryTagProtectionRulesService{client: c}
 	c.CustomAttribute = &CustomAttributesService{client: c}
 	c.DatabaseMigrations = &DatabaseMigrationsService{client: c}
 	c.Dependencies = &DependenciesService{client: c}
@@ -576,6 +590,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Namespaces = &NamespacesService{client: c}
 	c.Notes = &NotesService{client: c}
 	c.NotificationSettings = &NotificationSettingsService{client: c}
+	c.Orbit = &OrbitService{client: c}
 	c.Packages = &PackagesService{client: c}
 	c.Pages = &PagesService{client: c}
 	c.PagesDomains = &PagesDomainsService{client: c}
@@ -622,6 +637,9 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.RunnerControllerTokens = &RunnerControllerTokensService{client: c}
 	c.Runners = &RunnersService{client: c}
 	c.Search = &SearchService{client: c}
+	c.SecurityAttributes = &SecurityAttributesService{client: c}
+	c.SecurityCategories = &SecurityCategoriesService{client: c}
+	c.SecurityScanProfiles = &SecurityScanProfilesService{client: c}
 	c.SecureFiles = &SecureFilesService{client: c}
 	c.Services = &ServicesService{client: c}
 	c.Settings = &SettingsService{client: c}
@@ -651,8 +669,8 @@ func decorateHTTPClientTransportWithInterceptors(c *Client) {
 }
 
 func chainInterceptors(rt http.RoundTripper, interceptors ...Interceptor) http.RoundTripper {
-	for i := len(interceptors) - 1; i >= 0; i-- {
-		rt = interceptors[i](rt)
+	for _, i := range slices.Backward(interceptors) {
+		rt = i(rt)
 	}
 	return rt
 }
@@ -675,14 +693,10 @@ func (c *Client) retryHTTPCheck(ctx context.Context, resp *http.Response, err er
 	}
 
 	if err != nil {
-		// We should be able to retry requests with assumed idempotent HTTP methods.
-		// In a future iteration we might want to annotate requests that are idempotent
-		// to further improve this logic here.
-		if resp != nil && resp.Request != nil {
-			switch resp.Request.Method {
-			case http.MethodConnect, http.MethodOptions, http.MethodTrace, http.MethodHead, http.MethodGet:
-				return true, nil
-			}
+		// Retry a method that is safe to repeat: doing so cannot duplicate a
+		// side effect, even if the error occurred after the request was written.
+		if resp != nil && resp.Request != nil && c.isMethodRetryable(resp.Request.Method) {
+			return true, nil
 		}
 
 		// Only retry errors that we know happened before writing to the wire
@@ -751,19 +765,61 @@ func (c *Client) retryHTTPCheck(ctx context.Context, resp *http.Response, err er
 	// invalid response codes as well, like 0 and 999.
 	// Status code 0 is especially important for AWS ALB:
 	// https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html#response-code-000
+	//
+	// With WithOnlyIdempotentRetries, only do so for an idempotent method,
+	// since the server may have already acted on the request. A nil Request
+	// keeps the prior behavior.
 	if resp.StatusCode == 0 || (resp.StatusCode >= 500 && resp.StatusCode != http.StatusNotImplemented) {
-		// return true, fmt.Errorf("unexpected HTTP status %s", resp.Status)
-		return true, nil
+		if !c.onlyIdempotentRetries || resp.Request == nil || isMethodIdempotent(resp.Request.Method) {
+			return true, nil
+		}
 	}
 
 	return false, nil
+}
+
+// isMethodRetryable reports whether a request using the given method may be
+// retried after a network error.
+func (c *Client) isMethodRetryable(method string) bool {
+	if c.onlyIdempotentRetries {
+		return isMethodIdempotent(method)
+	}
+
+	// We should be able to retry requests with assumed idempotent HTTP methods.
+	// In a future iteration we might want to annotate requests that are idempotent
+	// to further improve this logic here.
+	switch method {
+	case http.MethodConnect, http.MethodOptions, http.MethodTrace, http.MethodHead, http.MethodGet:
+		return true
+	default:
+		return false
+	}
+}
+
+// isMethodIdempotent reports whether the given method is idempotent (RFC 9110
+// §9.2.2, plus QUERY from RFC 10008), making it safe to retry automatically;
+// retrying a non-idempotent method such as POST could duplicate a side effect
+// the server already applied.
+func isMethodIdempotent(method string) bool {
+	switch method {
+	case http.MethodGet,
+		http.MethodHead,
+		http.MethodOptions,
+		http.MethodTrace,
+		http.MethodPut,
+		http.MethodDelete,
+		"QUERY": // No net/http constant for QUERY yet.
+		return true
+	default:
+		return false
+	}
 }
 
 // retryHTTPBackoff provides a generic callback for Client.Backoff which
 // will pass through all calls based on the status code of the response.
 func (c *Client) retryHTTPBackoff(min, max time.Duration, attemptNum int, resp *http.Response) time.Duration {
 	// Use the rate limit backoff function when we are rate limited.
-	if resp != nil && resp.StatusCode == 429 {
+	if resp != nil && resp.StatusCode == http.StatusTooManyRequests {
 		return rateLimitBackoff(min, max, attemptNum, resp)
 	}
 
@@ -875,7 +931,7 @@ func validateBaseURL(baseURL string) (*url.URL, error) {
 		}
 	}
 
-	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" {
+	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" { //nolint:goconst
 		return nil, &URLValidationError{
 			URL:  baseURL,
 			Err:  fmt.Errorf("unsupported scheme %q", parsedURL.Scheme),
@@ -1284,12 +1340,19 @@ func PathEscape(s string) string {
 // GitLab API docs:
 // https://docs.gitlab.com/api/rest/troubleshooting/
 type ErrorResponse struct {
-	Body     []byte
-	Response *http.Response
-	Message  string
+	StatusCode int
+	Body       []byte
+	Response   *http.Response
+	Message    string
 }
 
 func (e *ErrorResponse) Error() string {
+	if e.Response == nil {
+		if e.Message != "" {
+			return fmt.Sprintf("%d %s", e.StatusCode, e.Message)
+		}
+		return fmt.Sprintf("HTTP %d", e.StatusCode)
+	}
 	path := e.Response.Request.URL.RawPath
 	if path == "" {
 		path = e.Response.Request.URL.Path
@@ -1297,25 +1360,38 @@ func (e *ErrorResponse) Error() string {
 	url := fmt.Sprintf("%s://%s%s", e.Response.Request.URL.Scheme, e.Response.Request.URL.Host, path)
 
 	if e.Message == "" {
-		return fmt.Sprintf("%s %s: %d", e.Response.Request.Method, url, e.Response.StatusCode)
+		return fmt.Sprintf("%s %s: %d", e.Response.Request.Method, url, e.StatusCode)
 	}
-	return fmt.Sprintf("%s %s: %d %s", e.Response.Request.Method, url, e.Response.StatusCode, e.Message)
+	return fmt.Sprintf("%s %s: %d %s", e.Response.Request.Method, url, e.StatusCode, e.Message)
 }
 
 func (e *ErrorResponse) HasStatusCode(statusCode int) bool {
-	return e != nil && e.Response != nil && e.Response.StatusCode == statusCode
+	return e != nil && e.StatusCode == statusCode
+}
+
+// Is matches any *ErrorResponse by status code, so errors.Is(err, ErrNotFound)
+// returns true for any response with a 404 status, regardless of pointer identity.
+func (e *ErrorResponse) Is(target error) bool {
+	var t *ErrorResponse
+	if !errors.As(target, &t) {
+		return false
+	}
+	return t.StatusCode != 0 && e.StatusCode == t.StatusCode
 }
 
 // CheckResponse checks the API response for errors, and returns them if present.
 func CheckResponse(r *http.Response) error {
 	switch r.StatusCode {
-	case 200, 201, 202, 204, 304:
+	case http.StatusOK, http.StatusCreated, http.StatusAccepted, http.StatusNoContent, http.StatusNotModified:
 		return nil
-	case 404:
+	case http.StatusNotFound:
 		return ErrNotFound
 	}
 
-	errorResponse := &ErrorResponse{Response: r}
+	errorResponse := &ErrorResponse{
+		StatusCode: r.StatusCode,
+		Response:   r,
+	}
 
 	data, err := io.ReadAll(r.Body)
 	if err == nil && strings.TrimSpace(string(data)) != "" {

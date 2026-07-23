@@ -1,3 +1,624 @@
+## 2.51.0
+
+### 🚀 Features
+
+- feat(client): add option to retry only idempotent requests ([!2945](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2945)) by [Patrick Dawkins](https://gitlab.com/pjcdawkins)
+
+### 🔄 Other Changes
+
+- feat(workitems): Add `Children` field to `WorkItem` struct. ([!2950](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2950)) by [Florian Forster](https://gitlab.com/fforster)
+
+
+
+# [2.51.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.50.0...v2.51.0) (2026-07-17)
+
+
+### Features
+
+* **client:** add option to retry only idempotent requests ([8260b22](https://gitlab.com/gitlab-org/api/client-go/commit/8260b221903a0c6670e2ff0399a4f9700b34fc19))
+* **workitems:** Add `Children` field to `WorkItem` struct. ([6a5eca2](https://gitlab.com/gitlab-org/api/client-go/commit/6a5eca23b44d1370149284d698c4aaab89f2683e))
+
+## 2.50.0
+
+### 🚀 Features
+
+- Add mr_default_title_template to projects ([!2958](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2958)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/google/cel-go to v0.29.2 ([!2957](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2957)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.50.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.49.0...v2.50.0) (2026-07-16)
+
+## 2.49.0
+
+### 🚀 Features
+
+- Update `ListWorkItems` to return only CE fields by default. ListWorkItemOptions now includes ReturnedFields which allows users to opt in to EE fields ([!2936](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2936)) by [Kai Armstrong](https://gitlab.com/phikai)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/google/cel-go to v0.29.2 ([!2956](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2956)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- Pin Duo agent image to 0.0.10 for Duo executions during library development ([!2952](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2952)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [2.49.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.48.1...v2.49.0) (2026-07-15)
+
+## 2.48.1
+
+### 🐛 Bug Fixes
+
+- fix(audit_events): Add support for object-valued details.change (stored in `details.ChangeObject`) and the details.changes array ([!2949](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2949)) by [Cesar Hinojosa](https://gitlab.com/cesarihinojosa)
+
+
+
+## [2.48.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.48.0...v2.48.1) (2026-07-14)
+
+
+### Bug Fixes
+
+* **audit_events:** Add support for object-valued details.change (stored in `details.ChangeObject`) and the details.changes array ([7f7f38f](https://gitlab.com/gitlab-org/api/client-go/commit/7f7f38f1a476f97ff7633972afbaee380424e019))
+
+## 2.48.0
+
+### 🚀 Features
+
+- TCC-14338 Add NonArchived field to ListMergeRequestsOptions ([!2944](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2944)) by [Federico Mannucci](https://gitlab.com/federico.mannucci)
+
+### 🔄 Other Changes
+
+- Add new skill for providing additional instructions to the quick win agent ([!2951](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2951)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [2.48.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.47.0...v2.48.0) (2026-07-13)
+
+## 2.47.0
+
+### 🚀 Features
+
+- Expose crm enabled on groups ([!2933](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2933)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/google/cel-go to v0.29.1 ([!2948](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2948)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module github.com/google/cel-go to v0.29.0 ([!2943](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2943)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go to v1.36.11-20260709200747-435963d16310.1 ([!2946](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2946)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- test(security-scan-profiles): Validate GraphQL request structure ([!2942](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2942)) by [Oscar Tovar](https://gitlab.com/hacks4oats)
+
+
+
+# [2.47.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.46.0...v2.47.0) (2026-07-12)
+
+## 2.46.0
+
+### 🚀 Features
+
+- Add projects reviewer_assignment_strategy ([!2940](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2940)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+
+
+# [2.46.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.45.0...v2.46.0) (2026-07-07)
+
+## 2.45.0
+
+### 🚀 Features
+
+- feat: add security scan profile GraphQL service ([!2932](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2932)) by [Oscar Tovar](https://gitlab.com/hacks4oats)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.6.1 ([!2941](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2941)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module golang.org/x/text to v0.38.0 ([!2938](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2938)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- Add Auditor field in ModifyUserOptions ([!2935](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2935)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+
+
+# [2.45.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.44.0...v2.45.0) (2026-07-04)
+
+
+### Features
+
+* add security scan profile GraphQL service ([fbd1bcd](https://gitlab.com/gitlab-org/api/client-go/commit/fbd1bcd0a82bea085ef42f58719f024de902cdd2))
+
+## 2.44.0
+
+### 🚀 Features
+
+- feat: support renew application secret api endpoint ([!2934](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2934)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.6.0 ([!2930](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2930)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- test(workitems): split t.Run() sub-tests into individual parent test functions ([!2929](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2929)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [2.44.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.43.0...v2.44.0) (2026-06-29)
+
+
+### Features
+
+* support renew application secret api endpoint ([576fa15](https://gitlab.com/gitlab-org/api/client-go/commit/576fa15ec5d4e26a21e7d5a006f2afcc6e3d59ac))
+
+## 2.43.0
+
+### 🚀 Features
+
+- Support `discussion_id` field in commit and snippet comment webhook ([!2920](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2920)) by [vntw](https://gitlab.com/vntw)
+
+### 🔄 Other Changes
+
+- test(workitems): replace schema validation with exact query files ([!2928](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2928)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [2.43.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.42.0...v2.43.0) (2026-06-25)
+
+## 2.42.0
+
+### 🚀 Features
+
+- Add missing fields to project level jira integration ([!2925](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2925)) by [Heidi Berry](https://gitlab.com/heidi.berry)
+
+
+
+# [2.42.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.41.0...v2.42.0) (2026-06-24)
+
+## 2.41.0
+
+### 🚀 Features
+
+- Add missing attributes and endpoints to group ([!2905](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2905)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.5.3 ([!2924](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2924)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.41.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.40.1...v2.41.0) (2026-06-23)
+
+## 2.40.1
+
+### 🐛 Bug Fixes
+
+- Fix Bitbucket cloud import parameters ([!2912](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2912)) by [Tom van Dijk](https://gitlab.com/tevd)
+- fix: backward-compatible OrbitStatus for nested status response shape ([!2923](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2923)) by [Dmitry Gruzd](https://gitlab.com/dgruzd)
+
+### 🔄 Other Changes
+
+- Temporarily cache the GraphQL schema in the repository ([!2921](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2921)) by [Heidi Berry](https://gitlab.com/heidi.berry)
+
+
+
+## [2.40.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.40.0...v2.40.1) (2026-06-22)
+
+
+### Bug Fixes
+
+* backward-compatible OrbitStatus for nested status response shape ([4cd72af](https://gitlab.com/gitlab-org/api/client-go/commit/4cd72afbdf34ac7ab4aab1754449e04aefe5a1b0))
+
+## 2.40.0
+
+### 🚀 Features
+
+- feat: add support for container registry tag protection rules ([!2919](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2919)) by [Prakash Divy](https://gitlab.com/prakashdivyy)
+
+
+
+# [2.40.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.39.0...v2.40.0) (2026-06-20)
+
+
+### Features
+
+* add support for container registry tag protection rules ([8083227](https://gitlab.com/gitlab-org/api/client-go/commit/80832278d603b69ead1a052aeb675f78fa390bbb))
+
+## 2.39.0
+
+### 🚀 Features
+
+- Add Scopes field to Application struct ([!2918](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2918)) by [Ashraf Abdellatif](https://gitlab.com/ash-abdellatif)
+
+
+
+# [2.39.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.38.0...v2.39.0) (2026-06-12)
+
+## 2.38.0
+
+### 🚀 Features
+
+- Add missing error tracking method ([!2911](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2911)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+- Add archive to group and project labels ([!2913](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2913)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+
+
+# [2.38.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.37.0...v2.38.0) (2026-06-10)
+
+## 2.37.0
+
+### 🚀 Features
+
+- Add missing events to hooks and integration tests. ([!2909](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2909)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/time to v0.15.0 ([!2838](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2838)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.37.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.36.3...v2.37.0) (2026-06-10)
+
+## 2.36.3
+
+### 🐛 Bug Fixes
+
+- fix: dynamically build ListWorkItems GraphQL query to prevent API hangs, add integration test for ListWorkItems ([!2915](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2915)) by [Carlos Corona](https://gitlab.com/ccorona2)
+
+
+
+## [2.36.3](https://gitlab.com/gitlab-org/api/client-go/compare/v2.36.2...v2.36.3) (2026-06-09)
+
+
+### Bug Fixes
+
+* dynamically build ListWorkItems GraphQL query to prevent API hangs, add integration test for ListWorkItems ([8793f2b](https://gitlab.com/gitlab-org/api/client-go/commit/8793f2b3a4ff913741001666512d8ee08e7631a0))
+
+## 2.36.2
+
+### 🐛 Bug Fixes
+
+- Update JobEvent webhook type to reflect GitLab documentation ([!2914](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2914)) by [Möhsün Babayev](https://gitlab.com/mohsunb)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/sys to v0.45.0 ([!2836](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2836)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [2.36.2](https://gitlab.com/gitlab-org/api/client-go/compare/v2.36.1...v2.36.2) (2026-06-09)
+
+## 2.36.1
+
+### 🐛 Bug Fixes
+
+- fix: Fixed error where GraphQL calls on subpaths didn't work properly ([!2910](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2910)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/graph-gophers/graphql-go to v1.10.2 ([!2895](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2895)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- Add Security Manager access level ([!2908](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2908)) by [Kim Sondrup](https://gitlab.com/kimsondrup)
+- feat: add support for group Datadog integration ([!2907](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2907)) by [Gatla Vishweshwar Reddy](https://gitlab.com/gatlavishweshwarreddy26)
+- chore(deps): update docker docker tag to v29.5.2 ([!2904](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2904)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module golang.org/x/text to v0.37.0 ([!2906](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2906)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [2.36.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.36.0...v2.36.1) (2026-06-07)
+
+
+### Bug Fixes
+
+* Fixed error where GraphQL calls on subpaths didn't work properly ([be0528f](https://gitlab.com/gitlab-org/api/client-go/commit/be0528f0b26452792018c4202f71a77dc116231f))
+
+
+### Features
+
+* add support for group Datadog integration ([ce5d787](https://gitlab.com/gitlab-org/api/client-go/commit/ce5d78784df2fafeb0d07dcc0dee62360937877e))
+
+## 2.36.0
+
+### 🚀 Features
+
+- Add support for updating an instance service account ([!2900](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2900)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+
+
+# [2.36.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.35.0...v2.36.0) (2026-05-28)
+
+## 2.35.0
+
+### 🚀 Features
+
+- feat: add from_project_id field to CompareOptions ([!2878](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2878)) by [Raphael Rösch](https://gitlab.com/raphael.roesch)
+
+
+
+# [2.35.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.34.0...v2.35.0) (2026-05-28)
+
+
+### Features
+
+* add from_project_id field to CompareOptions ([78460c8](https://gitlab.com/gitlab-org/api/client-go/commit/78460c8ef7a53aff066c2fbf34a8bf5c925daf71))
+
+## 2.34.0
+
+### 🚀 Features
+
+- Extend DeploymentDeployablePipeline with web_url ([!2902](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2902)) by [Jan Berge Sommerdahl](https://gitlab.com/sommerdahl)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.5.1 ([!2903](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2903)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.34.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.33.0...v2.34.0) (2026-05-27)
+
+## 2.33.0
+
+### 🚀 Features
+
+- feat(work-items): add ListWorkItemTypes to WorkItemsService ([!2864](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2864)) by [Emmanuel 326](https://gitlab.com/Emmanuel326)
+
+### 🔄 Other Changes
+
+- chore(deps): update module cel.dev/expr to v0.25.2 ([!2881](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2881)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.33.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.32.0...v2.33.0) (2026-05-27)
+
+
+### Features
+
+* **work-items:** add ListWorkItemTypes to WorkItemsService ([e71cb99](https://gitlab.com/gitlab-org/api/client-go/commit/e71cb994482aa882eb8eb9fc4140ca1e4aac25ab))
+
+## 2.32.0
+
+### 🚀 Features
+
+- feat(ci-job-cancel): force cancel ([!2872](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2872)) by [Filip Aleksic](https://gitlab.com/faleksic)
+
+
+
+# [2.32.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.31.0...v2.32.0) (2026-05-23)
+
+
+### Features
+
+* **ci-job-cancel:** force cancel ([aa46bd1](https://gitlab.com/gitlab-org/api/client-go/commit/aa46bd18428834eebdb42622f2523c64686021e8))
+
+## 2.31.0
+
+### 🚀 Features
+
+- Adds project service accounts API ([!2899](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2899)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+- feat(gitlaboauth2): support ephemeral ports in CallbackServer ([!2877](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2877)) by [Raphael Rösch](https://gitlab.com/raphael.roesch)
+
+
+
+# [2.31.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.30.0...v2.31.0) (2026-05-22)
+
+
+### Features
+
+* **gitlaboauth2:** support ephemeral ports in CallbackServer ([c8c388d](https://gitlab.com/gitlab-org/api/client-go/commit/c8c388d56663a8f2e27b4c74f1323d3671a6bbaf))
+
+## 2.30.0
+
+### 🚀 Features
+
+- feat(orbit): add GetDsl for /api/v4/orbit/schema/dsl ([!2901](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2901)) by [Michael Angelo Rivera](https://gitlab.com/michaelangeloio)
+
+
+
+# [2.30.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.29.0...v2.30.0) (2026-05-20)
+
+
+### Features
+
+* **orbit:** add GetDsl for /api/v4/orbit/schema/dsl ([530031c](https://gitlab.com/gitlab-org/api/client-go/commit/530031c2854b05d05f69815ea3a7ca8fb65341a5))
+
+## 2.29.0
+
+### 🚀 Features
+
+- Add support for project setting `protect_merge_request_pipelines` ([!2896](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2896)) by [Gatla Vishweshwar Reddy](https://gitlab.com/gatlavishweshwarreddy26)
+
+### 🐛 Bug Fixes
+
+- fix(orbit): add QueryRaw for streaming llm/GOON response body verbatim ([!2897](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2897)) by [Dmitry Gruzd](https://gitlab.com/dgruzd)
+
+
+
+# [2.29.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.28.0...v2.29.0) (2026-05-19)
+
+
+### Bug Fixes
+
+* **orbit:** add QueryRaw for streaming llm/GOON response body verbatim ([a849302](https://gitlab.com/gitlab-org/api/client-go/commit/a8493022225b928aaa340df86fc4d09c2d22c1f4))
+
+## 2.28.0
+
+### 🚀 Features
+
+- Add signing_token and related fields to group_hook and project_hook ([!2891](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2891)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+### 🔄 Other Changes
+
+- WithPath already escapes, escaping again causes bad requests ([!2898](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2898)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+
+
+# [2.28.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.27.1...v2.28.0) (2026-05-18)
+
+## 2.27.1
+
+### 🐛 Bug Fixes
+
+- fix: handle string-encoded and null durations in webhooks that happen when Sidekiq runs in compress mode with large payloads ([!2862](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2862)) by [Emmanuel 326](https://gitlab.com/Emmanuel326)
+
+### 🔄 Other Changes
+
+- chore(deps): update module buf.build/go/protoyaml to v0.7.0 ([!2894](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2894)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [2.27.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.27.0...v2.27.1) (2026-05-18)
+
+
+### Bug Fixes
+
+* handle string-encoded and null durations in webhooks that happen when Sidekiq runs in compress mode with large payloads ([8bfe7d3](https://gitlab.com/gitlab-org/api/client-go/commit/8bfe7d3effc77dc370ceee9939b13d81c6d383d0))
+
+## 2.27.0
+
+### 🚀 Features
+
+- feat(users): add SCIMIdentities field to User type ([!2888](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2888)) by [dragonrider.](https://gitlab.com/junevm)
+
+### 🔄 Other Changes
+
+- chore(deps): update node docker tag to v26 ([!2890](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2890)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.4.3 ([!2892](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2892)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.27.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.26.1...v2.27.0) (2026-05-18)
+
+
+### Features
+
+* **users:** add SCIMIdentities field to User type ([ccb318d](https://gitlab.com/gitlab-org/api/client-go/commit/ccb318dc531df3a2d3bf641bb273eb1a777555a4))
+
+## 2.26.1
+
+### 🐛 Bug Fixes
+
+- Use a sentinel ErrorResponse for 404 errors, so both `Is()` and `HasStatusCode` work properly ([!2884](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2884)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+
+
+## [2.26.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.26.0...v2.26.1) (2026-05-15)
+
+## 2.26.0
+
+### 🚀 Features
+
+- fix: Add PublicJobs to CreateProjectOptions ([!2883](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2883)) by [Heidi Berry](https://gitlab.com/heidi.berry)
+
+### 🔄 Other Changes
+
+- chore(deps): update dependency golangci-lint to v2.12.2 ([!2886](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2886)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module github.com/google/cel-go to v0.28.1 ([!2885](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2885)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.26.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.25.0...v2.26.0) (2026-05-13)
+
+
+### Bug Fixes
+
+* Add PublicJobs to CreateProjectOptions ([4bbf58a](https://gitlab.com/gitlab-org/api/client-go/commit/4bbf58ab60c776e921f737f395031eb6e8cbe9bc))
+
+## 2.25.0
+
+### 🚀 Features
+
+- feat: Add GraphQL API support for security attributes and categories ([!2856](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2856)) by [Caleb Madara](https://gitlab.com/calebmadara58)
+
+### 🔄 Other Changes
+
+- chore(deps): update dependency golangci-lint to v2.12.1 ([!2880](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2880)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- Resolve lint errors on `main` causing pipeline failures ([!2882](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2882)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+- chore(deps): update dependency golangci-lint to v2.12.0 ([!2879](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2879)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.25.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.24.1...v2.25.0) (2026-05-11)
+
+
+### Features
+
+* Add GraphQL API support for security attributes and categories ([8496635](https://gitlab.com/gitlab-org/api/client-go/commit/84966353d99e83e975bd23c83fec1b7023cfd621))
+
+## 2.24.1
+
+### 🐛 Bug Fixes
+
+- fix: add FormattedText field to OrbitGraphStatus and OrbitStatus ([!2876](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2876)) by [Dmitry Gruzd](https://gitlab.com/dgruzd)
+
+
+
+## [2.24.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.24.0...v2.24.1) (2026-05-05)
+
+
+### Bug Fixes
+
+* add FormattedText field to OrbitGraphStatus and OrbitStatus ([9457ddc](https://gitlab.com/gitlab-org/api/client-go/commit/9457ddc690600ea50953bfb8df632ac0b39cd90c))
+
+## 2.24.0
+
+### 🚀 Features
+
+- feat: Add search_type as attribute to search endpoints ([!2851](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2851)) by [Heidi Berry](https://gitlab.com/heidi.berry)
+
+
+
+# [2.24.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.23.0...v2.24.0) (2026-05-04)
+
+
+### Features
+
+* Add search_type as attribute to search endpoints ([4d345e9](https://gitlab.com/gitlab-org/api/client-go/commit/4d345e9f76af8ebd016d3d55fbe039250a1fafb4))
+
+## 2.23.0
+
+### 🚀 Features
+
+- feat: add OrbitService for Knowledge Graph endpoints ([!2870](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2870)) by [Dmitry Gruzd](https://gitlab.com/dgruzd)
+
+### 🔄 Other Changes
+
+- chore(deps): update module buf.build/go/protovalidate to v1.2.0 ([!2865](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2865)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.23.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.22.0...v2.23.0) (2026-05-04)
+
+
+### Features
+
+* add OrbitService for Knowledge Graph endpoints ([2ff460f](https://gitlab.com/gitlab-org/api/client-go/commit/2ff460f3a809e3ad9f2065b0144dfcb4d4f5e6d3))
+
+## 2.22.0
+
+### 🚀 Features
+
+- Add package pipeline data. ([!2834](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2834)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/text to v0.36.0 ([!2874](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2874)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update golang docker tag ([!2873](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2873)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.4.1 ([!2869](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2869)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- refactor(no-release): use HTTP status code constants ([!2868](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2868)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+
+
+
+# [2.22.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.21.0...v2.22.0) (2026-05-04)
+
+## 2.21.0
+
+### 🚀 Features
+
+- Add BulkImports API functions and tests ([!2846](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2846)) by [Kalyaan Kanugula](https://gitlab.com/kalyaan09)
+
+### 🔄 Other Changes
+
+- Add missing `URLVariables` attribute to group_hooks ([!2866](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2866)) by [Mark Nessen](https://gitlab.com/mness)
+- docs: fix incorrect phrase 'to that' -> 'so' ([!2861](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2861)) by [Bob Singh](https://gitlab.com/bobsingh.dev)
+- docs: fix missing 'of' in contributing guide ([!2860](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2860)) by [Bob Singh](https://gitlab.com/bobsingh.dev)
+- style: remove duplicated wording in Go version sentence ([!2859](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2859)) by [Bob Singh](https://gitlab.com/bobsingh.dev)
+
+
+
+# [2.21.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.20.1...v2.21.0) (2026-04-27)
+
 ## 2.20.1
 
 ### 🐛 Bug Fixes
