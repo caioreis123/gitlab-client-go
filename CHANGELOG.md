@@ -1,3 +1,17 @@
+## 2.52.0
+
+### 🚀 Features
+
+- Add custom attributes filtering for groups ([!2959](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2959)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.6.2 ([!2960](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2960)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.52.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.51.0...v2.52.0) (2026-07-27)
+
 ## 2.51.0
 
 ### 🚀 Features
