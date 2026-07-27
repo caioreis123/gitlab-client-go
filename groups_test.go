@@ -61,6 +61,126 @@ func TestListGroups_Filtering(t *testing.T) {
 	assert.Equal(t, want, groups)
 }
 
+func TestListGroups_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		testParam(t, r, "custom_attributes[role]", "Developer")
+		testParam(t, r, "with_custom_attributes", "true")
+
+		fmt.Fprint(w, `[
+			{
+				"id": 1,
+				"custom_attributes": [
+					{
+						"key": "location",
+						"value": "Antarctica"
+					},
+					{
+						"key": "role",
+						"value": "Developer"
+					}
+				]
+			}
+		]`)
+	})
+
+	withCustomAttributes := true
+	opt := &ListGroupsOptions{
+		WithCustomAttributes: &withCustomAttributes,
+		CustomAttributes: CustomAttributesFilter{
+			"location": "Antarctica",
+			"role":     "Developer",
+		},
+	}
+
+	groups, _, err := client.Groups.ListGroups(opt)
+	require.NoError(t, err)
+
+	want := []*Group{{
+		ID: 1,
+		CustomAttributes: []*CustomAttribute{
+			{Key: "location", Value: "Antarctica"},
+			{Key: "role", Value: "Developer"},
+		},
+	}}
+	assert.Equal(t, want, groups)
+}
+
+// TestListGroups_CustomAttributesFiltering_Empty ensures that a nil or empty
+// CustomAttributesFilter emits no custom_attributes query parameters (the
+// omitempty tag is honored before EncodeValues is dispatched).
+func TestListGroups_CustomAttributesFiltering_Empty(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		for key := range r.URL.Query() {
+			assert.NotContains(t, key, "custom_attributes",
+				"expected no custom_attributes params, got %q", key)
+		}
+
+		fmt.Fprint(w, `[{"id": 1}]`)
+	})
+
+	for name, opt := range map[string]*ListGroupsOptions{
+		"nil filter":   {CustomAttributes: nil},
+		"empty filter": {CustomAttributes: CustomAttributesFilter{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			groups, _, err := client.Groups.ListGroups(opt)
+			require.NoError(t, err)
+			assert.Equal(t, []*Group{{ID: 1}}, groups)
+		})
+	}
+}
+
+// TestListSubGroups_CustomAttributesFiltering and its descendant-groups
+// counterpart confirm the filter also applies to the ListSubGroupsOptions and
+// ListDescendantGroupsOptions aliases of ListGroupsOptions.
+func TestListSubGroups_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1/subgroups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		fmt.Fprint(w, `[{"id": 2}]`)
+	})
+
+	opt := &ListSubGroupsOptions{
+		CustomAttributes: CustomAttributesFilter{"location": "Antarctica"},
+	}
+	groups, _, err := client.Groups.ListSubGroups(1, opt)
+	require.NoError(t, err)
+	assert.Equal(t, []*Group{{ID: 2}}, groups)
+}
+
+func TestListDescendantGroups_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1/descendant_groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		fmt.Fprint(w, `[{"id": 2}]`)
+	})
+
+	opt := &ListDescendantGroupsOptions{
+		CustomAttributes: CustomAttributesFilter{"location": "Antarctica"},
+	}
+	groups, _, err := client.Groups.ListDescendantGroups(1, opt)
+	require.NoError(t, err)
+	assert.Equal(t, []*Group{{ID: 2}}, groups)
+}
+
 func TestListGroups_Visibility(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

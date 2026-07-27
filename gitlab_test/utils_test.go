@@ -241,6 +241,38 @@ func CreateTestGroupWithOptions(t *testing.T, client *gitlab.Client, opts *gitla
 	return group
 }
 
+// CreateTestSubGroup creates a test subgroup of the given parent group with a
+// random name and path. The subgroup is automatically cleaned up when the test
+// finishes.
+func CreateTestSubGroup(t *testing.T, client *gitlab.Client, parentID int64) *gitlab.Group {
+	t.Helper()
+
+	suffix := time.Now().UnixNano()
+	return CreateTestGroupWithOptions(t, client, &gitlab.CreateGroupOptions{
+		Name:       gitlab.Ptr(fmt.Sprintf("testsubgroup%d", suffix)),
+		Path:       gitlab.Ptr(fmt.Sprintf("testsubgroup%d", suffix)),
+		Visibility: gitlab.Ptr(gitlab.PublicVisibility),
+		ParentID:   gitlab.Ptr(parentID),
+	})
+}
+
+// SetTestGroupCustomAttribute sets a custom attribute on the given group.
+// Setting custom attributes requires an administrator token. The attribute is
+// automatically cleaned up when the test finishes.
+func SetTestGroupCustomAttribute(t *testing.T, client *gitlab.Client, gid int64, key, value string) {
+	t.Helper()
+
+	_, _, err := client.CustomAttribute.SetCustomGroupAttribute(gid, gitlab.CustomAttribute{
+		Key:   key,
+		Value: value,
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to set custom attribute on test group")
+
+	t.Cleanup(func() {
+		_, _ = client.CustomAttribute.DeleteCustomGroupAttribute(gid, key, gitlab.WithContext(context.Background()))
+	})
+}
+
 // CreateTestEpic creates a test epic with a random title in the specified
 // group. The epic is automatically cleaned up when the test finishes.
 func CreateTestEpic(t *testing.T, client *gitlab.Client, gid any) (*gitlab.Epic, error) {
