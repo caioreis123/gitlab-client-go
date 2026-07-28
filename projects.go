@@ -497,6 +497,7 @@ type Project struct {
 	ProtectMergeRequestPipelines              bool                                        `json:"protect_merge_request_pipelines"`
 	MergeRequestTitleRegex                    string                                      `json:"merge_request_title_regex"`
 	MergeRequestTitleRegexDescription         string                                      `json:"merge_request_title_regex_description"`
+	CICDCatalogEnabled                        bool                                        `json:"cicd_catalog_enabled"`
 	// Deprecated: Use PackageRegistryAccessLevel instead.
 	PackagesEnabled bool `json:"packages_enabled"`
 	// Deprecated: use Topics instead
@@ -871,6 +872,7 @@ type CreateProjectOptions struct {
 	BuildTimeout                              *int64                               `url:"build_timeout,omitempty" json:"build_timeout,omitempty"`
 	BuildsAccessLevel                         *AccessControlValue                  `url:"builds_access_level,omitempty" json:"builds_access_level,omitempty"`
 	CIConfigPath                              *string                              `url:"ci_config_path,omitempty" json:"ci_config_path,omitempty"`
+	CICDCatalogEnabled                        *bool                                `url:"cicd_catalog_enabled,omitempty" json:"cicd_catalog_enabled,omitempty"`
 	ContainerExpirationPolicyAttributes       *ContainerExpirationPolicyAttributes `url:"container_expiration_policy_attributes,omitempty" json:"container_expiration_policy_attributes,omitempty"`
 	ContainerRegistryAccessLevel              *AccessControlValue                  `url:"container_registry_access_level,omitempty" json:"container_registry_access_level,omitempty"`
 	PackageRegistryAccessLevel                *AccessControlValue                  `url:"package_registry_access_level,omitempty" json:"package_registry_access_level,omitempty"`
@@ -1075,6 +1077,7 @@ type EditProjectOptions struct {
 	CISeparatedCaches                         *bool                                        `url:"ci_separated_caches,omitempty" json:"ci_separated_caches,omitempty"`
 	CIRestrictPipelineCancellationRole        *AccessControlValue                          `url:"ci_restrict_pipeline_cancellation_role,omitempty" json:"ci_restrict_pipeline_cancellation_role,omitempty"`
 	CIPipelineVariablesMinimumOverrideRole    *CIPipelineVariablesMinimumOverrideRoleValue `url:"ci_pipeline_variables_minimum_override_role,omitempty" json:"ci_pipeline_variables_minimum_override_role,omitempty"`
+	CICDCatalogEnabled                        *bool                                        `url:"cicd_catalog_enabled,omitempty" json:"cicd_catalog_enabled,omitempty"`
 	ContainerExpirationPolicyAttributes       *ContainerExpirationPolicyAttributes         `url:"container_expiration_policy_attributes,omitempty" json:"container_expiration_policy_attributes,omitempty"`
 	ContainerRegistryAccessLevel              *AccessControlValue                          `url:"container_registry_access_level,omitempty" json:"container_registry_access_level,omitempty"`
 	PackageRegistryAccessLevel                *AccessControlValue                          `url:"package_registry_access_level,omitempty" json:"package_registry_access_level,omitempty"`
