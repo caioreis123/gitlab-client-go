@@ -1,3 +1,18 @@
+## 2.53.0
+
+### 🚀 Features
+
+- feat: support project api 'cicd_catalog_enabled' field ([!2963](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2963)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+
+
+# [2.53.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.52.0...v2.53.0) (2026-07-28)
+
+
+### Features
+
+* support project api 'cicd_catalog_enabled' field ([894a927](https://gitlab.com/gitlab-org/api/client-go/commit/894a9271f4d417b350ba3f9747426d97dcd0ebd3))
+
 ## 2.52.0
 
 ### 🚀 Features
