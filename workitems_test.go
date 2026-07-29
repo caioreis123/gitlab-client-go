@@ -1233,6 +1233,50 @@ func TestUpdateWorkItem_SuccessfulUpdateWithAllOptions(t *testing.T) {
 	}, got)
 }
 
+func TestUpdateWorkItem_EmptySlicesClearAssigneesAndCRMContacts(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+
+	var gotInput map[string]any
+
+	// GIVEN an UpdateWorkItem request that clears assignees and CRM contacts
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		// the client first resolves the iid to a global ID
+		if strings.Contains(q.Query, "GetWorkItemID") {
+			io.WriteString(w, `{"data":{"namespace":{"workItem":{"id":"gid://gitlab/WorkItem/179785913"}}}}`)
+			return
+		}
+
+		gotInput, _ = q.Variables["input"].(map[string]any)
+		writeResponse(t, w, bytes.NewReader(updateWorkItemResponse))
+	})
+
+	// WHEN UpdateWorkItem is called with empty non-nil slices
+	got, _, err := client.WorkItems.UpdateWorkItem(
+		"testing/unittest",
+		117869168,
+		&UpdateWorkItemOptions{
+			AssigneeIDs:   []int64{},
+			CRMContactIDs: []int64{},
+		},
+	)
+
+	// THEN both assignees and CRM contacts are cleared
+	require.NoError(t, err)
+	require.NotNil(t, got)
+	require.NotNil(t, gotInput)
+
+	assert.Equal(t, map[string]any{
+		"assigneeIds": []any{},
+	}, gotInput["assigneesWidget"])
+
+	assert.Equal(t, map[string]any{
+		"contactIds":    []any{},
+		"operationMode": "REPLACE",
+	}, gotInput["crmContactsWidget"])
+}
+
 func TestUpdateWorkItem_WorkItemNotFoundDuringIDLookup(t *testing.T) {
 	t.Parallel()
 
