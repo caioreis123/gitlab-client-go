@@ -118,6 +118,23 @@ func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
 	return user, nil
 }
 
+// SetTestUserCustomAttribute sets a custom attribute on the given user.
+// Setting custom attributes requires an administrator token. The attribute is
+// automatically cleaned up when the test finishes.
+func SetTestUserCustomAttribute(t *testing.T, client *gitlab.Client, uid int64, key, value string) {
+	t.Helper()
+
+	_, _, err := client.CustomAttribute.SetCustomUserAttribute(uid, gitlab.CustomAttribute{
+		Key:   key,
+		Value: value,
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to set custom attribute on test user")
+
+	t.Cleanup(func() {
+		_, _ = client.CustomAttribute.DeleteCustomUserAttribute(uid, key, gitlab.WithContext(context.Background()))
+	})
+}
+
 // CreateTestProject creates a test Project with a random name. It'll be set to `public` to
 // help with other testing pieces.
 //

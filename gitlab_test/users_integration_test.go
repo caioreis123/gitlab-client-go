@@ -602,3 +602,57 @@ func Test_UsersRejectUser_Integration(t *testing.T) {
 	// The important thing is that the API call doesn't panic
 	assert.Error(t, err)
 }
+
+// Test_UsersListUsers_CustomAttributesFiltering_Integration verifies that
+// ListUsersOptions.CustomAttributes is filtered server-side, and that multiple
+// keys are combined with AND. Filtering by custom attributes requires an
+// administrator token.
+func Test_UsersListUsers_CustomAttributesFiltering_Integration(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GitLab client and two test users, only one of which carries the
+	// attributes under test. The location value is unique per run so users left
+	// behind by an earlier run can't match the filter.
+	client := SetupIntegrationClient(t)
+
+	matching, err := CreateTestUser(t, client)
+	require.NoError(t, err, "Failed to create test user")
+	other, err := CreateTestUser(t, client)
+	require.NoError(t, err, "Failed to create test user")
+
+	location := fmt.Sprintf("antarctica-%d", time.Now().UnixNano())
+	SetTestUserCustomAttribute(t, client, matching.ID, "location", location)
+	SetTestUserCustomAttribute(t, client, matching.ID, "role", "developer")
+	SetTestUserCustomAttribute(t, client, other.ID, "location", "arctic")
+
+	// WHEN listing users filtered by both custom attributes
+	users, _, err := client.Users.ListUsers(&gitlab.ListUsersOptions{
+		WithCustomAttributes: gitlab.Ptr(true),
+		CustomAttributes: gitlab.CustomAttributesFilter{
+			"location": location,
+			"role":     "developer",
+		},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list users")
+
+	// THEN only the user carrying both attributes is returned, with their
+	// custom attributes included in the response
+	require.Len(t, users, 1)
+	assert.Equal(t, matching.ID, users[0].ID)
+	assert.ElementsMatch(t, []*gitlab.CustomAttribute{
+		{Key: "location", Value: location},
+		{Key: "role", Value: "developer"},
+	}, users[0].CustomAttributes)
+
+	// AND WHEN one of the two attribute values doesn't match
+	users, _, err = client.Users.ListUsers(&gitlab.ListUsersOptions{
+		CustomAttributes: gitlab.CustomAttributesFilter{
+			"location": location,
+			"role":     "maintainer",
+		},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list users")
+
+	// THEN no users are returned, i.e. the keys are combined with AND
+	assert.Empty(t, users)
+}
