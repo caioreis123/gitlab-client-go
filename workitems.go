@@ -1015,7 +1015,7 @@ type workItemCreateInputGQL struct {
 
 // workItemWidgetAssigneesInputGQL represents the assignees widget input.
 type workItemWidgetAssigneesInputGQL struct {
-	AssigneeIDs []string `json:"assigneeIds,omitempty"`
+	AssigneeIDs []string `json:"assigneeIds"`
 }
 
 // workItemWidgetDescriptionInputGQL represents the description widget input.
@@ -1077,7 +1077,7 @@ type workItemWidgetColorInputGQL struct {
 
 // workItemWidgetCRMContactsUpdateInputGQL represents the CRM contacts widget input for updates.
 type workItemWidgetCRMContactsUpdateInputGQL struct {
-	ContactIDs    []string `json:"contactIds,omitempty"`
+	ContactIDs    []string `json:"contactIds"`
 	OperationMode *string  `json:"operationMode,omitempty"`
 }
 
@@ -1372,7 +1372,7 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 		}
 	}
 
-	if len(opt.AssigneeIDs) > 0 {
+	if opt.AssigneeIDs != nil {
 		input.AssigneesWidget = &workItemWidgetAssigneesInputGQL{
 			AssigneeIDs: newGIDStrings("User", opt.AssigneeIDs...),
 		}
@@ -1384,7 +1384,7 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 		}
 	}
 
-	if len(opt.CRMContactIDs) > 0 {
+	if opt.CRMContactIDs != nil {
 		input.CRMContactsWidget = &workItemWidgetCRMContactsUpdateInputGQL{
 			ContactIDs:    newGIDStrings("CustomerRelations::Contact", opt.CRMContactIDs...),
 			OperationMode: Ptr("REPLACE"),
