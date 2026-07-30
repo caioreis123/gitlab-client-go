@@ -1,3 +1,29 @@
+## 2.54.0
+
+### 🚀 Features
+
+- Add custom attributes filtering for projects ([!2965](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2965)) by [Giannis Kepas](https://gitlab.com/gkepas)
+- feat(feature_flags): support gitlabUserList and strategy removal ([!2964](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2964)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+### 🔄 Other Changes
+
+- Add custom attributes filtering for users ([!2967](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2967)) by [Giannis Kepas](https://gitlab.com/gkepas)
+- fix(workitems): Clear AssigneeIDs and CRMContactIDs when passed an empty slice to UpdateWorkItem ([!2966](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2966)) by [Cesar Hinojosa](https://gitlab.com/cesarihinojosa)
+
+
+
+# [2.54.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.53.0...v2.54.0) (2026-07-30)
+
+
+### Bug Fixes
+
+* **workitems:** Clear AssigneeIDs and CRMContactIDs when passed an empty slice to UpdateWorkItem ([294301f](https://gitlab.com/gitlab-org/api/client-go/commit/294301f277a48d338f6ef5a44146280b7eb84833))
+
+
+### Features
+
+* **feature_flags:** support gitlabUserList and strategy removal ([4eb4dc1](https://gitlab.com/gitlab-org/api/client-go/commit/4eb4dc107ed5d114380563db42da49c8b5d6c29a))
+
 ## 2.53.0
 
 ### 🚀 Features
