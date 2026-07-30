@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestListProjects(t *testing.T) {
@@ -91,6 +92,87 @@ func TestListProjects(t *testing.T) {
 			assert.NoError(t, err)
 			assert.NotNil(t, resp)
 			assert.Equal(t, testCase.want, projects)
+		})
+	}
+}
+
+func TestListProjects_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		testParam(t, r, "custom_attributes[role]", "Developer")
+		testParam(t, r, "with_custom_attributes", "true")
+
+		fmt.Fprint(w, `[
+			{
+				"id": 1,
+				"custom_attributes": [
+					{
+						"key": "location",
+						"value": "Antarctica"
+					},
+					{
+						"key": "role",
+						"value": "Developer"
+					}
+				]
+			}
+		]`)
+	})
+
+	withCustomAttributes := true
+	opt := &ListProjectsOptions{
+		WithCustomAttributes: &withCustomAttributes,
+		CustomAttributes: CustomAttributesFilter{
+			"location": "Antarctica",
+			"role":     "Developer",
+		},
+	}
+
+	projects, _, err := client.Projects.ListProjects(opt)
+	require.NoError(t, err)
+
+	want := []*Project{{
+		ID: 1,
+		CustomAttributes: []*CustomAttribute{
+			{Key: "location", Value: "Antarctica"},
+			{Key: "role", Value: "Developer"},
+		},
+	}}
+	assert.Equal(t, want, projects)
+}
+
+// TestListProjects_CustomAttributesFiltering_Empty ensures that a nil or empty
+// CustomAttributesFilter emits no custom_attributes query parameters (the
+// omitempty tag is honored before EncodeValues is dispatched).
+func TestListProjects_CustomAttributesFiltering_Empty(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		for key := range r.URL.Query() {
+			assert.NotContains(t, key, "custom_attributes",
+				"expected no custom_attributes params, got %q", key)
+		}
+
+		fmt.Fprint(w, `[{"id": 1}]`)
+	})
+
+	for name, opt := range map[string]*ListProjectsOptions{
+		"nil filter":   {CustomAttributes: nil},
+		"empty filter": {CustomAttributes: CustomAttributesFilter{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			projects, _, err := client.Projects.ListProjects(opt)
+			require.NoError(t, err)
+			assert.Equal(t, []*Project{{ID: 1}}, projects)
 		})
 	}
 }

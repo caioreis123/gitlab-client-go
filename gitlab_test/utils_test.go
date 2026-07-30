@@ -166,6 +166,25 @@ func CreateTestProjectWithOptions(t *testing.T, client *gitlab.Client, opts *git
 	return project
 }
 
+// SetTestProjectCustomAttribute sets a custom attribute on the given project.
+// Setting custom attributes requires an administrator token. The attribute is
+// automatically cleaned up when the test finishes.
+func SetTestProjectCustomAttribute(t *testing.T, client *gitlab.Client, pid int64, key, value string) {
+	t.Helper()
+
+	_, _, err := client.CustomAttribute.SetCustomProjectAttribute(pid, gitlab.CustomAttribute{
+		Key:   key,
+		Value: value,
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to set custom attribute on test project")
+
+	// Ignoring the error on cleanup because depending on where the attributes are created (I.e., on a testing project)
+	// the project may be cleaned up before the custom attribute cleanup runs, which would cause an error.
+	t.Cleanup(func() {
+		_, _ = client.CustomAttribute.DeleteCustomProjectAttribute(pid, key, gitlab.WithContext(context.Background()))
+	})
+}
+
 // CreateTestProjectHook creates a test project hook with a random url.
 // The project hook is automatically cleaned up when the test finishes.
 func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) (*gitlab.ProjectHook, error) {
