@@ -718,6 +718,12 @@ type ListProjectsOptions struct {
 	WithIssuesEnabled        *bool             `url:"with_issues_enabled,omitempty" json:"with_issues_enabled,omitempty"`
 	WithMergeRequestsEnabled *bool             `url:"with_merge_requests_enabled,omitempty" json:"with_merge_requests_enabled,omitempty"`
 	WithProgrammingLanguage  *string           `url:"with_programming_language,omitempty" json:"with_programming_language,omitempty"`
+
+	// CustomAttributes filters projects by custom attributes, producing query
+	// parameters of the form custom_attributes[key]=value. This is distinct
+	// from WithCustomAttributes, which only controls whether custom attributes
+	// are included in the response.
+	CustomAttributes CustomAttributesFilter `url:"custom_attributes,omitempty" json:"custom_attributes,omitempty"`
 }
 
 func (s *ProjectsService) ListProjects(opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {

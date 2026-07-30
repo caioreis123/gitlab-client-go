@@ -246,3 +246,55 @@ func TestEditMRDefaultTitleTemplate_Integration(t *testing.T) {
 
 	assert.Equal(t, titleTemplate, retrievedProject.MRDefaultTitleTemplate)
 }
+
+// Test_ProjectsListProjects_CustomAttributesFiltering_Integration verifies that
+// ListProjectsOptions.CustomAttributes is filtered server-side, and that
+// multiple keys are combined with AND. Filtering by custom attributes requires
+// an administrator token.
+func Test_ProjectsListProjects_CustomAttributesFiltering_Integration(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GitLab client and two test projects, only one of which carries
+	// the attributes under test. The location value is unique per run so
+	// projects left behind by an earlier run can't match the filter.
+	client := SetupIntegrationClient(t)
+
+	matching := CreateTestProject(t, client)
+	other := CreateTestProject(t, client)
+
+	location := fmt.Sprintf("antarctica-%d", time.Now().UnixNano())
+	SetTestProjectCustomAttribute(t, client, matching.ID, "location", location)
+	SetTestProjectCustomAttribute(t, client, matching.ID, "role", "developer")
+	SetTestProjectCustomAttribute(t, client, other.ID, "location", "arctic")
+
+	// WHEN listing projects filtered by both custom attributes
+	projects, _, err := client.Projects.ListProjects(&gitlab.ListProjectsOptions{
+		WithCustomAttributes: gitlab.Ptr(true),
+		CustomAttributes: gitlab.CustomAttributesFilter{
+			"location": location,
+			"role":     "developer",
+		},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list projects")
+
+	// THEN only the project carrying both attributes is returned, with its
+	// custom attributes included in the response
+	require.Len(t, projects, 1)
+	assert.Equal(t, matching.ID, projects[0].ID)
+	assert.ElementsMatch(t, []*gitlab.CustomAttribute{
+		{Key: "location", Value: location},
+		{Key: "role", Value: "developer"},
+	}, projects[0].CustomAttributes)
+
+	// AND WHEN one of the two attribute values doesn't match
+	projects, _, err = client.Projects.ListProjects(&gitlab.ListProjectsOptions{
+		CustomAttributes: gitlab.CustomAttributesFilter{
+			"location": location,
+			"role":     "maintainer",
+		},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list projects")
+
+	// THEN no projects are returned, i.e. the keys are combined with AND
+	assert.Empty(t, projects)
+}
