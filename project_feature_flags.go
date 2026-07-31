@@ -63,7 +63,7 @@ type ProjectFeatureFlag struct {
 //
 // GitLab API docs: https://docs.gitlab.com/api/feature_flags/
 type ProjectFeatureFlagScope struct {
-	ID               int64  `json:"id"`
+	ID               int64  `json:"id,omitempty"`
 	EnvironmentScope string `json:"environment_scope"`
 
 	// Destroy removes the scope identified by ID when set to true. Used
