@@ -760,6 +760,9 @@ func TestCreateWorkItem_SuccessfulCreationWithAllOptions(t *testing.T) {
 		"colorWidget": map[string]any{
 			"color": "#FF0000",
 		},
+		"statusWidget": map[string]any{
+			"status": "gid://gitlab/WorkItems::Statuses::SystemDefined::Status/2",
+		},
 	}
 
 	// GIVEN a CreateWorkItem mutation request with all options set
@@ -806,7 +809,7 @@ func TestCreateWorkItem_SuccessfulCreationWithAllOptions(t *testing.T) {
 			          },
 			          "status": {
 			            "status": {
-			              "name": "New"
+			              "name": "In Progress"
 			            }
 			          }
 			        }
@@ -841,6 +844,7 @@ func TestCreateWorkItem_SuccessfulCreationWithAllOptions(t *testing.T) {
 		HealthStatus: Ptr("onTrack"),
 		IterationID:  Ptr(int64(567)),
 		Color:        Ptr("#FF0000"),
+		Status:       Ptr(WorkItemStatusInProgress),
 	}
 
 	// WHEN CreateWorkItem is called with all options
@@ -857,7 +861,7 @@ func TestCreateWorkItem_SuccessfulCreationWithAllOptions(t *testing.T) {
 		IID:         41,
 		Type:        "Issue",
 		State:       "OPEN",
-		Status:      Ptr("New"),
+		Status:      Ptr("In Progress"),
 		Title:       "New Issue",
 		Description: "This is a detailed description",
 		CreatedAt:   Ptr(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
