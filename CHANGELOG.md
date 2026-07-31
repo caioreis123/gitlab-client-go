@@ -1,3 +1,18 @@
+## 2.55.1
+
+### 🐛 Bug Fixes
+
+- fix(feature_flags): omit ProjectFeatureFlagScope.ID when unset ([!2969](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2969)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+
+
+## [2.55.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.55.0...v2.55.1) (2026-07-31)
+
+
+### Bug Fixes
+
+* **feature_flags:** omit ProjectFeatureFlagScope.ID when unset ([aadece3](https://gitlab.com/gitlab-org/api/client-go/commit/aadece3c293676a500f44c6d17f4216ed6958af2))
+
 ## 2.55.0
 
 ### 🚀 Features
