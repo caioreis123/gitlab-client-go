@@ -1,3 +1,22 @@
+## 2.55.0
+
+### 🚀 Features
+
+- fix(workitems): send status widget when creating a work item ([!2970](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2970)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/sys to v0.47.0 ([!2937](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2937)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.55.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.54.0...v2.55.0) (2026-07-31)
+
+
+### Bug Fixes
+
+* **workitems:** send status widget when creating a work item ([e9d1c49](https://gitlab.com/gitlab-org/api/client-go/commit/e9d1c498719c344ef033ca8d32715c335ec98265))
+
 ## 2.54.0
 
 ### 🚀 Features
