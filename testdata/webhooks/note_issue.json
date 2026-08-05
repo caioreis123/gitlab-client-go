@@ -68,6 +68,7 @@
     "project_id": 5,
     "created_at": "2016-01-04T15:31:46.176Z",
     "updated_at": "2016-01-04T15:31:46.176Z",
+    "start_date": "2026-08-01",
     "position": 0,
     "branch_name": null,
     "description": "test issue",
