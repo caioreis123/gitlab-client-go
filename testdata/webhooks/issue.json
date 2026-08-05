@@ -44,6 +44,7 @@
     "state_id": 1,
     "confidential": false,
     "discussion_locked": true,
+    "start_date": "2013-12-01",
     "due_date": null,
     "moved_to_id": null,
     "duplicated_to_id": null,

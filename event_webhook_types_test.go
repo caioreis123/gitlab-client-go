@@ -494,6 +494,9 @@ func TestIssueEventUnmarshal(t *testing.T) {
 	err := json.Unmarshal(jsonObject, &event)
 	require.NoError(t, err)
 
+	startDate, err := ParseISOTime("2013-12-01")
+	require.NoError(t, err)
+
 	apiLabel := &EventLabel{
 		ID:          206,
 		Title:       "API",
@@ -550,6 +553,7 @@ func TestIssueEventUnmarshal(t *testing.T) {
 			Description:      "Create new API for manipulations with repository",
 			StateID:          StateIDOpen,
 			DiscussionLocked: true,
+			StartDate:        &startDate,
 			Weight:           10,
 			IID:              23,
 			URL:              "http://example.com/diaspora/issues/23",
