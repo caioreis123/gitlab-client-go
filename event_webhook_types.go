@@ -388,6 +388,7 @@ type IssueEventObjectAttributes struct {
 	StateID             StateID                                    `json:"state_id"`
 	Confidential        bool                                       `json:"confidential"`
 	DiscussionLocked    bool                                       `json:"discussion_locked"`
+	StartDate           *ISOTime                                   `json:"start_date"`
 	DueDate             *ISOTime                                   `json:"due_date"`
 	MovedToID           int64                                      `json:"moved_to_id"`
 	DuplicatedToID      int64                                      `json:"duplicated_to_id"`
