@@ -323,6 +323,7 @@ type IssueCommentEventIssue struct {
 	CreatedAt           string        `json:"created_at"`
 	ClosedAt            string        `json:"closed_at"`
 	DueDate             *ISOTime      `json:"due_date"`
+	StartDate           *ISOTime      `json:"start_date"`
 	URL                 string        `json:"url"`
 	TimeEstimate        int64         `json:"time_estimate"`
 	Confidential        bool          `json:"confidential"`

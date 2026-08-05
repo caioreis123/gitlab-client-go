@@ -400,6 +400,9 @@ func TestIssueCommentEventUnmarshal(t *testing.T) {
 	err := json.Unmarshal(jsonObject, &event)
 	require.NoError(t, err)
 
+	startDate, err := ParseISOTime("2026-08-01")
+	require.NoError(t, err)
+
 	expectedEvent := &IssueCommentEvent{
 		ObjectKind: "note",
 		EventType:  "note",
@@ -456,6 +459,7 @@ func TestIssueCommentEventUnmarshal(t *testing.T) {
 			State:               "closed",
 			CreatedAt:           "2016-01-04T15:31:46.176Z",
 			UpdatedAt:           "2016-01-04T15:31:46.176Z",
+			StartDate:           &startDate,
 			TimeEstimate:        3600,
 			TotalTimeSpent:      600,
 			HumanTotalTimeSpent: "10m",
