@@ -645,6 +645,10 @@ type Repository struct {
 }
 
 // Statistics represents a statistics record for a group or project.
+//
+// ContainerRegistrySize is only returned for projects. For groups, use
+// Group.RootStorageStatistics, which reports the container registry size
+// of the whole top-level group.
 type Statistics struct {
 	CommitCount           int64 `json:"commit_count"`
 	StorageSize           int64 `json:"storage_size"`
