@@ -308,6 +308,7 @@ type Group struct {
 	ParentID                             int64                         `json:"parent_id"`
 	OrganizationID                       int64                         `json:"organization_id"`
 	Statistics                           *Statistics                   `json:"statistics"`
+	RootStorageStatistics                *RootStorageStatistics        `json:"root_storage_statistics"`
 	CustomAttributes                     []*CustomAttribute            `json:"custom_attributes"`
 	ShareWithGroupLock                   bool                          `json:"share_with_group_lock"`
 	PreventSharingGroupsOutsideHierarchy bool                          `json:"prevent_sharing_groups_outside_hierarchy"`
@@ -364,6 +365,29 @@ type Group struct {
 
 	// Deprecated: Use DefaultBranchProtectionDefaults instead
 	DefaultBranchProtection int64 `json:"default_branch_protection"`
+}
+
+// RootStorageStatistics represents the storage statistics of a namespace,
+// aggregated over the whole hierarchy of the top-level group. It is only
+// returned for top-level groups, and only when statistics are requested.
+//
+// Unlike the per-group Statistics, it also reports the container registry
+// and dependency proxy sizes.
+//
+// GitLab API docs: https://docs.gitlab.com/api/groups/#list-all-groups
+type RootStorageStatistics struct {
+	BuildArtifactsSize               int64 `json:"build_artifacts_size"`
+	ContainerRegistrySize            int64 `json:"container_registry_size"`
+	ContainerRegistrySizeIsEstimated bool  `json:"container_registry_size_is_estimated"`
+	DependencyProxySize              int64 `json:"dependency_proxy_size"`
+	LFSObjectsSize                   int64 `json:"lfs_objects_size"`
+	PackagesSize                     int64 `json:"packages_size"`
+	PipelineArtifactsSize            int64 `json:"pipeline_artifacts_size"`
+	RepositorySize                   int64 `json:"repository_size"`
+	SnippetsSize                     int64 `json:"snippets_size"`
+	StorageSize                      int64 `json:"storage_size"`
+	UploadsSize                      int64 `json:"uploads_size"`
+	WikiSize                         int64 `json:"wiki_size"`
 }
 
 // SharedWithGroup represents a GitLab group shared with a group.

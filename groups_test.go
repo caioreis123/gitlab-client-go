@@ -293,6 +293,76 @@ func TestGetGroup_FullResponseFields(t *testing.T) {
 	assert.Equal(t, want, group)
 }
 
+func TestListGroups_Statistics(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a GitLab API that returns both the per-group statistics and the
+	// root storage statistics of a top-level group.
+	mux.HandleFunc("/api/v4/groups",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodGet)
+			testParam(t, r, "statistics", "true")
+			fmt.Fprint(w, `[{
+				"id": 1,
+				"statistics": {
+					"storage_size": 363,
+					"repository_size": 33,
+					"wiki_size": 100,
+					"lfs_objects_size": 123,
+					"job_artifacts_size": 57,
+					"pipeline_artifacts_size": 0,
+					"packages_size": 0,
+					"snippets_size": 50,
+					"uploads_size": 0
+				},
+				"root_storage_statistics": {
+					"build_artifacts_size": 57,
+					"container_registry_size": 5678,
+					"container_registry_size_is_estimated": true,
+					"dependency_proxy_size": 1234,
+					"lfs_objects_size": 123,
+					"packages_size": 0,
+					"pipeline_artifacts_size": 0,
+					"repository_size": 33,
+					"snippets_size": 50,
+					"storage_size": 363,
+					"uploads_size": 0,
+					"wiki_size": 100
+				}
+			}]`)
+		})
+
+	// WHEN ListGroups is called with statistics enabled
+	groups, _, err := client.Groups.ListGroups(&ListGroupsOptions{Statistics: Ptr(true)})
+	require.NoError(t, err)
+
+	// THEN both statistics objects are unmarshaled onto the Group struct.
+	want := []*Group{{
+		ID: 1,
+		Statistics: &Statistics{
+			StorageSize:      363,
+			RepositorySize:   33,
+			WikiSize:         100,
+			LFSObjectsSize:   123,
+			JobArtifactsSize: 57,
+			SnippetsSize:     50,
+		},
+		RootStorageStatistics: &RootStorageStatistics{
+			BuildArtifactsSize:               57,
+			ContainerRegistrySize:            5678,
+			ContainerRegistrySizeIsEstimated: true,
+			DependencyProxySize:              1234,
+			LFSObjectsSize:                   123,
+			RepositorySize:                   33,
+			SnippetsSize:                     50,
+			StorageSize:                      363,
+			WikiSize:                         100,
+		},
+	}}
+	assert.Equal(t, want, groups)
+}
+
 func TestGetGroupWithFileTemplateId(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
