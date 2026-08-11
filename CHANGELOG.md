@@ -1,3 +1,27 @@
+## 2.57.0
+
+### 🚀 Features
+
+- feat: support GraphQL Upload scalar via multipart requests ([!2968](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2968)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+### 🐛 Bug Fixes
+
+- fix: Datadog integration api structure and add datadog_ci_visibility ([!2976](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2976)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+
+
+# [2.57.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.56.1...v2.57.0) (2026-08-11)
+
+
+### Bug Fixes
+
+* Datadog integration api structure and add datadog_ci_visibility ([ada1cc5](https://gitlab.com/gitlab-org/api/client-go/commit/ada1cc5449ac9daf1e0f8378c267caf04da1b866))
+
+
+### Features
+
+* support GraphQL Upload scalar via multipart requests ([080c521](https://gitlab.com/gitlab-org/api/client-go/commit/080c5219cbe160169d7fe583dc72e7813d97f1c4))
+
 ## 2.56.1
 
 ### 🐛 Bug Fixes
