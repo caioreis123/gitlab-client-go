@@ -1,3 +1,19 @@
+## 2.56.1
+
+### 🐛 Bug Fixes
+
+- Add root_storage_statistics to groups ([!2977](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2977)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.7.2 ([!2981](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2981)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.7.1 ([!2980](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2980)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.7.0 ([!2979](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2979)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [2.56.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.56.0...v2.56.1) (2026-08-11)
+
 ## 2.56.0
 
 ### 🚀 Features
