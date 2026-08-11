@@ -595,6 +595,21 @@ func (l *LabelOptions) EncodeValues(key string, v *url.Values) error {
 	return nil
 }
 
+// CustomAttributesFilter is a set of custom attribute key/value pairs used to
+// filter list results. It encodes to query parameters of the form
+// custom_attributes[key]=value, as expected by the GitLab API.
+//
+// GitLab API docs: https://docs.gitlab.com/api/custom_attributes/
+type CustomAttributesFilter map[string]string
+
+// EncodeValues implements the query.Encoder interface.
+func (f CustomAttributesFilter) EncodeValues(key string, v *url.Values) error {
+	for k, val := range f {
+		v.Set(key+"["+k+"]", val)
+	}
+	return nil
+}
+
 // LinkTypeValue represents a release link type.
 type LinkTypeValue string
 

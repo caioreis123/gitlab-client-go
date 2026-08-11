@@ -1185,6 +1185,86 @@ func TestListUsersWithPublicEmail(t *testing.T) {
 	assert.Equal(t, want, users)
 }
 
+func TestListUsers_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/users", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		testParam(t, r, "custom_attributes[role]", "Developer")
+		testParam(t, r, "with_custom_attributes", "true")
+
+		fmt.Fprint(w, `[
+			{
+				"id": 1,
+				"custom_attributes": [
+					{
+						"key": "location",
+						"value": "Antarctica"
+					},
+					{
+						"key": "role",
+						"value": "Developer"
+					}
+				]
+			}
+		]`)
+	})
+
+	opt := &ListUsersOptions{
+		WithCustomAttributes: Ptr(true),
+		CustomAttributes: CustomAttributesFilter{
+			"location": "Antarctica",
+			"role":     "Developer",
+		},
+	}
+
+	users, _, err := client.Users.ListUsers(opt)
+	require.NoError(t, err)
+
+	want := []*User{{
+		ID: 1,
+		CustomAttributes: []*CustomAttribute{
+			{Key: "location", Value: "Antarctica"},
+			{Key: "role", Value: "Developer"},
+		},
+	}}
+	assert.Equal(t, want, users)
+}
+
+// TestListUsers_CustomAttributesFiltering_Empty ensures that a nil or empty
+// CustomAttributesFilter emits no custom_attributes query parameters (the
+// omitempty tag is honored before EncodeValues is dispatched).
+func TestListUsers_CustomAttributesFiltering_Empty(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/users", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		for key := range r.URL.Query() {
+			assert.NotContains(t, key, "custom_attributes",
+				"expected no custom_attributes params, got %q", key)
+		}
+
+		fmt.Fprint(w, `[{"id": 1}]`)
+	})
+
+	for name, opt := range map[string]*ListUsersOptions{
+		"nil filter":   {CustomAttributes: nil},
+		"empty filter": {CustomAttributes: CustomAttributesFilter{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			users, _, err := client.Users.ListUsers(opt)
+			require.NoError(t, err)
+			assert.Equal(t, []*User{{ID: 1}}, users)
+		})
+	}
+}
+
 func TestCreateUserWithViewDiffsFileByFile(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

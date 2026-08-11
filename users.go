@@ -478,6 +478,12 @@ type ListUsersOptions struct {
 	WithoutProjects      *bool      `url:"without_projects,omitempty" json:"without_projects,omitempty"`
 	WithCustomAttributes *bool      `url:"with_custom_attributes,omitempty" json:"with_custom_attributes,omitempty"`
 	WithoutProjectBots   *bool      `url:"without_project_bots,omitempty" json:"without_project_bots,omitempty"`
+
+	// CustomAttributes filters users by custom attributes, producing query
+	// parameters of the form custom_attributes[key]=value. This is distinct
+	// from WithCustomAttributes, which only controls whether custom attributes
+	// are included in the response.
+	CustomAttributes CustomAttributesFilter `url:"custom_attributes,omitempty" json:"custom_attributes,omitempty"`
 }
 
 func (s *UsersService) ListUsers(opt *ListUsersOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {

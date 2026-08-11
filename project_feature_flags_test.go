@@ -216,6 +216,191 @@ func TestUpdateProjectFeatureFlag(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
+func TestUpdateProjectFeatureFlag_GitLabUserListAndDestroy(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/feature_flags/testing", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"strategies": []any{
+				map[string]any{
+					"name":         "gitlabUserList",
+					"user_list_id": float64(7),
+				},
+				map[string]any{
+					"id":       float64(38),
+					"_destroy": true,
+				},
+			},
+		})
+		mustWriteHTTPResponse(t, w, "testdata/update_project_feature_flag_gitlab_user_list.json")
+	})
+
+	opt := &UpdateProjectFeatureFlagOptions{
+		Strategies: &[]*FeatureFlagStrategyOptions{
+			{
+				Name:       Ptr("gitlabUserList"),
+				UserListID: Ptr(int64(7)),
+			},
+			{
+				ID:      Ptr(int64(38)),
+				Destroy: Ptr(true),
+			},
+		},
+	}
+
+	actual, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "testing", opt)
+	require.NoError(t, err)
+
+	expected := &ProjectFeatureFlag{
+		Name:      "awesome_feature",
+		Active:    true,
+		Version:   "new_version_flag",
+		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		Scopes:    []*ProjectFeatureFlagScope{},
+		Strategies: []*ProjectFeatureFlagStrategy{
+			{
+				ID:         39,
+				Name:       "gitlabUserList",
+				Parameters: &ProjectFeatureFlagStrategyParameter{},
+				Scopes:     []*ProjectFeatureFlagScope{},
+				UserList: &FeatureFlagUserList{
+					ID:       7,
+					IID:      1,
+					Name:     "my_user_list",
+					UserXIDs: "user1,user2,user3",
+				},
+			},
+		},
+	}
+
+	assert.Equal(t, expected, actual)
+}
+
+func TestUpdateProjectFeatureFlag_ScopeDestroy(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/feature_flags/testing", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"strategies": []any{
+				map[string]any{
+					"id": float64(36),
+					"scopes": []any{
+						map[string]any{
+							"id":                float64(37),
+							"environment_scope": "",
+							"_destroy":          true,
+						},
+					},
+				},
+			},
+		})
+		mustWriteHTTPResponse(t, w, "testdata/update_project_feature_flag_scope_destroy.json")
+	})
+
+	opt := &UpdateProjectFeatureFlagOptions{
+		Strategies: &[]*FeatureFlagStrategyOptions{
+			{
+				ID: Ptr(int64(36)),
+				Scopes: &[]*ProjectFeatureFlagScope{
+					{
+						ID:      37,
+						Destroy: Ptr(true),
+					},
+				},
+			},
+		},
+	}
+
+	actual, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "testing", opt)
+	require.NoError(t, err)
+
+	expected := &ProjectFeatureFlag{
+		Name:      "awesome_feature",
+		Active:    true,
+		Version:   "new_version_flag",
+		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		Scopes:    []*ProjectFeatureFlagScope{},
+		Strategies: []*ProjectFeatureFlagStrategy{
+			{
+				ID:         36,
+				Name:       "default",
+				Parameters: &ProjectFeatureFlagStrategyParameter{},
+				Scopes:     []*ProjectFeatureFlagScope{},
+			},
+		},
+	}
+
+	assert.Equal(t, expected, actual)
+}
+
+func TestUpdateProjectFeatureFlag_ScopeCreate(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/feature_flags/testing", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"strategies": []any{
+				map[string]any{
+					"id": float64(36),
+					"scopes": []any{
+						map[string]any{
+							"environment_scope": "staging",
+						},
+					},
+				},
+			},
+		})
+		mustWriteHTTPResponse(t, w, "testdata/update_project_feature_flag_scope_create.json")
+	})
+
+	opt := &UpdateProjectFeatureFlagOptions{
+		Strategies: &[]*FeatureFlagStrategyOptions{
+			{
+				ID: Ptr(int64(36)),
+				Scopes: &[]*ProjectFeatureFlagScope{
+					{
+						EnvironmentScope: "staging",
+					},
+				},
+			},
+		},
+	}
+
+	actual, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "testing", opt)
+	require.NoError(t, err)
+
+	expected := &ProjectFeatureFlag{
+		Name:      "awesome_feature",
+		Active:    true,
+		Version:   "new_version_flag",
+		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		Scopes:    []*ProjectFeatureFlagScope{},
+		Strategies: []*ProjectFeatureFlagStrategy{
+			{
+				ID:         36,
+				Name:       "default",
+				Parameters: &ProjectFeatureFlagStrategyParameter{},
+				Scopes: []*ProjectFeatureFlagScope{
+					{
+						ID:               41,
+						EnvironmentScope: "staging",
+					},
+				},
+			},
+		},
+	}
+
+	assert.Equal(t, expected, actual)
+}
+
 func TestDeleteProjectFeatureFlag(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

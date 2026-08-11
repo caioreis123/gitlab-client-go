@@ -61,6 +61,126 @@ func TestListGroups_Filtering(t *testing.T) {
 	assert.Equal(t, want, groups)
 }
 
+func TestListGroups_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		testParam(t, r, "custom_attributes[role]", "Developer")
+		testParam(t, r, "with_custom_attributes", "true")
+
+		fmt.Fprint(w, `[
+			{
+				"id": 1,
+				"custom_attributes": [
+					{
+						"key": "location",
+						"value": "Antarctica"
+					},
+					{
+						"key": "role",
+						"value": "Developer"
+					}
+				]
+			}
+		]`)
+	})
+
+	withCustomAttributes := true
+	opt := &ListGroupsOptions{
+		WithCustomAttributes: &withCustomAttributes,
+		CustomAttributes: CustomAttributesFilter{
+			"location": "Antarctica",
+			"role":     "Developer",
+		},
+	}
+
+	groups, _, err := client.Groups.ListGroups(opt)
+	require.NoError(t, err)
+
+	want := []*Group{{
+		ID: 1,
+		CustomAttributes: []*CustomAttribute{
+			{Key: "location", Value: "Antarctica"},
+			{Key: "role", Value: "Developer"},
+		},
+	}}
+	assert.Equal(t, want, groups)
+}
+
+// TestListGroups_CustomAttributesFiltering_Empty ensures that a nil or empty
+// CustomAttributesFilter emits no custom_attributes query parameters (the
+// omitempty tag is honored before EncodeValues is dispatched).
+func TestListGroups_CustomAttributesFiltering_Empty(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		for key := range r.URL.Query() {
+			assert.NotContains(t, key, "custom_attributes",
+				"expected no custom_attributes params, got %q", key)
+		}
+
+		fmt.Fprint(w, `[{"id": 1}]`)
+	})
+
+	for name, opt := range map[string]*ListGroupsOptions{
+		"nil filter":   {CustomAttributes: nil},
+		"empty filter": {CustomAttributes: CustomAttributesFilter{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			groups, _, err := client.Groups.ListGroups(opt)
+			require.NoError(t, err)
+			assert.Equal(t, []*Group{{ID: 1}}, groups)
+		})
+	}
+}
+
+// TestListSubGroups_CustomAttributesFiltering and its descendant-groups
+// counterpart confirm the filter also applies to the ListSubGroupsOptions and
+// ListDescendantGroupsOptions aliases of ListGroupsOptions.
+func TestListSubGroups_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1/subgroups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		fmt.Fprint(w, `[{"id": 2}]`)
+	})
+
+	opt := &ListSubGroupsOptions{
+		CustomAttributes: CustomAttributesFilter{"location": "Antarctica"},
+	}
+	groups, _, err := client.Groups.ListSubGroups(1, opt)
+	require.NoError(t, err)
+	assert.Equal(t, []*Group{{ID: 2}}, groups)
+}
+
+func TestListDescendantGroups_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1/descendant_groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		fmt.Fprint(w, `[{"id": 2}]`)
+	})
+
+	opt := &ListDescendantGroupsOptions{
+		CustomAttributes: CustomAttributesFilter{"location": "Antarctica"},
+	}
+	groups, _, err := client.Groups.ListDescendantGroups(1, opt)
+	require.NoError(t, err)
+	assert.Equal(t, []*Group{{ID: 2}}, groups)
+}
+
 func TestListGroups_Visibility(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -171,6 +291,76 @@ func TestGetGroup_FullResponseFields(t *testing.T) {
 		CRMEnabled:                           true,
 	}
 	assert.Equal(t, want, group)
+}
+
+func TestListGroups_Statistics(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a GitLab API that returns both the per-group statistics and the
+	// root storage statistics of a top-level group.
+	mux.HandleFunc("/api/v4/groups",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodGet)
+			testParam(t, r, "statistics", "true")
+			fmt.Fprint(w, `[{
+				"id": 1,
+				"statistics": {
+					"storage_size": 363,
+					"repository_size": 33,
+					"wiki_size": 100,
+					"lfs_objects_size": 123,
+					"job_artifacts_size": 57,
+					"pipeline_artifacts_size": 0,
+					"packages_size": 0,
+					"snippets_size": 50,
+					"uploads_size": 0
+				},
+				"root_storage_statistics": {
+					"build_artifacts_size": 57,
+					"container_registry_size": 5678,
+					"container_registry_size_is_estimated": true,
+					"dependency_proxy_size": 1234,
+					"lfs_objects_size": 123,
+					"packages_size": 0,
+					"pipeline_artifacts_size": 0,
+					"repository_size": 33,
+					"snippets_size": 50,
+					"storage_size": 363,
+					"uploads_size": 0,
+					"wiki_size": 100
+				}
+			}]`)
+		})
+
+	// WHEN ListGroups is called with statistics enabled
+	groups, _, err := client.Groups.ListGroups(&ListGroupsOptions{Statistics: Ptr(true)})
+	require.NoError(t, err)
+
+	// THEN both statistics objects are unmarshaled onto the Group struct.
+	want := []*Group{{
+		ID: 1,
+		Statistics: &Statistics{
+			StorageSize:      363,
+			RepositorySize:   33,
+			WikiSize:         100,
+			LFSObjectsSize:   123,
+			JobArtifactsSize: 57,
+			SnippetsSize:     50,
+		},
+		RootStorageStatistics: &RootStorageStatistics{
+			BuildArtifactsSize:               57,
+			ContainerRegistrySize:            5678,
+			ContainerRegistrySizeIsEstimated: true,
+			DependencyProxySize:              1234,
+			LFSObjectsSize:                   123,
+			RepositorySize:                   33,
+			SnippetsSize:                     50,
+			StorageSize:                      363,
+			WikiSize:                         100,
+		},
+	}}
+	assert.Equal(t, want, groups)
 }
 
 func TestGetGroupWithFileTemplateId(t *testing.T) {

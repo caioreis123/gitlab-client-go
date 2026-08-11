@@ -63,8 +63,13 @@ type ProjectFeatureFlag struct {
 //
 // GitLab API docs: https://docs.gitlab.com/api/feature_flags/
 type ProjectFeatureFlagScope struct {
-	ID               int64  `json:"id"`
+	ID               int64  `json:"id,omitempty"`
 	EnvironmentScope string `json:"environment_scope"`
+
+	// Destroy removes the scope identified by ID when set to true. Used
+	// during UpdateProjectFeatureFlag to delete a scope that is no longer
+	// wanted.
+	Destroy *bool `json:"_destroy,omitempty"`
 }
 
 // ProjectFeatureFlagStrategy defines the strategy used for a feature flag
@@ -75,6 +80,7 @@ type ProjectFeatureFlagStrategy struct {
 	Name       string                               `json:"name"`
 	Parameters *ProjectFeatureFlagStrategyParameter `json:"parameters"`
 	Scopes     []*ProjectFeatureFlagScope           `json:"scopes"`
+	UserList   *FeatureFlagUserList                 `json:"user_list,omitempty"`
 }
 
 // ProjectFeatureFlagStrategyParameter is used in updating and creating feature flags
@@ -143,6 +149,15 @@ type FeatureFlagStrategyOptions struct {
 	Name       *string                              `url:"name,omitempty" json:"name,omitempty"`
 	Parameters *ProjectFeatureFlagStrategyParameter `url:"parameters,omitempty" json:"parameters,omitempty"`
 	Scopes     *[]*ProjectFeatureFlagScope          `url:"scopes,omitempty" json:"scopes,omitempty"`
+
+	// UserListID sets the feature flag user list bound to the strategy. Only
+	// used when Name is "gitlabUserList".
+	UserListID *int64 `url:"user_list_id,omitempty" json:"user_list_id,omitempty"`
+
+	// Destroy removes the strategy identified by ID when set to true. Used
+	// during UpdateProjectFeatureFlag to delete a strategy that is no longer
+	// wanted.
+	Destroy *bool `url:"_destroy,omitempty" json:"_destroy,omitempty"`
 }
 
 // ProjectFeatureFlagScopeOptions represents the available feature flag scope

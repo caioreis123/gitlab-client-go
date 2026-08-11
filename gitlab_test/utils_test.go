@@ -118,6 +118,23 @@ func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
 	return user, nil
 }
 
+// SetTestUserCustomAttribute sets a custom attribute on the given user.
+// Setting custom attributes requires an administrator token. The attribute is
+// automatically cleaned up when the test finishes.
+func SetTestUserCustomAttribute(t *testing.T, client *gitlab.Client, uid int64, key, value string) {
+	t.Helper()
+
+	_, _, err := client.CustomAttribute.SetCustomUserAttribute(uid, gitlab.CustomAttribute{
+		Key:   key,
+		Value: value,
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to set custom attribute on test user")
+
+	t.Cleanup(func() {
+		_, _ = client.CustomAttribute.DeleteCustomUserAttribute(uid, key, gitlab.WithContext(context.Background()))
+	})
+}
+
 // CreateTestProject creates a test Project with a random name. It'll be set to `public` to
 // help with other testing pieces.
 //
@@ -147,6 +164,25 @@ func CreateTestProjectWithOptions(t *testing.T, client *gitlab.Client, opts *git
 	})
 
 	return project
+}
+
+// SetTestProjectCustomAttribute sets a custom attribute on the given project.
+// Setting custom attributes requires an administrator token. The attribute is
+// automatically cleaned up when the test finishes.
+func SetTestProjectCustomAttribute(t *testing.T, client *gitlab.Client, pid int64, key, value string) {
+	t.Helper()
+
+	_, _, err := client.CustomAttribute.SetCustomProjectAttribute(pid, gitlab.CustomAttribute{
+		Key:   key,
+		Value: value,
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to set custom attribute on test project")
+
+	// Ignoring the error on cleanup because depending on where the attributes are created (I.e., on a testing project)
+	// the project may be cleaned up before the custom attribute cleanup runs, which would cause an error.
+	t.Cleanup(func() {
+		_, _ = client.CustomAttribute.DeleteCustomProjectAttribute(pid, key, gitlab.WithContext(context.Background()))
+	})
 }
 
 // CreateTestProjectHook creates a test project hook with a random url.
@@ -239,6 +275,38 @@ func CreateTestGroupWithOptions(t *testing.T, client *gitlab.Client, opts *gitla
 	})
 
 	return group
+}
+
+// CreateTestSubGroup creates a test subgroup of the given parent group with a
+// random name and path. The subgroup is automatically cleaned up when the test
+// finishes.
+func CreateTestSubGroup(t *testing.T, client *gitlab.Client, parentID int64) *gitlab.Group {
+	t.Helper()
+
+	suffix := time.Now().UnixNano()
+	return CreateTestGroupWithOptions(t, client, &gitlab.CreateGroupOptions{
+		Name:       gitlab.Ptr(fmt.Sprintf("testsubgroup%d", suffix)),
+		Path:       gitlab.Ptr(fmt.Sprintf("testsubgroup%d", suffix)),
+		Visibility: gitlab.Ptr(gitlab.PublicVisibility),
+		ParentID:   gitlab.Ptr(parentID),
+	})
+}
+
+// SetTestGroupCustomAttribute sets a custom attribute on the given group.
+// Setting custom attributes requires an administrator token. The attribute is
+// automatically cleaned up when the test finishes.
+func SetTestGroupCustomAttribute(t *testing.T, client *gitlab.Client, gid int64, key, value string) {
+	t.Helper()
+
+	_, _, err := client.CustomAttribute.SetCustomGroupAttribute(gid, gitlab.CustomAttribute{
+		Key:   key,
+		Value: value,
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to set custom attribute on test group")
+
+	t.Cleanup(func() {
+		_, _ = client.CustomAttribute.DeleteCustomGroupAttribute(gid, key, gitlab.WithContext(context.Background()))
+	})
 }
 
 // CreateTestEpic creates a test epic with a random title in the specified

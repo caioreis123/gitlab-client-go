@@ -323,6 +323,7 @@ type IssueCommentEventIssue struct {
 	CreatedAt           string        `json:"created_at"`
 	ClosedAt            string        `json:"closed_at"`
 	DueDate             *ISOTime      `json:"due_date"`
+	StartDate           *ISOTime      `json:"start_date"`
 	URL                 string        `json:"url"`
 	TimeEstimate        int64         `json:"time_estimate"`
 	Confidential        bool          `json:"confidential"`
@@ -387,6 +388,7 @@ type IssueEventObjectAttributes struct {
 	StateID             StateID                                    `json:"state_id"`
 	Confidential        bool                                       `json:"confidential"`
 	DiscussionLocked    bool                                       `json:"discussion_locked"`
+	StartDate           *ISOTime                                   `json:"start_date"`
 	DueDate             *ISOTime                                   `json:"due_date"`
 	MovedToID           int64                                      `json:"moved_to_id"`
 	DuplicatedToID      int64                                      `json:"duplicated_to_id"`

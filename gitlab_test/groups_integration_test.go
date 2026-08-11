@@ -583,6 +583,120 @@ func Test_GroupsListSAMLUsers_Integration(t *testing.T) {
 	assert.NotNil(t, users)
 }
 
+// Test_GroupsListGroups_CustomAttributesFiltering_Integration verifies that
+// ListGroupsOptions.CustomAttributes is filtered server-side, and that
+// multiple keys are combined with AND. Filtering by custom attributes requires
+// an administrator token.
+func Test_GroupsListGroups_CustomAttributesFiltering_Integration(t *testing.T) {
+	// GIVEN a GitLab client and two test groups, only one of which carries the
+	// attributes under test. The location value is unique per run so groups
+	// left behind by an earlier run can't match the filter.
+	client := SetupIntegrationClient(t)
+
+	matching := CreateTestGroup(t, client)
+	other := CreateTestGroup(t, client)
+
+	location := fmt.Sprintf("antarctica-%d", time.Now().UnixNano())
+	SetTestGroupCustomAttribute(t, client, matching.ID, "location", location)
+	SetTestGroupCustomAttribute(t, client, matching.ID, "role", "developer")
+	SetTestGroupCustomAttribute(t, client, other.ID, "location", "arctic")
+
+	// WHEN listing groups filtered by both custom attributes
+	groups, _, err := client.Groups.ListGroups(&gitlab.ListGroupsOptions{
+		WithCustomAttributes: gitlab.Ptr(true),
+		CustomAttributes: gitlab.CustomAttributesFilter{
+			"location": location,
+			"role":     "developer",
+		},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list groups")
+
+	// THEN only the group carrying both attributes is returned, with its
+	// custom attributes included in the response
+	require.Len(t, groups, 1)
+	assert.Equal(t, matching.ID, groups[0].ID)
+	assert.ElementsMatch(t, []*gitlab.CustomAttribute{
+		{Key: "location", Value: location},
+		{Key: "role", Value: "developer"},
+	}, groups[0].CustomAttributes)
+
+	// AND WHEN one of the two attribute values doesn't match
+	groups, _, err = client.Groups.ListGroups(&gitlab.ListGroupsOptions{
+		CustomAttributes: gitlab.CustomAttributesFilter{
+			"location": location,
+			"role":     "maintainer",
+		},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list groups")
+
+	// THEN no groups are returned, i.e. the keys are combined with AND
+	assert.Empty(t, groups)
+}
+
+// Test_GroupsListSubGroups_CustomAttributesFiltering_Integration verifies the
+// filter also applies to the subgroups endpoint, which uses the
+// ListSubGroupsOptions alias of ListGroupsOptions.
+func Test_GroupsListSubGroups_CustomAttributesFiltering_Integration(t *testing.T) {
+	// GIVEN a GitLab client and a parent group with two subgroups, only one of
+	// which carries the attribute under test
+	client := SetupIntegrationClient(t)
+
+	parent := CreateTestGroup(t, client)
+	matching := CreateTestSubGroup(t, client, parent.ID)
+	other := CreateTestSubGroup(t, client, parent.ID)
+
+	location := fmt.Sprintf("antarctica-%d", time.Now().UnixNano())
+	SetTestGroupCustomAttribute(t, client, matching.ID, "location", location)
+	SetTestGroupCustomAttribute(t, client, other.ID, "location", "arctic")
+
+	// WHEN listing the subgroups filtered by the custom attribute
+	groups, _, err := client.Groups.ListSubGroups(parent.ID, &gitlab.ListSubGroupsOptions{
+		WithCustomAttributes: gitlab.Ptr(true),
+		CustomAttributes:     gitlab.CustomAttributesFilter{"location": location},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list subgroups")
+
+	// THEN only the matching subgroup is returned
+	require.Len(t, groups, 1)
+	assert.Equal(t, matching.ID, groups[0].ID)
+	assert.Equal(t, []*gitlab.CustomAttribute{
+		{Key: "location", Value: location},
+	}, groups[0].CustomAttributes)
+}
+
+// Test_GroupsListDescendantGroups_CustomAttributesFiltering_Integration
+// verifies the filter also applies to the descendant groups endpoint, which
+// uses the ListDescendantGroupsOptions alias of ListGroupsOptions. The
+// attribute is set on a group nested two levels deep, which the subgroups
+// endpoint wouldn't return.
+func Test_GroupsListDescendantGroups_CustomAttributesFiltering_Integration(t *testing.T) {
+	// GIVEN a GitLab client and a group hierarchy where only the deepest group
+	// carries the attribute under test
+	client := SetupIntegrationClient(t)
+
+	parent := CreateTestGroup(t, client)
+	child := CreateTestSubGroup(t, client, parent.ID)
+	grandchild := CreateTestSubGroup(t, client, child.ID)
+
+	location := fmt.Sprintf("antarctica-%d", time.Now().UnixNano())
+	SetTestGroupCustomAttribute(t, client, grandchild.ID, "location", location)
+	SetTestGroupCustomAttribute(t, client, child.ID, "location", "arctic")
+
+	// WHEN listing the descendant groups filtered by the custom attribute
+	groups, _, err := client.Groups.ListDescendantGroups(parent.ID, &gitlab.ListDescendantGroupsOptions{
+		WithCustomAttributes: gitlab.Ptr(true),
+		CustomAttributes:     gitlab.CustomAttributesFilter{"location": location},
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to list descendant groups")
+
+	// THEN only the matching descendant group is returned
+	require.Len(t, groups, 1)
+	assert.Equal(t, grandchild.ID, groups[0].ID)
+	assert.Equal(t, []*gitlab.CustomAttribute{
+		{Key: "location", Value: location},
+	}, groups[0].CustomAttributes)
+}
+
 func Test_GroupsSyncGroupWithLDAP_Integration(t *testing.T) {
 	// GIVEN a GitLab client and a test group
 	client := SetupIntegrationClient(t)

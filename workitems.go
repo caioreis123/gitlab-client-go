@@ -978,6 +978,9 @@ type CreateWorkItemOptions struct {
 
 	// Color of the work item, represented as a hex code or named color. Example: "#fefefe"
 	Color *string
+
+	// Global ID of the work item status.
+	Status *WorkItemStatusID
 }
 
 // CreateWorkItemOptionsLinkedItems represents linked items to be added to a work item.
@@ -1011,11 +1014,12 @@ type workItemCreateInputGQL struct {
 	HealthStatusWidget    *workItemWidgetHealthStatusInputGQL      `json:"healthStatusWidget,omitempty"`
 	IterationWidget       *workItemWidgetIterationInputGQL         `json:"iterationWidget,omitempty"`
 	ColorWidget           *workItemWidgetColorInputGQL             `json:"colorWidget,omitempty"`
+	StatusWidget          *workItemWidgetStatusInputGQL            `json:"statusWidget,omitempty"`
 }
 
 // workItemWidgetAssigneesInputGQL represents the assignees widget input.
 type workItemWidgetAssigneesInputGQL struct {
-	AssigneeIDs []string `json:"assigneeIds,omitempty"`
+	AssigneeIDs []string `json:"assigneeIds"`
 }
 
 // workItemWidgetDescriptionInputGQL represents the description widget input.
@@ -1077,7 +1081,7 @@ type workItemWidgetColorInputGQL struct {
 
 // workItemWidgetCRMContactsUpdateInputGQL represents the CRM contacts widget input for updates.
 type workItemWidgetCRMContactsUpdateInputGQL struct {
-	ContactIDs    []string `json:"contactIds,omitempty"`
+	ContactIDs    []string `json:"contactIds"`
 	OperationMode *string  `json:"operationMode,omitempty"`
 }
 
@@ -1201,6 +1205,12 @@ func (opt *CreateWorkItemOptions) wrap(namespacePath string, workItemTypeID Work
 	if opt.Color != nil {
 		input.ColorWidget = &workItemWidgetColorInputGQL{
 			Color: opt.Color,
+		}
+	}
+
+	if opt.Status != nil {
+		input.StatusWidget = &workItemWidgetStatusInputGQL{
+			Status: opt.Status,
 		}
 	}
 
@@ -1372,7 +1382,7 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 		}
 	}
 
-	if len(opt.AssigneeIDs) > 0 {
+	if opt.AssigneeIDs != nil {
 		input.AssigneesWidget = &workItemWidgetAssigneesInputGQL{
 			AssigneeIDs: newGIDStrings("User", opt.AssigneeIDs...),
 		}
@@ -1384,7 +1394,7 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 		}
 	}
 
-	if len(opt.CRMContactIDs) > 0 {
+	if opt.CRMContactIDs != nil {
 		input.CRMContactsWidget = &workItemWidgetCRMContactsUpdateInputGQL{
 			ContactIDs:    newGIDStrings("CustomerRelations::Contact", opt.CRMContactIDs...),
 			OperationMode: Ptr("REPLACE"),

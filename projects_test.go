@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestListProjects(t *testing.T) {
@@ -91,6 +92,87 @@ func TestListProjects(t *testing.T) {
 			assert.NoError(t, err)
 			assert.NotNil(t, resp)
 			assert.Equal(t, testCase.want, projects)
+		})
+	}
+}
+
+func TestListProjects_CustomAttributesFiltering(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		testParam(t, r, "custom_attributes[location]", "Antarctica")
+		testParam(t, r, "custom_attributes[role]", "Developer")
+		testParam(t, r, "with_custom_attributes", "true")
+
+		fmt.Fprint(w, `[
+			{
+				"id": 1,
+				"custom_attributes": [
+					{
+						"key": "location",
+						"value": "Antarctica"
+					},
+					{
+						"key": "role",
+						"value": "Developer"
+					}
+				]
+			}
+		]`)
+	})
+
+	withCustomAttributes := true
+	opt := &ListProjectsOptions{
+		WithCustomAttributes: &withCustomAttributes,
+		CustomAttributes: CustomAttributesFilter{
+			"location": "Antarctica",
+			"role":     "Developer",
+		},
+	}
+
+	projects, _, err := client.Projects.ListProjects(opt)
+	require.NoError(t, err)
+
+	want := []*Project{{
+		ID: 1,
+		CustomAttributes: []*CustomAttribute{
+			{Key: "location", Value: "Antarctica"},
+			{Key: "role", Value: "Developer"},
+		},
+	}}
+	assert.Equal(t, want, projects)
+}
+
+// TestListProjects_CustomAttributesFiltering_Empty ensures that a nil or empty
+// CustomAttributesFilter emits no custom_attributes query parameters (the
+// omitempty tag is honored before EncodeValues is dispatched).
+func TestListProjects_CustomAttributesFiltering_Empty(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+
+		for key := range r.URL.Query() {
+			assert.NotContains(t, key, "custom_attributes",
+				"expected no custom_attributes params, got %q", key)
+		}
+
+		fmt.Fprint(w, `[{"id": 1}]`)
+	})
+
+	for name, opt := range map[string]*ListProjectsOptions{
+		"nil filter":   {CustomAttributes: nil},
+		"empty filter": {CustomAttributes: CustomAttributesFilter{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			projects, _, err := client.Projects.ListProjects(opt)
+			require.NoError(t, err)
+			assert.Equal(t, []*Project{{ID: 1}}, projects)
 		})
 	}
 }
@@ -348,6 +430,7 @@ func TestEditProject(t *testing.T) {
 		CIRestrictPipelineCancellationRole:     Ptr(developerRole),
 		CIPipelineVariablesMinimumOverrideRole: Ptr(developerPipelineVariablesRole),
 		MRDefaultTitleTemplate:                 Ptr("Default MR title"),
+		CICDCatalogEnabled:                     Ptr(true),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -357,6 +440,7 @@ func TestEditProject(t *testing.T) {
 			"ci_restrict_pipeline_cancellation_role":      "developer",
 			"ci_pipeline_variables_minimum_override_role": "developer",
 			"mr_default_title_template":                   "Default MR title",
+			"cicd_catalog_enabled":                        true,
 		})
 
 		// Print the start of the mock example from https://docs.gitlab.com/api/projects/#edit-a-project
@@ -375,7 +459,8 @@ func TestEditProject(t *testing.T) {
 			"ci_restrict_pipeline_cancellation_role": "developer",
 			"ci_pipeline_variables_minimum_override_role": "developer",
 			"ci_delete_pipelines_in_seconds": 14,
-			"mr_default_title_template": "Default MR title"
+			"mr_default_title_template": "Default MR title",
+			"cicd_catalog_enabled": true
 		}`)
 	})
 
@@ -386,6 +471,7 @@ func TestEditProject(t *testing.T) {
 	assert.Equal(t, developerPipelineVariablesRole, project.CIPipelineVariablesMinimumOverrideRole)
 	assert.Equal(t, int64(14), project.CIDeletePipelinesInSeconds)
 	assert.Equal(t, "Default MR title", project.MRDefaultTitleTemplate)
+	assert.True(t, project.CICDCatalogEnabled)
 }
 
 func TestEditProjectWithReviewerAssignmentStrategy(t *testing.T) {
@@ -469,7 +555,8 @@ func TestGetProjectByID(t *testing.T) {
 			"package_registry_access_level": "public",
 			"build_coverage_regex": "Total.*([0-9]{1,3})%",
 			"ci_delete_pipelines_in_seconds": 14,
-			"resource_group_default_process_mode": "oldest_first"
+			"resource_group_default_process_mode": "oldest_first",
+			"cicd_catalog_enabled": true
 		  }`)
 	})
 
@@ -491,6 +578,7 @@ func TestGetProjectByID(t *testing.T) {
 		CIPipelineVariablesMinimumOverrideRole: "no_one_allowed",
 		CIDeletePipelinesInSeconds:             14,
 		ResourceGroupDefaultProcessMode:        OldestFirst,
+		CICDCatalogEnabled:                     true,
 	}
 
 	project, resp, err := client.Projects.GetProject(1, nil)
@@ -568,21 +656,23 @@ func TestCreateProject(t *testing.T) {
 			"name":                      "n",
 			"merge_method":              "rebase_merge",
 			"mr_default_title_template": "Default MR title",
+			"cicd_catalog_enabled":      true,
 		})
-		fmt.Fprint(w, `{"id":1,"mr_default_title_template":"Default MR title"}`)
+		fmt.Fprint(w, `{"id":1,"mr_default_title_template":"Default MR title","cicd_catalog_enabled":true}`)
 	})
 
 	opt := &CreateProjectOptions{
 		Name:                   Ptr("n"),
 		MergeMethod:            Ptr(RebaseMerge),
 		MRDefaultTitleTemplate: Ptr("Default MR title"),
+		CICDCatalogEnabled:     Ptr(true),
 	}
 
 	project, resp, err := client.Projects.CreateProject(opt)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 
-	want := &Project{ID: 1, MRDefaultTitleTemplate: "Default MR title"}
+	want := &Project{ID: 1, MRDefaultTitleTemplate: "Default MR title", CICDCatalogEnabled: true}
 	assert.Equal(t, want, project)
 }
 

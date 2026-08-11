@@ -497,6 +497,7 @@ type Project struct {
 	ProtectMergeRequestPipelines              bool                                        `json:"protect_merge_request_pipelines"`
 	MergeRequestTitleRegex                    string                                      `json:"merge_request_title_regex"`
 	MergeRequestTitleRegexDescription         string                                      `json:"merge_request_title_regex_description"`
+	CICDCatalogEnabled                        bool                                        `json:"cicd_catalog_enabled"`
 	// Deprecated: Use PackageRegistryAccessLevel instead.
 	PackagesEnabled bool `json:"packages_enabled"`
 	// Deprecated: use Topics instead
@@ -644,6 +645,10 @@ type Repository struct {
 }
 
 // Statistics represents a statistics record for a group or project.
+//
+// ContainerRegistrySize is only returned for projects. For groups, use
+// Group.RootStorageStatistics, which reports the container registry size
+// of the whole top-level group.
 type Statistics struct {
 	CommitCount           int64 `json:"commit_count"`
 	StorageSize           int64 `json:"storage_size"`
@@ -717,6 +722,12 @@ type ListProjectsOptions struct {
 	WithIssuesEnabled        *bool             `url:"with_issues_enabled,omitempty" json:"with_issues_enabled,omitempty"`
 	WithMergeRequestsEnabled *bool             `url:"with_merge_requests_enabled,omitempty" json:"with_merge_requests_enabled,omitempty"`
 	WithProgrammingLanguage  *string           `url:"with_programming_language,omitempty" json:"with_programming_language,omitempty"`
+
+	// CustomAttributes filters projects by custom attributes, producing query
+	// parameters of the form custom_attributes[key]=value. This is distinct
+	// from WithCustomAttributes, which only controls whether custom attributes
+	// are included in the response.
+	CustomAttributes CustomAttributesFilter `url:"custom_attributes,omitempty" json:"custom_attributes,omitempty"`
 }
 
 func (s *ProjectsService) ListProjects(opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
@@ -871,6 +882,7 @@ type CreateProjectOptions struct {
 	BuildTimeout                              *int64                               `url:"build_timeout,omitempty" json:"build_timeout,omitempty"`
 	BuildsAccessLevel                         *AccessControlValue                  `url:"builds_access_level,omitempty" json:"builds_access_level,omitempty"`
 	CIConfigPath                              *string                              `url:"ci_config_path,omitempty" json:"ci_config_path,omitempty"`
+	CICDCatalogEnabled                        *bool                                `url:"cicd_catalog_enabled,omitempty" json:"cicd_catalog_enabled,omitempty"`
 	ContainerExpirationPolicyAttributes       *ContainerExpirationPolicyAttributes `url:"container_expiration_policy_attributes,omitempty" json:"container_expiration_policy_attributes,omitempty"`
 	ContainerRegistryAccessLevel              *AccessControlValue                  `url:"container_registry_access_level,omitempty" json:"container_registry_access_level,omitempty"`
 	PackageRegistryAccessLevel                *AccessControlValue                  `url:"package_registry_access_level,omitempty" json:"package_registry_access_level,omitempty"`
@@ -1075,6 +1087,7 @@ type EditProjectOptions struct {
 	CISeparatedCaches                         *bool                                        `url:"ci_separated_caches,omitempty" json:"ci_separated_caches,omitempty"`
 	CIRestrictPipelineCancellationRole        *AccessControlValue                          `url:"ci_restrict_pipeline_cancellation_role,omitempty" json:"ci_restrict_pipeline_cancellation_role,omitempty"`
 	CIPipelineVariablesMinimumOverrideRole    *CIPipelineVariablesMinimumOverrideRoleValue `url:"ci_pipeline_variables_minimum_override_role,omitempty" json:"ci_pipeline_variables_minimum_override_role,omitempty"`
+	CICDCatalogEnabled                        *bool                                        `url:"cicd_catalog_enabled,omitempty" json:"cicd_catalog_enabled,omitempty"`
 	ContainerExpirationPolicyAttributes       *ContainerExpirationPolicyAttributes         `url:"container_expiration_policy_attributes,omitempty" json:"container_expiration_policy_attributes,omitempty"`
 	ContainerRegistryAccessLevel              *AccessControlValue                          `url:"container_registry_access_level,omitempty" json:"container_registry_access_level,omitempty"`
 	PackageRegistryAccessLevel                *AccessControlValue                          `url:"package_registry_access_level,omitempty" json:"package_registry_access_level,omitempty"`

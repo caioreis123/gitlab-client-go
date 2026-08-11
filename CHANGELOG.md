@@ -1,3 +1,132 @@
+## 2.56.1
+
+### 🐛 Bug Fixes
+
+- Add root_storage_statistics to groups ([!2977](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2977)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.7.2 ([!2981](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2981)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.7.1 ([!2980](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2980)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.7.0 ([!2979](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2979)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [2.56.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.56.0...v2.56.1) (2026-08-11)
+
+## 2.56.0
+
+### 🚀 Features
+
+- Add StartDate to IssueEventObjectAttributes ([!2972](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2972)) by [Brian](https://gitlab.com/mookwoo)
+
+### 🐛 Bug Fixes
+
+- fix(event_webhook_types): Add StartDate to IssueCommentEventIssue struct ([!2971](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2971)) by [Cesar Hinojosa](https://gitlab.com/cesarihinojosa)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v3.0.5 ([!2973](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2973)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module github.com/google/cel-go to v0.30.0 ([!2974](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2974)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.56.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.55.1...v2.56.0) (2026-08-05)
+
+
+### Bug Fixes
+
+* **event_webhook_types:** Add StartDate to IssueCommentEventIssue struct ([4e3accc](https://gitlab.com/gitlab-org/api/client-go/commit/4e3accce0bb8cd05689c70cba277b70c701dab90))
+
+## 2.55.1
+
+### 🐛 Bug Fixes
+
+- fix(feature_flags): omit ProjectFeatureFlagScope.ID when unset ([!2969](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2969)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+
+
+## [2.55.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.55.0...v2.55.1) (2026-07-31)
+
+
+### Bug Fixes
+
+* **feature_flags:** omit ProjectFeatureFlagScope.ID when unset ([aadece3](https://gitlab.com/gitlab-org/api/client-go/commit/aadece3c293676a500f44c6d17f4216ed6958af2))
+
+## 2.55.0
+
+### 🚀 Features
+
+- fix(workitems): send status widget when creating a work item ([!2970](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2970)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/sys to v0.47.0 ([!2937](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2937)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.55.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.54.0...v2.55.0) (2026-07-31)
+
+
+### Bug Fixes
+
+* **workitems:** send status widget when creating a work item ([e9d1c49](https://gitlab.com/gitlab-org/api/client-go/commit/e9d1c498719c344ef033ca8d32715c335ec98265))
+
+## 2.54.0
+
+### 🚀 Features
+
+- Add custom attributes filtering for projects ([!2965](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2965)) by [Giannis Kepas](https://gitlab.com/gkepas)
+- feat(feature_flags): support gitlabUserList and strategy removal ([!2964](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2964)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+### 🔄 Other Changes
+
+- Add custom attributes filtering for users ([!2967](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2967)) by [Giannis Kepas](https://gitlab.com/gkepas)
+- fix(workitems): Clear AssigneeIDs and CRMContactIDs when passed an empty slice to UpdateWorkItem ([!2966](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2966)) by [Cesar Hinojosa](https://gitlab.com/cesarihinojosa)
+
+
+
+# [2.54.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.53.0...v2.54.0) (2026-07-30)
+
+
+### Bug Fixes
+
+* **workitems:** Clear AssigneeIDs and CRMContactIDs when passed an empty slice to UpdateWorkItem ([294301f](https://gitlab.com/gitlab-org/api/client-go/commit/294301f277a48d338f6ef5a44146280b7eb84833))
+
+
+### Features
+
+* **feature_flags:** support gitlabUserList and strategy removal ([4eb4dc1](https://gitlab.com/gitlab-org/api/client-go/commit/4eb4dc107ed5d114380563db42da49c8b5d6c29a))
+
+## 2.53.0
+
+### 🚀 Features
+
+- feat: support project api 'cicd_catalog_enabled' field ([!2963](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2963)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+
+
+# [2.53.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.52.0...v2.53.0) (2026-07-28)
+
+
+### Features
+
+* support project api 'cicd_catalog_enabled' field ([894a927](https://gitlab.com/gitlab-org/api/client-go/commit/894a9271f4d417b350ba3f9747426d97dcd0ebd3))
+
+## 2.52.0
+
+### 🚀 Features
+
+- Add custom attributes filtering for groups ([!2959](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2959)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.6.2 ([!2960](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2960)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.52.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.51.0...v2.52.0) (2026-07-27)
+
 ## 2.51.0
 
 ### 🚀 Features
