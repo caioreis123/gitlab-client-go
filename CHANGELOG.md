@@ -1,3 +1,18 @@
+## 2.58.0
+
+### 🚀 Features
+
+- feat: add GetRawFileReader API to allow for reduced memory use ([!2982](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2982)) by [Gahl Saraf](https://gitlab.com/saraf.gahl)
+
+
+
+# [2.58.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.57.0...v2.58.0) (2026-08-13)
+
+
+### Features
+
+* add GetRawFileReader API to allow for reduced memory use ([2faceca](https://gitlab.com/gitlab-org/api/client-go/commit/2faceca20ea8b80da9b55ae6e78c39f29de28766))
+
 ## 2.57.0
 
 ### 🚀 Features
