@@ -9,6 +9,7 @@
 package testing
 
 import (
+	io "io"
 	reflect "reflect"
 
 	gitlab "gitlab.com/gitlab-org/api/client-go/v2"
@@ -349,6 +350,51 @@ func (c *MockRepositoryFilesServiceInterfaceGetRawFileMetaDataCall) Do(f func(an
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockRepositoryFilesServiceInterfaceGetRawFileMetaDataCall) DoAndReturn(f func(any, string, *gitlab.GetRawFileOptions, ...gitlab.RequestOptionFunc) (*gitlab.File, *gitlab.Response, error)) *MockRepositoryFilesServiceInterfaceGetRawFileMetaDataCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetRawFileReader mocks base method.
+func (m *MockRepositoryFilesServiceInterface) GetRawFileReader(pid any, fileName string, opt *gitlab.GetRawFileOptions, options ...gitlab.RequestOptionFunc) (io.ReadCloser, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, fileName, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetRawFileReader", varargs...)
+	ret0, _ := ret[0].(io.ReadCloser)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetRawFileReader indicates an expected call of GetRawFileReader.
+func (mr *MockRepositoryFilesServiceInterfaceMockRecorder) GetRawFileReader(pid, fileName, opt any, options ...any) *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, fileName, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRawFileReader", reflect.TypeOf((*MockRepositoryFilesServiceInterface)(nil).GetRawFileReader), varargs...)
+	return &MockRepositoryFilesServiceInterfaceGetRawFileReaderCall{Call: call}
+}
+
+// MockRepositoryFilesServiceInterfaceGetRawFileReaderCall wrap *gomock.Call
+type MockRepositoryFilesServiceInterfaceGetRawFileReaderCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall) Return(arg0 io.ReadCloser, arg1 *gitlab.Response, arg2 error) *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall) Do(f func(any, string, *gitlab.GetRawFileOptions, ...gitlab.RequestOptionFunc) (io.ReadCloser, *gitlab.Response, error)) *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall) DoAndReturn(f func(any, string, *gitlab.GetRawFileOptions, ...gitlab.RequestOptionFunc) (io.ReadCloser, *gitlab.Response, error)) *MockRepositoryFilesServiceInterfaceGetRawFileReaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
