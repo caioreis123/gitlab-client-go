@@ -165,6 +165,83 @@ func TestCreateProjectFeatureFlag(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
+func TestCreateProjectFeatureFlag_Strategies(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a project feature flag endpoint expecting strategies
+	mux.HandleFunc("/api/v4/projects/1/feature_flags", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"name":    "awesome_feature",
+			"version": "new_version_flag",
+			"strategies": []any{
+				map[string]any{
+					"name": "default",
+					"scopes": []any{
+						map[string]any{
+							"environment_scope": "production",
+						},
+					},
+				},
+				map[string]any{
+					"name":         "gitlabUserList",
+					"user_list_id": float64(7),
+				},
+			},
+		})
+		mustWriteHTTPResponse(t, w, "testdata/create_project_feature_flag.json")
+	})
+
+	// WHEN creating a feature flag with strategies
+	opt := &CreateProjectFeatureFlagOptions{
+		Name:    Ptr("awesome_feature"),
+		Version: Ptr("new_version_flag"),
+		Strategies: &[]*CreateFeatureFlagStrategyOptions{
+			{
+				Name: Ptr("default"),
+				Scopes: &[]*ProjectFeatureFlagScope{
+					{
+						EnvironmentScope: "production",
+					},
+				},
+			},
+			{
+				Name:       Ptr("gitlabUserList"),
+				UserListID: Ptr(int64(7)),
+			},
+		},
+	}
+
+	actual, _, err := client.ProjectFeatureFlags.CreateProjectFeatureFlag(1, opt)
+	require.NoError(t, err)
+
+	// THEN the created feature flag is returned
+	expected := &ProjectFeatureFlag{
+		Name:      "awesome_feature",
+		Active:    true,
+		Version:   "new_version_flag",
+		CreatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		Scopes:    []*ProjectFeatureFlagScope{},
+		Strategies: []*ProjectFeatureFlagStrategy{
+			{
+				ID:         36,
+				Name:       "default",
+				Parameters: &ProjectFeatureFlagStrategyParameter{},
+				Scopes: []*ProjectFeatureFlagScope{
+					{
+						ID:               37,
+						EnvironmentScope: "production",
+					},
+				},
+			},
+		},
+	}
+
+	assert.Equal(t, expected, actual)
+}
+
 func TestUpdateProjectFeatureFlag(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -238,7 +315,7 @@ func TestUpdateProjectFeatureFlag_GitLabUserListAndDestroy(t *testing.T) {
 	})
 
 	opt := &UpdateProjectFeatureFlagOptions{
-		Strategies: &[]*FeatureFlagStrategyOptions{
+		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
 				Name:       Ptr("gitlabUserList"),
 				UserListID: Ptr(int64(7)),
@@ -303,7 +380,7 @@ func TestUpdateProjectFeatureFlag_ScopeDestroy(t *testing.T) {
 	})
 
 	opt := &UpdateProjectFeatureFlagOptions{
-		Strategies: &[]*FeatureFlagStrategyOptions{
+		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
 				ID: Ptr(int64(36)),
 				Scopes: &[]*ProjectFeatureFlagScope{
@@ -361,7 +438,7 @@ func TestUpdateProjectFeatureFlag_ScopeCreate(t *testing.T) {
 	})
 
 	opt := &UpdateProjectFeatureFlagOptions{
-		Strategies: &[]*FeatureFlagStrategyOptions{
+		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
 				ID: Ptr(int64(36)),
 				Scopes: &[]*ProjectFeatureFlagScope{
