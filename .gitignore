@@ -42,3 +42,4 @@ gl-code-quality-report.json
 Gitlab-license.txt
 .vscode/
 .DS_Store
+.devcontainer/devcontainer-lock.json
