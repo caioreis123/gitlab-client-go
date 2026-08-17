@@ -46,7 +46,7 @@
     "merge_params": {
       "force_remove_source_branch": "0"
     },
-    "merge_when_build_succeeds": false,
+    "merge_when_pipeline_succeeds": true,
     "merge_user_id": null,
     "merge_commit_sha": "ac3ca1559bc39abf963586372eff7f8fdded646e",
     "deleted_at": null,
