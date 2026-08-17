@@ -50,6 +50,7 @@
     "work_in_progress": false,
     "first_contribution": true,
     "merge_status": "unchecked",
+    "merge_when_pipeline_succeeds": true,
     "target_project_id": 14,
     "description": "",
     "url": "http://example.com/diaspora/merge_requests/1",
