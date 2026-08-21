@@ -1335,6 +1335,29 @@ func PathEscape(s string) string {
 	return strings.ReplaceAll(url.PathEscape(s), ".", "%2E")
 }
 
+// ErrInvalidFileName is returned when a file name that is allowed to describe
+// a directory structure contains a segment that can't be used in an API path.
+var ErrInvalidFileName = errors.New(`the file name must not contain empty, "." or ".." segments`)
+
+// PathEscapeFileName is a helper function to escape a file name that is
+// allowed to describe a directory structure, like in the generic packages
+// API. Contrary to PathEscape, the "/" characters are kept as path separators
+// and only the segments in between them are escaped.
+//
+// Segments which would produce a malformed path are rejected with
+// ErrInvalidFileName.
+func PathEscapeFileName(s string) (string, error) {
+	segments := strings.Split(s, "/")
+	for i, segment := range segments {
+		switch segment {
+		case "", ".", "..":
+			return "", fmt.Errorf("invalid file name %q, %w", s, ErrInvalidFileName)
+		}
+		segments[i] = PathEscape(segment)
+	}
+	return strings.Join(segments, "/"), nil
+}
+
 // An ErrorResponse reports one or more errors caused by an API request.
 //
 // GitLab API docs:

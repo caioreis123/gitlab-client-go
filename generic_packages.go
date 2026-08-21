@@ -80,8 +80,16 @@ type GenericPackagesFileURL struct {
 
 // FormatPackageURL returns the GitLab Package Registry URL for the given artifact metadata, without the BaseURL.
 // This does not make a GitLab API request, but rather computes it based on their documentation.
+//
+// The file name may describe a directory structure, so its "/" characters are
+// kept as path separators. File names with empty, "." or ".." segments are
+// rejected with ErrInvalidFileName.
 func (s *GenericPackagesService) FormatPackageURL(pid any, packageName, packageVersion, fileName string) (string, error) {
 	project, err := parseID(pid)
+	if err != nil {
+		return "", err
+	}
+	escapedFileName, err := PathEscapeFileName(fileName)
 	if err != nil {
 		return "", err
 	}
@@ -90,7 +98,7 @@ func (s *GenericPackagesService) FormatPackageURL(pid any, packageName, packageV
 		PathEscape(project),
 		PathEscape(packageName),
 		PathEscape(packageVersion),
-		PathEscape(fileName),
+		escapedFileName,
 	)
 	return u, nil
 }
@@ -110,17 +118,10 @@ type PublishPackageFileOptions struct {
 // GitLab docs:
 // https://docs.gitlab.com/user/packages/generic_packages/#publish-a-single-file
 func (s *GenericPackagesService) PublishPackageFile(pid any, packageName, packageVersion, fileName string, content io.Reader, opt *PublishPackageFileOptions, options ...RequestOptionFunc) (*GenericPackagesFile, *Response, error) {
-	project, err := parseID(pid)
+	u, err := s.FormatPackageURL(pid, packageName, packageVersion, fileName)
 	if err != nil {
 		return nil, nil, err
 	}
-	u := fmt.Sprintf(
-		"projects/%s/packages/generic/%s/%s/%s",
-		PathEscape(project),
-		PathEscape(packageName),
-		PathEscape(packageVersion),
-		PathEscape(fileName),
-	)
 
 	// We need to create the request as a GET request to make sure the options
 	// are set correctly. After the request is created we will overwrite both
@@ -149,7 +150,7 @@ func (s *GenericPackagesService) PublishPackageFile(pid any, packageName, packag
 // https://docs.gitlab.com/user/packages/generic_packages/#download-a-single-file
 func (s *GenericPackagesService) DownloadPackageFile(pid any, packageName, packageVersion, fileName string, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/packages/generic/%s/%s/%s", ProjectID{pid}, packageName, packageVersion, fileName),
+		withPath("projects/%s/packages/generic/%s/%s/%s", ProjectID{pid}, packageName, packageVersion, FileName{fileName}),
 		withRequestOpts(options...),
 	)
 	if err != nil {

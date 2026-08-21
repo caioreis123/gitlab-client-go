@@ -82,6 +82,20 @@ func (i LabelID) forPath() (string, error) {
 	return PathEscape(id), nil
 }
 
+// FileName represents a file name in an API path for endpoints that allow the
+// file name to describe a directory structure, like the generic packages API.
+// It is escaped with PathEscapeFileName, so the "/" characters are kept as
+// path separators and only the segments in between them are escaped.
+//
+// GitLab API docs: https://docs.gitlab.com/user/packages/generic_packages/
+type FileName struct {
+	Value string
+}
+
+func (f FileName) forPath() (string, error) {
+	return PathEscapeFileName(f.Value)
+}
+
 type NoEscape struct {
 	Value string
 }

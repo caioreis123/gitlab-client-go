@@ -337,6 +337,49 @@ func TestPathEscape(t *testing.T) {
 	assert.Equal(t, want, got)
 }
 
+func TestPathEscapeFileName(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		fileName string
+		want     string
+		wantErr  bool
+	}{
+		"no directory structure":   {fileName: "bar-baz.txt", want: "bar-baz%2Etxt"},
+		"directory structure":      {fileName: "dir/bar-baz.txt", want: "dir/bar-baz%2Etxt"},
+		"segments needing escapes": {fileName: "my dir/sub#dir/bar baz.txt", want: "my%20dir/sub%23dir/bar%20baz%2Etxt"},
+		"dot in a segment":         {fileName: "dir/.hidden.txt", want: "dir/%2Ehidden%2Etxt"},
+		"leading separator":        {fileName: "/bar-baz.txt", wantErr: true},
+		"trailing separator":       {fileName: "dir/", wantErr: true},
+		"empty segment":            {fileName: "dir//bar-baz.txt", wantErr: true},
+		"current directory":        {fileName: "dir/./bar-baz.txt", wantErr: true},
+		"parent directory":         {fileName: "dir/../bar-baz.txt", wantErr: true},
+		"only a parent directory":  {fileName: "..", wantErr: true},
+		"empty":                    {fileName: "", wantErr: true},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			// GIVEN a file name that may describe a directory structure
+			// WHEN escaping it for use in a path
+			got, err := PathEscapeFileName(tc.fileName)
+
+			// THEN traversal and empty segments are rejected, while for valid
+			// file names the "/" separators are preserved and the segments are
+			// escaped
+			if tc.wantErr {
+				require.ErrorIs(t, err, ErrInvalidFileName)
+				assert.Empty(t, got)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
 func TestPaginationPopulatePageValuesEmpty(t *testing.T) {
 	t.Parallel()
 	wantPageHeaders := map[string]int64{
