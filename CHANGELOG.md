@@ -1,3 +1,22 @@
+## 2.58.2
+
+### 🐛 Bug Fixes
+
+- fix: handle pkg registry filename slashes ([!2989](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2989)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- Temporarily disable integration tests ([!2997](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2997)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+## [2.58.2](https://gitlab.com/gitlab-org/api/client-go/compare/v2.58.1...v2.58.2) (2026-08-21)
+
+
+### Bug Fixes
+
+* handle pkg registry filename slashes ([49ef9f5](https://gitlab.com/gitlab-org/api/client-go/commit/49ef9f53642714269c9bb747f14fa90f426d8385))
+
 ## 2.58.1
 
 ### 🐛 Bug Fixes
