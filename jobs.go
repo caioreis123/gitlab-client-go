@@ -411,6 +411,7 @@ type CancelJobOptions struct {
 // https://docs.gitlab.com/api/jobs/#run-a-job
 type PlayJobOptions struct {
 	JobVariablesAttributes *[]*JobVariableOptions `url:"job_variables_attributes,omitempty" json:"job_variables_attributes,omitempty"`
+	JobInputs              PipelineInputsOption   `url:"job_inputs,omitempty" json:"job_inputs,omitempty"`
 }
 
 // JobVariableOptions represents a single job variable.
