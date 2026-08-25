@@ -190,9 +190,7 @@ tests:unit:
 
 tests:integration:
   stage: test
-  # Temporarily disabled while the GitLab EE license is expired.
   rules:
-    - when: never
     - if: $ENABLE_EE_ACCEPTANCE_TESTS == "true"
   needs: []
   image: golang:1.26-bookworm
