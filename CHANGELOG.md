@@ -1,3 +1,23 @@
+## 2.59.0
+
+### 🚀 Features
+
+- feat: add job_inputs to PlayJobOptions ([!2975](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2975)) by [Raphael Rösch](https://gitlab.com/raphael.roesch)
+
+### 🔄 Other Changes
+
+- chore(deps): update golang docker tag ([!3003](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3003)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module github.com/stretchr/testify to v1.12.1 ([!3005](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3005)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.59.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.58.2...v2.59.0) (2026-08-25)
+
+
+### Features
+
+* add job_inputs to PlayJobOptions ([c351eea](https://gitlab.com/gitlab-org/api/client-go/commit/c351eea4f210530e653acfd7465d026e66e11e16))
+
 ## 2.58.2
 
 ### 🐛 Bug Fixes
