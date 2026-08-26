@@ -159,6 +159,7 @@ type testClientMocks struct {
 	MockSearch                              *MockSearchServiceInterface
 	MockSecurityAttributes                  *MockSecurityAttributesServiceInterface
 	MockSecurityCategories                  *MockSecurityCategoriesServiceInterface
+	MockSecurityDependencyFirewall          *MockSecurityDependencyFirewallServiceInterface
 	MockSecurityScanProfiles                *MockSecurityScanProfilesServiceInterface
 	MockSecureFiles                         *MockSecureFilesServiceInterface
 	MockServices                            *MockServicesServiceInterface
@@ -328,6 +329,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	mockSearch := NewMockSearchServiceInterface(ctrl)
 	mockSecurityAttributes := NewMockSecurityAttributesServiceInterface(ctrl)
 	mockSecurityCategories := NewMockSecurityCategoriesServiceInterface(ctrl)
+	mockSecurityDependencyFirewall := NewMockSecurityDependencyFirewallServiceInterface(ctrl)
 	mockSecurityScanProfiles := NewMockSecurityScanProfilesServiceInterface(ctrl)
 	mockSecureFiles := NewMockSecureFilesServiceInterface(ctrl)
 	mockServices := NewMockServicesServiceInterface(ctrl)
@@ -496,6 +498,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		Search:                              mockSearch,
 		SecurityAttributes:                  mockSecurityAttributes,
 		SecurityCategories:                  mockSecurityCategories,
+		SecurityDependencyFirewall:          mockSecurityDependencyFirewall,
 		SecurityScanProfiles:                mockSecurityScanProfiles,
 		SecureFiles:                         mockSecureFiles,
 		Services:                            mockServices,
@@ -676,6 +679,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 			MockSearch:                              mockSearch,
 			MockSecurityAttributes:                  mockSecurityAttributes,
 			MockSecurityCategories:                  mockSecurityCategories,
+			MockSecurityDependencyFirewall:          mockSecurityDependencyFirewall,
 			MockSecurityScanProfiles:                mockSecurityScanProfiles,
 			MockSecureFiles:                         mockSecureFiles,
 			MockServices:                            mockServices,
