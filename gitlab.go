@@ -311,6 +311,7 @@ type Client struct {
 	Search                              SearchServiceInterface
 	SecurityAttributes                  SecurityAttributesServiceInterface
 	SecurityCategories                  SecurityCategoriesServiceInterface
+	SecurityDependencyFirewall          SecurityDependencyFirewallServiceInterface
 	SecurityScanProfiles                SecurityScanProfilesServiceInterface
 	SecureFiles                         SecureFilesServiceInterface
 	Services                            ServicesServiceInterface
@@ -639,6 +640,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Search = &SearchService{client: c}
 	c.SecurityAttributes = &SecurityAttributesService{client: c}
 	c.SecurityCategories = &SecurityCategoriesService{client: c}
+	c.SecurityDependencyFirewall = &SecurityDependencyFirewallService{client: c}
 	c.SecurityScanProfiles = &SecurityScanProfilesService{client: c}
 	c.SecureFiles = &SecureFilesService{client: c}
 	c.Services = &ServicesService{client: c}
