@@ -1,3 +1,18 @@
+## 2.60.0
+
+### 🚀 Features
+
+- feat: add Dependency Firewall package evaluation endpoint ([!2998](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2998)) by [Michael Eddington](https://gitlab.com/mikeeddington)
+
+
+
+# [2.60.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.59.1...v2.60.0) (2026-08-26)
+
+
+### Features
+
+* add Dependency Firewall package evaluation endpoint ([b76c955](https://gitlab.com/gitlab-org/api/client-go/commit/b76c955703a6f55778b592c75a134b5a9992bfd7))
+
 ## 2.59.1
 
 ### 🐛 Bug Fixes
