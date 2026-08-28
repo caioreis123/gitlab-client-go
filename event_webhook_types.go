@@ -738,34 +738,38 @@ type MergeEventProject struct {
 }
 
 type MergeEventObjectAttributes struct {
-	ID                          int64                       `json:"id"`
-	TargetBranch                string                      `json:"target_branch"`
-	SourceBranch                string                      `json:"source_branch"`
-	SourceProjectID             int64                       `json:"source_project_id"`
-	AuthorID                    int64                       `json:"author_id"`
-	AssigneeID                  int64                       `json:"assignee_id"`
-	AssigneeIDs                 []int64                     `json:"assignee_ids"`
-	ReviewerIDs                 []int64                     `json:"reviewer_ids"`
-	Title                       string                      `json:"title"`
-	CreatedAt                   string                      `json:"created_at"` // Should be *time.Time (see Gitlab issue #21468)
-	UpdatedAt                   string                      `json:"updated_at"` // Should be *time.Time (see Gitlab issue #21468)
-	StCommits                   []*Commit                   `json:"st_commits"`
-	StDiffs                     []*Diff                     `json:"st_diffs"`
-	LastEditedAt                string                      `json:"last_edited_at"`
-	LastEditedByID              int64                       `json:"last_edited_by_id"`
-	MilestoneID                 int64                       `json:"milestone_id"`
-	StateID                     StateID                     `json:"state_id"`
-	State                       string                      `json:"state"`
-	MergeStatus                 string                      `json:"merge_status"`
-	TargetProjectID             int64                       `json:"target_project_id"`
-	IID                         int64                       `json:"iid"`
-	Description                 string                      `json:"description"`
-	Position                    int64                       `json:"position"`
-	LockedAt                    string                      `json:"locked_at"`
-	UpdatedByID                 int64                       `json:"updated_by_id"`
-	MergeError                  string                      `json:"merge_error"`
-	MergeParams                 *MergeParams                `json:"merge_params"`
+	ID              int64        `json:"id"`
+	TargetBranch    string       `json:"target_branch"`
+	SourceBranch    string       `json:"source_branch"`
+	SourceProjectID int64        `json:"source_project_id"`
+	AuthorID        int64        `json:"author_id"`
+	AssigneeID      int64        `json:"assignee_id"`
+	AssigneeIDs     []int64      `json:"assignee_ids"`
+	ReviewerIDs     []int64      `json:"reviewer_ids"`
+	Title           string       `json:"title"`
+	CreatedAt       string       `json:"created_at"` // Should be *time.Time (see Gitlab issue #21468)
+	UpdatedAt       string       `json:"updated_at"` // Should be *time.Time (see Gitlab issue #21468)
+	StCommits       []*Commit    `json:"st_commits"`
+	StDiffs         []*Diff      `json:"st_diffs"`
+	LastEditedAt    string       `json:"last_edited_at"`
+	LastEditedByID  int64        `json:"last_edited_by_id"`
+	MilestoneID     int64        `json:"milestone_id"`
+	StateID         StateID      `json:"state_id"`
+	State           string       `json:"state"`
+	MergeStatus     string       `json:"merge_status"`
+	TargetProjectID int64        `json:"target_project_id"`
+	IID             int64        `json:"iid"`
+	Description     string       `json:"description"`
+	Position        int64        `json:"position"`
+	LockedAt        string       `json:"locked_at"`
+	UpdatedByID     int64        `json:"updated_by_id"`
+	MergeError      string       `json:"merge_error"`
+	MergeParams     *MergeParams `json:"merge_params"`
+	// Deprecated: GitLab never emits the "merge_when_build_succeeds" key in
+	// merge request webhooks, so this field is always false. Use
+	// MergeWhenPipelineSucceeds instead.
 	MergeWhenBuildSucceeds      bool                        `json:"merge_when_build_succeeds"`
+	MergeWhenPipelineSucceeds   bool                        `json:"merge_when_pipeline_succeeds"`
 	MergeUserID                 int64                       `json:"merge_user_id"`
 	MergeCommitSHA              string                      `json:"merge_commit_sha"`
 	DeletedAt                   string                      `json:"deleted_at"`

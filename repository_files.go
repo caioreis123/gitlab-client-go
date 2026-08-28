@@ -18,6 +18,7 @@ package gitlab
 
 import (
 	"bytes"
+	"io"
 	"net/http"
 	"strconv"
 	"time"
@@ -29,6 +30,7 @@ type (
 		GetFileMetaData(pid any, fileName string, opt *GetFileMetaDataOptions, options ...RequestOptionFunc) (*File, *Response, error)
 		GetFileBlame(pid any, file string, opt *GetFileBlameOptions, options ...RequestOptionFunc) ([]*FileBlameRange, *Response, error)
 		GetRawFile(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) ([]byte, *Response, error)
+		GetRawFileReader(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (io.ReadCloser, *Response, error)
 		GetRawFileMetaData(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (*File, *Response, error)
 		CreateFile(pid any, fileName string, opt *CreateFileOptions, options ...RequestOptionFunc) (*FileInfo, *Response, error)
 		UpdateFile(pid any, fileName string, opt *UpdateFileOptions, options ...RequestOptionFunc) (*FileInfo, *Response, error)
@@ -225,6 +227,26 @@ func (s *RepositoryFilesService) GetRawFile(pid any, fileName string, opt *GetRa
 		return nil, resp, err
 	}
 	return buf.Bytes(), resp, nil
+}
+
+// GetRawFileReader gets the contents of a raw file from a repository as a
+// stream, which avoids buffering the whole file in memory.
+//
+// The returned io.ReadCloser must be closed by the caller to avoid
+// leaking the underlying response body.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
+func (s *RepositoryFilesService) GetRawFileReader(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
+	r, resp, err := do[bodyReader](s.client,
+		withPath("projects/%s/repository/files/%s/raw", ProjectID{pid}, fileName),
+		withAPIOpts(opt),
+		withRequestOpts(options...),
+	)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &r, resp, nil
 }
 
 // GetRawFileMetaData gets the metadata of a raw file from a repository.

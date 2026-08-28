@@ -277,18 +277,22 @@ func TestGetGroupDatadogIntegration(t *testing.T) {
 	mux.HandleFunc("/api/v4/groups/1/integrations/datadog", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
 		mustWriteJSONResponse(t, w, map[string]any{
-			"id":                   1,
-			"title":                "Datadog",
-			"slug":                 "datadog",
-			"created_at":           "2023-01-01T00:00:00.000Z",
-			"updated_at":           "2023-01-02T00:00:00.000Z",
-			"active":               true,
-			"api_url":              "https://api.datadoghq.com",
-			"datadog_env":          "production",
-			"datadog_service":      "gitlab-production",
-			"datadog_site":         "datadoghq.com",
-			"datadog_tags":         "env:prod\nteam:platform",
-			"archive_trace_events": true,
+			"id":         1,
+			"title":      "Datadog",
+			"slug":       "datadog",
+			"created_at": "2023-01-01T00:00:00.000Z",
+			"updated_at": "2023-01-02T00:00:00.000Z",
+			"active":     true,
+			"inherited":  false,
+			"properties": map[string]any{
+				"api_url":               "https://api.datadoghq.com",
+				"datadog_env":           "production",
+				"datadog_service":       "gitlab-production",
+				"datadog_site":          "datadoghq.com",
+				"datadog_tags":          "env:prod\nteam:platform",
+				"datadog_ci_visibility": true,
+				"archive_trace_events":  true,
+			},
 		})
 	})
 
@@ -301,7 +305,6 @@ func TestGetGroupDatadogIntegration(t *testing.T) {
 
 	createdAt, _ := time.Parse(time.RFC3339, "2023-01-01T00:00:00.000Z")
 	updatedAt, _ := time.Parse(time.RFC3339, "2023-01-02T00:00:00.000Z")
-	archiveTraceEvents := true
 
 	want := &GroupDatadogIntegration{
 		Integration: Integration{
@@ -312,12 +315,15 @@ func TestGetGroupDatadogIntegration(t *testing.T) {
 			UpdatedAt: &updatedAt,
 			Active:    true,
 		},
-		APIURL:             "https://api.datadoghq.com",
-		DatadogEnv:         "production",
-		DatadogService:     "gitlab-production",
-		DatadogSite:        "datadoghq.com",
-		DatadogTags:        "env:prod\nteam:platform",
-		ArchiveTraceEvents: &archiveTraceEvents,
+		Properties: &GroupDatadogIntegrationProperties{
+			APIURL:              "https://api.datadoghq.com",
+			DatadogEnv:          "production",
+			DatadogService:      "gitlab-production",
+			DatadogSite:         "datadoghq.com",
+			DatadogTags:         "env:prod\nteam:platform",
+			DatadogCIVisibility: true,
+			ArchiveTraceEvents:  true,
+		},
 	}
 
 	assert.Equal(t, want, gdi)
@@ -330,24 +336,36 @@ func TestSetGroupDatadogIntegration(t *testing.T) {
 	// GIVEN a group where we want to set the Datadog integration
 	mux.HandleFunc("/api/v4/groups/1/integrations/datadog", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"api_key":               "secret-api-key",
+			"api_url":               "https://api.datadoghq.com",
+			"datadog_site":          "datadoghq.com",
+			"datadog_ci_visibility": true,
+			"archive_trace_events":  true,
+		})
 		mustWriteJSONResponse(t, w, map[string]any{
-			"id":                   1,
-			"title":                "Datadog",
-			"slug":                 "datadog",
-			"created_at":           "2023-01-01T00:00:00.000Z",
-			"updated_at":           "2023-01-02T00:00:00.000Z",
-			"active":               true,
-			"api_url":              "https://api.datadoghq.com",
-			"datadog_site":         "datadoghq.com",
-			"archive_trace_events": true,
+			"id":         1,
+			"title":      "Datadog",
+			"slug":       "datadog",
+			"created_at": "2023-01-01T00:00:00.000Z",
+			"updated_at": "2023-01-02T00:00:00.000Z",
+			"active":     true,
+			"inherited":  false,
+			"properties": map[string]any{
+				"api_url":               "https://api.datadoghq.com",
+				"datadog_site":          "datadoghq.com",
+				"datadog_ci_visibility": true,
+				"archive_trace_events":  true,
+			},
 		})
 	})
 
 	opt := &GroupDatadogIntegrationOptions{
-		APIKey:             Ptr("secret-api-key"),
-		APIURL:             Ptr("https://api.datadoghq.com"),
-		DatadogSite:        Ptr("datadoghq.com"),
-		ArchiveTraceEvents: Ptr(true),
+		APIKey:              Ptr("secret-api-key"),
+		APIURL:              Ptr("https://api.datadoghq.com"),
+		DatadogSite:         Ptr("datadoghq.com"),
+		DatadogCIVisibility: Ptr(true),
+		ArchiveTraceEvents:  Ptr(true),
 	}
 
 	// WHEN SetGroupDatadogIntegration is called
@@ -359,7 +377,6 @@ func TestSetGroupDatadogIntegration(t *testing.T) {
 
 	createdAt, _ := time.Parse(time.RFC3339, "2023-01-01T00:00:00.000Z")
 	updatedAt, _ := time.Parse(time.RFC3339, "2023-01-02T00:00:00.000Z")
-	archiveTraceEvents := true
 
 	want := &GroupDatadogIntegration{
 		Integration: Integration{
@@ -370,9 +387,12 @@ func TestSetGroupDatadogIntegration(t *testing.T) {
 			UpdatedAt: &updatedAt,
 			Active:    true,
 		},
-		APIURL:             "https://api.datadoghq.com",
-		DatadogSite:        "datadoghq.com",
-		ArchiveTraceEvents: &archiveTraceEvents,
+		Properties: &GroupDatadogIntegrationProperties{
+			APIURL:              "https://api.datadoghq.com",
+			DatadogSite:         "datadoghq.com",
+			DatadogCIVisibility: true,
+			ArchiveTraceEvents:  true,
+		},
 	}
 
 	assert.Equal(t, want, gdi)

@@ -61,3 +61,27 @@ func setupFileUploadMock() (*gitlab.Client, *httptest.Server) {
 	client, _ := gitlab.NewClient("token", gitlab.WithBaseURL(server.URL))
 	return client, server
 }
+
+// setupGraphQLUploadMock creates a mock server for the GraphQL upload example
+func setupGraphQLUploadMock() (*gitlab.Client, *httptest.Server) {
+	handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{
+			"data": {
+				"achievementsCreate": {
+					"achievement": {
+						"id": "gid://gitlab/Achievements::Achievement/1",
+						"namespace": {"id": "gid://gitlab/Namespace/10"},
+						"name": "First Commit",
+						"avatarUrl": "https://gitlab.example.com/uploads/avatar.png"
+					},
+					"errors": []
+				}
+			}
+		}`)
+	})
+
+	server := httptest.NewServer(handler)
+	client, _ := gitlab.NewClient("token", gitlab.WithBaseURL(server.URL))
+	return client, server
+}

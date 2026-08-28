@@ -189,12 +189,40 @@ func (s *IntegrationsService) DeleteGroupMattermostSlashCommandsIntegration(gid 
 // https://docs.gitlab.com/api/group_integrations/#datadog
 type GroupDatadogIntegration struct {
 	Integration
-	APIURL             string `json:"api_url"`
-	DatadogEnv         string `json:"datadog_env"`
-	DatadogService     string `json:"datadog_service"`
-	DatadogSite        string `json:"datadog_site"`
-	DatadogTags        string `json:"datadog_tags"`
-	ArchiveTraceEvents *bool  `json:"archive_trace_events"`
+	Properties *GroupDatadogIntegrationProperties `json:"properties"`
+
+	// Deprecated: will be removed in client-go 3.0, use Properties.APIURL instead
+	APIURL string `json:"api_url"`
+
+	// Deprecated: will be removed in client-go 3.0, use Properties.DatadogEnv instead
+	DatadogEnv string `json:"datadog_env"`
+
+	// Deprecated: will be removed in client-go 3.0, use Properties.DatadogService instead
+	DatadogService string `json:"datadog_service"`
+
+	// Deprecated: will be removed in client-go 3.0, use Properties.DatadogSite instead
+	DatadogSite string `json:"datadog_site"`
+
+	// Deprecated: will be removed in client-go 3.0, use Properties.DatadogTags instead
+	DatadogTags string `json:"datadog_tags"`
+
+	// Deprecated: will be removed in client-go 3.0, use Properties.ArchiveTraceEvents instead
+	ArchiveTraceEvents *bool `json:"archive_trace_events"`
+}
+
+// GroupDatadogIntegrationProperties represents Datadog specific properties
+// returned by the GitLab API.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/group_integrations/#datadog
+type GroupDatadogIntegrationProperties struct {
+	APIURL              string `json:"api_url"`
+	DatadogEnv          string `json:"datadog_env"`
+	DatadogService      string `json:"datadog_service"`
+	DatadogSite         string `json:"datadog_site"`
+	DatadogTags         string `json:"datadog_tags"`
+	DatadogCIVisibility bool   `json:"datadog_ci_visibility"`
+	ArchiveTraceEvents  bool   `json:"archive_trace_events"`
 }
 
 // GroupDatadogIntegrationOptions represents the available options for
@@ -209,6 +237,7 @@ type GroupDatadogIntegrationOptions struct {
 	DatadogService       *string `url:"datadog_service,omitempty" json:"datadog_service,omitempty"`
 	DatadogSite          *string `url:"datadog_site,omitempty" json:"datadog_site,omitempty"`
 	DatadogTags          *string `url:"datadog_tags,omitempty" json:"datadog_tags,omitempty"`
+	DatadogCIVisibility  *bool   `url:"datadog_ci_visibility,omitempty" json:"datadog_ci_visibility,omitempty"`
 	ArchiveTraceEvents   *bool   `url:"archive_trace_events,omitempty" json:"archive_trace_events,omitempty"`
 	UseInheritedSettings *bool   `url:"use_inherited_settings,omitempty" json:"use_inherited_settings,omitempty"`
 }

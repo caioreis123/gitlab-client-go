@@ -167,7 +167,7 @@ func (i *Issue) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
-	if reflect.TypeOf(raw["id"]).Kind() == reflect.String {
+	if _, ok := raw["id"].(string); ok {
 		raw["external_id"] = raw["id"]
 		delete(raw, "id")
 	}

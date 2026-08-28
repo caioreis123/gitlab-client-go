@@ -1,3 +1,139 @@
+## 2.60.0
+
+### 🚀 Features
+
+- feat: add Dependency Firewall package evaluation endpoint ([!2998](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2998)) by [Michael Eddington](https://gitlab.com/mikeeddington)
+
+
+
+# [2.60.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.59.1...v2.60.0) (2026-08-26)
+
+
+### Features
+
+* add Dependency Firewall package evaluation endpoint ([b76c955](https://gitlab.com/gitlab-org/api/client-go/commit/b76c955703a6f55778b592c75a134b5a9992bfd7))
+
+## 2.59.1
+
+### 🐛 Bug Fixes
+
+- fix(issues): avoid panic unmarshalling an Issue with no id ([!3006](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3006)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- Re-enable integration tests ([!3004](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3004)) by [Heidi Berry](https://gitlab.com/heidi.berry)
+
+
+
+## [2.59.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.59.0...v2.59.1) (2026-08-25)
+
+
+### Bug Fixes
+
+* **issues:** avoid panic unmarshalling an Issue with no id ([8a1370b](https://gitlab.com/gitlab-org/api/client-go/commit/8a1370bbe8942224e1bcfbe2c04c46114120d112))
+
+## 2.59.0
+
+### 🚀 Features
+
+- feat: add job_inputs to PlayJobOptions ([!2975](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2975)) by [Raphael Rösch](https://gitlab.com/raphael.roesch)
+
+### 🔄 Other Changes
+
+- chore(deps): update golang docker tag ([!3003](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3003)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module github.com/stretchr/testify to v1.12.1 ([!3005](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3005)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.59.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.58.2...v2.59.0) (2026-08-25)
+
+
+### Features
+
+* add job_inputs to PlayJobOptions ([c351eea](https://gitlab.com/gitlab-org/api/client-go/commit/c351eea4f210530e653acfd7465d026e66e11e16))
+
+## 2.58.2
+
+### 🐛 Bug Fixes
+
+- fix: handle pkg registry filename slashes ([!2989](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2989)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- Temporarily disable integration tests ([!2997](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2997)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+## [2.58.2](https://gitlab.com/gitlab-org/api/client-go/compare/v2.58.1...v2.58.2) (2026-08-21)
+
+
+### Bug Fixes
+
+* handle pkg registry filename slashes ([49ef9f5](https://gitlab.com/gitlab-org/api/client-go/commit/49ef9f53642714269c9bb747f14fa90f426d8385))
+
+## 2.58.1
+
+### 🐛 Bug Fixes
+
+- fix: add merge_when_pipeline_succeeds webhook field ([!2992](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2992)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/stretchr/testify to v1.12.0 ([!2994](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2994)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module buf.build/go/protovalidate to v1.3.0 ([!2991](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2991)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module github.com/google/cel-go to v0.31.0 ([!2990](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2990)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore: fix dev container toolchain and give it a stable name ([!2988](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2988)) by [Giannis Kepas](https://gitlab.com/gkepas)
+- chore(deps): update module cel.dev/expr to v0.25.3 ([!2987](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2987)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go to v1.36.12-20260709200747-435963d16310.1 ([!2983](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2983)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [2.58.1](https://gitlab.com/gitlab-org/api/client-go/compare/v2.58.0...v2.58.1) (2026-08-17)
+
+
+### Bug Fixes
+
+* add merge_when_pipeline_succeeds webhook field ([78c49b3](https://gitlab.com/gitlab-org/api/client-go/commit/78c49b35c0f5e6c7b0943c1801ff433035aa20d4))
+
+## 2.58.0
+
+### 🚀 Features
+
+- feat: add GetRawFileReader API to allow for reduced memory use ([!2982](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2982)) by [Gahl Saraf](https://gitlab.com/saraf.gahl)
+
+
+
+# [2.58.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.57.0...v2.58.0) (2026-08-13)
+
+
+### Features
+
+* add GetRawFileReader API to allow for reduced memory use ([2faceca](https://gitlab.com/gitlab-org/api/client-go/commit/2faceca20ea8b80da9b55ae6e78c39f29de28766))
+
+## 2.57.0
+
+### 🚀 Features
+
+- feat: support GraphQL Upload scalar via multipart requests ([!2968](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2968)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+### 🐛 Bug Fixes
+
+- fix: Datadog integration api structure and add datadog_ci_visibility ([!2976](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2976)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+
+
+# [2.57.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.56.1...v2.57.0) (2026-08-11)
+
+
+### Bug Fixes
+
+* Datadog integration api structure and add datadog_ci_visibility ([ada1cc5](https://gitlab.com/gitlab-org/api/client-go/commit/ada1cc5449ac9daf1e0f8378c267caf04da1b866))
+
+
+### Features
+
+* support GraphQL Upload scalar via multipart requests ([080c521](https://gitlab.com/gitlab-org/api/client-go/commit/080c5219cbe160169d7fe583dc72e7813d97f1c4))
+
 ## 2.56.1
 
 ### 🐛 Bug Fixes

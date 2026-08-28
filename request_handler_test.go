@@ -431,6 +431,40 @@ func TestDoRequestUserIDInvalidType(t *testing.T) {
 	assert.ErrorIs(t, err, ErrInvalidIDType)
 }
 
+func TestDoRequestFileName(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN
+	mux.HandleFunc("/api/v4/packages/dir/sub%20dir/file%2Etxt", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	// WHEN
+	_, resp, err := do[none](
+		client,
+		withPath("packages/%s", FileName{"dir/sub dir/file.txt"}),
+	)
+
+	// THEN
+	assert.NoError(t, err)
+	assert.Equal(t, 200, resp.StatusCode)
+}
+
+func TestDoRequestFileNameInvalid(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// WHEN
+	_, _, err := do[none](
+		client,
+		withPath("packages/%s", FileName{"dir/../file.txt"}),
+	)
+
+	// THEN
+	assert.ErrorIs(t, err, ErrInvalidFileName)
+}
+
 func TestDoRequestUploadSuccess(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

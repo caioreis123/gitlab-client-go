@@ -311,6 +311,7 @@ type Client struct {
 	Search                              SearchServiceInterface
 	SecurityAttributes                  SecurityAttributesServiceInterface
 	SecurityCategories                  SecurityCategoriesServiceInterface
+	SecurityDependencyFirewall          SecurityDependencyFirewallServiceInterface
 	SecurityScanProfiles                SecurityScanProfilesServiceInterface
 	SecureFiles                         SecureFilesServiceInterface
 	Services                            ServicesServiceInterface
@@ -639,6 +640,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Search = &SearchService{client: c}
 	c.SecurityAttributes = &SecurityAttributesService{client: c}
 	c.SecurityCategories = &SecurityCategoriesService{client: c}
+	c.SecurityDependencyFirewall = &SecurityDependencyFirewallService{client: c}
 	c.SecurityScanProfiles = &SecurityScanProfilesService{client: c}
 	c.SecureFiles = &SecureFilesService{client: c}
 	c.Services = &ServicesService{client: c}
@@ -1333,6 +1335,29 @@ func parseID(id any) (string, error) {
 // PathEscape is a helper function to escape a project identifier.
 func PathEscape(s string) string {
 	return strings.ReplaceAll(url.PathEscape(s), ".", "%2E")
+}
+
+// ErrInvalidFileName is returned when a file name that is allowed to describe
+// a directory structure contains a segment that can't be used in an API path.
+var ErrInvalidFileName = errors.New(`the file name must not contain empty, "." or ".." segments`)
+
+// PathEscapeFileName is a helper function to escape a file name that is
+// allowed to describe a directory structure, like in the generic packages
+// API. Contrary to PathEscape, the "/" characters are kept as path separators
+// and only the segments in between them are escaped.
+//
+// Segments which would produce a malformed path are rejected with
+// ErrInvalidFileName.
+func PathEscapeFileName(s string) (string, error) {
+	segments := strings.Split(s, "/")
+	for i, segment := range segments {
+		switch segment {
+		case "", ".", "..":
+			return "", fmt.Errorf("invalid file name %q, %w", s, ErrInvalidFileName)
+		}
+		segments[i] = PathEscape(segment)
+	}
+	return strings.Join(segments, "/"), nil
 }
 
 // An ErrorResponse reports one or more errors caused by an API request.

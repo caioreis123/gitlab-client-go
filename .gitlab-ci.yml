@@ -120,7 +120,7 @@ golangci-lint:
   needs: []
   variables:
     REPORT_FILENAME: "gl-code-quality-report.json"
-  image: golang:1.26-bookworm
+  image: golang:1.27-bookworm
   script:
     - go list -f '{{.Dir}}' -m | xargs golangci-lint run
   artifacts:
@@ -143,7 +143,7 @@ verify-generated-code:
     - .go:base
   stage: lint
   needs: []
-  image: golang:1.26-bookworm
+  image: golang:1.27-bookworm
   script:
     - make generate
     - |
@@ -193,7 +193,7 @@ tests:integration:
   rules:
     - if: $ENABLE_EE_ACCEPTANCE_TESTS == "true"
   needs: []
-  image: golang:1.26-bookworm
+  image: golang:1.27-bookworm
   timeout: 2 hours
   services:
     - docker:29.7.2-dind
