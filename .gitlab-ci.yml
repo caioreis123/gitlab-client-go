@@ -109,6 +109,8 @@ stages:
         - go.sum
         - .gitlab-ci.yml
         - .gitlab/ci/*.yml
+        - .tool-versions
+        - .golangci.yml
         - buf.yaml
         - buf.gen.yaml
         - buf.lock

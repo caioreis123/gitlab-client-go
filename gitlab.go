@@ -933,7 +933,7 @@ func validateBaseURL(baseURL string) (*url.URL, error) {
 		}
 	}
 
-	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" { //nolint:goconst
+	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" {
 		return nil, &URLValidationError{
 			URL:  baseURL,
 			Err:  fmt.Errorf("unsupported scheme %q", parsedURL.Scheme),
