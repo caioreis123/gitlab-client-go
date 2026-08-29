@@ -31,8 +31,7 @@ func TestServiceMethodsInInterface(t *testing.T) {
 
 		// Get all exported methods from the concrete service struct
 		concreteMethodMap := make(map[string]struct{})
-		for i := range concreteType.NumMethod() {
-			method := concreteType.Method(i)
+		for method := range concreteType.Methods() {
 			if method.IsExported() {
 				concreteMethodMap[method.Name] = struct{}{}
 			}
@@ -40,8 +39,7 @@ func TestServiceMethodsInInterface(t *testing.T) {
 
 		// Get all methods from the interface
 		interfaceMethodMap := make(map[string]struct{})
-		for i := range interfaceTyp.NumMethod() {
-			method := interfaceTyp.Method(i)
+		for method := range interfaceTyp.Methods() {
 			interfaceMethodMap[method.Name] = struct{}{}
 		}
 

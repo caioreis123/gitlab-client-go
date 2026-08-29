@@ -65,6 +65,8 @@ linters:
     modernize:
       disable:
         - omitzero
+        # TODO: migrate Ptr(x) calls to new(x) in a follow-up MR.
+        - newexpr
     revive:
       enable-all-rules: false
       rules:
