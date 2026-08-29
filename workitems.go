@@ -749,11 +749,11 @@ func buildListWorkItemsQuery(fullPath string, opt *ListWorkItemsOptions) (string
 	}
 
 	if opt.First != nil {
-		qvars = append(qvars, workItemQueryVar{"first", "Int", opt.First}) //nolint:goconst
+		qvars = append(qvars, workItemQueryVar{"first", "Int", opt.First})
 	}
 
 	if opt.Last != nil {
-		qvars = append(qvars, workItemQueryVar{"last", "Int", opt.Last}) //nolint:goconst
+		qvars = append(qvars, workItemQueryVar{"last", "Int", opt.Last})
 	}
 
 	varsMap["fullPath"] = fullPath

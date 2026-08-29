@@ -323,8 +323,8 @@ func (c *collector[T]) contains(v reflect.Value, depth int) bool {
 			}
 		}
 	case reflect.Struct:
-		for i := range v.NumField() {
-			if c.contains(v.Field(i), depth+1) {
+		for _, field := range v.Fields() {
+			if c.contains(field, depth+1) {
 				return true
 			}
 		}

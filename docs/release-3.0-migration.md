@@ -4,6 +4,57 @@ This document outlines the breaking changes introduced in GitLab Go Client v3.0 
 
 ## Overview
 
+## `config` package extracted into a standalone module
+
+In v2, the `config` package was part of the main `gitlab.com/gitlab-org/api/client-go/v2` module. In v3, it has been extracted into its own Go module at `gitlab.com/gitlab-org/api/client-go/config/v3`, with its own `go.mod` and independent dependency graph. This removes a significant number of heavy dependencies from the main module that were not required for using the module to make API calls.
+
+> `config/v3` and `client-go/v3` were released at the same time, and the major release versions will be released in parallel. This is why there is no released v1 or v2 tag for the `config` package.
+
+**Why this matters:** If you were importing `config` or `config/v1beta1` from the main module path, those import paths no longer exist. You must update your `go.mod` to add the new module and update all import paths.
+
+**Step 1 – Add the new module to your `go.mod`:**
+
+```sh
+go get gitlab.com/gitlab-org/api/client-go/config/v3@latest
+```
+
+**Step 2 – Update import paths:**
+
+```go
+// Before (v2.x) — config package
+import "gitlab.com/gitlab-org/api/client-go/v2/config"
+
+// After (v3.0)
+import "gitlab.com/gitlab-org/api/client-go/config/v3"
+```
+
+```go
+// Before (v2.x) — protobuf schema types
+import "gitlab.com/gitlab-org/api/client-go/v2/config/v1beta1"
+
+// After (v3.0)
+import "gitlab.com/gitlab-org/api/client-go/config/v3/v1beta1"
+```
+
+The `config` package API itself is unchanged — only the module path and import paths differ. Usage of `config.New()`, `config.NewFromString()`, `config.Empty()`, `config.WithOAuth2Settings()`, and all other exported symbols remains the same:
+
+```go
+// After (v3.0) — usage is identical, only the import path changes
+import (
+    "gitlab.com/gitlab-org/api/client-go/config/v3"
+    gitlab "gitlab.com/gitlab-org/api/client-go/v3"
+)
+
+cfg := config.New(
+    config.WithOAuth2Settings(config.OAuth2Settings{
+        AuthorizationFlowEnabled: true,
+        // ...
+    }),
+)
+if err := cfg.Load(); err != nil { /* ... */ }
+client, err := cfg.NewClient(gitlab.WithUserAgent("my-app"))
+```
+
 ## Remove "Approved" from "ListMergeRequestsOptions"
 
 The `Approved` field is non-functional in most cases and ignored when making API

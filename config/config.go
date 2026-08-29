@@ -900,8 +900,7 @@ func (c *Config) resolveCredentialSource(cs *v1beta1.CredentialSource) (string, 
 		output, err := cmd.Output()
 		if err != nil {
 			e := fmt.Errorf("unable to read credential from command output: %w", err)
-			var ee *exec.ExitError
-			if errors.As(err, &ee) {
+			if ee, ok := errors.AsType[*exec.ExitError](err); ok {
 				if ee.ExitCode() == CredentialSourceNotFoundExitCode {
 					return "", &errCredentialSourceNotFound{inner: e}
 				}
