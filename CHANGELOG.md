@@ -1,3 +1,29 @@
+## 2.61.0
+
+### 🚀 Features
+
+- feat: add Dependency Firewall ecosystems (composer, conan, golang, nuget, cargo, swift, pub) ([!3016](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3016)) by [Michael Eddington](https://gitlab.com/mikeeddington)
+
+### 🔄 Other Changes
+
+- fix: satisfy golangci-lint 2.13.1 ([!3017](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3017)) by [Michael Eddington](https://gitlab.com/mikeeddington)
+- chore(deps): update dependency golangci-lint to v2.13.1 ([!3012](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3012)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update dependency golangci-lint to v2.13.0 ([!3011](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3011)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.61.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.60.0...v2.61.0) (2026-08-31)
+
+
+### Bug Fixes
+
+* satisfy golangci-lint 2.13.1 ([6ed574d](https://gitlab.com/gitlab-org/api/client-go/commit/6ed574d9ac600f05dfa404e668a3118c6a82c87e))
+
+
+### Features
+
+* add Dependency Firewall ecosystems (composer, conan, golang, nuget, cargo, swift, pub) ([7cd7b90](https://gitlab.com/gitlab-org/api/client-go/commit/7cd7b90d024a29e98170538a50c1fdd729eb43b0))
+
 ## 2.60.0
 
 ### 🚀 Features
