@@ -137,3 +137,46 @@ _, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "awesome_fea
     },
 })
 ```
+
+## Merge request webhook reviewers now use `EventReviewer`
+
+Merge request webhook events model reviewers with a dedicated `EventReviewer`
+type instead of `EventUser`. `EventReviewer` includes all the standard user
+fields plus the reviewer-specific `State` and `ReRequested` fields that GitLab
+emits, which were previously discarded on unmarshal.
+
+The affected fields are `MergeEvent.Reviewers` and
+`MergeEventChangesReviewers.Previous` / `MergeEventChangesReviewers.Current`,
+which change from `[]*EventUser` to `[]*EventReviewer`.
+
+**New type:**
+
+```go
+type EventReviewer struct {
+    ID          int64  `json:"id"`
+    Name        string `json:"name"`
+    Username    string `json:"username"`
+    AvatarURL   string `json:"avatar_url"`
+    Email       string `json:"email"`
+    State       string `json:"state"`
+    ReRequested bool   `json:"re_requested"`
+}
+```
+
+`State` is one of `unreviewed`, `review_started`, `reviewed`,
+`requested_changes`, `approved`, or `unapproved`. `ReRequested` is `true` when
+a reviewer has been re-requested to review.
+
+**Changes:**
+
+```go
+// Before (v2.x): reviewers were []*EventUser
+for _, reviewer := range event.Reviewers {
+    fmt.Println(reviewer.Username)
+}
+
+// After (v3.0): reviewers are []*EventReviewer, exposing State and ReRequested
+for _, reviewer := range event.Reviewers {
+    fmt.Println(reviewer.Username, reviewer.State, reviewer.ReRequested)
+}
+```
