@@ -73,6 +73,54 @@ func TestSecurityDependencyFirewallService_EvaluatePackage_warned(t *testing.T) 
 	assert.Equal(t, Ptr("Package 'com.example:trivial-lib' violates 'warn-gpl' policy"), eval.Reason)
 }
 
+func TestSecurityDependencyFirewallService_EvaluatePackage_ecosystems(t *testing.T) {
+	t.Parallel()
+	// GIVEN each supported ecosystem string exposed by the client
+	cases := map[string]DependencyFirewallEcosystemValue{
+		"maven":    DependencyFirewallEcosystemMaven,
+		"npm":      DependencyFirewallEcosystemNPM,
+		"pypi":     DependencyFirewallEcosystemPyPI,
+		"gem":      DependencyFirewallEcosystemGem,
+		"composer": DependencyFirewallEcosystemComposer,
+		"conan":    DependencyFirewallEcosystemConan,
+		"golang":   DependencyFirewallEcosystemGolang,
+		"nuget":    DependencyFirewallEcosystemNuGet,
+		"cargo":    DependencyFirewallEcosystemCargo,
+		"swift":    DependencyFirewallEcosystemSwift,
+		"pub":      DependencyFirewallEcosystemPub,
+	}
+
+	for wantWire, ecosystem := range cases {
+		t.Run(wantWire, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			mux.HandleFunc("/api/v4/projects/1/dependency_firewall/evaluate", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPost)
+				// THEN the wire value on the request body matches the API string
+				testBodyJSON(t, r, map[string]string{
+					"ecosystem": wantWire,
+					"name":      "example",
+					"version":   "1.0.0",
+				})
+				mustWriteJSONResponse(t, w, map[string]any{"outcome": "allowed", "reason": nil})
+			})
+
+			// WHEN a package is evaluated using the ecosystem constant
+			eval, _, err := client.SecurityDependencyFirewall.EvaluatePackage(1, &EvaluatePackageOptions{
+				Ecosystem: ecosystem,
+				Name:      "example",
+				Version:   "1.0.0",
+			})
+
+			// THEN the request is accepted and the outcome is returned
+			require.NoError(t, err)
+			require.NotNil(t, eval)
+			assert.Equal(t, DependencyFirewallOutcomeAllowed, eval.Outcome)
+		})
+	}
+}
+
 func TestSecurityDependencyFirewallService_EvaluatePackage_stringProjectID(t *testing.T) {
 	t.Parallel()
 	// GIVEN a project addressed by its URL-encoded path
