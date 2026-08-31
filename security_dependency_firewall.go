@@ -43,10 +43,17 @@ type DependencyFirewallEcosystemValue string
 //
 // GitLab API docs: https://docs.gitlab.com/api/dependency_firewall/
 const (
-	DependencyFirewallEcosystemMaven DependencyFirewallEcosystemValue = "maven"
-	DependencyFirewallEcosystemNPM   DependencyFirewallEcosystemValue = "npm"
-	DependencyFirewallEcosystemPyPI  DependencyFirewallEcosystemValue = "pypi"
-	DependencyFirewallEcosystemGem   DependencyFirewallEcosystemValue = "gem"
+	DependencyFirewallEcosystemMaven    DependencyFirewallEcosystemValue = "maven"
+	DependencyFirewallEcosystemNPM      DependencyFirewallEcosystemValue = "npm"
+	DependencyFirewallEcosystemPyPI     DependencyFirewallEcosystemValue = "pypi"
+	DependencyFirewallEcosystemGem      DependencyFirewallEcosystemValue = "gem"
+	DependencyFirewallEcosystemComposer DependencyFirewallEcosystemValue = "composer"
+	DependencyFirewallEcosystemConan    DependencyFirewallEcosystemValue = "conan"
+	DependencyFirewallEcosystemGolang   DependencyFirewallEcosystemValue = "golang"
+	DependencyFirewallEcosystemNuGet    DependencyFirewallEcosystemValue = "nuget"
+	DependencyFirewallEcosystemCargo    DependencyFirewallEcosystemValue = "cargo"
+	DependencyFirewallEcosystemSwift    DependencyFirewallEcosystemValue = "swift"
+	DependencyFirewallEcosystemPub      DependencyFirewallEcosystemValue = "pub"
 )
 
 // DependencyFirewallOutcomeValue represents the outcome of a Dependency
