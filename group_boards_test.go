@@ -665,66 +665,26 @@ func TestGroupIssueBoardsService_UpdateIssueBoardList(t *testing.T) {
 	mux.HandleFunc("/api/v4/groups/5/boards/1/lists/1", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)
 		fmt.Fprintf(w, `
-			[
-			  {
-				"id" : 1,
-				"label" : {
-				  "name" : "Testing",
-				  "color" : "#F0AD4E",
-				  "description" : null
-				},
-				"position" : 1
+			{
+			  "id" : 1,
+			  "label" : {
+				"name" : "Testing",
+				"color" : "#F0AD4E",
+				"description" : null
 			  },
-			  {
-				"id" : 2,
-				"label" : {
-				  "name" : "Ready",
-				  "color" : "#FF0000",
-				  "description" : null
-				},
-				"position" : 2
-			  },
-			  {
-				"id" : 3,
-				"label" : {
-				  "name" : "Production",
-				  "color" : "#FF5F00",
-				  "description" : null
-				},
-				"position" : 3
-			  }
-			]
+			  "position" : 1
+			}
 		`)
 	})
 
-	want := []*BoardList{
-		{
-			ID: 1,
-			Label: &Label{
-				Name:        "Testing",
-				Color:       "#F0AD4E",
-				Description: "",
-			},
-			Position: 1,
+	want := &BoardList{
+		ID: 1,
+		Label: &Label{
+			Name:        "Testing",
+			Color:       "#F0AD4E",
+			Description: "",
 		},
-		{
-			ID: 2,
-			Label: &Label{
-				Name:        "Ready",
-				Color:       "#FF0000",
-				Description: "",
-			},
-			Position: 2,
-		},
-		{
-			ID: 3,
-			Label: &Label{
-				Name:        "Production",
-				Color:       "#FF5F00",
-				Description: "",
-			},
-			Position: 3,
-		},
+		Position: 1,
 	}
 
 	bl, resp, err := client.GroupIssueBoards.UpdateIssueBoardList(5, 1, 1, nil, nil)

@@ -180,3 +180,28 @@ for _, reviewer := range event.Reviewers {
     fmt.Println(reviewer.Username, reviewer.State, reviewer.ReRequested)
 }
 ```
+
+## Return a single "BoardList" from group "UpdateIssueBoardList"
+
+`GroupIssueBoardsService.UpdateIssueBoardList` declared `[]*BoardList` as its
+return type, but the [edit group issue board list API](https://docs.gitlab.com/api/group_boards/#edit-group-issue-board-list)
+returns the updated list as a single JSON object. Successful calls could never
+be decoded (`json: cannot unmarshal object into Go value of type
+[]*gitlab.BoardList`), so the method now returns `*BoardList`, matching the
+project-level `IssueBoardsService.UpdateIssueBoardList`.
+
+**Changes:**
+
+```go
+// Before (v2.x)
+lists, _, err := client.GroupIssueBoards.UpdateIssueBoardList(5, 1, 2, &UpdateGroupIssueBoardListOptions{
+    Position: Ptr(int64(1)),
+})
+// err was always non-nil on success responses; lists was never populated.
+
+// After (v3.0)
+list, _, err := client.GroupIssueBoards.UpdateIssueBoardList(5, 1, 2, &UpdateGroupIssueBoardListOptions{
+    Position: Ptr(int64(1)),
+})
+// list is the updated board list.
+```
