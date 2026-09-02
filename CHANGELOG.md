@@ -1,3 +1,18 @@
+## 2.62.0
+
+### 🚀 Features
+
+- #2257 Add Work Item Saved Views API support ([!2947](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2947)) by [Sina Moghaddas](https://gitlab.com/SinaMoghaddas)
+
+### 🔄 Other Changes
+
+- chore(deps): update module buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go to v1.36.12-20260825204119-511051f7f437.1 ([!3020](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3020)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module golang.org/x/text to v0.41.0 ([!3018](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3018)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.62.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.61.0...v2.62.0) (2026-09-02)
+
 ## 2.61.0
 
 ### 🚀 Features
