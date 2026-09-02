@@ -67,7 +67,7 @@ type (
 		//
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/group_boards/#edit-group-issue-board-list
-		UpdateIssueBoardList(gid any, board, list int64, opt *UpdateGroupIssueBoardListOptions, options ...RequestOptionFunc) ([]*BoardList, *Response, error)
+		UpdateIssueBoardList(gid any, board, list int64, opt *UpdateGroupIssueBoardListOptions, options ...RequestOptionFunc) (*BoardList, *Response, error)
 		DeleteGroupIssueBoardList(gid any, board, list int64, options ...RequestOptionFunc) (*Response, error)
 	}
 
@@ -227,8 +227,8 @@ type UpdateGroupIssueBoardListOptions struct {
 	Position *int64 `url:"position" json:"position"`
 }
 
-func (s *GroupIssueBoardsService) UpdateIssueBoardList(gid any, board, list int64, opt *UpdateGroupIssueBoardListOptions, options ...RequestOptionFunc) ([]*BoardList, *Response, error) {
-	return do[[]*BoardList](s.client,
+func (s *GroupIssueBoardsService) UpdateIssueBoardList(gid any, board, list int64, opt *UpdateGroupIssueBoardListOptions, options ...RequestOptionFunc) (*BoardList, *Response, error) {
+	return do[*BoardList](s.client,
 		withMethod(http.MethodPut),
 		withPath("groups/%s/boards/%d/lists/%d", GroupID{gid}, board, list),
 		withAPIOpts(opt),
