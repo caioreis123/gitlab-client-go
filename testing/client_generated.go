@@ -177,6 +177,7 @@ type testClientMocks struct {
 	MockValidate                            *MockValidateServiceInterface
 	MockVersion                             *MockVersionServiceInterface
 	MockWikis                               *MockWikisServiceInterface
+	MockWorkItemSavedViews                  *MockWorkItemSavedViewsServiceInterface
 	MockWorkItems                           *MockWorkItemsServiceInterface
 }
 
@@ -347,6 +348,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	mockValidate := NewMockValidateServiceInterface(ctrl)
 	mockVersion := NewMockVersionServiceInterface(ctrl)
 	mockWikis := NewMockWikisServiceInterface(ctrl)
+	mockWorkItemSavedViews := NewMockWorkItemSavedViewsServiceInterface(ctrl)
 	mockWorkItems := NewMockWorkItemsServiceInterface(ctrl)
 
 	c := &gitlab.Client{
@@ -516,6 +518,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		Validate:                            mockValidate,
 		Version:                             mockVersion,
 		Wikis:                               mockWikis,
+		WorkItemSavedViews:                  mockWorkItemSavedViews,
 		WorkItems:                           mockWorkItems,
 	}
 	// Apply any given client options.
@@ -697,6 +700,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 			MockValidate:                            mockValidate,
 			MockVersion:                             mockVersion,
 			MockWikis:                               mockWikis,
+			MockWorkItemSavedViews:                  mockWorkItemSavedViews,
 			MockWorkItems:                           mockWorkItems,
 		},
 	}
