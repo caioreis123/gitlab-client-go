@@ -328,6 +328,7 @@ type Client struct {
 	Validate                            ValidateServiceInterface
 	Version                             VersionServiceInterface
 	Wikis                               WikisServiceInterface
+	WorkItemSavedViews                  WorkItemSavedViewsServiceInterface
 	WorkItems                           WorkItemsServiceInterface
 }
 
@@ -656,6 +657,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Validate = &ValidateService{client: c}
 	c.Version = &VersionService{client: c}
 	c.Wikis = &WikisService{client: c}
+	c.WorkItemSavedViews = &WorkItemSavedViewsService{client: c}
 	c.WorkItems = &WorkItemsService{client: c}
 
 	return c, nil
