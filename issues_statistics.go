@@ -20,6 +20,12 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDIssuesStatistics   = route("groups/%s/issues_statistics")
+	routeIssuesStatistics           = route("issues_statistics")
+	routeProjectsIDIssuesStatistics = route("projects/%s/issues_statistics")
+)
+
 type (
 	IssuesStatisticsServiceInterface interface {
 		// GetIssuesStatistics gets issues statistics on all issues the authenticated
@@ -103,7 +109,7 @@ type GetIssuesStatisticsOptions struct {
 
 func (s *IssuesStatisticsService) GetIssuesStatistics(opt *GetIssuesStatisticsOptions, options ...RequestOptionFunc) (*IssuesStatistics, *Response, error) {
 	return do[*IssuesStatistics](s.client,
-		withPath("issues_statistics"),
+		withPath(routeIssuesStatistics),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -134,7 +140,7 @@ type GetGroupIssuesStatisticsOptions struct {
 
 func (s *IssuesStatisticsService) GetGroupIssuesStatistics(gid any, opt *GetGroupIssuesStatisticsOptions, options ...RequestOptionFunc) (*IssuesStatistics, *Response, error) {
 	return do[*IssuesStatistics](s.client,
-		withPath("groups/%s/issues_statistics", GroupID{gid}),
+		withPath(routeGroupsIDIssuesStatistics, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -165,7 +171,7 @@ type GetProjectIssuesStatisticsOptions struct {
 
 func (s *IssuesStatisticsService) GetProjectIssuesStatistics(pid any, opt *GetProjectIssuesStatisticsOptions, options ...RequestOptionFunc) (*IssuesStatistics, *Response, error) {
 	return do[*IssuesStatistics](s.client,
-		withPath("projects/%s/issues_statistics", ProjectID{pid}),
+		withPath(routeProjectsIDIssuesStatistics, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

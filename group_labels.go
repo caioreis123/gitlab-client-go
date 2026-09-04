@@ -18,6 +18,13 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeGroupsIDLabels              = route("groups/%s/labels")
+	routeGroupsIDLabelsID            = route("groups/%s/labels/%s")
+	routeGroupsIDLabelsIDSubscribe   = route("groups/%s/labels/%s/subscribe")
+	routeGroupsIDLabelsIDUnsubscribe = route("groups/%s/labels/%s/unsubscribe")
+)
+
 type (
 	GroupLabelsServiceInterface interface {
 		// ListGroupLabels gets all labels for a given group.
@@ -96,7 +103,7 @@ type ListGroupLabelsOptions struct {
 
 func (s *GroupLabelsService) ListGroupLabels(gid any, opt *ListGroupLabelsOptions, options ...RequestOptionFunc) ([]*GroupLabel, *Response, error) {
 	return do[[]*GroupLabel](s.client,
-		withPath("groups/%s/labels", GroupID{gid}),
+		withPath(routeGroupsIDLabels, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +111,7 @@ func (s *GroupLabelsService) ListGroupLabels(gid any, opt *ListGroupLabelsOption
 
 func (s *GroupLabelsService) GetGroupLabel(gid any, lid any, options ...RequestOptionFunc) (*GroupLabel, *Response, error) {
 	return do[*GroupLabel](s.client,
-		withPath("groups/%s/labels/%s", GroupID{gid}, LabelID{lid}),
+		withPath(routeGroupsIDLabelsID, GroupID{gid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 }
@@ -124,7 +131,7 @@ type CreateGroupLabelOptions struct {
 func (s *GroupLabelsService) CreateGroupLabel(gid any, opt *CreateGroupLabelOptions, options ...RequestOptionFunc) (*GroupLabel, *Response, error) {
 	return do[*GroupLabel](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/labels", GroupID{gid}),
+		withPath(routeGroupsIDLabels, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -147,9 +154,9 @@ func (s *GroupLabelsService) DeleteGroupLabel(gid any, lid any, opt *DeleteGroup
 	)
 
 	if lid != nil {
-		reqOpts = append(reqOpts, withPath("groups/%s/labels/%s", GroupID{gid}, LabelID{lid}))
+		reqOpts = append(reqOpts, withPath(routeGroupsIDLabelsID, GroupID{gid}, LabelID{lid}))
 	} else {
-		reqOpts = append(reqOpts, withPath("groups/%s/labels", GroupID{gid}))
+		reqOpts = append(reqOpts, withPath(routeGroupsIDLabels, GroupID{gid}))
 	}
 
 	_, resp, err := do[none](s.client, reqOpts...)
@@ -178,9 +185,9 @@ func (s *GroupLabelsService) UpdateGroupLabel(gid any, lid any, opt *UpdateGroup
 	)
 
 	if lid != nil {
-		reqOpts = append(reqOpts, withPath("groups/%s/labels/%s", GroupID{gid}, LabelID{lid}))
+		reqOpts = append(reqOpts, withPath(routeGroupsIDLabelsID, GroupID{gid}, LabelID{lid}))
 	} else {
-		reqOpts = append(reqOpts, withPath("groups/%s/labels", GroupID{gid}))
+		reqOpts = append(reqOpts, withPath(routeGroupsIDLabels, GroupID{gid}))
 	}
 
 	return do[*GroupLabel](s.client, reqOpts...)
@@ -189,7 +196,7 @@ func (s *GroupLabelsService) UpdateGroupLabel(gid any, lid any, opt *UpdateGroup
 func (s *GroupLabelsService) SubscribeToGroupLabel(gid any, lid any, options ...RequestOptionFunc) (*GroupLabel, *Response, error) {
 	return do[*GroupLabel](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/labels/%s/subscribe", GroupID{gid}, LabelID{lid}),
+		withPath(routeGroupsIDLabelsIDSubscribe, GroupID{gid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 }
@@ -197,7 +204,7 @@ func (s *GroupLabelsService) SubscribeToGroupLabel(gid any, lid any, options ...
 func (s *GroupLabelsService) UnsubscribeFromGroupLabel(gid any, lid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/labels/%s/unsubscribe", GroupID{gid}, LabelID{lid}),
+		withPath(routeGroupsIDLabelsIDUnsubscribe, GroupID{gid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDTriggerPipeline = route("projects/%s/trigger/pipeline")
+	routeProjectsIDTriggers        = route("projects/%s/triggers")
+	routeProjectsIDTriggersID      = route("projects/%s/triggers/%d")
+)
+
 type (
 	PipelineTriggersServiceInterface interface {
 		ListPipelineTriggers(pid any, opt *ListPipelineTriggersOptions, options ...RequestOptionFunc) ([]*PipelineTrigger, *Response, error)
@@ -71,7 +77,7 @@ type ListPipelineTriggersOptions struct {
 // https://docs.gitlab.com/api/pipeline_triggers/#list-project-trigger-tokens
 func (s *PipelineTriggersService) ListPipelineTriggers(pid any, opt *ListPipelineTriggersOptions, options ...RequestOptionFunc) ([]*PipelineTrigger, *Response, error) {
 	return do[[]*PipelineTrigger](s.client,
-		withPath("projects/%s/triggers", ProjectID{pid}),
+		withPath(routeProjectsIDTriggers, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -83,7 +89,7 @@ func (s *PipelineTriggersService) ListPipelineTriggers(pid any, opt *ListPipelin
 // https://docs.gitlab.com/api/pipeline_triggers/#get-trigger-token-details
 func (s *PipelineTriggersService) GetPipelineTrigger(pid any, trigger int64, options ...RequestOptionFunc) (*PipelineTrigger, *Response, error) {
 	return do[*PipelineTrigger](s.client,
-		withPath("projects/%s/triggers/%d", ProjectID{pid}, trigger),
+		withPath(routeProjectsIDTriggersID, ProjectID{pid}, trigger),
 		withRequestOpts(options...),
 	)
 }
@@ -103,7 +109,7 @@ type AddPipelineTriggerOptions struct {
 func (s *PipelineTriggersService) AddPipelineTrigger(pid any, opt *AddPipelineTriggerOptions, options ...RequestOptionFunc) (*PipelineTrigger, *Response, error) {
 	return do[*PipelineTrigger](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/triggers", ProjectID{pid}),
+		withPath(routeProjectsIDTriggers, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -124,7 +130,7 @@ type EditPipelineTriggerOptions struct {
 func (s *PipelineTriggersService) EditPipelineTrigger(pid any, trigger int64, opt *EditPipelineTriggerOptions, options ...RequestOptionFunc) (*PipelineTrigger, *Response, error) {
 	return do[*PipelineTrigger](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/triggers/%d", ProjectID{pid}, trigger),
+		withPath(routeProjectsIDTriggersID, ProjectID{pid}, trigger),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -137,7 +143,7 @@ func (s *PipelineTriggersService) EditPipelineTrigger(pid any, trigger int64, op
 func (s *PipelineTriggersService) DeletePipelineTrigger(pid any, trigger int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/triggers/%d", ProjectID{pid}, trigger),
+		withPath(routeProjectsIDTriggersID, ProjectID{pid}, trigger),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -164,7 +170,7 @@ type RunPipelineTriggerOptions struct {
 func (s *PipelineTriggersService) RunPipelineTrigger(pid any, opt *RunPipelineTriggerOptions, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/trigger/pipeline", ProjectID{pid}),
+		withPath(routeProjectsIDTriggerPipeline, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

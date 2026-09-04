@@ -20,6 +20,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeTemplatesGitlabCiYmls   = route("templates/gitlab_ci_ymls")
+	routeTemplatesGitlabCiYmlsID = route("templates/gitlab_ci_ymls/%s")
+)
+
 type (
 	CIYMLTemplatesServiceInterface interface {
 		// ListAllTemplates get all GitLab CI YML templates.
@@ -76,7 +81,7 @@ type ListCIYMLTemplatesOptions struct {
 func (s *CIYMLTemplatesService) ListAllTemplates(opt *ListCIYMLTemplatesOptions, options ...RequestOptionFunc) ([]*CIYMLTemplateListItem, *Response, error) {
 	return do[[]*CIYMLTemplateListItem](s.client,
 		withMethod(http.MethodGet),
-		withPath("templates/gitlab_ci_ymls"),
+		withPath(routeTemplatesGitlabCiYmls),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -85,7 +90,7 @@ func (s *CIYMLTemplatesService) ListAllTemplates(opt *ListCIYMLTemplatesOptions,
 func (s *CIYMLTemplatesService) GetTemplate(key string, options ...RequestOptionFunc) (*CIYMLTemplate, *Response, error) {
 	return do[*CIYMLTemplate](s.client,
 		withMethod(http.MethodGet),
-		withPath("templates/gitlab_ci_ymls/%s", key),
+		withPath(routeTemplatesGitlabCiYmlsID, key),
 		withRequestOpts(options...),
 	)
 }

@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDIDIDAwardEmoji          = route("projects/%s/%s/%d/award_emoji")
+	routeProjectsIDIDIDAwardEmojiID        = route("projects/%s/%s/%d/award_emoji/%d")
+	routeProjectsIDIDIDNotesIDAwardEmoji   = route("projects/%s/%s/%d/notes/%d/award_emoji")
+	routeProjectsIDIDIDNotesIDAwardEmojiID = route("projects/%s/%s/%d/notes/%d/award_emoji/%d")
+)
+
 type (
 	AwardEmojiServiceInterface interface {
 		// ListMergeRequestAwardEmoji gets a list of all award emoji on the merge request.
@@ -228,7 +235,7 @@ func (s *AwardEmojiService) ListSnippetAwardEmoji(pid any, snippetID int64, opt 
 func (s *AwardEmojiService) listAwardEmoji(pid any, resource string, resourceID int64, opt *ListAwardEmojiOptions, options ...RequestOptionFunc) ([]*AwardEmoji, *Response, error) {
 	return do[[]*AwardEmoji](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/%s/%d/award_emoji", ProjectID{pid}, resource, resourceID),
+		withPath(routeProjectsIDIDIDAwardEmoji, ProjectID{pid}, resource, resourceID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -249,7 +256,7 @@ func (s *AwardEmojiService) GetSnippetAwardEmoji(pid any, snippetID, awardID int
 func (s *AwardEmojiService) getAwardEmoji(pid any, resource string, resourceID, awardID int64, options ...RequestOptionFunc) (*AwardEmoji, *Response, error) {
 	return do[*AwardEmoji](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/%s/%d/award_emoji/%d", ProjectID{pid}, resource, resourceID, awardID),
+		withPath(routeProjectsIDIDIDAwardEmojiID, ProjectID{pid}, resource, resourceID, awardID),
 		withRequestOpts(options...),
 	)
 }
@@ -278,7 +285,7 @@ func (s *AwardEmojiService) CreateSnippetAwardEmoji(pid any, snippetID int64, op
 func (s *AwardEmojiService) createAwardEmoji(pid any, resource string, resourceID int64, opt *CreateAwardEmojiOptions, options ...RequestOptionFunc) (*AwardEmoji, *Response, error) {
 	return do[*AwardEmoji](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/%s/%d/award_emoji", ProjectID{pid}, resource, resourceID),
+		withPath(routeProjectsIDIDIDAwardEmoji, ProjectID{pid}, resource, resourceID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -303,7 +310,7 @@ func (s *AwardEmojiService) DeleteSnippetAwardEmoji(pid any, snippetID, awardID 
 func (s *AwardEmojiService) deleteAwardEmoji(pid any, resource string, resourceID, awardID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/%s/%d/award_emoji/%d", ProjectID{pid}, resource, resourceID, awardID),
+		withPath(routeProjectsIDIDIDAwardEmojiID, ProjectID{pid}, resource, resourceID, awardID),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -324,7 +331,7 @@ func (s *AwardEmojiService) ListSnippetAwardEmojiOnNote(pid any, snippetIID, not
 func (s *AwardEmojiService) listAwardEmojiOnNote(pid any, resources string, resourceID, noteID int64, opt *ListAwardEmojiOptions, options ...RequestOptionFunc) ([]*AwardEmoji, *Response, error) {
 	return do[[]*AwardEmoji](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/%s/%d/notes/%d/award_emoji", ProjectID{pid}, resources, resourceID, noteID),
+		withPath(routeProjectsIDIDIDNotesIDAwardEmoji, ProjectID{pid}, resources, resourceID, noteID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -346,7 +353,7 @@ func (s *AwardEmojiService) GetSnippetAwardEmojiOnNote(pid any, snippetIID, note
 func (s *AwardEmojiService) getSingleNoteAwardEmoji(pid any, resource string, resourceID, noteID, awardID int64, options ...RequestOptionFunc) (*AwardEmoji, *Response, error) {
 	return do[*AwardEmoji](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/%s/%d/notes/%d/award_emoji/%d", ProjectID{pid}, resource, resourceID, noteID, awardID),
+		withPath(routeProjectsIDIDIDNotesIDAwardEmojiID, ProjectID{pid}, resource, resourceID, noteID, awardID),
 		withRequestOpts(options...),
 	)
 }
@@ -370,7 +377,7 @@ func (s *AwardEmojiService) CreateSnippetAwardEmojiOnNote(pid any, snippetIID, n
 func (s *AwardEmojiService) createAwardEmojiOnNote(pid any, resource string, resourceID, noteID int64, opt *CreateAwardEmojiOptions, options ...RequestOptionFunc) (*AwardEmoji, *Response, error) {
 	return do[*AwardEmoji](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/%s/%d/notes/%d/award_emoji", ProjectID{pid}, resource, resourceID, noteID),
+		withPath(routeProjectsIDIDIDNotesIDAwardEmoji, ProjectID{pid}, resource, resourceID, noteID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -392,7 +399,7 @@ func (s *AwardEmojiService) DeleteSnippetAwardEmojiOnNote(pid any, snippetIID, n
 func (s *AwardEmojiService) deleteAwardEmojiOnNote(pid any, resource string, resourceID, noteID, awardID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/%s/%d/notes/%d/award_emoji/%d", ProjectID{pid}, resource, resourceID, noteID, awardID),
+		withPath(routeProjectsIDIDIDNotesIDAwardEmojiID, ProjectID{pid}, resource, resourceID, noteID, awardID),
 		withRequestOpts(options...),
 	)
 	return resp, err

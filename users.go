@@ -27,6 +27,47 @@ import (
 	"time"
 )
 
+var (
+	routeServiceAccounts              = route("service_accounts")
+	routeServiceAccountsID            = route("service_accounts/%d")
+	routeUser                         = route("user")
+	routeUserActivities               = route("user/activities")
+	routeUserAvatar                   = route("user/avatar")
+	routeUserEmails                   = route("user/emails")
+	routeUserEmailsID                 = route("user/emails/%d")
+	routeUserGpgKeys                  = route("user/gpg_keys")
+	routeUserGpgKeysID                = route("user/gpg_keys/%d")
+	routeUserKeys                     = route("user/keys")
+	routeUserKeysID                   = route("user/keys/%d")
+	routeUserPersonalAccessTokens     = route("user/personal_access_tokens")
+	routeUserRunners                  = route("user/runners")
+	routeUserStatus                   = route("user/status")
+	routeUsers                        = route("users")
+	routeUsersID                      = route("users/%d")
+	routeUsersIDActivate              = route("users/%d/activate")
+	routeUsersIDApprove               = route("users/%d/approve")
+	routeUsersIDAssociationsCount     = route("users/%d/associations_count")
+	routeUsersIDBan                   = route("users/%d/ban")
+	routeUsersIDBlock                 = route("users/%d/block")
+	routeUsersIDDeactivate            = route("users/%d/deactivate")
+	routeUsersIDDisableTwoFactor      = route("users/%d/disable_two_factor")
+	routeUsersIDEmails                = route("users/%d/emails")
+	routeUsersIDEmailsID              = route("users/%d/emails/%d")
+	routeUsersIDGpgKeys               = route("users/%d/gpg_keys")
+	routeUsersIDGpgKeysID             = route("users/%d/gpg_keys/%d")
+	routeUsersIDIdentitiesID          = route("users/%d/identities/%s")
+	routeUsersIDImpersonationTokens   = route("users/%d/impersonation_tokens")
+	routeUsersIDImpersonationTokensID = route("users/%d/impersonation_tokens/%d")
+	routeUsersIDKeys                  = route("users/%s/keys")
+	routeUsersIDKeysID                = route("users/%d/keys/%d")
+	routeUsersIDMemberships           = route("users/%d/memberships")
+	routeUsersIDPersonalAccessTokens  = route("users/%d/personal_access_tokens")
+	routeUsersIDReject                = route("users/%d/reject")
+	routeUsersIDStatus                = route("users/%s/status")
+	routeUsersIDUnban                 = route("users/%d/unban")
+	routeUsersIDUnblock               = route("users/%d/unblock")
+)
+
 type (
 	UsersServiceInterface interface {
 		// ListUsers gets a list of users.
@@ -488,7 +529,7 @@ type ListUsersOptions struct {
 
 func (s *UsersService) ListUsers(opt *ListUsersOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
 	return do[[]*User](s.client,
-		withPath("users"),
+		withPath(routeUsers),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -503,7 +544,7 @@ type GetUserOptions struct {
 
 func (s *UsersService) GetUser(user int64, opt *GetUserOptions, options ...RequestOptionFunc) (*User, *Response, error) {
 	return do[*User](s.client,
-		withPath("users/%d", user),
+		withPath(routeUsersID, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -556,7 +597,7 @@ type CreateUserOptions struct {
 func (s *UsersService) CreateUser(opt *CreateUserOptions, options ...RequestOptionFunc) (*User, *Response, error) {
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
-		withPath("users"),
+		withPath(routeUsers),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -602,7 +643,7 @@ type ModifyUserOptions struct {
 func (s *UsersService) ModifyUser(user int64, opt *ModifyUserOptions, options ...RequestOptionFunc) (*User, *Response, error) {
 	reqOpts := []doOption{
 		withMethod(http.MethodPut),
-		withPath("users/%d", user),
+		withPath(routeUsersID, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -615,7 +656,7 @@ func (s *UsersService) ModifyUser(user int64, opt *ModifyUserOptions, options ..
 func (s *UsersService) DeleteUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("users/%d", user),
+		withPath(routeUsersID, user),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -623,7 +664,7 @@ func (s *UsersService) DeleteUser(user int64, options ...RequestOptionFunc) (*Re
 
 func (s *UsersService) CurrentUser(options ...RequestOptionFunc) (*User, *Response, error) {
 	return do[*User](s.client,
-		withPath("user"),
+		withPath(routeUser),
 		withRequestOpts(options...),
 	)
 }
@@ -642,7 +683,7 @@ type UserStatus struct {
 
 func (s *UsersService) CurrentUserStatus(options ...RequestOptionFunc) (*UserStatus, *Response, error) {
 	return do[*UserStatus](s.client,
-		withPath("user/status"),
+		withPath(routeUserStatus),
 		withRequestOpts(options...),
 	)
 }
@@ -656,7 +697,7 @@ func (s *UsersService) CurrentUserStatus(options ...RequestOptionFunc) (*UserSta
 // https://docs.gitlab.com/api/users/#get-the-status-of-a-user
 func (s *UsersService) GetUserStatus(uid any, options ...RequestOptionFunc) (*UserStatus, *Response, error) {
 	return do[*UserStatus](s.client,
-		withPath("users/%s/status", UserID{uid}),
+		withPath(routeUsersIDStatus, UserID{uid}),
 		withRequestOpts(options...),
 	)
 }
@@ -675,7 +716,7 @@ type UserStatusOptions struct {
 func (s *UsersService) SetUserStatus(opt *UserStatusOptions, options ...RequestOptionFunc) (*UserStatus, *Response, error) {
 	return do[*UserStatus](s.client,
 		withMethod(http.MethodPut),
-		withPath("user/status"),
+		withPath(routeUserStatus),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -698,7 +739,7 @@ type UserAssociationsCount struct {
 // https://docs.gitlab.com/api/users/#get-a-count-of-a-users-projects-groups-issues-and-merge-requests
 func (s *UsersService) GetUserAssociationsCount(user int64, options ...RequestOptionFunc) (*UserAssociationsCount, *Response, error) {
 	return do[*UserAssociationsCount](s.client,
-		withPath("users/%d/associations_count", user),
+		withPath(routeUsersIDAssociationsCount, user),
 		withRequestOpts(options...),
 	)
 }
@@ -724,7 +765,7 @@ type ListSSHKeysOptions struct {
 
 func (s *UsersService) ListSSHKeys(opt *ListSSHKeysOptions, options ...RequestOptionFunc) ([]*SSHKey, *Response, error) {
 	return do[[]*SSHKey](s.client,
-		withPath("user/keys"),
+		withPath(routeUserKeys),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -747,7 +788,7 @@ type ListSSHKeysForUserOptions struct {
 // https://docs.gitlab.com/api/user_keys/#list-all-ssh-keys-for-a-user
 func (s *UsersService) ListSSHKeysForUser(uid any, opt *ListSSHKeysForUserOptions, options ...RequestOptionFunc) ([]*SSHKey, *Response, error) {
 	return do[[]*SSHKey](s.client,
-		withPath("users/%s/keys", UserID{uid}),
+		withPath(routeUsersIDKeys, UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -755,14 +796,14 @@ func (s *UsersService) ListSSHKeysForUser(uid any, opt *ListSSHKeysForUserOption
 
 func (s *UsersService) GetSSHKey(key int64, options ...RequestOptionFunc) (*SSHKey, *Response, error) {
 	return do[*SSHKey](s.client,
-		withPath("user/keys/%d", key),
+		withPath(routeUserKeysID, key),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *UsersService) GetSSHKeyForUser(user int64, key int64, options ...RequestOptionFunc) (*SSHKey, *Response, error) {
 	return do[*SSHKey](s.client,
-		withPath("users/%d/keys/%d", user, key),
+		withPath(routeUsersIDKeysID, user, key),
 		withRequestOpts(options...),
 	)
 }
@@ -780,7 +821,7 @@ type AddSSHKeyOptions struct {
 func (s *UsersService) AddSSHKey(opt *AddSSHKeyOptions, options ...RequestOptionFunc) (*SSHKey, *Response, error) {
 	return do[*SSHKey](s.client,
 		withMethod(http.MethodPost),
-		withPath("user/keys"),
+		withPath(routeUserKeys),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -789,7 +830,7 @@ func (s *UsersService) AddSSHKey(opt *AddSSHKeyOptions, options ...RequestOption
 func (s *UsersService) AddSSHKeyForUser(user int64, opt *AddSSHKeyOptions, options ...RequestOptionFunc) (*SSHKey, *Response, error) {
 	return do[*SSHKey](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/keys", user),
+		withPath(routeUsersIDKeys, UserID{user}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -798,7 +839,7 @@ func (s *UsersService) AddSSHKeyForUser(user int64, opt *AddSSHKeyOptions, optio
 func (s *UsersService) DeleteSSHKey(key int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("user/keys/%d", key),
+		withPath(routeUserKeysID, key),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -807,7 +848,7 @@ func (s *UsersService) DeleteSSHKey(key int64, options ...RequestOptionFunc) (*R
 func (s *UsersService) DeleteSSHKeyForUser(user, key int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("users/%d/keys/%d", user, key),
+		withPath(routeUsersIDKeysID, user, key),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -824,14 +865,14 @@ type GPGKey struct {
 
 func (s *UsersService) ListGPGKeys(options ...RequestOptionFunc) ([]*GPGKey, *Response, error) {
 	return do[[]*GPGKey](s.client,
-		withPath("user/gpg_keys"),
+		withPath(routeUserGpgKeys),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *UsersService) GetGPGKey(key int64, options ...RequestOptionFunc) (*GPGKey, *Response, error) {
 	return do[*GPGKey](s.client,
-		withPath("user/gpg_keys/%d", key),
+		withPath(routeUserGpgKeysID, key),
 		withRequestOpts(options...),
 	)
 }
@@ -846,7 +887,7 @@ type AddGPGKeyOptions struct {
 func (s *UsersService) AddGPGKey(opt *AddGPGKeyOptions, options ...RequestOptionFunc) (*GPGKey, *Response, error) {
 	return do[*GPGKey](s.client,
 		withMethod(http.MethodPost),
-		withPath("user/gpg_keys"),
+		withPath(routeUserGpgKeys),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -855,7 +896,7 @@ func (s *UsersService) AddGPGKey(opt *AddGPGKeyOptions, options ...RequestOption
 func (s *UsersService) DeleteGPGKey(key int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("user/gpg_keys/%d", key),
+		withPath(routeUserGpgKeysID, key),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -863,14 +904,14 @@ func (s *UsersService) DeleteGPGKey(key int64, options ...RequestOptionFunc) (*R
 
 func (s *UsersService) ListGPGKeysForUser(user int64, options ...RequestOptionFunc) ([]*GPGKey, *Response, error) {
 	return do[[]*GPGKey](s.client,
-		withPath("users/%d/gpg_keys", user),
+		withPath(routeUsersIDGpgKeys, user),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *UsersService) GetGPGKeyForUser(user, key int64, options ...RequestOptionFunc) (*GPGKey, *Response, error) {
 	return do[*GPGKey](s.client,
-		withPath("users/%d/gpg_keys/%d", user, key),
+		withPath(routeUsersIDGpgKeysID, user, key),
 		withRequestOpts(options...),
 	)
 }
@@ -878,7 +919,7 @@ func (s *UsersService) GetGPGKeyForUser(user, key int64, options ...RequestOptio
 func (s *UsersService) AddGPGKeyForUser(user int64, opt *AddGPGKeyOptions, options ...RequestOptionFunc) (*GPGKey, *Response, error) {
 	return do[*GPGKey](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/gpg_keys", user),
+		withPath(routeUsersIDGpgKeys, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -887,7 +928,7 @@ func (s *UsersService) AddGPGKeyForUser(user int64, opt *AddGPGKeyOptions, optio
 func (s *UsersService) DeleteGPGKeyForUser(user, key int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("users/%d/gpg_keys/%d", user, key),
+		withPath(routeUsersIDGpgKeysID, user, key),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -905,7 +946,7 @@ type Email struct {
 
 func (s *UsersService) ListEmails(options ...RequestOptionFunc) ([]*Email, *Response, error) {
 	return do[[]*Email](s.client,
-		withPath("user/emails"),
+		withPath(routeUserEmails),
 		withRequestOpts(options...),
 	)
 }
@@ -920,7 +961,7 @@ type ListEmailsForUserOptions struct {
 
 func (s *UsersService) ListEmailsForUser(user int64, opt *ListEmailsForUserOptions, options ...RequestOptionFunc) ([]*Email, *Response, error) {
 	return do[[]*Email](s.client,
-		withPath("users/%d/emails", user),
+		withPath(routeUsersIDEmails, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -928,7 +969,7 @@ func (s *UsersService) ListEmailsForUser(user int64, opt *ListEmailsForUserOptio
 
 func (s *UsersService) GetEmail(email int64, options ...RequestOptionFunc) (*Email, *Response, error) {
 	return do[*Email](s.client,
-		withPath("user/emails/%d", email),
+		withPath(routeUserEmailsID, email),
 		withRequestOpts(options...),
 	)
 }
@@ -945,7 +986,7 @@ type AddEmailOptions struct {
 func (s *UsersService) AddEmail(opt *AddEmailOptions, options ...RequestOptionFunc) (*Email, *Response, error) {
 	return do[*Email](s.client,
 		withMethod(http.MethodPost),
-		withPath("user/emails"),
+		withPath(routeUserEmails),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -954,7 +995,7 @@ func (s *UsersService) AddEmail(opt *AddEmailOptions, options ...RequestOptionFu
 func (s *UsersService) AddEmailForUser(user int64, opt *AddEmailOptions, options ...RequestOptionFunc) (*Email, *Response, error) {
 	return do[*Email](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/emails", user),
+		withPath(routeUsersIDEmails, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -963,7 +1004,7 @@ func (s *UsersService) AddEmailForUser(user int64, opt *AddEmailOptions, options
 func (s *UsersService) DeleteEmail(email int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("user/emails/%d", email),
+		withPath(routeUserEmailsID, email),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -972,7 +1013,7 @@ func (s *UsersService) DeleteEmail(email int64, options ...RequestOptionFunc) (*
 func (s *UsersService) DeleteEmailForUser(user, email int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("users/%d/emails/%d", user, email),
+		withPath(routeUsersIDEmailsID, user, email),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -981,7 +1022,7 @@ func (s *UsersService) DeleteEmailForUser(user, email int64, options ...RequestO
 func (s *UsersService) BlockUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/block", user),
+		withPath(routeUsersIDBlock, user),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -990,7 +1031,7 @@ func (s *UsersService) BlockUser(user int64, options ...RequestOptionFunc) (*Res
 func (s *UsersService) UnblockUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/unblock", user),
+		withPath(routeUsersIDUnblock, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1012,7 +1053,7 @@ func (s *UsersService) UnblockUser(user int64, options ...RequestOptionFunc) (*R
 func (s *UsersService) BanUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/ban", user),
+		withPath(routeUsersIDBan, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1032,7 +1073,7 @@ func (s *UsersService) BanUser(user int64, options ...RequestOptionFunc) (*Respo
 func (s *UsersService) UnbanUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/unban", user),
+		withPath(routeUsersIDUnban, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1052,7 +1093,7 @@ func (s *UsersService) UnbanUser(user int64, options ...RequestOptionFunc) (*Res
 func (s *UsersService) DeactivateUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/deactivate", user),
+		withPath(routeUsersIDDeactivate, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1074,7 +1115,7 @@ func (s *UsersService) DeactivateUser(user int64, options ...RequestOptionFunc) 
 func (s *UsersService) ActivateUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/activate", user),
+		withPath(routeUsersIDActivate, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1096,7 +1137,7 @@ func (s *UsersService) ActivateUser(user int64, options ...RequestOptionFunc) (*
 func (s *UsersService) ApproveUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/approve", user),
+		withPath(routeUsersIDApprove, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1118,7 +1159,7 @@ func (s *UsersService) ApproveUser(user int64, options ...RequestOptionFunc) (*R
 func (s *UsersService) RejectUser(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/reject", user),
+		withPath(routeUsersIDReject, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1167,7 +1208,7 @@ type GetAllImpersonationTokensOptions struct {
 
 func (s *UsersService) GetAllImpersonationTokens(user int64, opt *GetAllImpersonationTokensOptions, options ...RequestOptionFunc) ([]*ImpersonationToken, *Response, error) {
 	return do[[]*ImpersonationToken](s.client,
-		withPath("users/%d/impersonation_tokens", user),
+		withPath(routeUsersIDImpersonationTokens, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1175,7 +1216,7 @@ func (s *UsersService) GetAllImpersonationTokens(user int64, opt *GetAllImperson
 
 func (s *UsersService) GetImpersonationToken(user, token int64, options ...RequestOptionFunc) (*ImpersonationToken, *Response, error) {
 	return do[*ImpersonationToken](s.client,
-		withPath("users/%d/impersonation_tokens/%d", user, token),
+		withPath(routeUsersIDImpersonationTokensID, user, token),
 		withRequestOpts(options...),
 	)
 }
@@ -1189,7 +1230,7 @@ type CreateImpersonationTokenOptions struct {
 func (s *UsersService) CreateImpersonationToken(user int64, opt *CreateImpersonationTokenOptions, options ...RequestOptionFunc) (*ImpersonationToken, *Response, error) {
 	return do[*ImpersonationToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/impersonation_tokens", user),
+		withPath(routeUsersIDImpersonationTokens, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1198,7 +1239,7 @@ func (s *UsersService) CreateImpersonationToken(user int64, opt *CreateImpersona
 func (s *UsersService) RevokeImpersonationToken(user, token int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("users/%d/impersonation_tokens/%d", user, token),
+		withPath(routeUsersIDImpersonationTokensID, user, token),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1219,7 +1260,7 @@ type CreatePersonalAccessTokenOptions struct {
 func (s *UsersService) CreatePersonalAccessToken(user int64, opt *CreatePersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("users/%d/personal_access_tokens", user),
+		withPath(routeUsersIDPersonalAccessTokens, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1240,7 +1281,7 @@ type CreatePersonalAccessTokenForCurrentUserOptions struct {
 func (s *UsersService) CreatePersonalAccessTokenForCurrentUser(opt *CreatePersonalAccessTokenForCurrentUserOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("user/personal_access_tokens"),
+		withPath(routeUserPersonalAccessTokens),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1266,7 +1307,7 @@ type GetUserActivitiesOptions struct {
 
 func (s *UsersService) GetUserActivities(opt *GetUserActivitiesOptions, options ...RequestOptionFunc) ([]*UserActivity, *Response, error) {
 	return do[[]*UserActivity](s.client,
-		withPath("user/activities"),
+		withPath(routeUserActivities),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1294,7 +1335,7 @@ type GetUserMembershipOptions struct {
 
 func (s *UsersService) GetUserMemberships(user int64, opt *GetUserMembershipOptions, options ...RequestOptionFunc) ([]*UserMembership, *Response, error) {
 	return do[[]*UserMembership](s.client,
-		withPath("users/%d/memberships", user),
+		withPath(routeUsersIDMemberships, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1303,7 +1344,7 @@ func (s *UsersService) GetUserMemberships(user int64, opt *GetUserMembershipOpti
 func (s *UsersService) DisableTwoFactor(user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPatch),
-		withPath("users/%d/disable_two_factor", user),
+		withPath(routeUsersIDDisableTwoFactor, user),
 		withRequestOpts(options...),
 	)
 	if err != nil && resp == nil {
@@ -1355,7 +1396,7 @@ type CreateUserRunnerOptions struct {
 func (s *UsersService) CreateUserRunner(opts *CreateUserRunnerOptions, options ...RequestOptionFunc) (*UserRunner, *Response, error) {
 	return do[*UserRunner](s.client,
 		withMethod(http.MethodPost),
-		withPath("user/runners"),
+		withPath(routeUserRunners),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -1374,7 +1415,7 @@ type CreateServiceAccountUserOptions struct {
 func (s *UsersService) CreateServiceAccountUser(opts *CreateServiceAccountUserOptions, options ...RequestOptionFunc) (*User, *Response, error) {
 	return do[*User](s.client,
 		withMethod(http.MethodPost),
-		withPath("service_accounts"),
+		withPath(routeServiceAccounts),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -1382,7 +1423,7 @@ func (s *UsersService) CreateServiceAccountUser(opts *CreateServiceAccountUserOp
 
 func (s *UsersService) ListServiceAccounts(opt *ListServiceAccountsOptions, options ...RequestOptionFunc) ([]*ServiceAccount, *Response, error) {
 	return do[[]*ServiceAccount](s.client,
-		withPath("service_accounts"),
+		withPath(routeServiceAccounts),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1391,7 +1432,7 @@ func (s *UsersService) ListServiceAccounts(opt *ListServiceAccountsOptions, opti
 func (s *UsersService) UpdateInstanceServiceAccount(serviceAccount int64, opt *UpdateServiceAccountOptions, options ...RequestOptionFunc) (*ServiceAccount, *Response, error) {
 	return do[*ServiceAccount](s.client,
 		withMethod(http.MethodPatch),
-		withPath("service_accounts/%d", serviceAccount),
+		withPath(routeServiceAccountsID, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1400,7 +1441,7 @@ func (s *UsersService) UpdateInstanceServiceAccount(serviceAccount int64, opt *U
 func (s *UsersService) UploadAvatar(avatar io.Reader, filename string, options ...RequestOptionFunc) (*User, *Response, error) {
 	return do[*User](s.client,
 		withMethod(http.MethodPut),
-		withPath("user/avatar"),
+		withPath(routeUserAvatar),
 		withUpload(avatar, filename, UploadAvatar),
 		withRequestOpts(options...),
 	)
@@ -1409,7 +1450,7 @@ func (s *UsersService) UploadAvatar(avatar io.Reader, filename string, options .
 func (s *UsersService) DeleteUserIdentity(user int64, provider string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("users/%d/identities/%s", user, provider),
+		withPath(routeUsersIDIdentitiesID, user, provider),
 		withRequestOpts(options...),
 	)
 	return resp, err

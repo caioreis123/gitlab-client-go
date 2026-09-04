@@ -16,6 +16,8 @@ package gitlab
 
 import "net/http"
 
+var routeApplicationStatistics = route("application/statistics")
+
 type (
 	ApplicationStatisticsServiceInterface interface {
 		// GetApplicationStatistics gets details on the current application statistics.
@@ -56,7 +58,7 @@ type ApplicationStatistics struct {
 func (s *ApplicationStatisticsService) GetApplicationStatistics(options ...RequestOptionFunc) (*ApplicationStatistics, *Response, error) {
 	return do[*ApplicationStatistics](s.client,
 		withMethod(http.MethodGet),
-		withPath("application/statistics"),
+		withPath(routeApplicationStatistics),
 		withRequestOpts(options...),
 	)
 }

@@ -22,6 +22,8 @@ import (
 	"time"
 )
 
+var routeApplicationSettings = route("application/settings")
+
 type (
 	SettingsServiceInterface interface {
 		GetSettings(options ...RequestOptionFunc) (*Settings, *Response, error)
@@ -529,7 +531,7 @@ func (s Settings) String() string {
 // https://docs.gitlab.com/api/settings/#get-details-on-current-application-settings
 func (s *SettingsService) GetSettings(options ...RequestOptionFunc) (*Settings, *Response, error) {
 	return do[*Settings](s.client,
-		withPath("application/settings"),
+		withPath(routeApplicationSettings),
 		withRequestOpts(options...),
 	)
 }
@@ -995,7 +997,7 @@ type BranchProtectionDefaultsOptions struct {
 func (s *SettingsService) UpdateSettings(opt *UpdateSettingsOptions, options ...RequestOptionFunc) (*Settings, *Response, error) {
 	return do[*Settings](s.client,
 		withMethod(http.MethodPut),
-		withPath("application/settings"),
+		withPath(routeApplicationSettings),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDRemoteMirrors            = route("projects/%s/remote_mirrors")
+	routeProjectsIDRemoteMirrorsID          = route("projects/%s/remote_mirrors/%d")
+	routeProjectsIDRemoteMirrorsIDPublicKey = route("projects/%s/remote_mirrors/%d/public_key")
+	routeProjectsIDRemoteMirrorsIDSync      = route("projects/%s/remote_mirrors/%d/sync")
+)
+
 type (
 	ProjectMirrorServiceInterface interface {
 		// ListProjectMirror gets a list of mirrors configured on the project.
@@ -105,7 +112,7 @@ type ListProjectMirrorOptions struct {
 
 func (s *ProjectMirrorService) ListProjectMirror(pid any, opt *ListProjectMirrorOptions, options ...RequestOptionFunc) ([]*ProjectMirror, *Response, error) {
 	return do[[]*ProjectMirror](s.client,
-		withPath("projects/%s/remote_mirrors", ProjectID{pid}),
+		withPath(routeProjectsIDRemoteMirrors, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -113,14 +120,14 @@ func (s *ProjectMirrorService) ListProjectMirror(pid any, opt *ListProjectMirror
 
 func (s *ProjectMirrorService) GetProjectMirror(pid any, mirror int64, options ...RequestOptionFunc) (*ProjectMirror, *Response, error) {
 	return do[*ProjectMirror](s.client,
-		withPath("projects/%s/remote_mirrors/%d", ProjectID{pid}, mirror),
+		withPath(routeProjectsIDRemoteMirrorsID, ProjectID{pid}, mirror),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *ProjectMirrorService) GetProjectMirrorPublicKey(pid any, mirror int64, options ...RequestOptionFunc) (*ProjectMirrorPublicKey, *Response, error) {
 	return do[*ProjectMirrorPublicKey](s.client,
-		withPath("projects/%s/remote_mirrors/%d/public_key", ProjectID{pid}, mirror),
+		withPath(routeProjectsIDRemoteMirrorsIDPublicKey, ProjectID{pid}, mirror),
 		withRequestOpts(options...),
 	)
 }
@@ -143,7 +150,7 @@ type AddProjectMirrorOptions struct {
 func (s *ProjectMirrorService) AddProjectMirror(pid any, opt *AddProjectMirrorOptions, options ...RequestOptionFunc) (*ProjectMirror, *Response, error) {
 	return do[*ProjectMirror](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/remote_mirrors", ProjectID{pid}),
+		withPath(routeProjectsIDRemoteMirrors, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -166,7 +173,7 @@ type EditProjectMirrorOptions struct {
 func (s *ProjectMirrorService) EditProjectMirror(pid any, mirror int64, opt *EditProjectMirrorOptions, options ...RequestOptionFunc) (*ProjectMirror, *Response, error) {
 	return do[*ProjectMirror](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/remote_mirrors/%d", ProjectID{pid}, mirror),
+		withPath(routeProjectsIDRemoteMirrorsID, ProjectID{pid}, mirror),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -175,7 +182,7 @@ func (s *ProjectMirrorService) EditProjectMirror(pid any, mirror int64, opt *Edi
 func (s *ProjectMirrorService) DeleteProjectMirror(pid any, mirror int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/remote_mirrors/%d", ProjectID{pid}, mirror),
+		withPath(routeProjectsIDRemoteMirrorsID, ProjectID{pid}, mirror),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -184,7 +191,7 @@ func (s *ProjectMirrorService) DeleteProjectMirror(pid any, mirror int64, option
 func (s *ProjectMirrorService) ForcePushMirrorUpdate(pid any, mirror int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/remote_mirrors/%d/sync", ProjectID{pid}, mirror),
+		withPath(routeProjectsIDRemoteMirrorsIDSync, ProjectID{pid}, mirror),
 		withRequestOpts(options...),
 	)
 	return resp, err

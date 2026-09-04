@@ -19,6 +19,8 @@ import (
 	"net/http"
 )
 
+var routeAdminSecurityCompliancePolicySettings = route("admin/security/compliance_policy_settings")
+
 type (
 	AdminCompliancePolicySettingsServiceInterface interface {
 		// GetCompliancePolicySettings gets the current security policy settings for the GitLab instance.
@@ -61,7 +63,7 @@ func (s AdminCompliancePolicySettings) String() string {
 func (s *AdminCompliancePolicySettingsService) GetCompliancePolicySettings(options ...RequestOptionFunc) (*AdminCompliancePolicySettings, *Response, error) {
 	return do[*AdminCompliancePolicySettings](s.client,
 		withMethod(http.MethodGet),
-		withPath("admin/security/compliance_policy_settings"),
+		withPath(routeAdminSecurityCompliancePolicySettings),
 		withRequestOpts(options...),
 	)
 }
@@ -78,7 +80,7 @@ type UpdateAdminCompliancePolicySettingsOptions struct {
 func (s *AdminCompliancePolicySettingsService) UpdateCompliancePolicySettings(opt *UpdateAdminCompliancePolicySettingsOptions, options ...RequestOptionFunc) (*AdminCompliancePolicySettings, *Response, error) {
 	return do[*AdminCompliancePolicySettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("admin/security/compliance_policy_settings"),
+		withPath(routeAdminSecurityCompliancePolicySettings),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

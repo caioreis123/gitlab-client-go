@@ -22,6 +22,14 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDLabels              = route("projects/%s/labels")
+	routeProjectsIDLabelsID            = route("projects/%s/labels/%s")
+	routeProjectsIDLabelsIDPromote     = route("projects/%s/labels/%s/promote")
+	routeProjectsIDLabelsIDSubscribe   = route("projects/%s/labels/%s/subscribe")
+	routeProjectsIDLabelsIDUnsubscribe = route("projects/%s/labels/%s/unsubscribe")
+)
+
 type (
 	LabelsServiceInterface interface {
 		// ListLabels gets all labels for given project.
@@ -160,7 +168,7 @@ type ListLabelsOptions struct {
 
 func (s *LabelsService) ListLabels(pid any, opt *ListLabelsOptions, options ...RequestOptionFunc) ([]*Label, *Response, error) {
 	return do[[]*Label](s.client,
-		withPath("projects/%s/labels", ProjectID{pid}),
+		withPath(routeProjectsIDLabels, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -168,7 +176,7 @@ func (s *LabelsService) ListLabels(pid any, opt *ListLabelsOptions, options ...R
 
 func (s *LabelsService) GetLabel(pid any, lid any, options ...RequestOptionFunc) (*Label, *Response, error) {
 	return do[*Label](s.client,
-		withPath("projects/%s/labels/%s", ProjectID{pid}, LabelID{lid}),
+		withPath(routeProjectsIDLabelsID, ProjectID{pid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 }
@@ -187,7 +195,7 @@ type CreateLabelOptions struct {
 func (s *LabelsService) CreateLabel(pid any, opt *CreateLabelOptions, options ...RequestOptionFunc) (*Label, *Response, error) {
 	return do[*Label](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/labels", ProjectID{pid}),
+		withPath(routeProjectsIDLabels, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -209,9 +217,9 @@ func (s *LabelsService) DeleteLabel(pid any, lid any, opt *DeleteLabelOptions, o
 	)
 
 	if lid != nil {
-		reqOpts = append(reqOpts, withPath("projects/%s/labels/%s", ProjectID{pid}, LabelID{lid}))
+		reqOpts = append(reqOpts, withPath(routeProjectsIDLabelsID, ProjectID{pid}, LabelID{lid}))
 	} else {
-		reqOpts = append(reqOpts, withPath("projects/%s/labels", ProjectID{pid}))
+		reqOpts = append(reqOpts, withPath(routeProjectsIDLabels, ProjectID{pid}))
 	}
 
 	_, resp, err := do[none](s.client, reqOpts...)
@@ -239,9 +247,9 @@ func (s *LabelsService) UpdateLabel(pid any, lid any, opt *UpdateLabelOptions, o
 	)
 
 	if lid != nil {
-		reqOpts = append(reqOpts, withPath("projects/%s/labels/%s", ProjectID{pid}, LabelID{lid}))
+		reqOpts = append(reqOpts, withPath(routeProjectsIDLabelsID, ProjectID{pid}, LabelID{lid}))
 	} else {
-		reqOpts = append(reqOpts, withPath("projects/%s/labels", ProjectID{pid}))
+		reqOpts = append(reqOpts, withPath(routeProjectsIDLabels, ProjectID{pid}))
 	}
 
 	return do[*Label](s.client, reqOpts...)
@@ -250,7 +258,7 @@ func (s *LabelsService) UpdateLabel(pid any, lid any, opt *UpdateLabelOptions, o
 func (s *LabelsService) SubscribeToLabel(pid any, lid any, options ...RequestOptionFunc) (*Label, *Response, error) {
 	return do[*Label](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/labels/%s/subscribe", ProjectID{pid}, LabelID{lid}),
+		withPath(routeProjectsIDLabelsIDSubscribe, ProjectID{pid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 }
@@ -258,7 +266,7 @@ func (s *LabelsService) SubscribeToLabel(pid any, lid any, options ...RequestOpt
 func (s *LabelsService) UnsubscribeFromLabel(pid any, lid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/labels/%s/unsubscribe", ProjectID{pid}, LabelID{lid}),
+		withPath(routeProjectsIDLabelsIDUnsubscribe, ProjectID{pid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -267,7 +275,7 @@ func (s *LabelsService) UnsubscribeFromLabel(pid any, lid any, options ...Reques
 func (s *LabelsService) PromoteLabel(pid any, lid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/labels/%s/promote", ProjectID{pid}, LabelID{lid}),
+		withPath(routeProjectsIDLabelsIDPromote, ProjectID{pid}, LabelID{lid}),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -4,6 +4,8 @@ import (
 	"net/http"
 )
 
+var routeProjectsIDMergeRequestsIDContextCommits = route("projects/%s/merge_requests/%d/context_commits")
+
 type (
 	// MergeRequestContextCommitsServiceInterface handles communication with the
 	// merge request context commits related methods of the GitLab API.
@@ -41,7 +43,7 @@ var _ MergeRequestContextCommitsServiceInterface = (*MergeRequestContextCommitsS
 
 func (s *MergeRequestContextCommitsService) ListMergeRequestContextCommits(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
-		withPath("projects/%s/merge_requests/%d/context_commits", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDContextCommits, ProjectID{pid}, mergeRequest),
 		withRequestOpts(options...),
 	)
 }
@@ -58,7 +60,7 @@ type CreateMergeRequestContextCommitsOptions struct {
 func (s *MergeRequestContextCommitsService) CreateMergeRequestContextCommits(pid any, mergeRequest int64, opt *CreateMergeRequestContextCommitsOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/context_commits", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDContextCommits, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -76,7 +78,7 @@ type DeleteMergeRequestContextCommitsOptions struct {
 func (s *MergeRequestContextCommitsService) DeleteMergeRequestContextCommits(pid any, mergeRequest int64, opt *DeleteMergeRequestContextCommitsOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/merge_requests/%d/context_commits", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDContextCommits, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

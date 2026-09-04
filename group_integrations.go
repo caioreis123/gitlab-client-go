@@ -5,6 +5,12 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDIntegrationsDatadog                 = route("groups/%s/integrations/datadog")
+	routeGroupsIDIntegrationsMattermost              = route("groups/%s/integrations/mattermost")
+	routeGroupsIDIntegrationsMattermostSlashCommands = route("groups/%s/integrations/mattermost-slash-commands")
+)
+
 // GroupMattermostIntegration represents a Mattermost integration for a group.
 //
 // GitLab API docs:
@@ -85,7 +91,7 @@ type GroupMattermostIntegrationOptions struct {
 func (s *IntegrationsService) GetGroupMattermostIntegration(gid any, options ...RequestOptionFunc) (*GroupMattermostIntegration, *Response, error) {
 	return do[*GroupMattermostIntegration](
 		s.client,
-		withPath("groups/%s/integrations/mattermost", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermost, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -98,7 +104,7 @@ func (s *IntegrationsService) GetGroupMattermostIntegration(gid any, options ...
 func (s *IntegrationsService) SetGroupMattermostIntegration(gid any, opt *GroupMattermostIntegrationOptions, options ...RequestOptionFunc) (*GroupMattermostIntegration, *Response, error) {
 	return do[*GroupMattermostIntegration](
 		s.client,
-		withPath("groups/%s/integrations/mattermost", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermost, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -112,7 +118,7 @@ func (s *IntegrationsService) SetGroupMattermostIntegration(gid any, opt *GroupM
 func (s *IntegrationsService) DeleteGroupMattermostIntegration(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/mattermost", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermost, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -149,7 +155,7 @@ type GroupMattermostSlashCommandsIntegrationOptions struct {
 func (s *IntegrationsService) GetGroupMattermostSlashCommandsIntegration(gid any, options ...RequestOptionFunc) (*GroupMattermostSlashCommandsIntegration, *Response, error) {
 	return do[*GroupMattermostSlashCommandsIntegration](
 		s.client,
-		withPath("groups/%s/integrations/mattermost-slash-commands", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermostSlashCommands, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -162,7 +168,7 @@ func (s *IntegrationsService) GetGroupMattermostSlashCommandsIntegration(gid any
 func (s *IntegrationsService) SetGroupMattermostSlashCommandsIntegration(gid any, opt *GroupMattermostSlashCommandsIntegrationOptions, options ...RequestOptionFunc) (*GroupMattermostSlashCommandsIntegration, *Response, error) {
 	return do[*GroupMattermostSlashCommandsIntegration](
 		s.client,
-		withPath("groups/%s/integrations/mattermost-slash-commands", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermostSlashCommands, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -176,7 +182,7 @@ func (s *IntegrationsService) SetGroupMattermostSlashCommandsIntegration(gid any
 func (s *IntegrationsService) DeleteGroupMattermostSlashCommandsIntegration(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/mattermost-slash-commands", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermostSlashCommands, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -249,7 +255,7 @@ type GroupDatadogIntegrationOptions struct {
 func (s *IntegrationsService) GetGroupDatadogIntegration(gid any, options ...RequestOptionFunc) (*GroupDatadogIntegration, *Response, error) {
 	return do[*GroupDatadogIntegration](
 		s.client,
-		withPath("groups/%s/integrations/datadog", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsDatadog, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -262,7 +268,7 @@ func (s *IntegrationsService) GetGroupDatadogIntegration(gid any, options ...Req
 func (s *IntegrationsService) SetGroupDatadogIntegration(gid any, opt *GroupDatadogIntegrationOptions, options ...RequestOptionFunc) (*GroupDatadogIntegration, *Response, error) {
 	return do[*GroupDatadogIntegration](
 		s.client,
-		withPath("groups/%s/integrations/datadog", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsDatadog, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -276,7 +282,7 @@ func (s *IntegrationsService) SetGroupDatadogIntegration(gid any, opt *GroupData
 func (s *IntegrationsService) DeleteGroupDatadogIntegration(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/datadog", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsDatadog, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)

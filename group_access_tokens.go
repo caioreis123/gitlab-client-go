@@ -20,6 +20,13 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDAccessTokens           = route("groups/%s/access_tokens")
+	routeGroupsIDAccessTokensID         = route("groups/%s/access_tokens/%d")
+	routeGroupsIDAccessTokensIDRotate   = route("groups/%s/access_tokens/%d/rotate")
+	routeGroupsIDAccessTokensSelfRotate = route("groups/%s/access_tokens/self/rotate")
+)
+
 type (
 	// GroupAccessTokensServiceInterface defines all the API methods for the GroupAccessTokensService
 	GroupAccessTokensServiceInterface interface {
@@ -79,7 +86,7 @@ type ListGroupAccessTokensOptions struct {
 func (s *GroupAccessTokensService) ListGroupAccessTokens(gid any, opt *ListGroupAccessTokensOptions, options ...RequestOptionFunc) ([]*GroupAccessToken, *Response, error) {
 	return do[[]*GroupAccessToken](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/access_tokens", GroupID{gid}),
+		withPath(routeGroupsIDAccessTokens, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -92,7 +99,7 @@ func (s *GroupAccessTokensService) ListGroupAccessTokens(gid any, opt *ListGroup
 func (s *GroupAccessTokensService) GetGroupAccessToken(gid any, id int64, options ...RequestOptionFunc) (*GroupAccessToken, *Response, error) {
 	return do[*GroupAccessToken](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/access_tokens/%d", GroupID{gid}, id),
+		withPath(routeGroupsIDAccessTokensID, GroupID{gid}, id),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -118,7 +125,7 @@ type CreateGroupAccessTokenOptions struct {
 func (s *GroupAccessTokensService) CreateGroupAccessToken(gid any, opt *CreateGroupAccessTokenOptions, options ...RequestOptionFunc) (*GroupAccessToken, *Response, error) {
 	return do[*GroupAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/access_tokens", GroupID{gid}),
+		withPath(routeGroupsIDAccessTokens, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -141,7 +148,7 @@ type RotateGroupAccessTokenOptions struct {
 func (s *GroupAccessTokensService) RotateGroupAccessToken(gid any, id int64, opt *RotateGroupAccessTokenOptions, options ...RequestOptionFunc) (*GroupAccessToken, *Response, error) {
 	return do[*GroupAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/access_tokens/%d/rotate", GroupID{gid}, id),
+		withPath(routeGroupsIDAccessTokensIDRotate, GroupID{gid}, id),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -155,7 +162,7 @@ func (s *GroupAccessTokensService) RotateGroupAccessToken(gid any, id int64, opt
 func (s *GroupAccessTokensService) RotateGroupAccessTokenSelf(gid any, opt *RotateGroupAccessTokenOptions, options ...RequestOptionFunc) (*GroupAccessToken, *Response, error) {
 	return do[*GroupAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/access_tokens/self/rotate", GroupID{gid}),
+		withPath(routeGroupsIDAccessTokensSelfRotate, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -168,7 +175,7 @@ func (s *GroupAccessTokensService) RotateGroupAccessTokenSelf(gid any, opt *Rota
 func (s *GroupAccessTokensService) RevokeGroupAccessToken(gid any, id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/access_tokens/%d", GroupID{gid}, id),
+		withPath(routeGroupsIDAccessTokensID, GroupID{gid}, id),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

@@ -18,6 +18,8 @@ package gitlab
 
 import "time"
 
+var routeGroupsIDIterations = route("groups/%s/iterations")
+
 type (
 	GroupIterationsServiceInterface interface {
 		ListGroupIterations(gid any, opt *ListGroupIterationsOptions, options ...RequestOptionFunc) ([]*GroupIteration, *Response, error)
@@ -74,7 +76,7 @@ type ListGroupIterationsOptions struct {
 // https://docs.gitlab.com/api/group_iterations/#list-group-iterations
 func (s *GroupIterationsService) ListGroupIterations(gid any, opt *ListGroupIterationsOptions, options ...RequestOptionFunc) ([]*GroupIteration, *Response, error) {
 	return do[[]*GroupIteration](s.client,
-		withPath("groups/%s/iterations", GroupID{gid}),
+		withPath(routeGroupsIDIterations, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

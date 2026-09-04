@@ -20,6 +20,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDEpicsIDIssues   = route("groups/%s/epics/%d/issues")
+	routeGroupsIDEpicsIDIssuesID = route("groups/%s/epics/%d/issues/%d")
+)
+
 type (
 	// EpicIssuesServiceInterface defines all the API methods for the EpicIssuesService
 	// Will be removed in v5 of the API, use Work Items API instead
@@ -65,7 +70,7 @@ type EpicIssueAssignment struct {
 // https://docs.gitlab.com/api/epic_issues/#list-issues-for-an-epic
 func (s *EpicIssuesService) ListEpicIssues(gid any, epic int64, opt *ListOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
-		withPath("groups/%s/epics/%d/issues", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsIDIssues, GroupID{gid}, epic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -79,7 +84,7 @@ func (s *EpicIssuesService) ListEpicIssues(gid any, epic int64, opt *ListOptions
 func (s *EpicIssuesService) AssignEpicIssue(gid any, epic, issue int64, options ...RequestOptionFunc) (*EpicIssueAssignment, *Response, error) {
 	return do[*EpicIssueAssignment](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/epics/%d/issues/%d", GroupID{gid}, epic, issue),
+		withPath(routeGroupsIDEpicsIDIssuesID, GroupID{gid}, epic, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -92,7 +97,7 @@ func (s *EpicIssuesService) AssignEpicIssue(gid any, epic, issue int64, options 
 func (s *EpicIssuesService) RemoveEpicIssue(gid any, epic, epicIssue int64, options ...RequestOptionFunc) (*EpicIssueAssignment, *Response, error) {
 	return do[*EpicIssueAssignment](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/epics/%d/issues/%d", GroupID{gid}, epic, epicIssue),
+		withPath(routeGroupsIDEpicsIDIssuesID, GroupID{gid}, epic, epicIssue),
 		withRequestOpts(options...),
 	)
 }
@@ -112,7 +117,7 @@ type UpdateEpicIssueAssignmentOptions struct {
 func (s *EpicIssuesService) UpdateEpicIssueAssignment(gid any, epic, epicIssue int64, opt *UpdateEpicIssueAssignmentOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/epics/%d/issues/%d", GroupID{gid}, epic, epicIssue),
+		withPath(routeGroupsIDEpicsIDIssuesID, GroupID{gid}, epic, epicIssue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

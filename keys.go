@@ -18,6 +18,11 @@ package gitlab
 
 import "time"
 
+var (
+	routeKeys   = route("keys")
+	routeKeysID = route("keys/%d")
+)
+
 type (
 	KeysServiceInterface interface {
 		GetKeyWithUser(key int64, options ...RequestOptionFunc) (*Key, *Response, error)
@@ -55,7 +60,7 @@ type Key struct {
 // https://docs.gitlab.com/api/keys/#get-ssh-key-with-user-by-id-of-an-ssh-key
 func (s *KeysService) GetKeyWithUser(key int64, options ...RequestOptionFunc) (*Key, *Response, error) {
 	return do[*Key](s.client,
-		withPath("keys/%d", key),
+		withPath(routeKeysID, key),
 		withRequestOpts(options...),
 	)
 }
@@ -78,7 +83,7 @@ type GetKeyByFingerprintOptions struct {
 // https://docs.gitlab.com/api/keys/#get-user-by-deploy-key-fingerprint
 func (s *KeysService) GetKeyByFingerprint(opt *GetKeyByFingerprintOptions, options ...RequestOptionFunc) (*Key, *Response, error) {
 	return do[*Key](s.client,
-		withPath("keys"),
+		withPath(routeKeys),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

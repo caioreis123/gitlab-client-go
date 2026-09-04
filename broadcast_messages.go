@@ -21,6 +21,11 @@ import (
 	"time"
 )
 
+var (
+	routeBroadcastMessages   = route("broadcast_messages")
+	routeBroadcastMessagesID = route("broadcast_messages/%d")
+)
+
 type (
 	BroadcastMessagesServiceInterface interface {
 		// ListBroadcastMessages gets a list of all broadcasted messages.
@@ -95,7 +100,7 @@ type ListBroadcastMessagesOptions struct {
 func (s *BroadcastMessagesService) ListBroadcastMessages(opt *ListBroadcastMessagesOptions, options ...RequestOptionFunc) ([]*BroadcastMessage, *Response, error) {
 	return do[[]*BroadcastMessage](s.client,
 		withMethod(http.MethodGet),
-		withPath("broadcast_messages"),
+		withPath(routeBroadcastMessages),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +109,7 @@ func (s *BroadcastMessagesService) ListBroadcastMessages(opt *ListBroadcastMessa
 func (s *BroadcastMessagesService) GetBroadcastMessage(broadcast int64, options ...RequestOptionFunc) (*BroadcastMessage, *Response, error) {
 	return do[*BroadcastMessage](s.client,
 		withMethod(http.MethodGet),
-		withPath("broadcast_messages/%d", broadcast),
+		withPath(routeBroadcastMessagesID, broadcast),
 		withRequestOpts(options...),
 	)
 }
@@ -129,7 +134,7 @@ type CreateBroadcastMessageOptions struct {
 func (s *BroadcastMessagesService) CreateBroadcastMessage(opt *CreateBroadcastMessageOptions, options ...RequestOptionFunc) (*BroadcastMessage, *Response, error) {
 	return do[*BroadcastMessage](s.client,
 		withMethod(http.MethodPost),
-		withPath("broadcast_messages"),
+		withPath(routeBroadcastMessages),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -155,7 +160,7 @@ type UpdateBroadcastMessageOptions struct {
 func (s *BroadcastMessagesService) UpdateBroadcastMessage(broadcast int64, opt *UpdateBroadcastMessageOptions, options ...RequestOptionFunc) (*BroadcastMessage, *Response, error) {
 	return do[*BroadcastMessage](s.client,
 		withMethod(http.MethodPut),
-		withPath("broadcast_messages/%d", broadcast),
+		withPath(routeBroadcastMessagesID, broadcast),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -164,7 +169,7 @@ func (s *BroadcastMessagesService) UpdateBroadcastMessage(broadcast int64, opt *
 func (s *BroadcastMessagesService) DeleteBroadcastMessage(broadcast int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("broadcast_messages/%d", broadcast),
+		withPath(routeBroadcastMessagesID, broadcast),
 		withRequestOpts(options...),
 	)
 	return resp, err

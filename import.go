@@ -20,6 +20,14 @@ import (
 	"net/http"
 )
 
+var (
+	routeImportBitbucket       = route("import/bitbucket")
+	routeImportBitbucketServer = route("import/bitbucket_server")
+	routeImportGithub          = route("import/github")
+	routeImportGithubCancel    = route("import/github/cancel")
+	routeImportGithubGists     = route("import/github/gists")
+)
+
 type (
 	ImportServiceInterface interface {
 		ImportRepositoryFromGitHub(opt *ImportRepositoryFromGitHubOptions, options ...RequestOptionFunc) (*GitHubImport, *Response, error)
@@ -91,7 +99,7 @@ type ImportRepositoryFromGitHubOptionalStagesOptions struct {
 func (s *ImportService) ImportRepositoryFromGitHub(opt *ImportRepositoryFromGitHubOptions, options ...RequestOptionFunc) (*GitHubImport, *Response, error) {
 	return do[*GitHubImport](s.client,
 		withMethod(http.MethodPost),
-		withPath("import/github"),
+		withPath(routeImportGithub),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -133,7 +141,7 @@ type CancelGitHubProjectImportOptions struct {
 func (s *ImportService) CancelGitHubProjectImport(opt *CancelGitHubProjectImportOptions, options ...RequestOptionFunc) (*CancelledGitHubImport, *Response, error) {
 	return do[*CancelledGitHubImport](s.client,
 		withMethod(http.MethodPost),
-		withPath("import/github/cancel"),
+		withPath(routeImportGithubCancel),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -155,7 +163,7 @@ type ImportGitHubGistsIntoGitLabSnippetsOptions struct {
 func (s *ImportService) ImportGitHubGistsIntoGitLabSnippets(opt *ImportGitHubGistsIntoGitLabSnippetsOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("import/github/gists"),
+		withPath(routeImportGithubGists),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -201,7 +209,7 @@ type ImportRepositoryFromBitbucketServerOptions struct {
 func (s *ImportService) ImportRepositoryFromBitbucketServer(opt *ImportRepositoryFromBitbucketServerOptions, options ...RequestOptionFunc) (*BitbucketServerImport, *Response, error) {
 	return do[*BitbucketServerImport](s.client,
 		withMethod(http.MethodPost),
-		withPath("import/bitbucket_server"),
+		withPath(routeImportBitbucketServer),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -252,7 +260,7 @@ type ImportRepositoryFromBitbucketCloudOptions struct {
 func (s *ImportService) ImportRepositoryFromBitbucketCloud(opt *ImportRepositoryFromBitbucketCloudOptions, options ...RequestOptionFunc) (*BitbucketCloudImport, *Response, error) {
 	return do[*BitbucketCloudImport](s.client,
 		withMethod(http.MethodPost),
-		withPath("import/bitbucket"),
+		withPath(routeImportBitbucket),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

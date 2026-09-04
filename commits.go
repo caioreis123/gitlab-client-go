@@ -22,6 +22,20 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDRepositoryCommits                = route("projects/%s/repository/commits")
+	routeProjectsIDRepositoryCommitsID              = route("projects/%s/repository/commits/%s")
+	routeProjectsIDRepositoryCommitsIDCherryPick    = route("projects/%s/repository/commits/%s/cherry_pick")
+	routeProjectsIDRepositoryCommitsIDComments      = route("projects/%s/repository/commits/%s/comments")
+	routeProjectsIDRepositoryCommitsIDDiff          = route("projects/%s/repository/commits/%s/diff")
+	routeProjectsIDRepositoryCommitsIDMergeRequests = route("projects/%s/repository/commits/%s/merge_requests")
+	routeProjectsIDRepositoryCommitsIDRefs          = route("projects/%s/repository/commits/%s/refs")
+	routeProjectsIDRepositoryCommitsIDRevert        = route("projects/%s/repository/commits/%s/revert")
+	routeProjectsIDRepositoryCommitsIDSignature     = route("projects/%s/repository/commits/%s/signature")
+	routeProjectsIDRepositoryCommitsIDStatuses      = route("projects/%s/repository/commits/%s/statuses")
+	routeProjectsIDStatusesID                       = route("projects/%s/statuses/%s")
+)
+
 // CommitsService handles communication with the commit related methods
 // of the GitLab API.
 //
@@ -178,7 +192,7 @@ type ListCommitsOptions struct {
 func (s *CommitsService) ListCommits(pid any, opt *ListCommitsOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryCommits, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -205,7 +219,7 @@ type GetCommitRefsOptions struct {
 func (s *CommitsService) GetCommitRefs(pid any, sha string, opt *GetCommitRefsOptions, options ...RequestOptionFunc) ([]*CommitRef, *Response, error) {
 	return do[[]*CommitRef](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s/refs", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDRefs, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -226,7 +240,7 @@ func (s *CommitsService) GetCommit(pid any, sha string, opt *GetCommitOptions, o
 
 	return do[*Commit](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsID, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -265,7 +279,7 @@ type CommitActionOptions struct {
 func (s *CommitsService) CreateCommit(pid any, opt *CreateCommitOptions, options ...RequestOptionFunc) (*Commit, *Response, error) {
 	return do[*Commit](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/commits", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryCommits, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -301,7 +315,7 @@ type GetCommitDiffOptions struct {
 func (s *CommitsService) GetCommitDiff(pid any, sha string, opt *GetCommitDiffOptions, options ...RequestOptionFunc) ([]*Diff, *Response, error) {
 	return do[[]*Diff](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s/diff", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDDiff, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -344,7 +358,7 @@ type GetCommitCommentsOptions struct {
 func (s *CommitsService) GetCommitComments(pid any, sha string, opt *GetCommitCommentsOptions, options ...RequestOptionFunc) ([]*CommitComment, *Response, error) {
 	return do[[]*CommitComment](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s/comments", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDComments, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -365,7 +379,7 @@ type PostCommitCommentOptions struct {
 func (s *CommitsService) PostCommitComment(pid any, sha string, opt *PostCommitCommentOptions, options ...RequestOptionFunc) (*CommitComment, *Response, error) {
 	return do[*CommitComment](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/commits/%s/comments", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDComments, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -406,7 +420,7 @@ type CommitStatus struct {
 func (s *CommitsService) GetCommitStatuses(pid any, sha string, opt *GetCommitStatusesOptions, options ...RequestOptionFunc) ([]*CommitStatus, *Response, error) {
 	return do[[]*CommitStatus](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s/statuses", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDStatuses, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -429,7 +443,7 @@ type SetCommitStatusOptions struct {
 func (s *CommitsService) SetCommitStatus(pid any, sha string, opt *SetCommitStatusOptions, options ...RequestOptionFunc) (*CommitStatus, *Response, error) {
 	return do[*CommitStatus](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/statuses/%s", ProjectID{pid}, sha),
+		withPath(routeProjectsIDStatusesID, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -438,7 +452,7 @@ func (s *CommitsService) SetCommitStatus(pid any, sha string, opt *SetCommitStat
 func (s *CommitsService) ListMergeRequestsByCommit(pid any, sha string, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	return do[[]*BasicMergeRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s/merge_requests", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDMergeRequests, ProjectID{pid}, sha),
 		withRequestOpts(options...),
 	)
 }
@@ -461,7 +475,7 @@ type RevertCommitOptions struct {
 func (s *CommitsService) CherryPickCommit(pid any, sha string, opt *CherryPickCommitOptions, options ...RequestOptionFunc) (*Commit, *Response, error) {
 	return do[*Commit](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/commits/%s/cherry_pick", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDCherryPick, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -470,7 +484,7 @@ func (s *CommitsService) CherryPickCommit(pid any, sha string, opt *CherryPickCo
 func (s *CommitsService) RevertCommit(pid any, sha string, opt *RevertCommitOptions, options ...RequestOptionFunc) (*Commit, *Response, error) {
 	return do[*Commit](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/commits/%s/revert", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDRevert, ProjectID{pid}, sha),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -492,7 +506,7 @@ type GPGSignature struct {
 func (s *CommitsService) GetGPGSignature(pid any, sha string, options ...RequestOptionFunc) (*GPGSignature, *Response, error) {
 	return do[*GPGSignature](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/commits/%s/signature", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryCommitsIDSignature, ProjectID{pid}, sha),
 		withRequestOpts(options...),
 	)
 }

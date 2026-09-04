@@ -192,7 +192,7 @@ type none struct{}
 // // Get Request to return single *Agent:
 // return do[*Agent](s.client,
 //
-//	withPath("projects/%s/cluster_agents/%d", project, id),
+//	withPath(routeProjectsIDClusterAgentsID, project, id),
 //	withRequestOpts(options...),
 //
 // )
@@ -200,7 +200,7 @@ type none struct{}
 // // Get Request to return multiple []*Agents
 // return do[[]*Agent](s.client,
 //
-//	withPath("projects/%s/cluster_agents", project),
+//	withPath(routeProjectsIDClusterAgents, project),
 //	withRequestOpts(options...),
 //
 // )
@@ -209,7 +209,7 @@ type none struct{}
 // return do[*Agent](s.client,
 //
 //	withMethod(http.MethodPost),
-//	withPath("projects/%s/cluster_agents", project),
+//	withPath(routeProjectsIDClusterAgents, project),
 //	withAPIOpts(opt),
 //	withRequestOpts(options...),
 //
@@ -219,7 +219,7 @@ type none struct{}
 // _, resp, err := do[none](s.client,
 //
 //	withMethod(http.MethodDelete),
-//	withPath("projects/%s/cluster_agents/%d", project, id),
+//	withPath(routeProjectsIDClusterAgentsID, project, id),
 //	withRequestOpts(options...),
 //
 // )
@@ -228,7 +228,7 @@ type none struct{}
 // return do[*WikiAttachment](s.client,
 //
 //	withMethod(http.MethodPost),
-//	withPath("projects/%s/wikis/attachments", project),
+//	withPath(routeProjectsIDWikisAttachments, project),
 //	withUpload(content, filename, UploadFile),
 //	withAPIOpts(opt),
 //	withRequestOpts(options...),

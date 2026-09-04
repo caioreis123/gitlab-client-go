@@ -17,9 +17,24 @@
 package gitlab
 
 import (
-	"fmt"
 	"net/http"
 	"time"
+)
+
+var (
+	routeGroupsIDRunners                         = route("groups/%s/runners")
+	routeGroupsIDRunnersResetRegistrationToken   = route("groups/%s/runners/reset_registration_token")
+	routeProjectsIDRunners                       = route("projects/%s/runners")
+	routeProjectsIDRunnersID                     = route("projects/%s/runners/%d")
+	routeProjectsIDRunnersResetRegistrationToken = route("projects/%s/runners/reset_registration_token")
+	routeRunners                                 = route("runners")
+	routeRunnersAll                              = route("runners/all")
+	routeRunnersID                               = route("runners/%s")
+	routeRunnersIDJobs                           = route("runners/%s/jobs")
+	routeRunnersIDManagers                       = route("runners/%s/managers")
+	routeRunnersIDResetAuthenticationToken       = route("runners/%d/reset_authentication_token")
+	routeRunnersResetRegistrationToken           = route("runners/reset_registration_token")
+	routeRunnersVerify                           = route("runners/verify")
 )
 
 type (
@@ -247,7 +262,7 @@ type ListRunnersOptions struct {
 func (s *RunnersService) ListRunners(opt *ListRunnersOptions, options ...RequestOptionFunc) ([]*Runner, *Response, error) {
 	res, resp, err := do[[]*Runner](s.client,
 		withMethod(http.MethodGet),
-		withPath("runners"),
+		withPath(routeRunners),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -260,7 +275,7 @@ func (s *RunnersService) ListRunners(opt *ListRunnersOptions, options ...Request
 func (s *RunnersService) ListAllRunners(opt *ListRunnersOptions, options ...RequestOptionFunc) ([]*Runner, *Response, error) {
 	res, resp, err := do[[]*Runner](s.client,
 		withMethod(http.MethodGet),
-		withPath("runners/all"),
+		withPath(routeRunnersAll),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -273,7 +288,7 @@ func (s *RunnersService) ListAllRunners(opt *ListRunnersOptions, options ...Requ
 func (s *RunnersService) GetRunnerDetails(rid any, options ...RequestOptionFunc) (*RunnerDetails, *Response, error) {
 	res, resp, err := do[*RunnerDetails](s.client,
 		withMethod(http.MethodGet),
-		withPath("runners/%s", RunnerID{rid}),
+		withPath(routeRunnersID, RunnerID{rid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -304,7 +319,7 @@ type UpdateRunnerDetailsOptions struct {
 func (s *RunnersService) UpdateRunnerDetails(rid any, opt *UpdateRunnerDetailsOptions, options ...RequestOptionFunc) (*RunnerDetails, *Response, error) {
 	res, resp, err := do[*RunnerDetails](s.client,
 		withMethod(http.MethodPut),
-		withPath("runners/%s", RunnerID{rid}),
+		withPath(routeRunnersID, RunnerID{rid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -317,7 +332,7 @@ func (s *RunnersService) UpdateRunnerDetails(rid any, opt *UpdateRunnerDetailsOp
 func (s *RunnersService) RemoveRunner(rid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("runners/%s", RunnerID{rid}),
+		withPath(routeRunnersID, RunnerID{rid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -339,7 +354,7 @@ type ListRunnerJobsOptions struct {
 func (s *RunnersService) ListRunnerJobs(rid any, opt *ListRunnerJobsOptions, options ...RequestOptionFunc) ([]*Job, *Response, error) {
 	res, resp, err := do[[]*Job](s.client,
 		withMethod(http.MethodGet),
-		withPath("runners/%s/jobs", RunnerID{rid}),
+		withPath(routeRunnersIDJobs, RunnerID{rid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -352,7 +367,7 @@ func (s *RunnersService) ListRunnerJobs(rid any, opt *ListRunnerJobsOptions, opt
 func (s *RunnersService) ListRunnerManagers(rid any, options ...RequestOptionFunc) ([]*RunnerManager, *Response, error) {
 	res, resp, err := do[[]*RunnerManager](s.client,
 		withMethod(http.MethodGet),
-		withPath("runners/%s/managers", RunnerID{rid}),
+		withPath(routeRunnersIDManagers, RunnerID{rid}),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -371,7 +386,7 @@ type ListProjectRunnersOptions ListRunnersOptions
 func (s *RunnersService) ListProjectRunners(pid any, opt *ListProjectRunnersOptions, options ...RequestOptionFunc) ([]*Runner, *Response, error) {
 	res, resp, err := do[[]*Runner](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/runners", ProjectID{pid}),
+		withPath(routeProjectsIDRunners, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -393,7 +408,7 @@ type EnableProjectRunnerOptions struct {
 func (s *RunnersService) EnableProjectRunner(pid any, opt *EnableProjectRunnerOptions, options ...RequestOptionFunc) (*Runner, *Response, error) {
 	res, resp, err := do[*Runner](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/runners", ProjectID{pid}),
+		withPath(routeProjectsIDRunners, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -406,7 +421,7 @@ func (s *RunnersService) EnableProjectRunner(pid any, opt *EnableProjectRunnerOp
 func (s *RunnersService) DisableProjectRunner(pid any, runner int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/runners/%d", ProjectID{pid}, runner),
+		withPath(routeProjectsIDRunnersID, ProjectID{pid}, runner),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -427,7 +442,7 @@ type ListGroupsRunnersOptions struct {
 func (s *RunnersService) ListGroupsRunners(gid any, opt *ListGroupsRunnersOptions, options ...RequestOptionFunc) ([]*Runner, *Response, error) {
 	res, resp, err := do[[]*Runner](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/runners", GroupID{gid}),
+		withPath(routeGroupsIDRunners, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -474,7 +489,7 @@ type RegisterNewRunnerInfoOptions struct {
 func (s *RunnersService) RegisterNewRunner(opt *RegisterNewRunnerOptions, options ...RequestOptionFunc) (*Runner, *Response, error) {
 	res, resp, err := do[*Runner](s.client,
 		withMethod(http.MethodPost),
-		withPath("runners"),
+		withPath(routeRunners),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -496,7 +511,7 @@ type DeleteRegisteredRunnerOptions struct {
 func (s *RunnersService) DeleteRegisteredRunner(opt *DeleteRegisteredRunnerOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("runners"),
+		withPath(routeRunners),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -506,7 +521,7 @@ func (s *RunnersService) DeleteRegisteredRunner(opt *DeleteRegisteredRunnerOptio
 func (s *RunnersService) DeleteRegisteredRunnerByID(rid int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath(fmt.Sprintf("runners/%d", rid)),
+		withPath(routeRunnersID, RunnerID{rid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -525,7 +540,7 @@ type VerifyRegisteredRunnerOptions struct {
 func (s *RunnersService) VerifyRegisteredRunner(opt *VerifyRegisteredRunnerOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("runners/verify"),
+		withPath(routeRunnersVerify),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -546,7 +561,7 @@ type RunnerRegistrationToken struct {
 func (s *RunnersService) ResetInstanceRunnerRegistrationToken(options ...RequestOptionFunc) (*RunnerRegistrationToken, *Response, error) {
 	res, resp, err := do[*RunnerRegistrationToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("runners/reset_registration_token"),
+		withPath(routeRunnersResetRegistrationToken),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -564,7 +579,7 @@ func (s *RunnersService) ResetInstanceRunnerRegistrationToken(options ...Request
 func (s *RunnersService) ResetGroupRunnerRegistrationToken(gid any, options ...RequestOptionFunc) (*RunnerRegistrationToken, *Response, error) {
 	res, resp, err := do[*RunnerRegistrationToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/runners/reset_registration_token", GroupID{gid}),
+		withPath(routeGroupsIDRunnersResetRegistrationToken, GroupID{gid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -582,7 +597,7 @@ func (s *RunnersService) ResetGroupRunnerRegistrationToken(gid any, options ...R
 func (s *RunnersService) ResetProjectRunnerRegistrationToken(pid any, options ...RequestOptionFunc) (*RunnerRegistrationToken, *Response, error) {
 	res, resp, err := do[*RunnerRegistrationToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/runners/reset_registration_token", ProjectID{pid}),
+		withPath(routeProjectsIDRunnersResetRegistrationToken, ProjectID{pid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -600,7 +615,7 @@ type RunnerAuthenticationToken struct {
 func (s *RunnersService) ResetRunnerAuthenticationToken(rid int64, options ...RequestOptionFunc) (*RunnerAuthenticationToken, *Response, error) {
 	res, resp, err := do[*RunnerAuthenticationToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("runners/%d/reset_authentication_token", rid),
+		withPath(routeRunnersIDResetAuthenticationToken, rid),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

@@ -19,6 +19,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDWikis   = route("groups/%s/wikis")
+	routeGroupsIDWikisID = route("groups/%s/wikis/%s")
+)
+
 type (
 	// GroupWikisServiceInterface defines methods for the GroupWikisService.
 	GroupWikisServiceInterface interface {
@@ -70,7 +75,7 @@ type ListGroupWikisOptions struct {
 // https://docs.gitlab.com/api/group_wikis/#list-wiki-pages
 func (s *GroupWikisService) ListGroupWikis(gid any, opt *ListGroupWikisOptions, options ...RequestOptionFunc) ([]*GroupWiki, *Response, error) {
 	return do[[]*GroupWiki](s.client,
-		withPath("groups/%s/wikis", GroupID{gid}),
+		withPath(routeGroupsIDWikis, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -91,7 +96,7 @@ type GetGroupWikiPageOptions struct {
 // https://docs.gitlab.com/api/group_wikis/#get-a-wiki-page
 func (s *GroupWikisService) GetGroupWikiPage(gid any, slug string, opt *GetGroupWikiPageOptions, options ...RequestOptionFunc) (*GroupWiki, *Response, error) {
 	return do[*GroupWiki](s.client,
-		withPath("groups/%s/wikis/%s", GroupID{gid}, slug),
+		withPath(routeGroupsIDWikisID, GroupID{gid}, slug),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -115,7 +120,7 @@ type CreateGroupWikiPageOptions struct {
 func (s *GroupWikisService) CreateGroupWikiPage(gid any, opt *CreateGroupWikiPageOptions, options ...RequestOptionFunc) (*GroupWiki, *Response, error) {
 	return do[*GroupWiki](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/wikis", GroupID{gid}),
+		withPath(routeGroupsIDWikis, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -139,7 +144,7 @@ type EditGroupWikiPageOptions struct {
 func (s *GroupWikisService) EditGroupWikiPage(gid any, slug string, opt *EditGroupWikiPageOptions, options ...RequestOptionFunc) (*GroupWiki, *Response, error) {
 	return do[*GroupWiki](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/wikis/%s", GroupID{gid}, slug),
+		withPath(routeGroupsIDWikisID, GroupID{gid}, slug),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -152,7 +157,7 @@ func (s *GroupWikisService) EditGroupWikiPage(gid any, slug string, opt *EditGro
 func (s *GroupWikisService) DeleteGroupWikiPage(gid any, slug string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/wikis/%s", GroupID{gid}, slug),
+		withPath(routeGroupsIDWikisID, GroupID{gid}, slug),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -20,6 +20,14 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDIDIDAddSpentTime      = route("projects/%s/%s/%d/add_spent_time")
+	routeProjectsIDIDIDResetSpentTime    = route("projects/%s/%s/%d/reset_spent_time")
+	routeProjectsIDIDIDResetTimeEstimate = route("projects/%s/%s/%d/reset_time_estimate")
+	routeProjectsIDIDIDTimeEstimate      = route("projects/%s/%s/%d/time_estimate")
+	routeProjectsIDIDIDTimeStats         = route("projects/%s/%s/%d/time_stats")
+)
+
 // timeStatsService handles communication with the time tracking related
 // methods of the GitLab API.
 //
@@ -56,7 +64,7 @@ type SetTimeEstimateOptions struct {
 func (s *timeStatsService) setTimeEstimate(pid any, entity string, issue int64, opt *SetTimeEstimateOptions, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return do[*TimeStats](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/%s/%d/time_estimate", ProjectID{pid}, entity, issue),
+		withPath(routeProjectsIDIDIDTimeEstimate, ProjectID{pid}, entity, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -68,7 +76,7 @@ func (s *timeStatsService) setTimeEstimate(pid any, entity string, issue int64, 
 func (s *timeStatsService) resetTimeEstimate(pid any, entity string, issue int64, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return do[*TimeStats](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/%s/%d/reset_time_estimate", ProjectID{pid}, entity, issue),
+		withPath(routeProjectsIDIDIDResetTimeEstimate, ProjectID{pid}, entity, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -87,7 +95,7 @@ type AddSpentTimeOptions struct {
 func (s *timeStatsService) addSpentTime(pid any, entity string, issue int64, opt *AddSpentTimeOptions, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return do[*TimeStats](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/%s/%d/add_spent_time", ProjectID{pid}, entity, issue),
+		withPath(routeProjectsIDIDIDAddSpentTime, ProjectID{pid}, entity, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -99,7 +107,7 @@ func (s *timeStatsService) addSpentTime(pid any, entity string, issue int64, opt
 func (s *timeStatsService) resetSpentTime(pid any, entity string, issue int64, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return do[*TimeStats](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/%s/%d/reset_spent_time", ProjectID{pid}, entity, issue),
+		withPath(routeProjectsIDIDIDResetSpentTime, ProjectID{pid}, entity, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -109,7 +117,7 @@ func (s *timeStatsService) resetSpentTime(pid any, entity string, issue int64, o
 // GitLab docs: https://docs.gitlab.com/api/issues/#get-time-tracking-stats
 func (s *timeStatsService) getTimeSpent(pid any, entity string, issue int64, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return do[*TimeStats](s.client,
-		withPath("projects/%s/%s/%d/time_stats", ProjectID{pid}, entity, issue),
+		withPath(routeProjectsIDIDIDTimeStats, ProjectID{pid}, entity, issue),
 		withRequestOpts(options...),
 	)
 }

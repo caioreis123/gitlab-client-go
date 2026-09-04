@@ -22,6 +22,25 @@ import (
 	"time"
 )
 
+var (
+	routeJob                               = route("job")
+	routeProjectsIDArtifacts               = route("projects/%s/artifacts")
+	routeProjectsIDJobs                    = route("projects/%s/jobs")
+	routeProjectsIDJobsArtifactsIDDownload = route("projects/%s/jobs/artifacts/%s/download")
+	routeProjectsIDJobsArtifactsIDRawID    = route("projects/%s/jobs/artifacts/%s/raw/%s")
+	routeProjectsIDJobsID                  = route("projects/%s/jobs/%d")
+	routeProjectsIDJobsIDArtifacts         = route("projects/%s/jobs/%d/artifacts")
+	routeProjectsIDJobsIDArtifactsID       = route("projects/%s/jobs/%d/artifacts/%s")
+	routeProjectsIDJobsIDArtifactsKeep     = route("projects/%s/jobs/%d/artifacts/keep")
+	routeProjectsIDJobsIDCancel            = route("projects/%s/jobs/%d/cancel")
+	routeProjectsIDJobsIDErase             = route("projects/%s/jobs/%d/erase")
+	routeProjectsIDJobsIDPlay              = route("projects/%s/jobs/%d/play")
+	routeProjectsIDJobsIDRetry             = route("projects/%s/jobs/%d/retry")
+	routeProjectsIDJobsIDTrace             = route("projects/%s/jobs/%d/trace")
+	routeProjectsIDPipelinesIDBridges      = route("projects/%s/pipelines/%d/bridges")
+	routeProjectsIDPipelinesIDJobs         = route("projects/%s/pipelines/%d/jobs")
+)
+
 type (
 	JobsServiceInterface interface {
 		// ListProjectJobs gets a list of jobs in a project.
@@ -251,7 +270,7 @@ type ListJobsOptions struct {
 func (s *JobsService) ListProjectJobs(pid any, opts *ListJobsOptions, options ...RequestOptionFunc) ([]*Job, *Response, error) {
 	return do[[]*Job](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/jobs", ProjectID{pid}),
+		withPath(routeProjectsIDJobs, ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -260,7 +279,7 @@ func (s *JobsService) ListProjectJobs(pid any, opts *ListJobsOptions, options ..
 func (s *JobsService) ListPipelineJobs(pid any, pipelineID int64, opts *ListJobsOptions, options ...RequestOptionFunc) ([]*Job, *Response, error) {
 	return do[[]*Job](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/pipelines/%d/jobs", ProjectID{pid}, pipelineID),
+		withPath(routeProjectsIDPipelinesIDJobs, ProjectID{pid}, pipelineID),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -269,7 +288,7 @@ func (s *JobsService) ListPipelineJobs(pid any, pipelineID int64, opts *ListJobs
 func (s *JobsService) ListPipelineBridges(pid any, pipelineID int64, opts *ListJobsOptions, options ...RequestOptionFunc) ([]*Bridge, *Response, error) {
 	return do[[]*Bridge](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/pipelines/%d/bridges", ProjectID{pid}, pipelineID),
+		withPath(routeProjectsIDPipelinesIDBridges, ProjectID{pid}, pipelineID),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -285,7 +304,7 @@ type GetJobTokensJobOptions struct {
 func (s *JobsService) GetJobTokensJob(opts *GetJobTokensJobOptions, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodGet),
-		withPath("job"),
+		withPath(routeJob),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -294,7 +313,7 @@ func (s *JobsService) GetJobTokensJob(opts *GetJobTokensJobOptions, options ...R
 func (s *JobsService) GetJob(pid any, jobID int64, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/jobs/%d", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsID, ProjectID{pid}, jobID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -302,7 +321,7 @@ func (s *JobsService) GetJob(pid any, jobID int64, options ...RequestOptionFunc)
 
 func (s *JobsService) GetJobArtifacts(pid any, jobID int64, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/jobs/%d/artifacts", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDArtifacts, ProjectID{pid}, jobID),
 		withRequestOpts(options...),
 	)
 
@@ -320,7 +339,7 @@ type DownloadArtifactsFileOptions struct {
 
 func (s *JobsService) DownloadArtifactsFile(pid any, refName string, opt *DownloadArtifactsFileOptions, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/jobs/artifacts/%s/download", ProjectID{pid}, NoEscape{refName}),
+		withPath(routeProjectsIDJobsArtifactsIDDownload, ProjectID{pid}, NoEscape{refName}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -330,7 +349,7 @@ func (s *JobsService) DownloadArtifactsFile(pid any, refName string, opt *Downlo
 
 func (s *JobsService) DownloadSingleArtifactsFile(pid any, jobID int64, artifactPath string, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/jobs/%d/artifacts/%s", ProjectID{pid}, jobID, NoEscape{artifactPath}),
+		withPath(routeProjectsIDJobsIDArtifactsID, ProjectID{pid}, jobID, NoEscape{artifactPath}),
 		withRequestOpts(options...),
 	)
 
@@ -339,7 +358,7 @@ func (s *JobsService) DownloadSingleArtifactsFile(pid any, jobID int64, artifact
 
 func (s *JobsService) DownloadSingleArtifactsFileByTagOrBranch(pid any, refName string, artifactPath string, opt *DownloadArtifactsFileOptions, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/jobs/artifacts/%s/raw/%s", ProjectID{pid}, refName, NoEscape{artifactPath}),
+		withPath(routeProjectsIDJobsArtifactsIDRawID, ProjectID{pid}, refName, NoEscape{artifactPath}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -349,7 +368,7 @@ func (s *JobsService) DownloadSingleArtifactsFileByTagOrBranch(pid any, refName 
 
 func (s *JobsService) GetTraceFile(pid any, jobID int64, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/jobs/%d/trace", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDTrace, ProjectID{pid}, jobID),
 		withRequestOpts(options...),
 	)
 
@@ -364,7 +383,7 @@ func (s *JobsService) CancelJob(pid any, jobID int64, options ...RequestOptionFu
 func (s *JobsService) CancelJobWithOptions(pid any, jobID int64, opt *CancelJobOptions, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/jobs/%d/cancel", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDCancel, ProjectID{pid}, jobID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -373,7 +392,7 @@ func (s *JobsService) CancelJobWithOptions(pid any, jobID int64, opt *CancelJobO
 func (s *JobsService) RetryJob(pid any, jobID int64, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/jobs/%d/retry", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDRetry, ProjectID{pid}, jobID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -382,7 +401,7 @@ func (s *JobsService) RetryJob(pid any, jobID int64, options ...RequestOptionFun
 func (s *JobsService) EraseJob(pid any, jobID int64, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/jobs/%d/erase", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDErase, ProjectID{pid}, jobID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -391,7 +410,7 @@ func (s *JobsService) EraseJob(pid any, jobID int64, options ...RequestOptionFun
 func (s *JobsService) KeepArtifacts(pid any, jobID int64, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/jobs/%d/artifacts/keep", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDArtifactsKeep, ProjectID{pid}, jobID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -427,7 +446,7 @@ type JobVariableOptions struct {
 func (s *JobsService) PlayJob(pid any, jobID int64, opt *PlayJobOptions, options ...RequestOptionFunc) (*Job, *Response, error) {
 	return do[*Job](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/jobs/%d/play", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDPlay, ProjectID{pid}, jobID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -436,7 +455,7 @@ func (s *JobsService) PlayJob(pid any, jobID int64, opt *PlayJobOptions, options
 func (s *JobsService) DeleteArtifacts(pid any, jobID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/jobs/%d/artifacts", ProjectID{pid}, jobID),
+		withPath(routeProjectsIDJobsIDArtifacts, ProjectID{pid}, jobID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -446,7 +465,7 @@ func (s *JobsService) DeleteArtifacts(pid any, jobID int64, options ...RequestOp
 func (s *JobsService) DeleteProjectArtifacts(pid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/artifacts", ProjectID{pid}),
+		withPath(routeProjectsIDArtifacts, ProjectID{pid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

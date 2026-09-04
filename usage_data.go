@@ -6,6 +6,15 @@ import (
 	"time"
 )
 
+var (
+	routeUsageDataMetricDefinitions = route("usage_data/metric_definitions")
+	routeUsageDataNonSQLMetrics     = route("usage_data/non_sql_metrics")
+	routeUsageDataQueries           = route("usage_data/queries")
+	routeUsageDataServicePing       = route("usage_data/service_ping")
+	routeUsageDataTrackEvent        = route("usage_data/track_event")
+	routeUsageDataTrackEvents       = route("usage_data/track_events")
+)
+
 type (
 	UsageDataServiceInterface interface {
 		// GetServicePing gets the current service ping data.
@@ -61,7 +70,7 @@ type ServicePingData struct {
 
 func (s *UsageDataService) GetServicePing(options ...RequestOptionFunc) (*ServicePingData, *Response, error) {
 	return do[*ServicePingData](s.client,
-		withPath("usage_data/service_ping"),
+		withPath(routeUsageDataServicePing),
 		withRequestOpts(options...),
 	)
 }
@@ -75,7 +84,7 @@ func (s *UsageDataService) GetServicePing(options ...RequestOptionFunc) (*Servic
 // https://docs.gitlab.com/api/usage_data/#export-metric-definitions-as-a-single-yaml-file
 func (s *UsageDataService) GetMetricDefinitionsAsYAML(options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
-		withPath("usage_data/metric_definitions"),
+		withPath(routeUsageDataMetricDefinitions),
 		withRequestOpts(append([]RequestOptionFunc{WithHeader("Accept", "text/yaml")}, options...)...),
 	)
 	if err != nil {
@@ -112,7 +121,7 @@ type ServicePingQueries struct {
 
 func (s *UsageDataService) GetQueries(options ...RequestOptionFunc) (*ServicePingQueries, *Response, error) {
 	return do[*ServicePingQueries](s.client,
-		withPath("usage_data/queries"),
+		withPath(routeUsageDataQueries),
 		withRequestOpts(options...),
 	)
 }
@@ -144,7 +153,7 @@ type ServicePingNonSQLMetrics struct {
 
 func (s *UsageDataService) GetNonSQLMetrics(options ...RequestOptionFunc) (*ServicePingNonSQLMetrics, *Response, error) {
 	return do[*ServicePingNonSQLMetrics](s.client,
-		withPath("usage_data/non_sql_metrics"),
+		withPath(routeUsageDataNonSQLMetrics),
 		withRequestOpts(options...),
 	)
 }
@@ -161,7 +170,7 @@ type TrackEventOptions struct {
 func (s *UsageDataService) TrackEvent(opt *TrackEventOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("usage_data/track_event"),
+		withPath(routeUsageDataTrackEvent),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -176,7 +185,7 @@ type TrackEventsOptions struct {
 func (s *UsageDataService) TrackEvents(opt *TrackEventsOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("usage_data/track_events"),
+		withPath(routeUsageDataTrackEvents),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

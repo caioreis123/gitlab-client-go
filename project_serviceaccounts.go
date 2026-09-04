@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDServiceAccounts                               = route("projects/%s/service_accounts")
+	routeProjectsIDServiceAccountsID                             = route("projects/%s/service_accounts/%d")
+	routeProjectsIDServiceAccountsIDPersonalAccessTokens         = route("projects/%s/service_accounts/%d/personal_access_tokens")
+	routeProjectsIDServiceAccountsIDPersonalAccessTokensID       = route("projects/%s/service_accounts/%d/personal_access_tokens/%d")
+	routeProjectsIDServiceAccountsIDPersonalAccessTokensIDRotate = route("projects/%s/service_accounts/%d/personal_access_tokens/%d/rotate")
+)
+
 // ProjectServiceAccount represents a GitLab project service account user.
 //
 // GitLab API docs:
@@ -123,7 +131,7 @@ type RotateProjectServiceAccountPersonalAccessTokenOptions struct {
 func (s *ProjectsService) ListProjectServiceAccounts(pid any, opt *ListProjectServiceAccountsOptions, options ...RequestOptionFunc) ([]*ProjectServiceAccount, *Response, error) {
 	return do[[]*ProjectServiceAccount](
 		s.client,
-		withPath("projects/%s/service_accounts", ProjectID{pid}),
+		withPath(routeProjectsIDServiceAccounts, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -137,7 +145,7 @@ func (s *ProjectsService) CreateProjectServiceAccount(pid any, opt *CreateProjec
 	return do[*ProjectServiceAccount](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/service_accounts", ProjectID{pid}),
+		withPath(routeProjectsIDServiceAccounts, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -151,7 +159,7 @@ func (s *ProjectsService) UpdateProjectServiceAccount(pid any, serviceAccount in
 	return do[*ProjectServiceAccount](
 		s.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/service_accounts/%d", ProjectID{pid}, serviceAccount),
+		withPath(routeProjectsIDServiceAccountsID, ProjectID{pid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -165,7 +173,7 @@ func (s *ProjectsService) DeleteProjectServiceAccount(pid any, serviceAccount in
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/service_accounts/%d", ProjectID{pid}, serviceAccount),
+		withPath(routeProjectsIDServiceAccountsID, ProjectID{pid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -180,7 +188,7 @@ func (s *ProjectsService) DeleteProjectServiceAccount(pid any, serviceAccount in
 func (s *ProjectsService) ListProjectServiceAccountPersonalAccessTokens(pid any, serviceAccount int64, opt *ListProjectServiceAccountPersonalAccessTokensOptions, options ...RequestOptionFunc) ([]*PersonalAccessToken, *Response, error) {
 	return do[[]*PersonalAccessToken](
 		s.client,
-		withPath("projects/%s/service_accounts/%d/personal_access_tokens", ProjectID{pid}, serviceAccount),
+		withPath(routeProjectsIDServiceAccountsIDPersonalAccessTokens, ProjectID{pid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -195,7 +203,7 @@ func (s *ProjectsService) CreateProjectServiceAccountPersonalAccessToken(pid any
 	return do[*PersonalAccessToken](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/service_accounts/%d/personal_access_tokens", ProjectID{pid}, serviceAccount),
+		withPath(routeProjectsIDServiceAccountsIDPersonalAccessTokens, ProjectID{pid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -210,7 +218,7 @@ func (s *ProjectsService) RevokeProjectServiceAccountPersonalAccessToken(pid any
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/service_accounts/%d/personal_access_tokens/%d", ProjectID{pid}, serviceAccount, token),
+		withPath(routeProjectsIDServiceAccountsIDPersonalAccessTokensID, ProjectID{pid}, serviceAccount, token),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -225,7 +233,7 @@ func (s *ProjectsService) RotateProjectServiceAccountPersonalAccessToken(pid any
 	return do[*PersonalAccessToken](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/service_accounts/%d/personal_access_tokens/%d/rotate", ProjectID{pid}, serviceAccount, token),
+		withPath(routeProjectsIDServiceAccountsIDPersonalAccessTokensIDRotate, ProjectID{pid}, serviceAccount, token),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

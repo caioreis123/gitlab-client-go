@@ -1,6 +1,13 @@
 package gitlab
 
 import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -146,6 +153,104 @@ func TestRouteRegistersAndReturnsTemplateUnchanged(t *testing.T) {
 		}
 	}
 	assert.True(t, registered, "route must register the template")
+}
+
+func TestRoutes(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the package has loaded, every route has registered
+	routes := Routes()
+
+	// THEN the registry describes the whole client
+	require.NotEmpty(t, routes)
+	assert.Greater(t, len(routes), 500, "the registry looks incomplete")
+
+	// AND every entry is normalized, sorted and unique
+	previous := ""
+	for _, r := range routes {
+		assert.True(t, strings.HasPrefix(r.String(), "/"), "route %q must start with a slash", r)
+		assert.NotContains(t, r.String(), "%", "route %q still contains a formatting verb", r)
+		assert.Greater(t, r.String(), previous, "routes must be sorted and unique")
+		previous = r.String()
+	}
+}
+
+func TestMatchRouteAgainstRegisteredRoutes(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "no parameters", path: "version", want: "/version"},
+		{name: "numeric identifier", path: "projects/278964/merge_requests", want: "/projects/:id/merge_requests"},
+		{name: "encoded project path", path: "projects/gitlab-org%2Fcli/issues", want: "/projects/:id/issues"},
+		{
+			name: "several parameters",
+			path: "projects/1/merge_requests/2/notes",
+			want: "/projects/:id/merge_requests/:id/notes",
+		},
+		{name: "username is not a route noun", path: "users/some-username/keys", want: "/users/:id/keys"},
+		{
+			name: "literal preferred over parameter",
+			path: "projects/1/repository/branches",
+			want: "/projects/:id/repository/branches",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, ok := MatchRoute(tt.path)
+
+			require.True(t, ok, "%q should match a registered route", tt.path)
+			assert.Equal(t, tt.want, got.String())
+		})
+	}
+}
+
+// TestWithPathUsesRegisteredRoutes is what keeps the registry honest: a path
+// passed to withPath as a string literal would never be registered, so Routes
+// and MatchRoute would silently under-report.
+func TestWithPathUsesRegisteredRoutes(t *testing.T) {
+	t.Parallel()
+
+	entries, err := os.ReadDir(".")
+	require.NoError(t, err)
+
+	fset := token.NewFileSet()
+	var offenders []string
+
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+
+		file, err := parser.ParseFile(fset, name, nil, 0)
+		require.NoError(t, err)
+
+		ast.Inspect(file, func(n ast.Node) bool {
+			call, isCall := n.(*ast.CallExpr)
+			if !isCall {
+				return true
+			}
+			ident, isIdent := call.Fun.(*ast.Ident)
+			if !isIdent || ident.Name != "withPath" || len(call.Args) == 0 {
+				return true
+			}
+			if _, isLiteral := call.Args[0].(*ast.BasicLit); isLiteral {
+				pos := fset.Position(call.Pos())
+				offenders = append(offenders, fmt.Sprintf("%s:%d", filepath.Base(pos.Filename), pos.Line))
+			}
+			return true
+		})
+	}
+
+	assert.Empty(t, offenders,
+		"withPath must be given a route variable declared with route(), not a string literal")
 }
 
 func TestMatchRouteRejectsEmptyPaths(t *testing.T) {

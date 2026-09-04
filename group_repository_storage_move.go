@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeGroupRepositoryStorageMoves      = route("group_repository_storage_moves")
+	routeGroupRepositoryStorageMovesID    = route("group_repository_storage_moves/%d")
+	routeGroupsIDRepositoryStorageMoves   = route("groups/%d/repository_storage_moves")
+	routeGroupsIDRepositoryStorageMovesID = route("groups/%d/repository_storage_moves/%d")
+)
+
 type (
 	GroupRepositoryStorageMoveServiceInterface interface {
 		RetrieveAllStorageMoves(opts RetrieveAllGroupStorageMovesOptions, options ...RequestOptionFunc) ([]*GroupRepositoryStorageMove, *Response, error)
@@ -76,7 +83,7 @@ type RetrieveAllGroupStorageMovesOptions struct {
 // https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-all-group-repository-storage-moves
 func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMoves(opts RetrieveAllGroupStorageMovesOptions, options ...RequestOptionFunc) ([]*GroupRepositoryStorageMove, *Response, error) {
 	return do[[]*GroupRepositoryStorageMove](g.client,
-		withPath("group_repository_storage_moves"),
+		withPath(routeGroupRepositoryStorageMoves),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -89,7 +96,7 @@ func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMoves(opts Retrieve
 // https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-all-repository-storage-moves-for-a-single-group
 func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMovesForGroup(group int64, opts RetrieveAllGroupStorageMovesOptions, options ...RequestOptionFunc) ([]*GroupRepositoryStorageMove, *Response, error) {
 	return do[[]*GroupRepositoryStorageMove](g.client,
-		withPath("groups/%d/repository_storage_moves", group),
+		withPath(routeGroupsIDRepositoryStorageMoves, group),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -101,7 +108,7 @@ func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMovesForGroup(group
 // https://docs.gitlab.com/api/group_repository_storage_moves/#get-a-single-group-repository-storage-move
 func (g GroupRepositoryStorageMoveService) GetStorageMove(repositoryStorage int64, options ...RequestOptionFunc) (*GroupRepositoryStorageMove, *Response, error) {
 	return do[*GroupRepositoryStorageMove](g.client,
-		withPath("group_repository_storage_moves/%d", repositoryStorage),
+		withPath(routeGroupRepositoryStorageMovesID, repositoryStorage),
 		withRequestOpts(options...),
 	)
 }
@@ -112,7 +119,7 @@ func (g GroupRepositoryStorageMoveService) GetStorageMove(repositoryStorage int6
 // https://docs.gitlab.com/api/group_repository_storage_moves/#get-a-single-repository-storage-move-for-a-group
 func (g GroupRepositoryStorageMoveService) GetStorageMoveForGroup(group int64, repositoryStorage int64, options ...RequestOptionFunc) (*GroupRepositoryStorageMove, *Response, error) {
 	return do[*GroupRepositoryStorageMove](g.client,
-		withPath("groups/%d/repository_storage_moves/%d", group, repositoryStorage),
+		withPath(routeGroupsIDRepositoryStorageMovesID, group, repositoryStorage),
 		withRequestOpts(options...),
 	)
 }
@@ -133,7 +140,7 @@ type ScheduleStorageMoveForGroupOptions struct {
 func (g GroupRepositoryStorageMoveService) ScheduleStorageMoveForGroup(group int64, opts ScheduleStorageMoveForGroupOptions, options ...RequestOptionFunc) (*GroupRepositoryStorageMove, *Response, error) {
 	return do[*GroupRepositoryStorageMove](g.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%d/repository_storage_moves", group),
+		withPath(routeGroupsIDRepositoryStorageMoves, group),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -156,7 +163,7 @@ type ScheduleAllGroupStorageMovesOptions struct {
 func (g GroupRepositoryStorageMoveService) ScheduleAllStorageMoves(opts ScheduleAllGroupStorageMovesOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](g.client,
 		withMethod(http.MethodPost),
-		withPath("group_repository_storage_moves"),
+		withPath(routeGroupRepositoryStorageMoves),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

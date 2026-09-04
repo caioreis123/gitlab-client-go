@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDEpics        = route("groups/%s/epics")
+	routeGroupsIDEpicsID      = route("groups/%s/epics/%d")
+	routeGroupsIDEpicsIDEpics = route("groups/%s/epics/%d/epics")
+)
+
 type (
 	// EpicsServiceInterface defines all the API methods for the EpicsService
 	// Will be removed in v5 of the API, use Work Items API instead
@@ -138,7 +144,7 @@ type ListGroupEpicsOptions struct {
 
 func (s *EpicsService) ListGroupEpics(gid any, opt *ListGroupEpicsOptions, options ...RequestOptionFunc) ([]*Epic, *Response, error) {
 	return do[[]*Epic](s.client,
-		withPath("groups/%s/epics", GroupID{gid}),
+		withPath(routeGroupsIDEpics, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -150,7 +156,7 @@ func (s *EpicsService) ListGroupEpics(gid any, opt *ListGroupEpicsOptions, optio
 // GitLab API docs: https://docs.gitlab.com/api/epics/#single-epic
 func (s *EpicsService) GetEpic(gid any, epic int64, options ...RequestOptionFunc) (*Epic, *Response, error) {
 	return do[*Epic](s.client,
-		withPath("groups/%s/epics/%d", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsID, GroupID{gid}, epic),
 		withRequestOpts(options...),
 	)
 }
@@ -161,7 +167,7 @@ func (s *EpicsService) GetEpic(gid any, epic int64, options ...RequestOptionFunc
 // GitLab API docs: https://docs.gitlab.com/api/epic_links/
 func (s *EpicsService) GetEpicLinks(gid any, epic int64, options ...RequestOptionFunc) ([]*Epic, *Response, error) {
 	return do[[]*Epic](s.client,
-		withPath("groups/%s/epics/%d/epics", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsIDEpics, GroupID{gid}, epic),
 		withRequestOpts(options...),
 	)
 }
@@ -187,7 +193,7 @@ type CreateEpicOptions struct {
 func (s *EpicsService) CreateEpic(gid any, opt *CreateEpicOptions, options ...RequestOptionFunc) (*Epic, *Response, error) {
 	return do[*Epic](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/epics", GroupID{gid}),
+		withPath(routeGroupsIDEpics, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -222,7 +228,7 @@ type UpdateEpicOptions struct {
 func (s *EpicsService) UpdateEpic(gid any, epic int64, opt *UpdateEpicOptions, options ...RequestOptionFunc) (*Epic, *Response, error) {
 	return do[*Epic](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/epics/%d", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsID, GroupID{gid}, epic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -235,7 +241,7 @@ func (s *EpicsService) UpdateEpic(gid any, epic int64, opt *UpdateEpicOptions, o
 func (s *EpicsService) DeleteEpic(gid any, epic int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/epics/%d", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsID, GroupID{gid}, epic),
 		withRequestOpts(options...),
 	)
 	return resp, err

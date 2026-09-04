@@ -16,6 +16,11 @@
 
 package gitlab
 
+var (
+	routeProjectsIDTemplatesID   = route("projects/%s/templates/%s")
+	routeProjectsIDTemplatesIDID = route("projects/%s/templates/%s/%s")
+)
+
 type (
 	ProjectTemplatesServiceInterface interface {
 		// ListTemplates gets a list of project templates.
@@ -73,7 +78,7 @@ type ListProjectTemplatesOptions struct {
 
 func (s *ProjectTemplatesService) ListTemplates(pid any, templateType string, opt *ListProjectTemplatesOptions, options ...RequestOptionFunc) ([]*ProjectTemplate, *Response, error) {
 	return do[[]*ProjectTemplate](s.client,
-		withPath("projects/%s/templates/%s", ProjectID{pid}, NoEscape{templateType}),
+		withPath(routeProjectsIDTemplatesID, ProjectID{pid}, NoEscape{templateType}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -81,7 +86,7 @@ func (s *ProjectTemplatesService) ListTemplates(pid any, templateType string, op
 
 func (s *ProjectTemplatesService) GetProjectTemplate(pid any, templateType string, templateName string, options ...RequestOptionFunc) (*ProjectTemplate, *Response, error) {
 	return do[*ProjectTemplate](s.client,
-		withPath("projects/%s/templates/%s/%s", ProjectID{pid}, NoEscape{templateType}, NoEscape{templateName}),
+		withPath(routeProjectsIDTemplatesIDID, ProjectID{pid}, NoEscape{templateType}, NoEscape{templateName}),
 		withRequestOpts(options...),
 	)
 }

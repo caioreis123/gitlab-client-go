@@ -21,6 +21,15 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDHooks                  = route("groups/%s/hooks")
+	routeGroupsIDHooksID                = route("groups/%s/hooks/%d")
+	routeGroupsIDHooksIDCustomHeadersID = route("groups/%s/hooks/%d/custom_headers/%s")
+	routeGroupsIDHooksIDEventsIDResend  = route("groups/%s/hooks/%d/events/%d/resend")
+	routeGroupsIDHooksIDTestID          = route("groups/%s/hooks/%d/test/%s")
+	routeGroupsIDHooksIDUrlVariablesID  = route("groups/%s/hooks/%d/url_variables/%s")
+)
+
 // GroupHook represents a GitLab group hook.
 //
 // GitLab API docs:
@@ -79,7 +88,7 @@ type ListGroupHooksOptions struct {
 func (s *GroupsService) ListGroupHooks(gid any, opt *ListGroupHooksOptions, options ...RequestOptionFunc) ([]*GroupHook, *Response, error) {
 	return do[[]*GroupHook](
 		s.client,
-		withPath("groups/%s/hooks", GroupID{gid}),
+		withPath(routeGroupsIDHooks, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -92,7 +101,7 @@ func (s *GroupsService) ListGroupHooks(gid any, opt *ListGroupHooksOptions, opti
 func (s *GroupsService) GetGroupHook(gid any, hook int64, options ...RequestOptionFunc) (*GroupHook, *Response, error) {
 	return do[*GroupHook](
 		s.client,
-		withPath("groups/%s/hooks/%d", GroupID{gid}, hook),
+		withPath(routeGroupsIDHooksID, GroupID{gid}, hook),
 		withRequestOpts(options...),
 	)
 }
@@ -105,7 +114,7 @@ func (s *GroupsService) ResendGroupHookEvent(gid any, hook int64, hookEventID in
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/hooks/%d/events/%d/resend", GroupID{gid}, hook, hookEventID),
+		withPath(routeGroupsIDHooksIDEventsIDResend, GroupID{gid}, hook, hookEventID),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -157,7 +166,7 @@ func (s *GroupsService) AddGroupHook(gid any, opt *AddGroupHookOptions, options 
 	return do[*GroupHook](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/hooks", GroupID{gid}),
+		withPath(routeGroupsIDHooks, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -209,7 +218,7 @@ func (s *GroupsService) EditGroupHook(gid any, hook int64, opt *EditGroupHookOpt
 	return do[*GroupHook](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/hooks/%d", GroupID{gid}, hook),
+		withPath(routeGroupsIDHooksID, GroupID{gid}, hook),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -224,7 +233,7 @@ func (s *GroupsService) DeleteGroupHook(gid any, hook int64, options ...RequestO
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/hooks/%d", GroupID{gid}, hook),
+		withPath(routeGroupsIDHooksID, GroupID{gid}, hook),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -238,7 +247,7 @@ func (s *GroupsService) TriggerTestGroupHook(pid any, hook int64, trigger GroupH
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/hooks/%d/test/%s", GroupID{pid}, hook, NoEscape{string(trigger)}),
+		withPath(routeGroupsIDHooksIDTestID, GroupID{pid}, hook, NoEscape{string(trigger)}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -252,7 +261,7 @@ func (s *GroupsService) SetGroupCustomHeader(gid any, hook int64, key string, op
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/hooks/%d/custom_headers/%s", GroupID{gid}, hook, NoEscape{key}),
+		withPath(routeGroupsIDHooksIDCustomHeadersID, GroupID{gid}, hook, NoEscape{key}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -267,7 +276,7 @@ func (s *GroupsService) DeleteGroupCustomHeader(gid any, hook int64, key string,
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/hooks/%d/custom_headers/%s", GroupID{gid}, hook, NoEscape{key}),
+		withPath(routeGroupsIDHooksIDCustomHeadersID, GroupID{gid}, hook, NoEscape{key}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -290,7 +299,7 @@ func (s *GroupsService) SetGroupHookURLVariable(gid any, hook int64, key string,
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/hooks/%d/url_variables/%s", GroupID{gid}, hook, NoEscape{key}),
+		withPath(routeGroupsIDHooksIDUrlVariablesID, GroupID{gid}, hook, NoEscape{key}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -305,7 +314,7 @@ func (s *GroupsService) DeleteGroupHookURLVariable(gid any, hook int64, key stri
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/hooks/%d/url_variables/%s", GroupID{gid}, hook, NoEscape{key}),
+		withPath(routeGroupsIDHooksIDUrlVariablesID, GroupID{gid}, hook, NoEscape{key}),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -22,6 +22,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDRepositoryTags            = route("projects/%s/repository/tags")
+	routeProjectsIDRepositoryTagsID          = route("projects/%s/repository/tags/%s")
+	routeProjectsIDRepositoryTagsIDSignature = route("projects/%s/repository/tags/%s/signature")
+)
+
 type (
 	TagsServiceInterface interface {
 		// ListTags gets a list of tags from a project, sorted by name in reverse
@@ -129,7 +135,7 @@ type ListTagsOptions struct {
 
 func (s *TagsService) ListTags(pid any, opt *ListTagsOptions, options ...RequestOptionFunc) ([]*Tag, *Response, error) {
 	return do[[]*Tag](s.client,
-		withPath("projects/%s/repository/tags", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryTags, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -137,14 +143,14 @@ func (s *TagsService) ListTags(pid any, opt *ListTagsOptions, options ...Request
 
 func (s *TagsService) GetTag(pid any, tag string, options ...RequestOptionFunc) (*Tag, *Response, error) {
 	return do[*Tag](s.client,
-		withPath("projects/%s/repository/tags/%s", ProjectID{pid}, tag),
+		withPath(routeProjectsIDRepositoryTagsID, ProjectID{pid}, tag),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *TagsService) GetTagSignature(pid any, tag string, options ...RequestOptionFunc) (*X509Signature, *Response, error) {
 	return do[*X509Signature](s.client,
-		withPath("projects/%s/repository/tags/%s/signature", ProjectID{pid}, tag),
+		withPath(routeProjectsIDRepositoryTagsIDSignature, ProjectID{pid}, tag),
 		withRequestOpts(options...),
 	)
 }
@@ -162,7 +168,7 @@ type CreateTagOptions struct {
 func (s *TagsService) CreateTag(pid any, opt *CreateTagOptions, options ...RequestOptionFunc) (*Tag, *Response, error) {
 	return do[*Tag](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/tags", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryTags, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -171,7 +177,7 @@ func (s *TagsService) CreateTag(pid any, opt *CreateTagOptions, options ...Reque
 func (s *TagsService) DeleteTag(pid any, tag string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/repository/tags/%s", ProjectID{pid}, tag),
+		withPath(routeProjectsIDRepositoryTagsID, ProjectID{pid}, tag),
 		withRequestOpts(options...),
 	)
 	return resp, err

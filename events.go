@@ -20,6 +20,12 @@ import (
 	"time"
 )
 
+var (
+	routeEvents           = route("events")
+	routeProjectsIDEvents = route("projects/%s/events")
+	routeUsersIDEvents    = route("users/%s/events")
+)
+
 type (
 	// EventsServiceInterface defines all the API methods for the EventsService
 	EventsServiceInterface interface {
@@ -104,7 +110,7 @@ func (s *UsersService) ListUserContributionEvents(uid any, opt *ListContribution
 	}
 
 	return do[[]*ContributionEvent](s.client,
-		withPath("users/%s/events", user),
+		withPath(routeUsersIDEvents, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -112,7 +118,7 @@ func (s *UsersService) ListUserContributionEvents(uid any, opt *ListContribution
 
 func (s *EventsService) ListCurrentUserContributionEvents(opt *ListContributionEventsOptions, options ...RequestOptionFunc) ([]*ContributionEvent, *Response, error) {
 	return do[[]*ContributionEvent](s.client,
-		withPath("events"),
+		withPath(routeEvents),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -235,7 +241,7 @@ type ListProjectVisibleEventsOptions struct {
 
 func (s *EventsService) ListProjectVisibleEvents(pid any, opt *ListProjectVisibleEventsOptions, options ...RequestOptionFunc) ([]*ProjectEvent, *Response, error) {
 	return do[[]*ProjectEvent](s.client,
-		withPath("projects/%s/events", ProjectID{pid}),
+		withPath(routeProjectsIDEvents, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

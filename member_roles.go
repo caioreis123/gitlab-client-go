@@ -4,6 +4,13 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDMemberRoles   = route("groups/%s/member_roles")
+	routeGroupsIDMemberRolesID = route("groups/%s/member_roles/%d")
+	routeMemberRoles           = route("member_roles")
+	routeMemberRolesID         = route("member_roles/%d")
+)
+
 type (
 	MemberRolesServiceInterface interface {
 		ListInstanceMemberRoles(options ...RequestOptionFunc) ([]*MemberRole, *Response, error)
@@ -66,7 +73,7 @@ type MemberRole struct {
 func (s *MemberRolesService) ListInstanceMemberRoles(options ...RequestOptionFunc) ([]*MemberRole, *Response, error) {
 	return do[[]*MemberRole](s.client,
 		withMethod(http.MethodGet),
-		withPath("member_roles"),
+		withPath(routeMemberRoles),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -111,7 +118,7 @@ type CreateMemberRoleOptions struct {
 func (s *MemberRolesService) CreateInstanceMemberRole(opt *CreateMemberRoleOptions, options ...RequestOptionFunc) (*MemberRole, *Response, error) {
 	return do[*MemberRole](s.client,
 		withMethod(http.MethodPost),
-		withPath("member_roles"),
+		withPath(routeMemberRoles),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -124,7 +131,7 @@ func (s *MemberRolesService) CreateInstanceMemberRole(opt *CreateMemberRoleOptio
 func (s *MemberRolesService) DeleteInstanceMemberRole(memberRoleID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("member_roles/%d", memberRoleID),
+		withPath(routeMemberRolesID, memberRoleID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -138,7 +145,7 @@ func (s *MemberRolesService) DeleteInstanceMemberRole(memberRoleID int64, option
 func (s *MemberRolesService) ListMemberRoles(gid any, options ...RequestOptionFunc) ([]*MemberRole, *Response, error) {
 	return do[[]*MemberRole](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/member_roles", GroupID{gid}),
+		withPath(routeGroupsIDMemberRoles, GroupID{gid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -151,7 +158,7 @@ func (s *MemberRolesService) ListMemberRoles(gid any, options ...RequestOptionFu
 func (s *MemberRolesService) CreateMemberRole(gid any, opt *CreateMemberRoleOptions, options ...RequestOptionFunc) (*MemberRole, *Response, error) {
 	return do[*MemberRole](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/member_roles", GroupID{gid}),
+		withPath(routeGroupsIDMemberRoles, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -164,7 +171,7 @@ func (s *MemberRolesService) CreateMemberRole(gid any, opt *CreateMemberRoleOpti
 func (s *MemberRolesService) DeleteMemberRole(gid any, memberRole int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/member_roles/%d", GroupID{gid}, memberRole),
+		withPath(routeGroupsIDMemberRolesID, GroupID{gid}, memberRole),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

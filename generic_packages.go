@@ -24,6 +24,8 @@ import (
 	"time"
 )
 
+var routeProjectsIDPackagesGenericIDIDID = route("projects/%s/packages/generic/%s/%s/%s")
+
 type (
 	// GenericPackagesServiceInterface defines all the API methods for the GenericPackagesService
 	GenericPackagesServiceInterface interface {
@@ -150,7 +152,7 @@ func (s *GenericPackagesService) PublishPackageFile(pid any, packageName, packag
 // https://docs.gitlab.com/user/packages/generic_packages/#download-a-single-file
 func (s *GenericPackagesService) DownloadPackageFile(pid any, packageName, packageVersion, fileName string, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/packages/generic/%s/%s/%s", ProjectID{pid}, packageName, packageVersion, FileName{fileName}),
+		withPath(routeProjectsIDPackagesGenericIDIDID, ProjectID{pid}, packageName, packageVersion, FileName{fileName}),
 		withRequestOpts(options...),
 	)
 	if err != nil {

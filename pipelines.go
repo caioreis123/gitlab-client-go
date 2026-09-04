@@ -22,6 +22,19 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDPipeline                     = route("projects/%s/pipeline")
+	routeProjectsIDPipelines                    = route("projects/%s/pipelines")
+	routeProjectsIDPipelinesID                  = route("projects/%s/pipelines/%d")
+	routeProjectsIDPipelinesIDCancel            = route("projects/%s/pipelines/%d/cancel")
+	routeProjectsIDPipelinesIDMetadata          = route("projects/%s/pipelines/%d/metadata")
+	routeProjectsIDPipelinesIDRetry             = route("projects/%s/pipelines/%d/retry")
+	routeProjectsIDPipelinesIDTestReport        = route("projects/%s/pipelines/%d/test_report")
+	routeProjectsIDPipelinesIDTestReportSummary = route("projects/%s/pipelines/%d/test_report_summary")
+	routeProjectsIDPipelinesIDVariables         = route("projects/%s/pipelines/%d/variables")
+	routeProjectsIDPipelinesLatest              = route("projects/%s/pipelines/latest")
+)
+
 type PipelineSource string
 
 // PipelineSource is the source of a pipeline.
@@ -272,7 +285,7 @@ type ListProjectPipelinesOptions struct {
 // https://docs.gitlab.com/api/pipelines/#list-project-pipelines
 func (s *PipelinesService) ListProjectPipelines(pid any, opt *ListProjectPipelinesOptions, options ...RequestOptionFunc) ([]*PipelineInfo, *Response, error) {
 	return do[[]*PipelineInfo](s.client,
-		withPath("projects/%s/pipelines", ProjectID{pid}),
+		withPath(routeProjectsIDPipelines, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -284,7 +297,7 @@ func (s *PipelinesService) ListProjectPipelines(pid any, opt *ListProjectPipelin
 // https://docs.gitlab.com/api/pipelines/#get-a-single-pipeline
 func (s *PipelinesService) GetPipeline(pid any, pipeline int64, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
-		withPath("projects/%s/pipelines/%d", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesID, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 }
@@ -295,7 +308,7 @@ func (s *PipelinesService) GetPipeline(pid any, pipeline int64, options ...Reque
 // https://docs.gitlab.com/api/pipelines/#get-variables-of-a-pipeline
 func (s *PipelinesService) GetPipelineVariables(pid any, pipeline int64, options ...RequestOptionFunc) ([]*PipelineVariable, *Response, error) {
 	return do[[]*PipelineVariable](s.client,
-		withPath("projects/%s/pipelines/%d/variables", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesIDVariables, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 }
@@ -306,7 +319,7 @@ func (s *PipelinesService) GetPipelineVariables(pid any, pipeline int64, options
 // https://docs.gitlab.com/api/pipelines/#get-a-pipelines-test-report
 func (s *PipelinesService) GetPipelineTestReport(pid any, pipeline int64, options ...RequestOptionFunc) (*PipelineTestReport, *Response, error) {
 	return do[*PipelineTestReport](s.client,
-		withPath("projects/%s/pipelines/%d/test_report", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesIDTestReport, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 }
@@ -317,7 +330,7 @@ func (s *PipelinesService) GetPipelineTestReport(pid any, pipeline int64, option
 // https://docs.gitlab.com/api/pipelines/#get-a-test-report-summary-for-a-pipeline
 func (s *PipelinesService) GetPipelineTestReportSummary(pid any, pipeline int64, options ...RequestOptionFunc) (*PipelineTestReportSummary, *Response, error) {
 	return do[*PipelineTestReportSummary](s.client,
-		withPath("projects/%s/pipelines/%d/test_report_summary", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesIDTestReportSummary, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 }
@@ -336,7 +349,7 @@ type GetLatestPipelineOptions struct {
 // https://docs.gitlab.com/api/pipelines/#get-the-latest-pipeline
 func (s *PipelinesService) GetLatestPipeline(pid any, opt *GetLatestPipelineOptions, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
-		withPath("projects/%s/pipelines/latest", ProjectID{pid}),
+		withPath(routeProjectsIDPipelinesLatest, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -448,7 +461,7 @@ func NewPipelineInputValue[T PipelineInputValueType](value T) PipelineInputValue
 func (s *PipelinesService) CreatePipeline(pid any, opt *CreatePipelineOptions, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/pipeline", ProjectID{pid}),
+		withPath(routeProjectsIDPipeline, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -461,7 +474,7 @@ func (s *PipelinesService) CreatePipeline(pid any, opt *CreatePipelineOptions, o
 func (s *PipelinesService) RetryPipelineBuild(pid any, pipeline int64, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/pipelines/%d/retry", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesIDRetry, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 }
@@ -473,7 +486,7 @@ func (s *PipelinesService) RetryPipelineBuild(pid any, pipeline int64, options .
 func (s *PipelinesService) CancelPipelineBuild(pid any, pipeline int64, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/pipelines/%d/cancel", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesIDCancel, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 }
@@ -485,7 +498,7 @@ func (s *PipelinesService) CancelPipelineBuild(pid any, pipeline int64, options 
 func (s *PipelinesService) DeletePipeline(pid any, pipeline int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/pipelines/%d", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesID, ProjectID{pid}, pipeline),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -508,7 +521,7 @@ type UpdatePipelineMetadataOptions struct {
 func (s *PipelinesService) UpdatePipelineMetadata(pid any, pipeline int64, opt *UpdatePipelineMetadataOptions, options ...RequestOptionFunc) (*Pipeline, *Response, error) {
 	return do[*Pipeline](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/pipelines/%d/metadata", ProjectID{pid}, pipeline),
+		withPath(routeProjectsIDPipelinesIDMetadata, ProjectID{pid}, pipeline),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

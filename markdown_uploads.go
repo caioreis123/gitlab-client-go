@@ -22,6 +22,12 @@ import (
 	"time"
 )
 
+var (
+	routeIDIDUploads     = route("%s/%s/uploads")
+	routeIDIDUploadsID   = route("%s/%s/uploads/%d")
+	routeIDIDUploadsIDID = route("%s/%s/uploads/%s/%s")
+)
+
 // MarkdownUpload represents a single markdown upload.
 //
 // GitLab API docs:
@@ -72,7 +78,7 @@ type ListMarkdownUploadsOptions struct {
 func listMarkdownUploads[T any](client *Client, resourceType ResourceType, id Pather, opt *ListMarkdownUploadsOptions, options []RequestOptionFunc) ([]*T, *Response, error) {
 	return do[[]*T](client,
 		withMethod(http.MethodGet),
-		withPath("%s/%s/uploads", resourceType, id),
+		withPath(routeIDIDUploads, resourceType, id),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -85,7 +91,7 @@ func listMarkdownUploads[T any](client *Client, resourceType ResourceType, id Pa
 func downloadMarkdownUploadByID(client *Client, resourceType ResourceType, id Pather, uploadID int64, options []RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](client,
 		withMethod(http.MethodGet),
-		withPath("%s/%s/uploads/%d", resourceType, id, uploadID),
+		withPath(routeIDIDUploadsID, resourceType, id, uploadID),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -101,7 +107,7 @@ func downloadMarkdownUploadByID(client *Client, resourceType ResourceType, id Pa
 func downloadMarkdownUploadBySecretAndFilename(client *Client, resourceType ResourceType, id Pather, secret string, filename string, options []RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](client,
 		withMethod(http.MethodGet),
-		withPath("%s/%s/uploads/%s/%s", resourceType, id, secret, filename),
+		withPath(routeIDIDUploadsIDID, resourceType, id, secret, filename),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -114,7 +120,7 @@ func downloadMarkdownUploadBySecretAndFilename(client *Client, resourceType Reso
 func deleteMarkdownUploadByID(client *Client, resourceType ResourceType, id Pather, uploadID int64, options []RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](client,
 		withMethod(http.MethodDelete),
-		withPath("%s/%s/uploads/%d", resourceType, id, uploadID),
+		withPath(routeIDIDUploadsID, resourceType, id, uploadID),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -125,7 +131,7 @@ func deleteMarkdownUploadByID(client *Client, resourceType ResourceType, id Path
 func deleteMarkdownUploadBySecretAndFilename(client *Client, resourceType ResourceType, id Pather, secret string, filename string, options []RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](client,
 		withMethod(http.MethodDelete),
-		withPath("%s/%s/uploads/%s/%s", resourceType, id, secret, filename),
+		withPath(routeIDIDUploadsIDID, resourceType, id, secret, filename),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

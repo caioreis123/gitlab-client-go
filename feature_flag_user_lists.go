@@ -19,6 +19,11 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDFeatureFlagsUserLists   = route("projects/%s/feature_flags_user_lists")
+	routeProjectsIDFeatureFlagsUserListsID = route("projects/%s/feature_flags_user_lists/%d")
+)
+
 type (
 	FeatureFlagUserListsServiceInterface interface {
 		ListFeatureFlagUserLists(pid any, opt *ListFeatureFlagUserListsOptions, options ...RequestOptionFunc) ([]*FeatureFlagUserList, *Response, error)
@@ -69,7 +74,7 @@ type ListFeatureFlagUserListsOptions struct {
 // https://docs.gitlab.com/api/feature_flag_user_lists/#list-all-feature-flag-user-lists-for-a-project
 func (s *FeatureFlagUserListsService) ListFeatureFlagUserLists(pid any, opt *ListFeatureFlagUserListsOptions, options ...RequestOptionFunc) ([]*FeatureFlagUserList, *Response, error) {
 	return do[[]*FeatureFlagUserList](s.client,
-		withPath("projects/%s/feature_flags_user_lists", ProjectID{pid}),
+		withPath(routeProjectsIDFeatureFlagsUserLists, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -92,7 +97,7 @@ type CreateFeatureFlagUserListOptions struct {
 func (s *FeatureFlagUserListsService) CreateFeatureFlagUserList(pid any, opt *CreateFeatureFlagUserListOptions, options ...RequestOptionFunc) (*FeatureFlagUserList, *Response, error) {
 	return do[*FeatureFlagUserList](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/feature_flags_user_lists", ProjectID{pid}),
+		withPath(routeProjectsIDFeatureFlagsUserLists, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +109,7 @@ func (s *FeatureFlagUserListsService) CreateFeatureFlagUserList(pid any, opt *Cr
 // https://docs.gitlab.com/api/feature_flag_user_lists/#get-a-feature-flag-user-list
 func (s *FeatureFlagUserListsService) GetFeatureFlagUserList(pid any, iid int64, options ...RequestOptionFunc) (*FeatureFlagUserList, *Response, error) {
 	return do[*FeatureFlagUserList](s.client,
-		withPath("projects/%s/feature_flags_user_lists/%d", ProjectID{pid}, iid),
+		withPath(routeProjectsIDFeatureFlagsUserListsID, ProjectID{pid}, iid),
 		withRequestOpts(options...),
 	)
 }
@@ -126,7 +131,7 @@ type UpdateFeatureFlagUserListOptions struct {
 func (s *FeatureFlagUserListsService) UpdateFeatureFlagUserList(pid any, iid int64, opt *UpdateFeatureFlagUserListOptions, options ...RequestOptionFunc) (*FeatureFlagUserList, *Response, error) {
 	return do[*FeatureFlagUserList](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/feature_flags_user_lists/%d", ProjectID{pid}, iid),
+		withPath(routeProjectsIDFeatureFlagsUserListsID, ProjectID{pid}, iid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -139,7 +144,7 @@ func (s *FeatureFlagUserListsService) UpdateFeatureFlagUserList(pid any, iid int
 func (s *FeatureFlagUserListsService) DeleteFeatureFlagUserList(pid any, iid int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/feature_flags_user_lists/%d", ProjectID{pid}, iid),
+		withPath(routeProjectsIDFeatureFlagsUserListsID, ProjectID{pid}, iid),
 		withRequestOpts(options...),
 	)
 	return resp, err

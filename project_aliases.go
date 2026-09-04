@@ -4,6 +4,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectAliases   = route("project_aliases")
+	routeProjectAliasesID = route("project_aliases/%s")
+)
+
 type (
 	ProjectAliasesServiceInterface interface {
 		ListProjectAliases(options ...RequestOptionFunc) ([]*ProjectAlias, *Response, error)
@@ -47,7 +52,7 @@ type CreateProjectAliasOptions struct {
 // https://docs.gitlab.com/api/project_aliases/#list-all-project-aliases
 func (s *ProjectAliasesService) ListProjectAliases(options ...RequestOptionFunc) ([]*ProjectAlias, *Response, error) {
 	return do[[]*ProjectAlias](s.client,
-		withPath("project_aliases"),
+		withPath(routeProjectAliases),
 		withRequestOpts(options...),
 	)
 }
@@ -58,7 +63,7 @@ func (s *ProjectAliasesService) ListProjectAliases(options ...RequestOptionFunc)
 // https://docs.gitlab.com/api/project_aliases/#get-project-alias-details
 func (s *ProjectAliasesService) GetProjectAlias(name string, options ...RequestOptionFunc) (*ProjectAlias, *Response, error) {
 	return do[*ProjectAlias](s.client,
-		withPath("project_aliases/%s", name),
+		withPath(routeProjectAliasesID, name),
 		withRequestOpts(options...),
 	)
 }
@@ -70,7 +75,7 @@ func (s *ProjectAliasesService) GetProjectAlias(name string, options ...RequestO
 func (s *ProjectAliasesService) CreateProjectAlias(opt *CreateProjectAliasOptions, options ...RequestOptionFunc) (*ProjectAlias, *Response, error) {
 	return do[*ProjectAlias](s.client,
 		withMethod(http.MethodPost),
-		withPath("project_aliases"),
+		withPath(routeProjectAliases),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -83,7 +88,7 @@ func (s *ProjectAliasesService) CreateProjectAlias(opt *CreateProjectAliasOption
 func (s *ProjectAliasesService) DeleteProjectAlias(name string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("project_aliases/%s", name),
+		withPath(routeProjectAliasesID, name),
 		withRequestOpts(options...),
 	)
 	return resp, err

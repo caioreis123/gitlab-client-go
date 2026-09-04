@@ -16,6 +16,8 @@
 
 package gitlab
 
+var routeMetadata = route("metadata")
+
 type (
 	MetadataServiceInterface interface {
 		GetMetadata(options ...RequestOptionFunc) (*Metadata, *Response, error)
@@ -65,7 +67,7 @@ func (k MetadataKAS) String() string {
 // GitLab API docs: https://docs.gitlab.com/api/metadata/
 func (s *MetadataService) GetMetadata(options ...RequestOptionFunc) (*Metadata, *Response, error) {
 	return do[*Metadata](s.client,
-		withPath("metadata"),
+		withPath(routeMetadata),
 		withRequestOpts(options...),
 	)
 }

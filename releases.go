@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDReleases                = route("projects/%s/releases")
+	routeProjectsIDReleasesID              = route("projects/%s/releases/%s")
+	routeProjectsIDReleasesPermalinkLatest = route("projects/%s/releases/permalink/latest")
+)
+
 type (
 	ReleasesServiceInterface interface {
 		ListReleases(pid any, opt *ListReleasesOptions, options ...RequestOptionFunc) ([]*Release, *Response, error)
@@ -154,7 +160,7 @@ type ListReleasesOptions struct {
 // https://docs.gitlab.com/api/releases/#list-releases
 func (s *ReleasesService) ListReleases(pid any, opt *ListReleasesOptions, options ...RequestOptionFunc) ([]*Release, *Response, error) {
 	return do[[]*Release](s.client,
-		withPath("projects/%s/releases", ProjectID{pid}),
+		withPath(routeProjectsIDReleases, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -166,7 +172,7 @@ func (s *ReleasesService) ListReleases(pid any, opt *ListReleasesOptions, option
 // https://docs.gitlab.com/api/releases/#get-a-release-by-a-tag-name
 func (s *ReleasesService) GetRelease(pid any, tagName string, options ...RequestOptionFunc) (*Release, *Response, error) {
 	return do[*Release](s.client,
-		withPath("projects/%s/releases/%s", ProjectID{pid}, tagName),
+		withPath(routeProjectsIDReleasesID, ProjectID{pid}, tagName),
 		withRequestOpts(options...),
 	)
 }
@@ -177,7 +183,7 @@ func (s *ReleasesService) GetRelease(pid any, tagName string, options ...Request
 // https://docs.gitlab.com/api/releases/#get-the-latest-release
 func (s *ReleasesService) GetLatestRelease(pid any, options ...RequestOptionFunc) (*Release, *Response, error) {
 	return do[*Release](s.client,
-		withPath("projects/%s/releases/permalink/latest", ProjectID{pid}),
+		withPath(routeProjectsIDReleasesPermalinkLatest, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -225,7 +231,7 @@ type ReleaseAssetLinkOptions struct {
 func (s *ReleasesService) CreateRelease(pid any, opts *CreateReleaseOptions, options ...RequestOptionFunc) (*Release, *Response, error) {
 	return do[*Release](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/releases", ProjectID{pid}),
+		withPath(routeProjectsIDReleases, ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -249,7 +255,7 @@ type UpdateReleaseOptions struct {
 func (s *ReleasesService) UpdateRelease(pid any, tagName string, opts *UpdateReleaseOptions, options ...RequestOptionFunc) (*Release, *Response, error) {
 	return do[*Release](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/releases/%s", ProjectID{pid}, tagName),
+		withPath(routeProjectsIDReleasesID, ProjectID{pid}, tagName),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -262,7 +268,7 @@ func (s *ReleasesService) UpdateRelease(pid any, tagName string, opts *UpdateRel
 func (s *ReleasesService) DeleteRelease(pid any, tagName string, options ...RequestOptionFunc) (*Release, *Response, error) {
 	return do[*Release](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/releases/%s", ProjectID{pid}, tagName),
+		withPath(routeProjectsIDReleasesID, ProjectID{pid}, tagName),
 		withRequestOpts(options...),
 	)
 }

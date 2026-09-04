@@ -6,6 +6,8 @@ import (
 	"net/http"
 )
 
+var routeProjectsIDDependencyFirewallEvaluate = route("projects/%s/dependency_firewall/evaluate")
+
 type (
 	SecurityDependencyFirewallServiceInterface interface {
 		// EvaluatePackage evaluates a single package coordinate against the
@@ -128,7 +130,7 @@ type EvaluatePackageOptions struct {
 func (s *SecurityDependencyFirewallService) EvaluatePackage(pid any, opt *EvaluatePackageOptions, options ...RequestOptionFunc) (*PackageEvaluation, *Response, error) {
 	return do[*PackageEvaluation](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/dependency_firewall/evaluate", ProjectID{pid}),
+		withPath(routeProjectsIDDependencyFirewallEvaluate, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

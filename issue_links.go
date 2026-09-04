@@ -21,6 +21,11 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDIssuesIDLinks   = route("projects/%s/issues/%d/links")
+	routeProjectsIDIssuesIDLinksID = route("projects/%s/issues/%d/links/%d")
+)
+
 type (
 	IssueLinksServiceInterface interface {
 		ListIssueRelations(pid any, issue int64, options ...RequestOptionFunc) ([]*IssueRelation, *Response, error)
@@ -90,7 +95,7 @@ type IssueRelation struct {
 func (s *IssueLinksService) ListIssueRelations(pid any, issue int64, options ...RequestOptionFunc) ([]*IssueRelation, *Response, error) {
 	// Use explicit format string for the path
 	return do[[]*IssueRelation](s.client,
-		withPath("projects/%s/issues/%d/links", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDLinks, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -102,7 +107,7 @@ func (s *IssueLinksService) ListIssueRelations(pid any, issue int64, options ...
 func (s *IssueLinksService) GetIssueLink(pid any, issue, issueLink int64, options ...RequestOptionFunc) (*IssueLink, *Response, error) {
 	// Use explicit format string for the path
 	return do[*IssueLink](s.client,
-		withPath("projects/%s/issues/%d/links/%d", ProjectID{pid}, issue, issueLink),
+		withPath(routeProjectsIDIssuesIDLinksID, ProjectID{pid}, issue, issueLink),
 		withRequestOpts(options...),
 	)
 }
@@ -124,7 +129,7 @@ type CreateIssueLinkOptions struct {
 func (s *IssueLinksService) CreateIssueLink(pid any, issue int64, opt *CreateIssueLinkOptions, options ...RequestOptionFunc) (*IssueLink, *Response, error) {
 	return do[*IssueLink](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues/%d/links", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDLinks, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -137,7 +142,7 @@ func (s *IssueLinksService) CreateIssueLink(pid any, issue int64, opt *CreateIss
 func (s *IssueLinksService) DeleteIssueLink(pid any, issue, issueLink int64, options ...RequestOptionFunc) (*IssueLink, *Response, error) {
 	return do[*IssueLink](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/issues/%d/links/%d", ProjectID{pid}, issue, issueLink),
+		withPath(routeProjectsIDIssuesIDLinksID, ProjectID{pid}, issue, issueLink),
 		withRequestOpts(options...),
 	)
 }

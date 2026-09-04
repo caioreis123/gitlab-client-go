@@ -2,6 +2,8 @@ package gitlab
 
 import "net/http"
 
+var routeMarkdown = route("markdown")
+
 type (
 	MarkdownServiceInterface interface {
 		Render(opt *RenderOptions, options ...RequestOptionFunc) (*Markdown, *Response, error)
@@ -42,7 +44,7 @@ type RenderOptions struct {
 func (s *MarkdownService) Render(opt *RenderOptions, options ...RequestOptionFunc) (*Markdown, *Response, error) {
 	return do[*Markdown](s.client,
 		withMethod(http.MethodPost),
-		withPath("markdown"),
+		withPath(routeMarkdown),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
