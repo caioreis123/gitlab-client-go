@@ -198,7 +198,7 @@ tests:integration:
   image: golang:1.27-bookworm
   timeout: 2 hours
   services:
-    - docker:29.7.2-dind
+    - docker:29.8.0-dind
   variables:
     # Docker-in-docker configuration
     DOCKER_HOST: tcp://docker:2376
