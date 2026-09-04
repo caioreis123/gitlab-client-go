@@ -127,6 +127,9 @@ func withMethod(method string) doOption {
 	}
 }
 
+// withPath sets the request path. The path must be a route variable declared
+// with [route] rather than a string literal, so that every route this client
+// can call is registered and reported by [Routes] and [MatchRoute].
 func withPath(path string, args ...any) doOption {
 	return func(c *doConfig) error {
 		as := make([]any, len(args))
