@@ -96,9 +96,34 @@ func TestSettingsDefaultBranchProtectionDefaults(t *testing.T) {
 
 	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
-			AllowedToPush: &[]*GroupAccessLevel{
+			AllowedToPush: []*GroupAccessLevel{
 				{AccessLevel: Ptr(DeveloperPermissions)},
 			},
+		},
+	})
+	require.NoError(t, err)
+}
+
+func TestSettingsDefaultBranchProtectionDefaultsClearAllowedToPush(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		// An explicit empty slice must be sent as "[]", not omitted, so
+		// callers can clear a previously configured rule.
+		testBodyJSON(t, r, map[string]any{
+			"default_branch_protection_defaults": map[string]any{
+				"allowed_to_push": []any{},
+			},
+		})
+
+		fmt.Fprint(w, `{"id":1, "default_projects_limit" : 100000}`)
+	})
+
+	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
+		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
+			AllowedToPush: []*GroupAccessLevel{},
 		},
 	})
 	require.NoError(t, err)

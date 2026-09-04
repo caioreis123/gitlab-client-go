@@ -647,11 +647,11 @@ type CreateGroupOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/groups/#options-for-default_branch_protection_defaults
 type DefaultBranchProtectionDefaultsOptions struct {
-	AllowedToPush             *[]*GroupAccessLevel `url:"allowed_to_push,omitempty" json:"allowed_to_push,omitempty"`
-	AllowForcePush            *bool                `url:"allow_force_push,omitempty" json:"allow_force_push,omitempty"`
-	AllowedToMerge            *[]*GroupAccessLevel `url:"allowed_to_merge,omitempty" json:"allowed_to_merge,omitempty"`
-	DeveloperCanInitialPush   *bool                `url:"developer_can_initial_push,omitempty" json:"developer_can_initial_push,omitempty"`
-	CodeOwnerApprovalRequired *bool                `url:"code_owner_approval_required,omitempty" json:"code_owner_approval_required,omitempty"`
+	AllowedToPush             []*GroupAccessLevel `url:"allowed_to_push,omitempty" json:"allowed_to_push,omitzero"`
+	AllowForcePush            *bool               `url:"allow_force_push,omitempty" json:"allow_force_push,omitempty"`
+	AllowedToMerge            []*GroupAccessLevel `url:"allowed_to_merge,omitempty" json:"allowed_to_merge,omitzero"`
+	DeveloperCanInitialPush   *bool               `url:"developer_can_initial_push,omitempty" json:"developer_can_initial_push,omitempty"`
+	CodeOwnerApprovalRequired *bool               `url:"code_owner_approval_required,omitempty" json:"code_owner_approval_required,omitempty"`
 }
 
 // EncodeValues implements the query.Encoder interface
@@ -668,21 +668,17 @@ func (d *DefaultBranchProtectionDefaultsOptions) EncodeValues(key string, v *url
 	// The GitLab API only accepts one value for `allowed_to_merge` even when multiples are
 	// provided on the request.  The API will take the highest permission level.  For instance,
 	// if 'developer' and 'maintainer' are provided, the API will take 'maintainer'.
-	if d.AllowedToMerge != nil {
-		for _, atm := range *d.AllowedToMerge {
-			if atm != nil {
-				v.Add(key+"[allowed_to_merge][][access_level]", strconv.Itoa(int(*atm.AccessLevel)))
-			}
+	for _, atm := range d.AllowedToMerge {
+		if atm != nil {
+			v.Add(key+"[allowed_to_merge][][access_level]", strconv.Itoa(int(*atm.AccessLevel)))
 		}
 	}
 	// The GitLab API only accepts one value for `allowed_to_push` even when multiples are
 	// provided on the request.  The API will take the highest permission level.  For instance,
 	// if 'developer' and 'maintainer' are provided, the API will take 'maintainer'.
-	if d.AllowedToPush != nil {
-		for _, atp := range *d.AllowedToPush {
-			if atp != nil {
-				v.Add(key+"[allowed_to_push][][access_level]", strconv.Itoa(int(*atp.AccessLevel)))
-			}
+	for _, atp := range d.AllowedToPush {
+		if atp != nil {
+			v.Add(key+"[allowed_to_push][][access_level]", strconv.Itoa(int(*atp.AccessLevel)))
 		}
 	}
 
@@ -697,7 +693,7 @@ func (s *GroupsService) CreateGroup(opt *CreateGroupOptions, options ...RequestO
 		withRequestOpts(options...),
 	}
 	if opt.Avatar != nil {
-		if opt.DefaultBranchProtectionDefaults != nil && (len(*opt.DefaultBranchProtectionDefaults.AllowedToMerge) > 1 || len(*opt.DefaultBranchProtectionDefaults.AllowedToPush) > 1) {
+		if opt.DefaultBranchProtectionDefaults != nil && (len(opt.DefaultBranchProtectionDefaults.AllowedToMerge) > 1 || len(opt.DefaultBranchProtectionDefaults.AllowedToPush) > 1) {
 			return nil, nil, errors.New("multiple access levels for allowed_to_merge or allowed_to_push are not permitted when an Avatar is also specified as it will result in unexpected behavior")
 		}
 		reqOpts = append(reqOpts, withUpload(opt.Avatar.Image, opt.Avatar.Filename, UploadAvatar))
@@ -802,7 +798,7 @@ func (s *GroupsService) UpdateGroup(gid any, opt *UpdateGroupOptions, options ..
 		withRequestOpts(options...),
 	}
 	if opt.Avatar != nil && (opt.Avatar.Filename != "" || opt.Avatar.Image != nil) {
-		if opt.DefaultBranchProtectionDefaults != nil && (len(*opt.DefaultBranchProtectionDefaults.AllowedToMerge) > 1 || len(*opt.DefaultBranchProtectionDefaults.AllowedToPush) > 1) {
+		if opt.DefaultBranchProtectionDefaults != nil && (len(opt.DefaultBranchProtectionDefaults.AllowedToMerge) > 1 || len(opt.DefaultBranchProtectionDefaults.AllowedToPush) > 1) {
 			return nil, nil, errors.New("multiple access levels for allowed_to_merge or allowed_to_push are not permitted when an Avatar is also specified as it will result in unexpected behavior")
 		}
 		reqOpts = append(reqOpts, withUpload(opt.Avatar.Image, opt.Avatar.Filename, UploadAvatar))
