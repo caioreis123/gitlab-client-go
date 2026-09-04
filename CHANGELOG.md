@@ -1,3 +1,23 @@
+## 2.63.0
+
+### 🚀 Features
+
+- feat: register API routes and expose Routes and MatchRoute ([!3023](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3023)) by [Kai Armstrong](https://gitlab.com/phikai)
+
+### 🔄 Other Changes
+
+- chore(deps): update module buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go to v1.36.12-20260825204119-511051f7f437.2 ([!3021](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3021)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update dependency golangci-lint to v2.13.2 ([!3022](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3022)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.63.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.62.0...v2.63.0) (2026-09-04)
+
+
+### Features
+
+* add an API route registry with Routes and MatchRoute ([ba606c7](https://gitlab.com/gitlab-org/api/client-go/commit/ba606c78b1567bd37f22bd6ec27fd4425a932c7c))
+
 ## 2.62.0
 
 ### 🚀 Features
