@@ -20,6 +20,13 @@ import (
 	"time"
 )
 
+var (
+	routeSidekiqCompoundMetrics = route("/sidekiq/compound_metrics")
+	routeSidekiqJobStats        = route("/sidekiq/job_stats")
+	routeSidekiqProcessMetrics  = route("/sidekiq/process_metrics")
+	routeSidekiqQueueMetrics    = route("/sidekiq/queue_metrics")
+)
+
 type (
 	SidekiqServiceInterface interface {
 		GetQueueMetrics(options ...RequestOptionFunc) (*QueueMetrics, *Response, error)
@@ -62,7 +69,7 @@ type QueueMetricsQueue struct {
 // https://docs.gitlab.com/api/sidekiq_metrics/#get-the-current-queue-metrics
 func (s *SidekiqService) GetQueueMetrics(options ...RequestOptionFunc) (*QueueMetrics, *Response, error) {
 	return do[*QueueMetrics](s.client,
-		withPath("/sidekiq/queue_metrics"),
+		withPath(routeSidekiqQueueMetrics),
 		withRequestOpts(options...),
 	)
 }
@@ -97,7 +104,7 @@ type ProcessMetricsProcess struct {
 // https://docs.gitlab.com/api/sidekiq_metrics/#get-the-current-process-metrics
 func (s *SidekiqService) GetProcessMetrics(options ...RequestOptionFunc) (*ProcessMetrics, *Response, error) {
 	return do[*ProcessMetrics](s.client,
-		withPath("/sidekiq/process_metrics"),
+		withPath(routeSidekiqProcessMetrics),
 		withRequestOpts(options...),
 	)
 }
@@ -126,7 +133,7 @@ type JobStatsJobs struct {
 // https://docs.gitlab.com/api/sidekiq_metrics/#get-the-current-job-statistics
 func (s *SidekiqService) GetJobStats(options ...RequestOptionFunc) (*JobStats, *Response, error) {
 	return do[*JobStats](s.client,
-		withPath("/sidekiq/job_stats"),
+		withPath(routeSidekiqJobStats),
 		withRequestOpts(options...),
 	)
 }
@@ -148,7 +155,7 @@ type CompoundMetrics struct {
 // https://docs.gitlab.com/api/sidekiq_metrics/#get-a-compound-response-of-all-the-previously-mentioned-metrics
 func (s *SidekiqService) GetCompoundMetrics(options ...RequestOptionFunc) (*CompoundMetrics, *Response, error) {
 	return do[*CompoundMetrics](s.client,
-		withPath("/sidekiq/compound_metrics"),
+		withPath(routeSidekiqCompoundMetrics),
 		withRequestOpts(options...),
 	)
 }

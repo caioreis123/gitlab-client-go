@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDClusterAgents           = route("projects/%s/cluster_agents")
+	routeProjectsIDClusterAgentsID         = route("projects/%s/cluster_agents/%d")
+	routeProjectsIDClusterAgentsIDTokens   = route("projects/%s/cluster_agents/%d/tokens")
+	routeProjectsIDClusterAgentsIDTokensID = route("projects/%s/cluster_agents/%d/tokens/%d")
+)
+
 type (
 	ClusterAgentsServiceInterface interface {
 		// ListAgents returns a list of agents registered for the project.
@@ -142,7 +149,7 @@ type ListAgentsOptions struct {
 
 func (s *ClusterAgentsService) ListAgents(pid any, opt *ListAgentsOptions, options ...RequestOptionFunc) ([]*Agent, *Response, error) {
 	return do[[]*Agent](s.client,
-		withPath("projects/%s/cluster_agents", ProjectID{pid}),
+		withPath(routeProjectsIDClusterAgents, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -150,7 +157,7 @@ func (s *ClusterAgentsService) ListAgents(pid any, opt *ListAgentsOptions, optio
 
 func (s *ClusterAgentsService) GetAgent(pid any, id int64, options ...RequestOptionFunc) (*Agent, *Response, error) {
 	return do[*Agent](s.client,
-		withPath("projects/%s/cluster_agents/%d", ProjectID{pid}, id),
+		withPath(routeProjectsIDClusterAgentsID, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 }
@@ -167,7 +174,7 @@ type RegisterAgentOptions struct {
 func (s *ClusterAgentsService) RegisterAgent(pid any, opt *RegisterAgentOptions, options ...RequestOptionFunc) (*Agent, *Response, error) {
 	return do[*Agent](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/cluster_agents", ProjectID{pid}),
+		withPath(routeProjectsIDClusterAgents, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -176,7 +183,7 @@ func (s *ClusterAgentsService) RegisterAgent(pid any, opt *RegisterAgentOptions,
 func (s *ClusterAgentsService) DeleteAgent(pid any, id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/cluster_agents/%d", ProjectID{pid}, id),
+		withPath(routeProjectsIDClusterAgentsID, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -193,7 +200,7 @@ type ListAgentTokensOptions struct {
 func (s *ClusterAgentsService) ListAgentTokens(pid any, aid int64, opt *ListAgentTokensOptions, options ...RequestOptionFunc) ([]*AgentToken, *Response, error) {
 	return do[[]*AgentToken](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/cluster_agents/%d/tokens", ProjectID{pid}, aid),
+		withPath(routeProjectsIDClusterAgentsIDTokens, ProjectID{pid}, aid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -202,7 +209,7 @@ func (s *ClusterAgentsService) ListAgentTokens(pid any, aid int64, opt *ListAgen
 func (s *ClusterAgentsService) GetAgentToken(pid any, aid int64, id int64, options ...RequestOptionFunc) (*AgentToken, *Response, error) {
 	return do[*AgentToken](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/cluster_agents/%d/tokens/%d", ProjectID{pid}, aid, id),
+		withPath(routeProjectsIDClusterAgentsIDTokensID, ProjectID{pid}, aid, id),
 		withRequestOpts(options...),
 	)
 }
@@ -219,7 +226,7 @@ type CreateAgentTokenOptions struct {
 func (s *ClusterAgentsService) CreateAgentToken(pid any, aid int64, opt *CreateAgentTokenOptions, options ...RequestOptionFunc) (*AgentToken, *Response, error) {
 	return do[*AgentToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/cluster_agents/%d/tokens", ProjectID{pid}, aid),
+		withPath(routeProjectsIDClusterAgentsIDTokens, ProjectID{pid}, aid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -228,7 +235,7 @@ func (s *ClusterAgentsService) CreateAgentToken(pid any, aid int64, opt *CreateA
 func (s *ClusterAgentsService) RevokeAgentToken(pid any, aid int64, id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/cluster_agents/%d/tokens/%d", ProjectID{pid}, aid, id),
+		withPath(routeProjectsIDClusterAgentsIDTokensID, ProjectID{pid}, aid, id),
 		withRequestOpts(options...),
 	)
 	return resp, err

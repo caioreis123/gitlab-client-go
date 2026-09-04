@@ -5,6 +5,16 @@ import (
 	"time"
 )
 
+var (
+	routeBulkImports                     = route("bulk_imports")
+	routeBulkImportsEntities             = route("bulk_imports/entities")
+	routeBulkImportsID                   = route("bulk_imports/%d")
+	routeBulkImportsIDCancel             = route("bulk_imports/%d/cancel")
+	routeBulkImportsIDEntities           = route("bulk_imports/%d/entities")
+	routeBulkImportsIDEntitiesID         = route("bulk_imports/%d/entities/%d")
+	routeBulkImportsIDEntitiesIDFailures = route("bulk_imports/%d/entities/%d/failures")
+)
+
 type (
 	BulkImportsServiceInterface interface {
 		// StartMigration starts a new group or project migration.
@@ -102,7 +112,7 @@ type BulkImportStartMigrationResponse struct {
 func (b *BulkImportsService) StartMigration(startMigrationOptions *BulkImportStartMigrationOptions, options ...RequestOptionFunc) (*BulkImportStartMigrationResponse, *Response, error) {
 	return do[*BulkImportStartMigrationResponse](b.client,
 		withMethod(http.MethodPost),
-		withPath("bulk_imports"),
+		withPath(routeBulkImports),
 		withAPIOpts(startMigrationOptions),
 		withRequestOpts(options...),
 	)
@@ -131,7 +141,7 @@ type BulkImport struct {
 // GitLab API docs: https://docs.gitlab.com/api/bulk_imports/#list-all-group-or-project-migrations
 func (s *BulkImportsService) ListBulkImports(opts *ListBulkImportsOptions, options ...RequestOptionFunc) ([]*BulkImport, *Response, error) {
 	return do[[]*BulkImport](s.client,
-		withPath("bulk_imports"),
+		withPath(routeBulkImports),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -186,7 +196,7 @@ type BulkImportEntity struct {
 // GitLab API docs: https://docs.gitlab.com/api/bulk_imports/#list-all-group-or-project-migration-entities
 func (s *BulkImportsService) ListBulkImportsEntities(opts *ListBulkImportsEntitiesOptions, options ...RequestOptionFunc) ([]*BulkImportEntity, *Response, error) {
 	return do[[]*BulkImportEntity](s.client,
-		withPath("bulk_imports/entities"),
+		withPath(routeBulkImportsEntities),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -213,7 +223,7 @@ type BulkImportEntityFailure struct {
 // GitLab API docs: https://docs.gitlab.com/api/bulk_imports/#list-failed-import-records-for-a-migration-entity
 func (s *BulkImportsService) GetBulkImportEntityFailures(id int64, entityID int64, options ...RequestOptionFunc) ([]*BulkImportEntityFailure, *Response, error) {
 	return do[[]*BulkImportEntityFailure](s.client,
-		withPath("bulk_imports/%d/entities/%d/failures", id, entityID),
+		withPath(routeBulkImportsIDEntitiesIDFailures, id, entityID),
 		withRequestOpts(options...),
 	)
 }
@@ -223,7 +233,7 @@ func (s *BulkImportsService) GetBulkImportEntityFailures(id int64, entityID int6
 // GitLab API docs: https://docs.gitlab.com/api/bulk_imports/#retrieve-a-group-or-project-migration
 func (s *BulkImportsService) GetBulkImport(id int64, options ...RequestOptionFunc) (*BulkImport, *Response, error) {
 	return do[*BulkImport](s.client,
-		withPath("bulk_imports/%d", id),
+		withPath(routeBulkImportsID, id),
 		withRequestOpts(options...),
 	)
 }
@@ -233,7 +243,7 @@ func (s *BulkImportsService) GetBulkImport(id int64, options ...RequestOptionFun
 // GitLab API docs: https://docs.gitlab.com/api/bulk_imports/#list-group-or-project-migration-entities
 func (s *BulkImportsService) ListBulkImportsEntitiesByID(id int64, opts *ListBulkImportsEntitiesOptions, options ...RequestOptionFunc) ([]*BulkImportEntity, *Response, error) {
 	return do[[]*BulkImportEntity](s.client,
-		withPath("bulk_imports/%d/entities", id),
+		withPath(routeBulkImportsIDEntities, id),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -244,7 +254,7 @@ func (s *BulkImportsService) ListBulkImportsEntitiesByID(id int64, opts *ListBul
 // GitLab API docs: https://docs.gitlab.com/api/bulk_imports/#retrieve-a-group-or-project-migration-entity
 func (s *BulkImportsService) GetBulkImportEntity(id int64, entityID int64, options ...RequestOptionFunc) (*BulkImportEntity, *Response, error) {
 	return do[*BulkImportEntity](s.client,
-		withPath("bulk_imports/%d/entities/%d", id, entityID),
+		withPath(routeBulkImportsIDEntitiesID, id, entityID),
 		withRequestOpts(options...),
 	)
 }
@@ -255,7 +265,7 @@ func (s *BulkImportsService) GetBulkImportEntity(id int64, entityID int64, optio
 func (s *BulkImportsService) CancelBulkImport(id int64, options ...RequestOptionFunc) (*BulkImport, *Response, error) {
 	return do[*BulkImport](s.client,
 		withMethod(http.MethodPost),
-		withPath("bulk_imports/%d/cancel", id),
+		withPath(routeBulkImportsIDCancel, id),
 		withRequestOpts(options...),
 	)
 }

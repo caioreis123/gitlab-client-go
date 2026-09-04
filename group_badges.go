@@ -18,6 +18,12 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeGroupsIDBadges       = route("groups/%s/badges")
+	routeGroupsIDBadgesID     = route("groups/%s/badges/%d")
+	routeGroupsIDBadgesRender = route("groups/%s/badges/render")
+)
+
 type (
 	// GroupBadgesServiceInterface defines all the API methods for the GroupBadgesService
 	GroupBadgesServiceInterface interface {
@@ -78,7 +84,7 @@ type ListGroupBadgesOptions struct {
 // https://docs.gitlab.com/api/group_badges/#list-all-badges-of-a-group
 func (s *GroupBadgesService) ListGroupBadges(gid any, opt *ListGroupBadgesOptions, options ...RequestOptionFunc) ([]*GroupBadge, *Response, error) {
 	return do[[]*GroupBadge](s.client,
-		withPath("groups/%s/badges", GroupID{gid}),
+		withPath(routeGroupsIDBadges, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -90,7 +96,7 @@ func (s *GroupBadgesService) ListGroupBadges(gid any, opt *ListGroupBadgesOption
 // https://docs.gitlab.com/api/group_badges/#get-a-badge-of-a-group
 func (s *GroupBadgesService) GetGroupBadge(gid any, badge int64, options ...RequestOptionFunc) (*GroupBadge, *Response, error) {
 	return do[*GroupBadge](s.client,
-		withPath("groups/%s/badges/%d", GroupID{gid}, badge),
+		withPath(routeGroupsIDBadgesID, GroupID{gid}, badge),
 		withRequestOpts(options...),
 	)
 }
@@ -112,7 +118,7 @@ type AddGroupBadgeOptions struct {
 func (s *GroupBadgesService) AddGroupBadge(gid any, opt *AddGroupBadgeOptions, options ...RequestOptionFunc) (*GroupBadge, *Response, error) {
 	return do[*GroupBadge](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/badges", GroupID{gid}),
+		withPath(routeGroupsIDBadges, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -135,7 +141,7 @@ type EditGroupBadgeOptions struct {
 func (s *GroupBadgesService) EditGroupBadge(gid any, badge int64, opt *EditGroupBadgeOptions, options ...RequestOptionFunc) (*GroupBadge, *Response, error) {
 	return do[*GroupBadge](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/badges/%d", GroupID{gid}, badge),
+		withPath(routeGroupsIDBadgesID, GroupID{gid}, badge),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +154,7 @@ func (s *GroupBadgesService) EditGroupBadge(gid any, badge int64, opt *EditGroup
 func (s *GroupBadgesService) DeleteGroupBadge(gid any, badge int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/badges/%d", GroupID{gid}, badge),
+		withPath(routeGroupsIDBadgesID, GroupID{gid}, badge),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -171,7 +177,7 @@ type GroupBadgePreviewOptions struct {
 // https://docs.gitlab.com/api/group_badges/#preview-a-badge-from-a-group
 func (s *GroupBadgesService) PreviewGroupBadge(gid any, opt *GroupBadgePreviewOptions, options ...RequestOptionFunc) (*GroupBadge, *Response, error) {
 	return do[*GroupBadge](s.client,
-		withPath("groups/%s/badges/render", GroupID{gid}),
+		withPath(routeGroupsIDBadgesRender, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

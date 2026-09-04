@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDResourceGroups               = route("projects/%s/resource_groups")
+	routeProjectsIDResourceGroupsID             = route("projects/%s/resource_groups/%s")
+	routeProjectsIDResourceGroupsIDUpcomingJobs = route("projects/%s/resource_groups/%s/upcoming_jobs")
+)
+
 type (
 	ResourceGroupServiceInterface interface {
 		GetAllResourceGroupsForAProject(pid any, options ...RequestOptionFunc) ([]*ResourceGroup, *Response, error)
@@ -68,7 +74,7 @@ func (rg ResourceGroup) String() string {
 // https://docs.gitlab.com/api/resource_groups/#get-all-resource-groups-for-a-project
 func (s *ResourceGroupService) GetAllResourceGroupsForAProject(pid any, options ...RequestOptionFunc) ([]*ResourceGroup, *Response, error) {
 	return do[[]*ResourceGroup](s.client,
-		withPath("projects/%s/resource_groups", ProjectID{pid}),
+		withPath(routeProjectsIDResourceGroups, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -80,7 +86,7 @@ func (s *ResourceGroupService) GetAllResourceGroupsForAProject(pid any, options 
 // https://docs.gitlab.com/api/resource_groups/#get-a-specific-resource-group
 func (s *ResourceGroupService) GetASpecificResourceGroup(pid any, key string, options ...RequestOptionFunc) (*ResourceGroup, *Response, error) {
 	return do[*ResourceGroup](s.client,
-		withPath("projects/%s/resource_groups/%s", ProjectID{pid}, key),
+		withPath(routeProjectsIDResourceGroupsID, ProjectID{pid}, key),
 		withRequestOpts(options...),
 	)
 }
@@ -92,7 +98,7 @@ func (s *ResourceGroupService) GetASpecificResourceGroup(pid any, key string, op
 // https://docs.gitlab.com/api/resource_groups/#list-upcoming-jobs-for-a-specific-resource-group
 func (s *ResourceGroupService) ListUpcomingJobsForASpecificResourceGroup(pid any, key string, options ...RequestOptionFunc) ([]*Job, *Response, error) {
 	return do[[]*Job](s.client,
-		withPath("projects/%s/resource_groups/%s/upcoming_jobs", ProjectID{pid}, key),
+		withPath(routeProjectsIDResourceGroupsIDUpcomingJobs, ProjectID{pid}, key),
 		withRequestOpts(options...),
 	)
 }
@@ -114,7 +120,7 @@ type EditAnExistingResourceGroupOptions struct {
 func (s *ResourceGroupService) EditAnExistingResourceGroup(pid any, key string, opts *EditAnExistingResourceGroupOptions, options ...RequestOptionFunc) (*ResourceGroup, *Response, error) {
 	return do[*ResourceGroup](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/resource_groups/%s", ProjectID{pid}, key),
+		withPath(routeProjectsIDResourceGroupsID, ProjectID{pid}, key),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

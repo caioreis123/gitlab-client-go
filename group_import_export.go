@@ -27,6 +27,11 @@ import (
 	"strconv"
 )
 
+var (
+	routeGroupsIDExport         = route("groups/%s/export")
+	routeGroupsIDExportDownload = route("groups/%s/export/download")
+)
+
 type (
 	GroupImportExportServiceInterface interface {
 		ScheduleExport(gid any, options ...RequestOptionFunc) (*Response, error)
@@ -52,7 +57,7 @@ var _ GroupImportExportServiceInterface = (*GroupImportExportService)(nil)
 func (s *GroupImportExportService) ScheduleExport(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/export", GroupID{gid}),
+		withPath(routeGroupsIDExport, GroupID{gid}),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -65,7 +70,7 @@ func (s *GroupImportExportService) ScheduleExport(gid any, options ...RequestOpt
 // https://docs.gitlab.com/api/group_import_export/#export-download
 func (s *GroupImportExportService) ExportDownload(gid any, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("groups/%s/export/download", GroupID{gid}),
+		withPath(routeGroupsIDExportDownload, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	if err != nil {

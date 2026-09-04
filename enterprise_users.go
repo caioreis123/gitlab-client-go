@@ -19,6 +19,12 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDEnterpriseUsers                   = route("groups/%s/enterprise_users")
+	routeGroupsIDEnterpriseUsersID                 = route("groups/%s/enterprise_users/%d")
+	routeGroupsIDEnterpriseUsersIDDisableTwoFactor = route("groups/%s/enterprise_users/%d/disable_two_factor")
+)
+
 type (
 	EnterpriseUsersServiceInterface interface {
 		// ListEnterpriseUsers lists all enterprise users for a given top-level group.
@@ -60,7 +66,7 @@ type ListEnterpriseUsersOptions struct {
 
 func (s *EnterpriseUsersService) ListEnterpriseUsers(gid any, opt *ListEnterpriseUsersOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
 	return do[[]*User](s.client,
-		withPath("groups/%s/enterprise_users", GroupID{gid}),
+		withPath(routeGroupsIDEnterpriseUsers, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -72,7 +78,7 @@ func (s *EnterpriseUsersService) ListEnterpriseUsers(gid any, opt *ListEnterpris
 // https://docs.gitlab.com/api/group_enterprise_users/#get-details-on-an-enterprise-user
 func (s *EnterpriseUsersService) GetEnterpriseUser(gid any, uid int64, options ...RequestOptionFunc) (*User, *Response, error) {
 	return do[*User](s.client,
-		withPath("groups/%s/enterprise_users/%d", GroupID{gid}, uid),
+		withPath(routeGroupsIDEnterpriseUsersID, GroupID{gid}, uid),
 		withRequestOpts(options...),
 	)
 }
@@ -85,7 +91,7 @@ func (s *EnterpriseUsersService) GetEnterpriseUser(gid any, uid int64, options .
 func (s *EnterpriseUsersService) Disable2FAForEnterpriseUser(gid any, uid int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPatch),
-		withPath("groups/%s/enterprise_users/%d/disable_two_factor", GroupID{gid}, uid),
+		withPath(routeGroupsIDEnterpriseUsersIDDisableTwoFactor, GroupID{gid}, uid),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -106,7 +112,7 @@ type DeleteEnterpriseUserOptions struct {
 func (s *EnterpriseUsersService) DeleteEnterpriseUser(gid any, uid int64, opt *DeleteEnterpriseUserOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/enterprise_users/%d", GroupID{gid}, uid),
+		withPath(routeGroupsIDEnterpriseUsersID, GroupID{gid}, uid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

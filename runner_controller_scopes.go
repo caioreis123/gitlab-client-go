@@ -5,6 +5,12 @@ import (
 	"time"
 )
 
+var (
+	routeRunnerControllersIDScopes          = route("runner_controllers/%d/scopes")
+	routeRunnerControllersIDScopesInstance  = route("runner_controllers/%d/scopes/instance")
+	routeRunnerControllersIDScopesRunnersID = route("runner_controllers/%d/scopes/runners/%d")
+)
+
 type (
 	// RunnerControllerScopesServiceInterface handles communication with the
 	// runner controller scopes related methods of the GitLab API. This is an
@@ -91,7 +97,7 @@ type RunnerControllerScopes struct {
 
 func (s *RunnerControllerScopesService) ListRunnerControllerScopes(rid int64, options ...RequestOptionFunc) (*RunnerControllerScopes, *Response, error) {
 	return do[*RunnerControllerScopes](s.client,
-		withPath("runner_controllers/%d/scopes", rid),
+		withPath(routeRunnerControllersIDScopes, rid),
 		withRequestOpts(options...),
 	)
 }
@@ -99,7 +105,7 @@ func (s *RunnerControllerScopesService) ListRunnerControllerScopes(rid int64, op
 func (s *RunnerControllerScopesService) AddRunnerControllerInstanceScope(rid int64, options ...RequestOptionFunc) (*RunnerControllerInstanceLevelScoping, *Response, error) {
 	return do[*RunnerControllerInstanceLevelScoping](s.client,
 		withMethod(http.MethodPost),
-		withPath("runner_controllers/%d/scopes/instance", rid),
+		withPath(routeRunnerControllersIDScopesInstance, rid),
 		withRequestOpts(options...),
 	)
 }
@@ -107,7 +113,7 @@ func (s *RunnerControllerScopesService) AddRunnerControllerInstanceScope(rid int
 func (s *RunnerControllerScopesService) RemoveRunnerControllerInstanceScope(rid int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("runner_controllers/%d/scopes/instance", rid),
+		withPath(routeRunnerControllersIDScopesInstance, rid),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -116,7 +122,7 @@ func (s *RunnerControllerScopesService) RemoveRunnerControllerInstanceScope(rid 
 func (s *RunnerControllerScopesService) AddRunnerControllerRunnerScope(rid, runnerID int64, options ...RequestOptionFunc) (*RunnerControllerRunnerLevelScoping, *Response, error) {
 	return do[*RunnerControllerRunnerLevelScoping](s.client,
 		withMethod(http.MethodPost),
-		withPath("runner_controllers/%d/scopes/runners/%d", rid, runnerID),
+		withPath(routeRunnerControllersIDScopesRunnersID, rid, runnerID),
 		withRequestOpts(options...),
 	)
 }
@@ -124,7 +130,7 @@ func (s *RunnerControllerScopesService) AddRunnerControllerRunnerScope(rid, runn
 func (s *RunnerControllerScopesService) RemoveRunnerControllerRunnerScope(rid, runnerID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("runner_controllers/%d/scopes/runners/%d", rid, runnerID),
+		withPath(routeRunnerControllersIDScopesRunnersID, rid, runnerID),
 		withRequestOpts(options...),
 	)
 	return resp, err

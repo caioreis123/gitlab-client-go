@@ -23,6 +23,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDExport         = route("projects/%s/export")
+	routeProjectsIDExportDownload = route("projects/%s/export/download")
+	routeProjectsIDImport         = route("projects/%s/import")
+	routeProjectsImport           = route("projects/import")
+)
+
 type (
 	ProjectImportExportServiceInterface interface {
 		// ScheduleExport schedules a project export.
@@ -137,7 +144,7 @@ type ScheduleExportUploadOptions struct {
 func (s *ProjectImportExportService) ScheduleExport(pid any, opt *ScheduleExportOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/export", ProjectID{pid}),
+		withPath(routeProjectsIDExport, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -146,14 +153,14 @@ func (s *ProjectImportExportService) ScheduleExport(pid any, opt *ScheduleExport
 
 func (s *ProjectImportExportService) ExportStatus(pid any, options ...RequestOptionFunc) (*ExportStatus, *Response, error) {
 	return do[*ExportStatus](s.client,
-		withPath("projects/%s/export", ProjectID{pid}),
+		withPath(routeProjectsIDExport, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *ProjectImportExportService) ExportDownload(pid any, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/export/download", ProjectID{pid}),
+		withPath(routeProjectsIDExportDownload, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -177,7 +184,7 @@ type ImportFileOptions struct {
 func (s *ProjectImportExportService) ImportFromFile(archive io.Reader, opt *ImportFileOptions, options ...RequestOptionFunc) (*ImportStatus, *Response, error) {
 	return do[*ImportStatus](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/import"),
+		withPath(routeProjectsImport),
 		withUpload(archive, "archive.tar.gz", UploadFile),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -186,7 +193,7 @@ func (s *ProjectImportExportService) ImportFromFile(archive io.Reader, opt *Impo
 
 func (s *ProjectImportExportService) ImportStatus(pid any, options ...RequestOptionFunc) (*ImportStatus, *Response, error) {
 	return do[*ImportStatus](s.client,
-		withPath("projects/%s/import", ProjectID{pid}),
+		withPath(routeProjectsIDImport, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }

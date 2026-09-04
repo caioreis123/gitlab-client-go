@@ -20,6 +20,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDIssuesIDResourceStateEvents          = route("projects/%s/issues/%d/resource_state_events")
+	routeProjectsIDIssuesIDResourceStateEventsID        = route("projects/%s/issues/%d/resource_state_events/%d")
+	routeProjectsIDMergeRequestsIDResourceStateEvents   = route("projects/%s/merge_requests/%d/resource_state_events")
+	routeProjectsIDMergeRequestsIDResourceStateEventsID = route("projects/%s/merge_requests/%d/resource_state_events/%d")
+)
+
 type (
 	ResourceStateEventsServiceInterface interface {
 		ListIssueStateEvents(pid any, issue int64, opt *ListStateEventsOptions, options ...RequestOptionFunc) ([]*StateEvent, *Response, error)
@@ -67,7 +74,7 @@ type ListStateEventsOptions struct {
 // https://docs.gitlab.com/api/resource_state_events/#list-project-issue-state-events
 func (s *ResourceStateEventsService) ListIssueStateEvents(pid any, issue int64, opt *ListStateEventsOptions, options ...RequestOptionFunc) ([]*StateEvent, *Response, error) {
 	return do[[]*StateEvent](s.client,
-		withPath("projects/%s/issues/%d/resource_state_events", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDResourceStateEvents, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -79,7 +86,7 @@ func (s *ResourceStateEventsService) ListIssueStateEvents(pid any, issue int64, 
 // https://docs.gitlab.com/api/resource_state_events/#get-single-issue-state-event
 func (s *ResourceStateEventsService) GetIssueStateEvent(pid any, issue int64, event int64, options ...RequestOptionFunc) (*StateEvent, *Response, error) {
 	return do[*StateEvent](s.client,
-		withPath("projects/%s/issues/%d/resource_state_events/%d", ProjectID{pid}, issue, event),
+		withPath(routeProjectsIDIssuesIDResourceStateEventsID, ProjectID{pid}, issue, event),
 		withRequestOpts(options...),
 	)
 }
@@ -91,7 +98,7 @@ func (s *ResourceStateEventsService) GetIssueStateEvent(pid any, issue int64, ev
 // https://docs.gitlab.com/api/resource_state_events/#list-project-merge-request-state-events
 func (s *ResourceStateEventsService) ListMergeStateEvents(pid any, request int64, opt *ListStateEventsOptions, options ...RequestOptionFunc) ([]*StateEvent, *Response, error) {
 	return do[[]*StateEvent](s.client,
-		withPath("projects/%s/merge_requests/%d/resource_state_events", ProjectID{pid}, request),
+		withPath(routeProjectsIDMergeRequestsIDResourceStateEvents, ProjectID{pid}, request),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -103,7 +110,7 @@ func (s *ResourceStateEventsService) ListMergeStateEvents(pid any, request int64
 // https://docs.gitlab.com/api/resource_state_events/#get-single-merge-request-state-event
 func (s *ResourceStateEventsService) GetMergeRequestStateEvent(pid any, request int64, event int64, options ...RequestOptionFunc) (*StateEvent, *Response, error) {
 	return do[*StateEvent](s.client,
-		withPath("projects/%s/merge_requests/%d/resource_state_events/%d", ProjectID{pid}, request, event),
+		withPath(routeProjectsIDMergeRequestsIDResourceStateEventsID, ProjectID{pid}, request, event),
 		withRequestOpts(options...),
 	)
 }

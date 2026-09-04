@@ -27,6 +27,33 @@ import (
 	"time"
 )
 
+var (
+	routeGroups                     = route("groups")
+	routeGroupsID                   = route("groups/%s")
+	routeGroupsIDArchive            = route("groups/%s/archive")
+	routeGroupsIDAvatar             = route("groups/%s/avatar")
+	routeGroupsIDDescendantGroups   = route("groups/%s/descendant_groups")
+	routeGroupsIDGroupsShared       = route("groups/%s/groups/shared")
+	routeGroupsIDInvitedGroups      = route("groups/%s/invited_groups")
+	routeGroupsIDLdapGroupLinks     = route("groups/%s/ldap_group_links")
+	routeGroupsIDLdapGroupLinksID   = route("groups/%s/ldap_group_links/%s")
+	routeGroupsIDLdapGroupLinksIDID = route("groups/%s/ldap_group_links/%s/%s")
+	routeGroupsIDLdapSync           = route("groups/%s/ldap_sync")
+	routeGroupsIDProjects           = route("groups/%s/projects")
+	routeGroupsIDProjectsID         = route("groups/%s/projects/%s")
+	routeGroupsIDProjectsShared     = route("groups/%s/projects/shared")
+	routeGroupsIDProvisionedUsers   = route("groups/%s/provisioned_users")
+	routeGroupsIDPushRule           = route("groups/%s/push_rule")
+	routeGroupsIDRestore            = route("groups/%s/restore")
+	routeGroupsIDSamlGroupLinks     = route("groups/%s/saml_group_links")
+	routeGroupsIDSamlGroupLinksID   = route("groups/%s/saml_group_links/%s")
+	routeGroupsIDSamlUsers          = route("groups/%s/saml_users")
+	routeGroupsIDSubgroups          = route("groups/%s/subgroups")
+	routeGroupsIDTransfer           = route("groups/%s/transfer")
+	routeGroupsIDTransferLocations  = route("groups/%s/transfer_locations")
+	routeGroupsIDUnarchive          = route("groups/%s/unarchive")
+)
+
 type (
 	GroupsServiceInterface interface {
 		// ListGroups gets a list of groups (as user: my groups, as admin: all groups).
@@ -491,7 +518,7 @@ type ListGroupsOptions struct {
 
 func (s *GroupsService) ListGroups(opt *ListGroupsOptions, options ...RequestOptionFunc) ([]*Group, *Response, error) {
 	return do[[]*Group](s.client,
-		withPath("groups"),
+		withPath(routeGroups),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -505,7 +532,7 @@ type ListSubGroupsOptions ListGroupsOptions
 
 func (s *GroupsService) ListSubGroups(gid any, opt *ListSubGroupsOptions, options ...RequestOptionFunc) ([]*Group, *Response, error) {
 	return do[[]*Group](s.client,
-		withPath("groups/%s/subgroups", GroupID{gid}),
+		withPath(routeGroupsIDSubgroups, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -520,7 +547,7 @@ type ListDescendantGroupsOptions ListGroupsOptions
 
 func (s *GroupsService) ListDescendantGroups(gid any, opt *ListDescendantGroupsOptions, options ...RequestOptionFunc) ([]*Group, *Response, error) {
 	return do[[]*Group](s.client,
-		withPath("groups/%s/descendant_groups", GroupID{gid}),
+		withPath(routeGroupsIDDescendantGroups, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -553,7 +580,7 @@ type ListGroupProjectsOptions struct {
 
 func (s *GroupsService) ListGroupProjects(gid any, opt *ListGroupProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](s.client,
-		withPath("groups/%s/projects", GroupID{gid}),
+		withPath(routeGroupsIDProjects, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -572,7 +599,7 @@ type GetGroupOptions struct {
 
 func (s *GroupsService) GetGroup(gid any, opt *GetGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
-		withPath("groups/%s", GroupID{gid}),
+		withPath(routeGroupsID, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -580,7 +607,7 @@ func (s *GroupsService) GetGroup(gid any, opt *GetGroupOptions, options ...Reque
 
 func (s *GroupsService) DownloadAvatar(gid any, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("groups/%s/avatar", GroupID{gid}),
+		withPath(routeGroupsIDAvatar, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -692,7 +719,7 @@ func (d *DefaultBranchProtectionDefaultsOptions) EncodeValues(key string, v *url
 func (s *GroupsService) CreateGroup(opt *CreateGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
-		withPath("groups"),
+		withPath(routeGroups),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -708,7 +735,7 @@ func (s *GroupsService) CreateGroup(opt *CreateGroupOptions, options ...RequestO
 func (s *GroupsService) TransferGroup(gid any, pid any, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/projects/%s", GroupID{gid}, ProjectID{pid}),
+		withPath(routeGroupsIDProjectsID, GroupID{gid}, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -724,7 +751,7 @@ type TransferSubGroupOptions struct {
 func (s *GroupsService) TransferSubGroup(gid any, opt *TransferSubGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/transfer", GroupID{gid}),
+		withPath(routeGroupsIDTransfer, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -797,7 +824,7 @@ type UpdateGroupOptions struct {
 func (s *GroupsService) UpdateGroup(gid any, opt *UpdateGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
 	reqOpts := []doOption{
 		withMethod(http.MethodPut),
-		withPath("groups/%s", GroupID{gid}),
+		withPath(routeGroupsID, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -813,7 +840,7 @@ func (s *GroupsService) UpdateGroup(gid any, opt *UpdateGroupOptions, options ..
 func (s *GroupsService) UploadAvatar(gid any, avatar io.Reader, filename string, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s", GroupID{gid}),
+		withPath(routeGroupsID, GroupID{gid}),
 		withUpload(avatar, filename, UploadAvatar),
 		withRequestOpts(options...),
 	)
@@ -830,7 +857,7 @@ type DeleteGroupOptions struct {
 func (s *GroupsService) DeleteGroup(gid any, opt *DeleteGroupOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s", GroupID{gid}),
+		withPath(routeGroupsID, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -840,7 +867,7 @@ func (s *GroupsService) DeleteGroup(gid any, opt *DeleteGroupOptions, options ..
 func (s *GroupsService) RestoreGroup(gid any, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/restore", GroupID{gid}),
+		withPath(routeGroupsIDRestore, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -852,7 +879,7 @@ func (s *GroupsService) SearchGroup(query string, options ...RequestOptionFunc) 
 	q.Search = query
 
 	return do[[]*Group](s.client,
-		withPath("groups"),
+		withPath(routeGroups),
 		withAPIOpts(&q),
 		withRequestOpts(options...),
 	)
@@ -875,7 +902,7 @@ type ListProvisionedUsersOptions struct {
 
 func (s *GroupsService) ListProvisionedUsers(gid any, opt *ListProvisionedUsersOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
 	return do[[]*User](s.client,
-		withPath("groups/%s/provisioned_users", GroupID{gid}),
+		withPath(routeGroupsIDProvisionedUsers, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -883,7 +910,7 @@ func (s *GroupsService) ListProvisionedUsers(gid any, opt *ListProvisionedUsersO
 
 func (s *GroupsService) ListGroupLDAPLinks(gid any, options ...RequestOptionFunc) ([]*LDAPGroupLink, *Response, error) {
 	return do[[]*LDAPGroupLink](s.client,
-		withPath("groups/%s/ldap_group_links", GroupID{gid}),
+		withPath(routeGroupsIDLdapGroupLinks, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -903,7 +930,7 @@ type AddGroupLDAPLinkOptions struct {
 func (s *GroupsService) AddGroupLDAPLink(gid any, opt *AddGroupLDAPLinkOptions, options ...RequestOptionFunc) (*LDAPGroupLink, *Response, error) {
 	return do[*LDAPGroupLink](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/ldap_group_links", GroupID{gid}),
+		withPath(routeGroupsIDLdapGroupLinks, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -912,7 +939,7 @@ func (s *GroupsService) AddGroupLDAPLink(gid any, opt *AddGroupLDAPLinkOptions, 
 func (s *GroupsService) DeleteGroupLDAPLink(gid any, cn string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/ldap_group_links/%s", GroupID{gid}, cn),
+		withPath(routeGroupsIDLdapGroupLinksID, GroupID{gid}, cn),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -931,7 +958,7 @@ type DeleteGroupLDAPLinkWithCNOrFilterOptions struct {
 func (s *GroupsService) DeleteGroupLDAPLinkWithCNOrFilter(gid any, opts *DeleteGroupLDAPLinkWithCNOrFilterOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/ldap_group_links", GroupID{gid}),
+		withPath(routeGroupsIDLdapGroupLinks, GroupID{gid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -941,7 +968,7 @@ func (s *GroupsService) DeleteGroupLDAPLinkWithCNOrFilter(gid any, opts *DeleteG
 func (s *GroupsService) DeleteGroupLDAPLinkForProvider(gid any, provider, cn string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/ldap_group_links/%s/%s", GroupID{gid}, provider, cn),
+		withPath(routeGroupsIDLdapGroupLinksIDID, GroupID{gid}, provider, cn),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -949,7 +976,7 @@ func (s *GroupsService) DeleteGroupLDAPLinkForProvider(gid any, provider, cn str
 
 func (s *GroupsService) ListGroupSAMLLinks(gid any, options ...RequestOptionFunc) ([]*SAMLGroupLink, *Response, error) {
 	return do[[]*SAMLGroupLink](s.client,
-		withPath("groups/%s/saml_group_links", GroupID{gid}),
+		withPath(routeGroupsIDSamlGroupLinks, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -975,7 +1002,7 @@ type ListGroupSharedProjectsOptions struct {
 
 func (s *GroupsService) ListGroupSharedProjects(gid any, opt *ListGroupSharedProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](s.client,
-		withPath("groups/%s/projects/shared", GroupID{gid}),
+		withPath(routeGroupsIDProjectsShared, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -983,7 +1010,7 @@ func (s *GroupsService) ListGroupSharedProjects(gid any, opt *ListGroupSharedPro
 
 func (s *GroupsService) GetGroupSAMLLink(gid any, samlGroupName string, options ...RequestOptionFunc) (*SAMLGroupLink, *Response, error) {
 	return do[*SAMLGroupLink](s.client,
-		withPath("groups/%s/saml_group_links/%s", GroupID{gid}, samlGroupName),
+		withPath(routeGroupsIDSamlGroupLinksID, GroupID{gid}, samlGroupName),
 		withRequestOpts(options...),
 	)
 }
@@ -1002,7 +1029,7 @@ type AddGroupSAMLLinkOptions struct {
 func (s *GroupsService) AddGroupSAMLLink(gid any, opt *AddGroupSAMLLinkOptions, options ...RequestOptionFunc) (*SAMLGroupLink, *Response, error) {
 	return do[*SAMLGroupLink](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/saml_group_links", GroupID{gid}),
+		withPath(routeGroupsIDSamlGroupLinks, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1011,7 +1038,7 @@ func (s *GroupsService) AddGroupSAMLLink(gid any, opt *AddGroupSAMLLinkOptions, 
 func (s *GroupsService) DeleteGroupSAMLLink(gid any, samlGroupName string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/saml_group_links/%s", GroupID{gid}, samlGroupName),
+		withPath(routeGroupsIDSamlGroupLinksID, GroupID{gid}, samlGroupName),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1031,7 +1058,7 @@ type ShareGroupWithGroupOptions struct {
 func (s *GroupsService) ShareGroupWithGroup(gid any, opt *ShareGroupWithGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/share", GroupID{gid}),
+		withPath(routeGroupsIDShare, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1040,7 +1067,7 @@ func (s *GroupsService) ShareGroupWithGroup(gid any, opt *ShareGroupWithGroupOpt
 func (s *GroupsService) UnshareGroupFromGroup(gid any, groupID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/share/%d", GroupID{gid}, groupID),
+		withPath(routeGroupsIDShareID, GroupID{gid}, groupID),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1070,7 +1097,7 @@ type GroupPushRules struct {
 
 func (s *GroupsService) GetGroupPushRules(gid any, options ...RequestOptionFunc) (*GroupPushRules, *Response, error) {
 	return do[*GroupPushRules](s.client,
-		withPath("groups/%s/push_rule", GroupID{gid}),
+		withPath(routeGroupsIDPushRule, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1099,7 +1126,7 @@ type AddGroupPushRuleOptions struct {
 func (s *GroupsService) AddGroupPushRule(gid any, opt *AddGroupPushRuleOptions, options ...RequestOptionFunc) (*GroupPushRules, *Response, error) {
 	return do[*GroupPushRules](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/push_rule", GroupID{gid}),
+		withPath(routeGroupsIDPushRule, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1129,7 +1156,7 @@ type EditGroupPushRuleOptions struct {
 func (s *GroupsService) EditGroupPushRule(gid any, opt *EditGroupPushRuleOptions, options ...RequestOptionFunc) (*GroupPushRules, *Response, error) {
 	return do[*GroupPushRules](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/push_rule", GroupID{gid}),
+		withPath(routeGroupsIDPushRule, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1138,7 +1165,7 @@ func (s *GroupsService) EditGroupPushRule(gid any, opt *EditGroupPushRuleOptions
 func (s *GroupsService) DeleteGroupPushRule(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/push_rule", GroupID{gid}),
+		withPath(routeGroupsIDPushRule, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1147,7 +1174,7 @@ func (s *GroupsService) DeleteGroupPushRule(gid any, options ...RequestOptionFun
 func (s *GroupsService) ArchiveGroup(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/archive", GroupID{gid}),
+		withPath(routeGroupsIDArchive, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1156,7 +1183,7 @@ func (s *GroupsService) ArchiveGroup(gid any, options ...RequestOptionFunc) (*Re
 func (s *GroupsService) UnarchiveGroup(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/unarchive", GroupID{gid}),
+		withPath(routeGroupsIDUnarchive, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1177,7 +1204,7 @@ type ListSAMLUsersOptions struct {
 
 func (s *GroupsService) ListSAMLUsers(gid any, opt *ListSAMLUsersOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
 	return do[[]*User](s.client,
-		withPath("groups/%s/saml_users", GroupID{gid}),
+		withPath(routeGroupsIDSamlUsers, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1200,7 +1227,7 @@ type ListGroupsSharedWithOptions struct {
 
 func (s *GroupsService) ListGroupsSharedWith(gid any, opt *ListGroupsSharedWithOptions, options ...RequestOptionFunc) ([]*Group, *Response, error) {
 	return do[[]*Group](s.client,
-		withPath("groups/%s/groups/shared", GroupID{gid}),
+		withPath(routeGroupsIDGroupsShared, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1220,7 +1247,7 @@ type ListInvitedGroupsOptions struct {
 
 func (s *GroupsService) ListInvitedGroups(gid any, opt *ListInvitedGroupsOptions, options ...RequestOptionFunc) ([]*Group, *Response, error) {
 	return do[[]*Group](s.client,
-		withPath("groups/%s/invited_groups", GroupID{gid}),
+		withPath(routeGroupsIDInvitedGroups, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1252,7 +1279,7 @@ type ListTransferLocationsOptions struct {
 
 func (s *GroupsService) ListTransferLocations(gid any, opt *ListTransferLocationsOptions, options ...RequestOptionFunc) ([]*TransferLocation, *Response, error) {
 	return do[[]*TransferLocation](s.client,
-		withPath("groups/%s/transfer_locations", GroupID{gid}),
+		withPath(routeGroupsIDTransferLocations, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1261,7 +1288,7 @@ func (s *GroupsService) ListTransferLocations(gid any, opt *ListTransferLocation
 func (s *GroupsService) SyncGroupWithLDAP(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/ldap_sync", GroupID{gid}),
+		withPath(routeGroupsIDLdapSync, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	return resp, err

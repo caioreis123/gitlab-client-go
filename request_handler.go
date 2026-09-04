@@ -127,6 +127,9 @@ func withMethod(method string) doOption {
 	}
 }
 
+// withPath sets the request path. The path must be a route variable declared
+// with [route] rather than a string literal, so that every route this client
+// can call is registered and reported by [Routes] and [MatchRoute].
 func withPath(path string, args ...any) doOption {
 	return func(c *doConfig) error {
 		as := make([]any, len(args))
@@ -189,7 +192,7 @@ type none struct{}
 // // Get Request to return single *Agent:
 // return do[*Agent](s.client,
 //
-//	withPath("projects/%s/cluster_agents/%d", project, id),
+//	withPath(routeProjectsIDClusterAgentsID, project, id),
 //	withRequestOpts(options...),
 //
 // )
@@ -197,7 +200,7 @@ type none struct{}
 // // Get Request to return multiple []*Agents
 // return do[[]*Agent](s.client,
 //
-//	withPath("projects/%s/cluster_agents", project),
+//	withPath(routeProjectsIDClusterAgents, project),
 //	withRequestOpts(options...),
 //
 // )
@@ -206,7 +209,7 @@ type none struct{}
 // return do[*Agent](s.client,
 //
 //	withMethod(http.MethodPost),
-//	withPath("projects/%s/cluster_agents", project),
+//	withPath(routeProjectsIDClusterAgents, project),
 //	withAPIOpts(opt),
 //	withRequestOpts(options...),
 //
@@ -216,7 +219,7 @@ type none struct{}
 // _, resp, err := do[none](s.client,
 //
 //	withMethod(http.MethodDelete),
-//	withPath("projects/%s/cluster_agents/%d", project, id),
+//	withPath(routeProjectsIDClusterAgentsID, project, id),
 //	withRequestOpts(options...),
 //
 // )
@@ -225,7 +228,7 @@ type none struct{}
 // return do[*WikiAttachment](s.client,
 //
 //	withMethod(http.MethodPost),
-//	withPath("projects/%s/wikis/attachments", project),
+//	withPath(routeProjectsIDWikisAttachments, project),
 //	withUpload(content, filename, UploadFile),
 //	withAPIOpts(opt),
 //	withRequestOpts(options...),

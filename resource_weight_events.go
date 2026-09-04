@@ -20,6 +20,8 @@ import (
 	"time"
 )
 
+var routeProjectsIDIssuesIDResourceWeightEvents = route("projects/%s/issues/%d/resource_weight_events")
+
 type (
 	ResourceWeightEventsServiceInterface interface {
 		ListIssueWeightEvents(pid any, issue int64, opt *ListWeightEventsOptions, options ...RequestOptionFunc) ([]*WeightEvent, *Response, error)
@@ -66,7 +68,7 @@ type ListWeightEventsOptions struct {
 // https://docs.gitlab.com/api/resource_weight_events/#list-project-issue-weight-events
 func (s *ResourceWeightEventsService) ListIssueWeightEvents(pid any, issue int64, opt *ListWeightEventsOptions, options ...RequestOptionFunc) ([]*WeightEvent, *Response, error) {
 	return do[[]*WeightEvent](s.client,
-		withPath("projects/%s/issues/%d/resource_weight_events", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDResourceWeightEvents, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

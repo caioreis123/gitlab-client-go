@@ -18,6 +18,11 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeProjectsIDProtectedBranches   = route("projects/%s/protected_branches")
+	routeProjectsIDProtectedBranchesID = route("projects/%s/protected_branches/%s")
+)
+
 type (
 	ProtectedBranchesServiceInterface interface {
 		ListProtectedBranches(pid any, opt *ListProtectedBranchesOptions, options ...RequestOptionFunc) ([]*ProtectedBranch, *Response, error)
@@ -83,7 +88,7 @@ type ListProtectedBranchesOptions struct {
 // https://docs.gitlab.com/api/protected_branches/#list-protected-branches
 func (s *ProtectedBranchesService) ListProtectedBranches(pid any, opt *ListProtectedBranchesOptions, options ...RequestOptionFunc) ([]*ProtectedBranch, *Response, error) {
 	return do[[]*ProtectedBranch](s.client,
-		withPath("projects/%s/protected_branches", ProjectID{pid}),
+		withPath(routeProjectsIDProtectedBranches, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -95,7 +100,7 @@ func (s *ProtectedBranchesService) ListProtectedBranches(pid any, opt *ListProte
 // https://docs.gitlab.com/api/protected_branches/#get-a-single-protected-branch-or-wildcard-protected-branch
 func (s *ProtectedBranchesService) GetProtectedBranch(pid any, branch string, options ...RequestOptionFunc) (*ProtectedBranch, *Response, error) {
 	return do[*ProtectedBranch](s.client,
-		withPath("projects/%s/protected_branches/%s", ProjectID{pid}, branch),
+		withPath(routeProjectsIDProtectedBranchesID, ProjectID{pid}, branch),
 		withRequestOpts(options...),
 	)
 }
@@ -138,7 +143,7 @@ type BranchPermissionOptions struct {
 func (s *ProtectedBranchesService) ProtectRepositoryBranches(pid any, opt *ProtectRepositoryBranchesOptions, options ...RequestOptionFunc) (*ProtectedBranch, *Response, error) {
 	return do[*ProtectedBranch](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/protected_branches", ProjectID{pid}),
+		withPath(routeProjectsIDProtectedBranches, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -152,7 +157,7 @@ func (s *ProtectedBranchesService) ProtectRepositoryBranches(pid any, opt *Prote
 func (s *ProtectedBranchesService) UnprotectRepositoryBranches(pid any, branch string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/protected_branches/%s", ProjectID{pid}, branch),
+		withPath(routeProjectsIDProtectedBranchesID, ProjectID{pid}, branch),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -179,7 +184,7 @@ type UpdateProtectedBranchOptions struct {
 func (s *ProtectedBranchesService) UpdateProtectedBranch(pid any, branch string, opt *UpdateProtectedBranchOptions, options ...RequestOptionFunc) (*ProtectedBranch, *Response, error) {
 	return do[*ProtectedBranch](s.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/protected_branches/%s", ProjectID{pid}, branch),
+		withPath(routeProjectsIDProtectedBranchesID, ProjectID{pid}, branch),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

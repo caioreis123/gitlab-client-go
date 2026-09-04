@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeAdminClusters    = route("admin/clusters")
+	routeAdminClustersAdd = route("admin/clusters/add")
+	routeAdminClustersID  = route("admin/clusters/%d")
+)
+
 type (
 	// Deprecated: in GitLab 14.5, to be removed in 19.0
 	InstanceClustersServiceInterface interface {
@@ -81,7 +87,7 @@ func (v InstanceCluster) String() string {
 // https://docs.gitlab.com/api/instance_clusters/#list-instance-clusters
 func (s *InstanceClustersService) ListClusters(options ...RequestOptionFunc) ([]*InstanceCluster, *Response, error) {
 	return do[[]*InstanceCluster](s.client,
-		withPath("admin/clusters"),
+		withPath(routeAdminClusters),
 		withRequestOpts(options...),
 	)
 }
@@ -93,7 +99,7 @@ func (s *InstanceClustersService) ListClusters(options ...RequestOptionFunc) ([]
 // https://docs.gitlab.com/api/instance_clusters/#get-a-single-instance-cluster
 func (s *InstanceClustersService) GetCluster(cluster int64, options ...RequestOptionFunc) (*InstanceCluster, *Response, error) {
 	return do[*InstanceCluster](s.client,
-		withPath("admin/clusters/%d", cluster),
+		withPath(routeAdminClustersID, cluster),
 		withRequestOpts(options...),
 	)
 }
@@ -106,7 +112,7 @@ func (s *InstanceClustersService) GetCluster(cluster int64, options ...RequestOp
 func (s *InstanceClustersService) AddCluster(opt *AddClusterOptions, options ...RequestOptionFunc) (*InstanceCluster, *Response, error) {
 	return do[*InstanceCluster](s.client,
 		withMethod(http.MethodPost),
-		withPath("admin/clusters/add"),
+		withPath(routeAdminClustersAdd),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -120,7 +126,7 @@ func (s *InstanceClustersService) AddCluster(opt *AddClusterOptions, options ...
 func (s *InstanceClustersService) EditCluster(cluster int64, opt *EditClusterOptions, options ...RequestOptionFunc) (*InstanceCluster, *Response, error) {
 	return do[*InstanceCluster](s.client,
 		withMethod(http.MethodPut),
-		withPath("admin/clusters/%d", cluster),
+		withPath(routeAdminClustersID, cluster),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -134,7 +140,7 @@ func (s *InstanceClustersService) EditCluster(cluster int64, opt *EditClusterOpt
 func (s *InstanceClustersService) DeleteCluster(cluster int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("admin/clusters/%d", cluster),
+		withPath(routeAdminClustersID, cluster),
 		withRequestOpts(options...),
 	)
 	return resp, err

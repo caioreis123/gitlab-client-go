@@ -21,6 +21,12 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDSnippets      = route("projects/%s/snippets")
+	routeProjectsIDSnippetsID    = route("projects/%s/snippets/%d")
+	routeProjectsIDSnippetsIDRaw = route("projects/%s/snippets/%d/raw")
+)
+
 type (
 	ProjectSnippetsServiceInterface interface {
 		ListSnippets(pid any, opt *ListProjectSnippetsOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error)
@@ -54,7 +60,7 @@ type ListProjectSnippetsOptions struct {
 // GitLab API docs: https://docs.gitlab.com/api/project_snippets/#list-snippets
 func (s *ProjectSnippetsService) ListSnippets(pid any, opt *ListProjectSnippetsOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error) {
 	return do[[]*Snippet](s.client,
-		withPath("projects/%s/snippets", ProjectID{pid}),
+		withPath(routeProjectsIDSnippets, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -66,7 +72,7 @@ func (s *ProjectSnippetsService) ListSnippets(pid any, opt *ListProjectSnippetsO
 // https://docs.gitlab.com/api/project_snippets/#single-snippet
 func (s *ProjectSnippetsService) GetSnippet(pid any, snippet int64, options ...RequestOptionFunc) (*Snippet, *Response, error) {
 	return do[*Snippet](s.client,
-		withPath("projects/%s/snippets/%d", ProjectID{pid}, snippet),
+		withPath(routeProjectsIDSnippetsID, ProjectID{pid}, snippet),
 		withRequestOpts(options...),
 	)
 }
@@ -95,7 +101,7 @@ type CreateProjectSnippetOptions struct {
 func (s *ProjectSnippetsService) CreateSnippet(pid any, opt *CreateProjectSnippetOptions, options ...RequestOptionFunc) (*Snippet, *Response, error) {
 	return do[*Snippet](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/snippets", ProjectID{pid}),
+		withPath(routeProjectsIDSnippets, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -125,7 +131,7 @@ type UpdateProjectSnippetOptions struct {
 func (s *ProjectSnippetsService) UpdateSnippet(pid any, snippet int64, opt *UpdateProjectSnippetOptions, options ...RequestOptionFunc) (*Snippet, *Response, error) {
 	return do[*Snippet](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/snippets/%d", ProjectID{pid}, snippet),
+		withPath(routeProjectsIDSnippetsID, ProjectID{pid}, snippet),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -140,7 +146,7 @@ func (s *ProjectSnippetsService) UpdateSnippet(pid any, snippet int64, opt *Upda
 func (s *ProjectSnippetsService) DeleteSnippet(pid any, snippet int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/snippets/%d", ProjectID{pid}, snippet),
+		withPath(routeProjectsIDSnippetsID, ProjectID{pid}, snippet),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -152,7 +158,7 @@ func (s *ProjectSnippetsService) DeleteSnippet(pid any, snippet int64, options .
 // https://docs.gitlab.com/api/project_snippets/#snippet-content
 func (s *ProjectSnippetsService) SnippetContent(pid any, snippet int64, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/snippets/%d/raw", ProjectID{pid}, snippet),
+		withPath(routeProjectsIDSnippetsIDRaw, ProjectID{pid}, snippet),
 		withRequestOpts(options...),
 	)
 	if err != nil {

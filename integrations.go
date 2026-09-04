@@ -18,6 +18,20 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDIntegrations               = route("groups/%s/integrations")
+	routeGroupsIDIntegrationsDiscord        = route("groups/%s/integrations/discord")
+	routeGroupsIDIntegrationsHangoutsChat   = route("groups/%s/integrations/hangouts-chat")
+	routeGroupsIDIntegrationsHarbor         = route("groups/%s/integrations/harbor")
+	routeGroupsIDIntegrationsJira           = route("groups/%s/integrations/jira")
+	routeGroupsIDIntegrationsMatrix         = route("groups/%s/integrations/matrix")
+	routeGroupsIDIntegrationsMicrosoftTeams = route("groups/%s/integrations/microsoft-teams")
+	routeGroupsIDIntegrationsSlack          = route("groups/%s/integrations/slack")
+	routeGroupsIDIntegrationsTelegram       = route("groups/%s/integrations/telegram")
+	routeGroupsIDIntegrationsWebexTeams     = route("groups/%s/integrations/webex-teams")
+	routeProjectsIDIntegrationsHangoutsChat = route("projects/%s/integrations/hangouts-chat")
+)
+
 type (
 	IntegrationsServiceInterface interface {
 		// ListActiveGroupIntegrations gets a list of all active group integrations.
@@ -540,7 +554,7 @@ type ListActiveIntegrationsOptions struct {
 func (s *IntegrationsService) ListActiveGroupIntegrations(gid any, opt *ListActiveIntegrationsOptions, options ...RequestOptionFunc) ([]*Integration, *Response, error) {
 	return do[[]*Integration](
 		s.client,
-		withPath("groups/%s/integrations", GroupID{gid}),
+		withPath(routeGroupsIDIntegrations, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -563,7 +577,7 @@ type SetUpHarborOptions struct {
 func (s *IntegrationsService) SetUpGroupHarbor(gid any, opt *SetUpHarborOptions, options ...RequestOptionFunc) (*HarborIntegration, *Response, error) {
 	return do[*HarborIntegration](
 		s.client,
-		withPath("groups/%s/integrations/harbor", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsHarbor, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -573,7 +587,7 @@ func (s *IntegrationsService) SetUpGroupHarbor(gid any, opt *SetUpHarborOptions,
 func (s *IntegrationsService) DisableGroupHarbor(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/harbor", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsHarbor, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -583,7 +597,7 @@ func (s *IntegrationsService) DisableGroupHarbor(gid any, options ...RequestOpti
 func (s *IntegrationsService) GetGroupHarborSettings(gid any, options ...RequestOptionFunc) (*HarborIntegration, *Response, error) {
 	return do[*HarborIntegration](
 		s.client,
-		withPath("groups/%s/integrations/harbor", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsHarbor, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -615,7 +629,7 @@ type SetMicrosoftTeamsNotificationsOptions struct {
 func (s *IntegrationsService) SetGroupMicrosoftTeamsNotifications(gid any, opt *SetMicrosoftTeamsNotificationsOptions, options ...RequestOptionFunc) (*MicrosoftTeamsIntegration, *Response, error) {
 	return do[*MicrosoftTeamsIntegration](
 		s.client,
-		withPath("groups/%s/integrations/microsoft-teams", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMicrosoftTeams, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -625,7 +639,7 @@ func (s *IntegrationsService) SetGroupMicrosoftTeamsNotifications(gid any, opt *
 func (s *IntegrationsService) DisableGroupMicrosoftTeamsNotifications(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/microsoft-teams", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMicrosoftTeams, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -635,7 +649,7 @@ func (s *IntegrationsService) DisableGroupMicrosoftTeamsNotifications(gid any, o
 func (s *IntegrationsService) GetGroupMicrosoftTeamsNotifications(gid any, options ...RequestOptionFunc) (*MicrosoftTeamsIntegration, *Response, error) {
 	return do[*MicrosoftTeamsIntegration](
 		s.client,
-		withPath("groups/%s/integrations/microsoft-teams", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMicrosoftTeams, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -667,7 +681,7 @@ type SetUpJiraOptions struct {
 func (s *IntegrationsService) SetUpGroupJira(gid any, opt *SetUpJiraOptions, options ...RequestOptionFunc) (*JiraIntegration, *Response, error) {
 	return do[*JiraIntegration](
 		s.client,
-		withPath("groups/%s/integrations/jira", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsJira, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -677,7 +691,7 @@ func (s *IntegrationsService) SetUpGroupJira(gid any, opt *SetUpJiraOptions, opt
 func (s *IntegrationsService) DisableGroupJira(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/jira", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsJira, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -687,7 +701,7 @@ func (s *IntegrationsService) DisableGroupJira(gid any, options ...RequestOption
 func (s *IntegrationsService) GetGroupJiraSettings(gid any, options ...RequestOptionFunc) (*JiraIntegration, *Response, error) {
 	return do[*JiraIntegration](
 		s.client,
-		withPath("groups/%s/integrations/jira", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsJira, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -740,7 +754,7 @@ type SetGroupSlackOptions struct {
 func (s *IntegrationsService) SetGroupSlackSettings(gid any, opt *SetGroupSlackOptions, options ...RequestOptionFunc) (*SlackIntegration, *Response, error) {
 	return do[*SlackIntegration](
 		s.client,
-		withPath("groups/%s/integrations/slack", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsSlack, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -750,7 +764,7 @@ func (s *IntegrationsService) SetGroupSlackSettings(gid any, opt *SetGroupSlackO
 func (s *IntegrationsService) DisableGroupSlack(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/slack", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsSlack, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -760,7 +774,7 @@ func (s *IntegrationsService) DisableGroupSlack(gid any, options ...RequestOptio
 func (s *IntegrationsService) GetGroupSlackSettings(gid any, options ...RequestOptionFunc) (*SlackIntegration, *Response, error) {
 	return do[*SlackIntegration](
 		s.client,
-		withPath("groups/%s/integrations/slack", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsSlack, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -769,7 +783,7 @@ func (s *IntegrationsService) GetGroupSlackSettings(gid any, options ...RequestO
 func (s *IntegrationsService) GetGroupDiscordSettings(gid any, options ...RequestOptionFunc) (*DiscordIntegration, *Response, error) {
 	return do[*DiscordIntegration](
 		s.client,
-		withPath("groups/%s/integrations/discord", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsDiscord, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -778,7 +792,7 @@ func (s *IntegrationsService) GetGroupDiscordSettings(gid any, options ...Reques
 func (s *IntegrationsService) GetGroupTelegramSettings(gid any, options ...RequestOptionFunc) (*TelegramIntegration, *Response, error) {
 	return do[*TelegramIntegration](
 		s.client,
-		withPath("groups/%s/integrations/telegram", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsTelegram, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -787,7 +801,7 @@ func (s *IntegrationsService) GetGroupTelegramSettings(gid any, options ...Reque
 func (s *IntegrationsService) GetGroupMattermostSettings(gid any, options ...RequestOptionFunc) (*MattermostIntegration, *Response, error) {
 	return do[*MattermostIntegration](
 		s.client,
-		withPath("groups/%s/integrations/mattermost", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMattermost, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -796,7 +810,7 @@ func (s *IntegrationsService) GetGroupMattermostSettings(gid any, options ...Req
 func (s *IntegrationsService) GetGroupMatrixSettings(gid any, options ...RequestOptionFunc) (*MatrixIntegration, *Response, error) {
 	return do[*MatrixIntegration](
 		s.client,
-		withPath("groups/%s/integrations/matrix", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsMatrix, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -805,7 +819,7 @@ func (s *IntegrationsService) GetGroupMatrixSettings(gid any, options ...Request
 func (s *IntegrationsService) GetGroupGoogleChatSettings(gid any, options ...RequestOptionFunc) (*GoogleChatIntegration, *Response, error) {
 	return do[*GoogleChatIntegration](
 		s.client,
-		withPath("groups/%s/integrations/hangouts-chat", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsHangoutsChat, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -814,7 +828,7 @@ func (s *IntegrationsService) GetGroupGoogleChatSettings(gid any, options ...Req
 func (s *IntegrationsService) SetProjectGoogleChatSettings(pid any, opt *SetProjectGoogleChatOptions, options ...RequestOptionFunc) (*GoogleChatIntegration, *Response, error) {
 	return do[*GoogleChatIntegration](
 		s.client,
-		withPath("projects/%s/integrations/hangouts-chat", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsHangoutsChat, ProjectID{pid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -824,7 +838,7 @@ func (s *IntegrationsService) SetProjectGoogleChatSettings(pid any, opt *SetProj
 func (s *IntegrationsService) DisableProjectGoogleChat(pid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("projects/%s/integrations/hangouts-chat", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsHangoutsChat, ProjectID{pid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)
@@ -834,7 +848,7 @@ func (s *IntegrationsService) DisableProjectGoogleChat(pid any, options ...Reque
 func (s *IntegrationsService) GetProjectGoogleChatSettings(pid any, options ...RequestOptionFunc) (*GoogleChatIntegration, *Response, error) {
 	return do[*GoogleChatIntegration](
 		s.client,
-		withPath("projects/%s/integrations/hangouts-chat", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsHangoutsChat, ProjectID{pid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -843,7 +857,7 @@ func (s *IntegrationsService) GetProjectGoogleChatSettings(pid any, options ...R
 func (s *IntegrationsService) GetGroupWebexTeamsSettings(gid any, options ...RequestOptionFunc) (*WebexTeamsIntegration, *Response, error) {
 	return do[*WebexTeamsIntegration](
 		s.client,
-		withPath("groups/%s/integrations/webex-teams", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsWebexTeams, GroupID{gid}),
 		withMethod(http.MethodGet),
 		withRequestOpts(options...),
 	)
@@ -852,7 +866,7 @@ func (s *IntegrationsService) GetGroupWebexTeamsSettings(gid any, options ...Req
 func (s *IntegrationsService) SetGroupWebexTeamsSettings(gid any, opt *SetGroupWebexTeamsOptions, options ...RequestOptionFunc) (*WebexTeamsIntegration, *Response, error) {
 	return do[*WebexTeamsIntegration](
 		s.client,
-		withPath("groups/%s/integrations/webex-teams", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsWebexTeams, GroupID{gid}),
 		withMethod(http.MethodPut),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -862,7 +876,7 @@ func (s *IntegrationsService) SetGroupWebexTeamsSettings(gid any, opt *SetGroupW
 func (s *IntegrationsService) DisableGroupWebexTeams(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](
 		s.client,
-		withPath("groups/%s/integrations/webex-teams", GroupID{gid}),
+		withPath(routeGroupsIDIntegrationsWebexTeams, GroupID{gid}),
 		withMethod(http.MethodDelete),
 		withRequestOpts(options...),
 	)

@@ -20,6 +20,15 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDEpicsIDResourceLabelEvents             = route("groups/%s/epics/%d/resource_label_events")
+	routeGroupsIDEpicsIDResourceLabelEventsID           = route("groups/%s/epics/%d/resource_label_events/%d")
+	routeProjectsIDIssuesIDResourceLabelEvents          = route("projects/%s/issues/%d/resource_label_events")
+	routeProjectsIDIssuesIDResourceLabelEventsID        = route("projects/%s/issues/%d/resource_label_events/%d")
+	routeProjectsIDMergeRequestsIDResourceLabelEvents   = route("projects/%s/merge_requests/%d/resource_label_events")
+	routeProjectsIDMergeRequestsIDResourceLabelEventsID = route("projects/%s/merge_requests/%d/resource_label_events/%d")
+)
+
 type (
 	ResourceLabelEventsServiceInterface interface {
 		ListIssueLabelEvents(pid any, issue int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error)
@@ -86,7 +95,7 @@ type ListLabelEventsOptions struct {
 // https://docs.gitlab.com/api/resource_label_events/#list-project-issue-label-events
 func (s *ResourceLabelEventsService) ListIssueLabelEvents(pid any, issue int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error) {
 	return do[[]*LabelEvent](s.client,
-		withPath("projects/%s/issues/%d/resource_label_events", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDResourceLabelEvents, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -98,7 +107,7 @@ func (s *ResourceLabelEventsService) ListIssueLabelEvents(pid any, issue int64, 
 // https://docs.gitlab.com/api/resource_label_events/#get-single-issue-label-event
 func (s *ResourceLabelEventsService) GetIssueLabelEvent(pid any, issue int64, event int64, options ...RequestOptionFunc) (*LabelEvent, *Response, error) {
 	return do[*LabelEvent](s.client,
-		withPath("projects/%s/issues/%d/resource_label_events/%d", ProjectID{pid}, issue, event),
+		withPath(routeProjectsIDIssuesIDResourceLabelEventsID, ProjectID{pid}, issue, event),
 		withRequestOpts(options...),
 	)
 }
@@ -111,7 +120,7 @@ func (s *ResourceLabelEventsService) GetIssueLabelEvent(pid any, issue int64, ev
 // https://docs.gitlab.com/api/resource_label_events/#list-group-epic-label-events
 func (s *ResourceLabelEventsService) ListGroupEpicLabelEvents(gid any, epic int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error) {
 	return do[[]*LabelEvent](s.client,
-		withPath("groups/%s/epics/%d/resource_label_events", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsIDResourceLabelEvents, GroupID{gid}, epic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -124,7 +133,7 @@ func (s *ResourceLabelEventsService) ListGroupEpicLabelEvents(gid any, epic int6
 // https://docs.gitlab.com/api/resource_label_events/#get-single-epic-label-event
 func (s *ResourceLabelEventsService) GetGroupEpicLabelEvent(gid any, epic int64, event int64, options ...RequestOptionFunc) (*LabelEvent, *Response, error) {
 	return do[*LabelEvent](s.client,
-		withPath("groups/%s/epics/%d/resource_label_events/%d", GroupID{gid}, epic, event),
+		withPath(routeGroupsIDEpicsIDResourceLabelEventsID, GroupID{gid}, epic, event),
 		withRequestOpts(options...),
 	)
 }
@@ -136,7 +145,7 @@ func (s *ResourceLabelEventsService) GetGroupEpicLabelEvent(gid any, epic int64,
 // https://docs.gitlab.com/api/resource_label_events/#list-project-merge-request-label-events
 func (s *ResourceLabelEventsService) ListMergeRequestsLabelEvents(pid any, request int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error) {
 	return do[[]*LabelEvent](s.client,
-		withPath("projects/%s/merge_requests/%d/resource_label_events", ProjectID{pid}, request),
+		withPath(routeProjectsIDMergeRequestsIDResourceLabelEvents, ProjectID{pid}, request),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +157,7 @@ func (s *ResourceLabelEventsService) ListMergeRequestsLabelEvents(pid any, reque
 // https://docs.gitlab.com/api/resource_label_events/#get-single-merge-request-label-event
 func (s *ResourceLabelEventsService) GetMergeRequestLabelEvent(pid any, request int64, event int64, options ...RequestOptionFunc) (*LabelEvent, *Response, error) {
 	return do[*LabelEvent](s.client,
-		withPath("projects/%s/merge_requests/%d/resource_label_events/%d", ProjectID{pid}, request, event),
+		withPath(routeProjectsIDMergeRequestsIDResourceLabelEventsID, ProjectID{pid}, request, event),
 		withRequestOpts(options...),
 	)
 }

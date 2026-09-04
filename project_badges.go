@@ -20,6 +20,12 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDBadges       = route("projects/%s/badges")
+	routeProjectsIDBadgesID     = route("projects/%s/badges/%d")
+	routeProjectsIDBadgesRender = route("projects/%s/badges/render")
+)
+
 type (
 	ProjectBadgesServiceInterface interface {
 		ListProjectBadges(pid any, opt *ListProjectBadgesOptions, options ...RequestOptionFunc) ([]*ProjectBadge, *Response, error)
@@ -72,7 +78,7 @@ type ListProjectBadgesOptions struct {
 // https://docs.gitlab.com/api/project_badges/#list-all-badges-of-a-project
 func (s *ProjectBadgesService) ListProjectBadges(pid any, opt *ListProjectBadgesOptions, options ...RequestOptionFunc) ([]*ProjectBadge, *Response, error) {
 	return do[[]*ProjectBadge](s.client,
-		withPath("projects/%s/badges", ProjectID{pid}),
+		withPath(routeProjectsIDBadges, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -84,7 +90,7 @@ func (s *ProjectBadgesService) ListProjectBadges(pid any, opt *ListProjectBadges
 // https://docs.gitlab.com/api/project_badges/#get-a-badge-of-a-project
 func (s *ProjectBadgesService) GetProjectBadge(pid any, badge int64, options ...RequestOptionFunc) (*ProjectBadge, *Response, error) {
 	return do[*ProjectBadge](s.client,
-		withPath("projects/%s/badges/%d", ProjectID{pid}, badge),
+		withPath(routeProjectsIDBadgesID, ProjectID{pid}, badge),
 		withRequestOpts(options...),
 	)
 }
@@ -106,7 +112,7 @@ type AddProjectBadgeOptions struct {
 func (s *ProjectBadgesService) AddProjectBadge(pid any, opt *AddProjectBadgeOptions, options ...RequestOptionFunc) (*ProjectBadge, *Response, error) {
 	return do[*ProjectBadge](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/badges", ProjectID{pid}),
+		withPath(routeProjectsIDBadges, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -129,7 +135,7 @@ type EditProjectBadgeOptions struct {
 func (s *ProjectBadgesService) EditProjectBadge(pid any, badge int64, opt *EditProjectBadgeOptions, options ...RequestOptionFunc) (*ProjectBadge, *Response, error) {
 	return do[*ProjectBadge](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/badges/%d", ProjectID{pid}, badge),
+		withPath(routeProjectsIDBadgesID, ProjectID{pid}, badge),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -143,7 +149,7 @@ func (s *ProjectBadgesService) EditProjectBadge(pid any, badge int64, opt *EditP
 func (s *ProjectBadgesService) DeleteProjectBadge(pid any, badge int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/badges/%d", ProjectID{pid}, badge),
+		withPath(routeProjectsIDBadgesID, ProjectID{pid}, badge),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -165,7 +171,7 @@ type ProjectBadgePreviewOptions struct {
 // https://docs.gitlab.com/api/project_badges/#preview-a-badge-from-a-project
 func (s *ProjectBadgesService) PreviewProjectBadge(pid any, opt *ProjectBadgePreviewOptions, options ...RequestOptionFunc) (*ProjectBadge, *Response, error) {
 	return do[*ProjectBadge](s.client,
-		withPath("projects/%s/badges/render", ProjectID{pid}),
+		withPath(routeProjectsIDBadgesRender, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -20,6 +20,8 @@ import (
 	"net/http"
 )
 
+var routeAvatar = route("avatar")
+
 type (
 	AvatarRequestsServiceInterface interface {
 		// GetAvatar gets the avatar URL for a user with the given email address.
@@ -59,7 +61,7 @@ type GetAvatarOptions struct {
 func (s *AvatarRequestsService) GetAvatar(opt *GetAvatarOptions, options ...RequestOptionFunc) (*Avatar, *Response, error) {
 	return do[*Avatar](s.client,
 		withMethod(http.MethodGet),
-		withPath("avatar"),
+		withPath(routeAvatar),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

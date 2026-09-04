@@ -24,6 +24,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDRepositoryFilesID      = route("projects/%s/repository/files/%s")
+	routeProjectsIDRepositoryFilesIDBlame = route("projects/%s/repository/files/%s/blame")
+	routeProjectsIDRepositoryFilesIDRaw   = route("projects/%s/repository/files/%s/raw")
+)
+
 type (
 	RepositoryFilesServiceInterface interface {
 		GetFile(pid any, fileName string, opt *GetFileOptions, options ...RequestOptionFunc) (*File, *Response, error)
@@ -84,7 +90,7 @@ type GetFileOptions struct {
 // https://docs.gitlab.com/api/repository_files/#get-file-from-repository
 func (s *RepositoryFilesService) GetFile(pid any, fileName string, opt *GetFileOptions, options ...RequestOptionFunc) (*File, *Response, error) {
 	return do[*File](s.client,
-		withPath("projects/%s/repository/files/%s", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesID, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -106,7 +112,7 @@ type GetFileMetaDataOptions struct {
 func (s *RepositoryFilesService) GetFileMetaData(pid any, fileName string, opt *GetFileMetaDataOptions, options ...RequestOptionFunc) (*File, *Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodHead),
-		withPath("projects/%s/repository/files/%s", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesID, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -198,7 +204,7 @@ type GetFileBlameOptions struct {
 // https://docs.gitlab.com/api/repository_files/#get-file-blame-from-repository
 func (s *RepositoryFilesService) GetFileBlame(pid any, file string, opt *GetFileBlameOptions, options ...RequestOptionFunc) ([]*FileBlameRange, *Response, error) {
 	return do[[]*FileBlameRange](s.client,
-		withPath("projects/%s/repository/files/%s/blame", ProjectID{pid}, file),
+		withPath(routeProjectsIDRepositoryFilesIDBlame, ProjectID{pid}, file),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -219,7 +225,7 @@ type GetRawFileOptions struct {
 // https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
 func (s *RepositoryFilesService) GetRawFile(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/repository/files/%s/raw", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesIDRaw, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -239,7 +245,7 @@ func (s *RepositoryFilesService) GetRawFile(pid any, fileName string, opt *GetRa
 // https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
 func (s *RepositoryFilesService) GetRawFileReader(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
-		withPath("projects/%s/repository/files/%s/raw", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesIDRaw, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -256,7 +262,7 @@ func (s *RepositoryFilesService) GetRawFileReader(pid any, fileName string, opt 
 func (s *RepositoryFilesService) GetRawFileMetaData(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (*File, *Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodHead),
-		withPath("projects/%s/repository/files/%s/raw", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesIDRaw, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -306,7 +312,7 @@ type CreateFileOptions struct {
 func (s *RepositoryFilesService) CreateFile(pid any, fileName string, opt *CreateFileOptions, options ...RequestOptionFunc) (*FileInfo, *Response, error) {
 	return do[*FileInfo](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/files/%s", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesID, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -335,7 +341,7 @@ type UpdateFileOptions struct {
 func (s *RepositoryFilesService) UpdateFile(pid any, fileName string, opt *UpdateFileOptions, options ...RequestOptionFunc) (*FileInfo, *Response, error) {
 	return do[*FileInfo](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/repository/files/%s", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesID, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -361,7 +367,7 @@ type DeleteFileOptions struct {
 func (s *RepositoryFilesService) DeleteFile(pid any, fileName string, opt *DeleteFileOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/repository/files/%s", ProjectID{pid}, fileName),
+		withPath(routeProjectsIDRepositoryFilesID, ProjectID{pid}, fileName),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

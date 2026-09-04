@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDMilestones                 = route("groups/%s/milestones")
+	routeGroupsIDMilestonesID               = route("groups/%s/milestones/%d")
+	routeGroupsIDMilestonesIDBurndownEvents = route("groups/%s/milestones/%d/burndown_events")
+	routeGroupsIDMilestonesIDIssues         = route("groups/%s/milestones/%d/issues")
+	routeGroupsIDMilestonesIDMergeRequests  = route("groups/%s/milestones/%d/merge_requests")
+)
+
 type (
 	GroupMilestonesServiceInterface interface {
 		ListGroupMilestones(gid any, opt *ListGroupMilestonesOptions, options ...RequestOptionFunc) ([]*GroupMilestone, *Response, error)
@@ -95,7 +103,7 @@ type ListGroupMilestonesOptions struct {
 // https://docs.gitlab.com/api/group_milestones/#list-group-milestones
 func (s *GroupMilestonesService) ListGroupMilestones(gid any, opt *ListGroupMilestonesOptions, options ...RequestOptionFunc) ([]*GroupMilestone, *Response, error) {
 	return do[[]*GroupMilestone](s.client,
-		withPath("groups/%s/milestones", GroupID{gid}),
+		withPath(routeGroupsIDMilestones, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -107,7 +115,7 @@ func (s *GroupMilestonesService) ListGroupMilestones(gid any, opt *ListGroupMile
 // https://docs.gitlab.com/api/group_milestones/#get-single-milestone
 func (s *GroupMilestonesService) GetGroupMilestone(gid any, milestone int64, options ...RequestOptionFunc) (*GroupMilestone, *Response, error) {
 	return do[*GroupMilestone](s.client,
-		withPath("groups/%s/milestones/%d", GroupID{gid}, milestone),
+		withPath(routeGroupsIDMilestonesID, GroupID{gid}, milestone),
 		withRequestOpts(options...),
 	)
 }
@@ -130,7 +138,7 @@ type CreateGroupMilestoneOptions struct {
 func (s *GroupMilestonesService) CreateGroupMilestone(gid any, opt *CreateGroupMilestoneOptions, options ...RequestOptionFunc) (*GroupMilestone, *Response, error) {
 	return do[*GroupMilestone](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/milestones", GroupID{gid}),
+		withPath(routeGroupsIDMilestones, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -155,7 +163,7 @@ type UpdateGroupMilestoneOptions struct {
 func (s *GroupMilestonesService) UpdateGroupMilestone(gid any, milestone int64, opt *UpdateGroupMilestoneOptions, options ...RequestOptionFunc) (*GroupMilestone, *Response, error) {
 	return do[*GroupMilestone](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/milestones/%d", GroupID{gid}, milestone),
+		withPath(routeGroupsIDMilestonesID, GroupID{gid}, milestone),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -168,7 +176,7 @@ func (s *GroupMilestonesService) UpdateGroupMilestone(gid any, milestone int64, 
 func (s *GroupMilestonesService) DeleteGroupMilestone(pid any, milestone int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/milestones/%d", GroupID{pid}, milestone),
+		withPath(routeGroupsIDMilestonesID, GroupID{pid}, milestone),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -188,7 +196,7 @@ type GetGroupMilestoneIssuesOptions struct {
 // https://docs.gitlab.com/api/group_milestones/#get-all-issues-assigned-to-a-single-milestone
 func (s *GroupMilestonesService) GetGroupMilestoneIssues(gid any, milestone int64, opt *GetGroupMilestoneIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
-		withPath("groups/%s/milestones/%d/issues", GroupID{gid}, milestone),
+		withPath(routeGroupsIDMilestonesIDIssues, GroupID{gid}, milestone),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -210,7 +218,7 @@ type GetGroupMilestoneMergeRequestsOptions struct {
 // https://docs.gitlab.com/api/group_milestones/#get-all-merge-requests-assigned-to-a-single-milestone
 func (s *GroupMilestonesService) GetGroupMilestoneMergeRequests(gid any, milestone int64, opt *GetGroupMilestoneMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	return do[[]*BasicMergeRequest](s.client,
-		withPath("groups/%s/milestones/%d/merge_requests", GroupID{gid}, milestone),
+		withPath(routeGroupsIDMilestonesIDMergeRequests, GroupID{gid}, milestone),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -242,7 +250,7 @@ type GetGroupMilestoneBurndownChartEventsOptions struct {
 // https://docs.gitlab.com/api/group_milestones/#get-all-burndown-chart-events-for-a-single-milestone
 func (s *GroupMilestonesService) GetGroupMilestoneBurndownChartEvents(gid any, milestone int64, opt *GetGroupMilestoneBurndownChartEventsOptions, options ...RequestOptionFunc) ([]*BurndownChartEvent, *Response, error) {
 	return do[[]*BurndownChartEvent](s.client,
-		withPath("groups/%s/milestones/%d/burndown_events", GroupID{gid}, milestone),
+		withPath(routeGroupsIDMilestonesIDBurndownEvents, GroupID{gid}, milestone),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

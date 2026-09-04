@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDAttestationsID         = route("projects/%s/attestations/%s")
+	routeProjectsIDAttestationsIDDownload = route("projects/%s/attestations/%d/download")
+)
+
 type (
 	AttestationsServiceInterface interface {
 		// ListAttestations gets a list of all attestations
@@ -48,7 +53,7 @@ type Attestation struct {
 func (s *AttestationsService) ListAttestations(pid any, subjectDigest string, options ...RequestOptionFunc) ([]*Attestation, *Response, error) {
 	return do[[]*Attestation](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/attestations/%s", ProjectID{pid}, subjectDigest),
+		withPath(routeProjectsIDAttestationsID, ProjectID{pid}, subjectDigest),
 		withRequestOpts(options...),
 	)
 }
@@ -56,7 +61,7 @@ func (s *AttestationsService) ListAttestations(pid any, subjectDigest string, op
 func (s *AttestationsService) DownloadAttestation(pid any, attestationIID int64, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/attestations/%d/download", ProjectID{pid}, attestationIID),
+		withPath(routeProjectsIDAttestationsIDDownload, ProjectID{pid}, attestationIID),
 		withRequestOpts(options...),
 	)
 

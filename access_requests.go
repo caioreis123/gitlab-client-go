@@ -21,6 +21,15 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDAccessRequests            = route("groups/%s/access_requests")
+	routeGroupsIDAccessRequestsID          = route("groups/%s/access_requests/%d")
+	routeGroupsIDAccessRequestsIDApprove   = route("groups/%s/access_requests/%d/approve")
+	routeProjectsIDAccessRequests          = route("projects/%s/access_requests")
+	routeProjectsIDAccessRequestsID        = route("projects/%s/access_requests/%d")
+	routeProjectsIDAccessRequestsIDApprove = route("projects/%s/access_requests/%d/approve")
+)
+
 type (
 	AccessRequestsServiceInterface interface {
 		// ListProjectAccessRequests gets a list of access requests
@@ -130,7 +139,7 @@ type ListAccessRequestsOptions struct {
 func (s *AccessRequestsService) ListProjectAccessRequests(pid any, opt *ListAccessRequestsOptions, options ...RequestOptionFunc) ([]*AccessRequest, *Response, error) {
 	return do[[]*AccessRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/access_requests", ProjectID{pid}),
+		withPath(routeProjectsIDAccessRequests, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -139,7 +148,7 @@ func (s *AccessRequestsService) ListProjectAccessRequests(pid any, opt *ListAcce
 func (s *AccessRequestsService) ListGroupAccessRequests(gid any, opt *ListAccessRequestsOptions, options ...RequestOptionFunc) ([]*AccessRequest, *Response, error) {
 	return do[[]*AccessRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/access_requests", GroupID{gid}),
+		withPath(routeGroupsIDAccessRequests, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +157,7 @@ func (s *AccessRequestsService) ListGroupAccessRequests(gid any, opt *ListAccess
 func (s *AccessRequestsService) RequestProjectAccess(pid any, options ...RequestOptionFunc) (*AccessRequest, *Response, error) {
 	return do[*AccessRequest](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/access_requests", ProjectID{pid}),
+		withPath(routeProjectsIDAccessRequests, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -156,7 +165,7 @@ func (s *AccessRequestsService) RequestProjectAccess(pid any, options ...Request
 func (s *AccessRequestsService) RequestGroupAccess(gid any, options ...RequestOptionFunc) (*AccessRequest, *Response, error) {
 	return do[*AccessRequest](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/access_requests", GroupID{gid}),
+		withPath(routeGroupsIDAccessRequests, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -173,7 +182,7 @@ type ApproveAccessRequestOptions struct {
 func (s *AccessRequestsService) ApproveProjectAccessRequest(pid any, user int64, opt *ApproveAccessRequestOptions, options ...RequestOptionFunc) (*AccessRequest, *Response, error) {
 	return do[*AccessRequest](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/access_requests/%d/approve", ProjectID{pid}, user),
+		withPath(routeProjectsIDAccessRequestsIDApprove, ProjectID{pid}, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -182,7 +191,7 @@ func (s *AccessRequestsService) ApproveProjectAccessRequest(pid any, user int64,
 func (s *AccessRequestsService) ApproveGroupAccessRequest(gid any, user int64, opt *ApproveAccessRequestOptions, options ...RequestOptionFunc) (*AccessRequest, *Response, error) {
 	return do[*AccessRequest](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/access_requests/%d/approve", GroupID{gid}, user),
+		withPath(routeGroupsIDAccessRequestsIDApprove, GroupID{gid}, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -191,7 +200,7 @@ func (s *AccessRequestsService) ApproveGroupAccessRequest(gid any, user int64, o
 func (s *AccessRequestsService) DenyProjectAccessRequest(pid any, user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/access_requests/%d", ProjectID{pid}, user),
+		withPath(routeProjectsIDAccessRequestsID, ProjectID{pid}, user),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -200,7 +209,7 @@ func (s *AccessRequestsService) DenyProjectAccessRequest(pid any, user int64, op
 func (s *AccessRequestsService) DenyGroupAccessRequest(gid any, user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/access_requests/%d", GroupID{gid}, user),
+		withPath(routeGroupsIDAccessRequestsID, GroupID{gid}, user),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -18,6 +18,8 @@ import (
 	"net/http"
 )
 
+var routeAdminMigrationsIDMark = route("admin/migrations/%d/mark")
+
 type (
 	DatabaseMigrationsServiceInterface interface {
 		// MarkMigrationAsSuccessful marks pending migrations as successfully executed
@@ -52,7 +54,7 @@ type MarkMigrationAsSuccessfulOptions struct {
 func (s *DatabaseMigrationsService) MarkMigrationAsSuccessful(version int64, opt *MarkMigrationAsSuccessfulOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("admin/migrations/%d/mark", version),
+		withPath(routeAdminMigrationsIDMark, version),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

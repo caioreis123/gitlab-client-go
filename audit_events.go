@@ -6,6 +6,15 @@ import (
 	"time"
 )
 
+var (
+	routeAuditEvents             = route("audit_events")
+	routeAuditEventsID           = route("audit_events/%d")
+	routeGroupsIDAuditEvents     = route("groups/%s/audit_events")
+	routeGroupsIDAuditEventsID   = route("groups/%s/audit_events/%d")
+	routeProjectsIDAuditEvents   = route("projects/%s/audit_events")
+	routeProjectsIDAuditEventsID = route("projects/%s/audit_events/%d")
+)
+
 type (
 	AuditEventsServiceInterface interface {
 		// ListInstanceAuditEvents gets a list of audit events for instance.
@@ -159,7 +168,7 @@ type ListAuditEventsOptions struct {
 func (s *AuditEventsService) ListInstanceAuditEvents(opt *ListAuditEventsOptions, options ...RequestOptionFunc) ([]*AuditEvent, *Response, error) {
 	return do[[]*AuditEvent](s.client,
 		withMethod(http.MethodGet),
-		withPath("audit_events"),
+		withPath(routeAuditEvents),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -168,7 +177,7 @@ func (s *AuditEventsService) ListInstanceAuditEvents(opt *ListAuditEventsOptions
 func (s *AuditEventsService) GetInstanceAuditEvent(event int64, options ...RequestOptionFunc) (*AuditEvent, *Response, error) {
 	return do[*AuditEvent](s.client,
 		withMethod(http.MethodGet),
-		withPath("audit_events/%d", event),
+		withPath(routeAuditEventsID, event),
 		withRequestOpts(options...),
 	)
 }
@@ -176,7 +185,7 @@ func (s *AuditEventsService) GetInstanceAuditEvent(event int64, options ...Reque
 func (s *AuditEventsService) ListGroupAuditEvents(gid any, opt *ListAuditEventsOptions, options ...RequestOptionFunc) ([]*AuditEvent, *Response, error) {
 	return do[[]*AuditEvent](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/audit_events", GroupID{gid}),
+		withPath(routeGroupsIDAuditEvents, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -185,7 +194,7 @@ func (s *AuditEventsService) ListGroupAuditEvents(gid any, opt *ListAuditEventsO
 func (s *AuditEventsService) GetGroupAuditEvent(gid any, event int64, options ...RequestOptionFunc) (*AuditEvent, *Response, error) {
 	return do[*AuditEvent](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/audit_events/%d", GroupID{gid}, event),
+		withPath(routeGroupsIDAuditEventsID, GroupID{gid}, event),
 		withRequestOpts(options...),
 	)
 }
@@ -193,7 +202,7 @@ func (s *AuditEventsService) GetGroupAuditEvent(gid any, event int64, options ..
 func (s *AuditEventsService) ListProjectAuditEvents(pid any, opt *ListAuditEventsOptions, options ...RequestOptionFunc) ([]*AuditEvent, *Response, error) {
 	return do[[]*AuditEvent](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/audit_events", ProjectID{pid}),
+		withPath(routeProjectsIDAuditEvents, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -202,7 +211,7 @@ func (s *AuditEventsService) ListProjectAuditEvents(pid any, opt *ListAuditEvent
 func (s *AuditEventsService) GetProjectAuditEvent(pid any, event int64, options ...RequestOptionFunc) (*AuditEvent, *Response, error) {
 	return do[*AuditEvent](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/audit_events/%d", ProjectID{pid}, event),
+		withPath(routeProjectsIDAuditEventsID, ProjectID{pid}, event),
 		withRequestOpts(options...),
 	)
 }

@@ -4,6 +4,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDPackagesProtectionRules   = route("projects/%s/packages/protection/rules")
+	routeProjectsIDPackagesProtectionRulesID = route("projects/%s/packages/protection/rules/%d")
+)
+
 type (
 	ProtectedPackagesServiceInterface interface {
 		// ListPackageProtectionRules gets a list of project package protection rules.
@@ -86,7 +91,7 @@ type UpdatePackageProtectionRulesOptions struct {
 
 func (s *ProtectedPackagesService) ListPackageProtectionRules(pid any, opts *ListPackageProtectionRulesOptions, options ...RequestOptionFunc) ([]*PackageProtectionRule, *Response, error) {
 	return do[[]*PackageProtectionRule](s.client,
-		withPath("projects/%s/packages/protection/rules", ProjectID{pid}),
+		withPath(routeProjectsIDPackagesProtectionRules, ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -95,7 +100,7 @@ func (s *ProtectedPackagesService) ListPackageProtectionRules(pid any, opts *Lis
 func (s *ProtectedPackagesService) CreatePackageProtectionRules(pid any, opt *CreatePackageProtectionRulesOptions, options ...RequestOptionFunc) (*PackageProtectionRule, *Response, error) {
 	return do[*PackageProtectionRule](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/packages/protection/rules", ProjectID{pid}),
+		withPath(routeProjectsIDPackagesProtectionRules, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +109,7 @@ func (s *ProtectedPackagesService) CreatePackageProtectionRules(pid any, opt *Cr
 func (s *ProtectedPackagesService) DeletePackageProtectionRules(pid any, packageProtectionRule int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/packages/protection/rules/%d", ProjectID{pid}, packageProtectionRule),
+		withPath(routeProjectsIDPackagesProtectionRulesID, ProjectID{pid}, packageProtectionRule),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -113,7 +118,7 @@ func (s *ProtectedPackagesService) DeletePackageProtectionRules(pid any, package
 func (s *ProtectedPackagesService) UpdatePackageProtectionRules(pid any, packageProtectionRule int64, opt *UpdatePackageProtectionRulesOptions, options ...RequestOptionFunc) (*PackageProtectionRule, *Response, error) {
 	return do[*PackageProtectionRule](s.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/packages/protection/rules/%d", ProjectID{pid}, packageProtectionRule),
+		withPath(routeProjectsIDPackagesProtectionRulesID, ProjectID{pid}, packageProtectionRule),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

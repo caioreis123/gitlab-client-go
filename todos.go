@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeTodos             = route("todos")
+	routeTodosIDMarkAsDone = route("todos/%d/mark_as_done")
+	routeTodosMarkAsDone   = route("todos/mark_as_done")
+)
+
 type (
 	TodosServiceInterface interface {
 		// ListTodos lists all todos created by authenticated user.
@@ -139,7 +145,7 @@ type ListTodosOptions struct {
 
 func (s *TodosService) ListTodos(opt *ListTodosOptions, options ...RequestOptionFunc) ([]*Todo, *Response, error) {
 	return do[[]*Todo](s.client,
-		withPath("todos"),
+		withPath(routeTodos),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +154,7 @@ func (s *TodosService) ListTodos(opt *ListTodosOptions, options ...RequestOption
 func (s *TodosService) MarkTodoAsDone(id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("todos/%d/mark_as_done", id),
+		withPath(routeTodosIDMarkAsDone, id),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -157,7 +163,7 @@ func (s *TodosService) MarkTodoAsDone(id int64, options ...RequestOptionFunc) (*
 func (s *TodosService) MarkAllTodosAsDone(options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("todos/mark_as_done"),
+		withPath(routeTodosMarkAsDone),
 		withRequestOpts(options...),
 	)
 	return resp, err

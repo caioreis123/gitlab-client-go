@@ -16,6 +16,8 @@
 
 package gitlab
 
+var routeVersion = route("version")
+
 type (
 	VersionServiceInterface interface {
 		GetVersion(options ...RequestOptionFunc) (*Version, *Response, error)
@@ -50,7 +52,7 @@ func (s Version) String() string {
 // GitLab API docs: https://docs.gitlab.com/api/version/
 func (s *VersionService) GetVersion(options ...RequestOptionFunc) (*Version, *Response, error) {
 	return do[*Version](s.client,
-		withPath("version"),
+		withPath(routeVersion),
 		withRequestOpts(options...),
 	)
 }

@@ -21,6 +21,17 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDEpicsIDNotes             = route("groups/%s/epics/%d/notes")
+	routeGroupsIDEpicsIDNotesID           = route("groups/%s/epics/%d/notes/%d")
+	routeProjectsIDIssuesIDNotes          = route("projects/%s/issues/%d/notes")
+	routeProjectsIDIssuesIDNotesID        = route("projects/%s/issues/%d/notes/%d")
+	routeProjectsIDMergeRequestsIDNotes   = route("projects/%s/merge_requests/%d/notes")
+	routeProjectsIDMergeRequestsIDNotesID = route("projects/%s/merge_requests/%d/notes/%d")
+	routeProjectsIDSnippetsIDNotes        = route("projects/%s/snippets/%d/notes")
+	routeProjectsIDSnippetsIDNotesID      = route("projects/%s/snippets/%d/notes/%d")
+)
+
 type (
 	NotesServiceInterface interface {
 		ListIssueNotes(pid any, issue int64, opt *ListIssueNotesOptions, options ...RequestOptionFunc) ([]*Note, *Response, error)
@@ -161,7 +172,7 @@ type ListIssueNotesOptions struct {
 // https://docs.gitlab.com/api/notes/#list-project-issue-notes
 func (s *NotesService) ListIssueNotes(pid any, issue int64, opt *ListIssueNotesOptions, options ...RequestOptionFunc) ([]*Note, *Response, error) {
 	return do[[]*Note](s.client,
-		withPath("projects/%s/issues/%d/notes", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDNotes, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -173,7 +184,7 @@ func (s *NotesService) ListIssueNotes(pid any, issue int64, opt *ListIssueNotesO
 // https://docs.gitlab.com/api/notes/#get-single-issue-note
 func (s *NotesService) GetIssueNote(pid any, issue, note int64, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
-		withPath("projects/%s/issues/%d/notes/%d", ProjectID{pid}, issue, note),
+		withPath(routeProjectsIDIssuesIDNotesID, ProjectID{pid}, issue, note),
 		withRequestOpts(options...),
 	)
 }
@@ -196,7 +207,7 @@ type CreateIssueNoteOptions struct {
 func (s *NotesService) CreateIssueNote(pid any, issue int64, opt *CreateIssueNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues/%d/notes", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDNotes, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -218,7 +229,7 @@ type UpdateIssueNoteOptions struct {
 func (s *NotesService) UpdateIssueNote(pid any, issue, note int64, opt *UpdateIssueNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/issues/%d/notes/%d", ProjectID{pid}, issue, note),
+		withPath(routeProjectsIDIssuesIDNotesID, ProjectID{pid}, issue, note),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -231,7 +242,7 @@ func (s *NotesService) UpdateIssueNote(pid any, issue, note int64, opt *UpdateIs
 func (s *NotesService) DeleteIssueNote(pid any, issue, note int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/issues/%d/notes/%d", ProjectID{pid}, issue, note),
+		withPath(routeProjectsIDIssuesIDNotesID, ProjectID{pid}, issue, note),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -254,7 +265,7 @@ type ListSnippetNotesOptions struct {
 // https://docs.gitlab.com/api/notes/#list-all-snippet-notes
 func (s *NotesService) ListSnippetNotes(pid any, snippet int64, opt *ListSnippetNotesOptions, options ...RequestOptionFunc) ([]*Note, *Response, error) {
 	return do[[]*Note](s.client,
-		withPath("projects/%s/snippets/%d/notes", ProjectID{pid}, snippet),
+		withPath(routeProjectsIDSnippetsIDNotes, ProjectID{pid}, snippet),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -266,7 +277,7 @@ func (s *NotesService) ListSnippetNotes(pid any, snippet int64, opt *ListSnippet
 // https://docs.gitlab.com/api/notes/#get-single-snippet-note
 func (s *NotesService) GetSnippetNote(pid any, snippet, note int64, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
-		withPath("projects/%s/snippets/%d/notes/%d", ProjectID{pid}, snippet, note),
+		withPath(routeProjectsIDSnippetsIDNotesID, ProjectID{pid}, snippet, note),
 		withRequestOpts(options...),
 	)
 }
@@ -289,7 +300,7 @@ type CreateSnippetNoteOptions struct {
 func (s *NotesService) CreateSnippetNote(pid any, snippet int64, opt *CreateSnippetNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/snippets/%d/notes", ProjectID{pid}, snippet),
+		withPath(routeProjectsIDSnippetsIDNotes, ProjectID{pid}, snippet),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -311,7 +322,7 @@ type UpdateSnippetNoteOptions struct {
 func (s *NotesService) UpdateSnippetNote(pid any, snippet, note int64, opt *UpdateSnippetNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/snippets/%d/notes/%d", ProjectID{pid}, snippet, note),
+		withPath(routeProjectsIDSnippetsIDNotesID, ProjectID{pid}, snippet, note),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -324,7 +335,7 @@ func (s *NotesService) UpdateSnippetNote(pid any, snippet, note int64, opt *Upda
 func (s *NotesService) DeleteSnippetNote(pid any, snippet, note int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/snippets/%d/notes/%d", ProjectID{pid}, snippet, note),
+		withPath(routeProjectsIDSnippetsIDNotesID, ProjectID{pid}, snippet, note),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -347,7 +358,7 @@ type ListMergeRequestNotesOptions struct {
 // https://docs.gitlab.com/api/notes/#list-all-merge-request-notes
 func (s *NotesService) ListMergeRequestNotes(pid any, mergeRequest int64, opt *ListMergeRequestNotesOptions, options ...RequestOptionFunc) ([]*Note, *Response, error) {
 	return do[[]*Note](s.client,
-		withPath("projects/%s/merge_requests/%d/notes", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDNotes, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -359,7 +370,7 @@ func (s *NotesService) ListMergeRequestNotes(pid any, mergeRequest int64, opt *L
 // https://docs.gitlab.com/api/notes/#get-single-merge-request-note
 func (s *NotesService) GetMergeRequestNote(pid any, mergeRequest, note int64, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
-		withPath("projects/%s/merge_requests/%d/notes/%d", ProjectID{pid}, mergeRequest, note),
+		withPath(routeProjectsIDMergeRequestsIDNotesID, ProjectID{pid}, mergeRequest, note),
 		withRequestOpts(options...),
 	)
 }
@@ -383,7 +394,7 @@ type CreateMergeRequestNoteOptions struct {
 func (s *NotesService) CreateMergeRequestNote(pid any, mergeRequest int64, opt *CreateMergeRequestNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/notes", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDNotes, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -405,7 +416,7 @@ type UpdateMergeRequestNoteOptions struct {
 func (s *NotesService) UpdateMergeRequestNote(pid any, mergeRequest, note int64, opt *UpdateMergeRequestNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/merge_requests/%d/notes/%d", ProjectID{pid}, mergeRequest, note),
+		withPath(routeProjectsIDMergeRequestsIDNotesID, ProjectID{pid}, mergeRequest, note),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -418,7 +429,7 @@ func (s *NotesService) UpdateMergeRequestNote(pid any, mergeRequest, note int64,
 func (s *NotesService) DeleteMergeRequestNote(pid any, mergeRequest, note int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/merge_requests/%d/notes/%d", ProjectID{pid}, mergeRequest, note),
+		withPath(routeProjectsIDMergeRequestsIDNotesID, ProjectID{pid}, mergeRequest, note),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -442,7 +453,7 @@ type ListEpicNotesOptions struct {
 // https://docs.gitlab.com/api/notes/#list-all-epic-notes
 func (s *NotesService) ListEpicNotes(gid any, epic int64, opt *ListEpicNotesOptions, options ...RequestOptionFunc) ([]*Note, *Response, error) {
 	return do[[]*Note](s.client,
-		withPath("groups/%s/epics/%d/notes", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsIDNotes, GroupID{gid}, epic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -455,7 +466,7 @@ func (s *NotesService) ListEpicNotes(gid any, epic int64, opt *ListEpicNotesOpti
 // https://docs.gitlab.com/api/notes/#get-single-epic-note
 func (s *NotesService) GetEpicNote(gid any, epic, note int64, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
-		withPath("groups/%s/epics/%d/notes/%d", GroupID{gid}, epic, note),
+		withPath(routeGroupsIDEpicsIDNotesID, GroupID{gid}, epic, note),
 		withRequestOpts(options...),
 	)
 }
@@ -477,7 +488,7 @@ type CreateEpicNoteOptions struct {
 func (s *NotesService) CreateEpicNote(gid any, epic int64, opt *CreateEpicNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/epics/%d/notes", GroupID{gid}, epic),
+		withPath(routeGroupsIDEpicsIDNotes, GroupID{gid}, epic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -499,7 +510,7 @@ type UpdateEpicNoteOptions struct {
 func (s *NotesService) UpdateEpicNote(gid any, epic, note int64, opt *UpdateEpicNoteOptions, options ...RequestOptionFunc) (*Note, *Response, error) {
 	return do[*Note](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/epics/%d/notes/%d", GroupID{gid}, epic, note),
+		withPath(routeGroupsIDEpicsIDNotesID, GroupID{gid}, epic, note),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -512,7 +523,7 @@ func (s *NotesService) UpdateEpicNote(gid any, epic, note int64, opt *UpdateEpic
 func (s *NotesService) DeleteEpicNote(gid any, epic, note int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/epics/%d/notes/%d", GroupID{gid}, epic, note),
+		withPath(routeGroupsIDEpicsIDNotesID, GroupID{gid}, epic, note),
 		withRequestOpts(options...),
 	)
 	return resp, err

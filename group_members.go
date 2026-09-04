@@ -21,6 +21,18 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDBillableMembers              = route("groups/%s/billable_members")
+	routeGroupsIDBillableMembersID            = route("groups/%s/billable_members/%d")
+	routeGroupsIDBillableMembersIDMemberships = route("groups/%s/billable_members/%d/memberships")
+	routeGroupsIDMembers                      = route("groups/%s/members")
+	routeGroupsIDMembersAll                   = route("groups/%s/members/all")
+	routeGroupsIDMembersAllID                 = route("groups/%s/members/all/%d")
+	routeGroupsIDMembersID                    = route("groups/%s/members/%d")
+	routeGroupsIDShare                        = route("groups/%s/share")
+	routeGroupsIDShareID                      = route("groups/%s/share/%d")
+)
+
 type (
 	GroupMembersServiceInterface interface {
 		// GetGroupMember gets a member of a group.
@@ -156,7 +168,7 @@ type ListGroupMembersOptions struct {
 // https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
 func (s *GroupsService) ListGroupMembers(gid any, opt *ListGroupMembersOptions, options ...RequestOptionFunc) ([]*GroupMember, *Response, error) {
 	return do[[]*GroupMember](s.client,
-		withPath("groups/%s/members", GroupID{gid}),
+		withPath(routeGroupsIDMembers, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -169,7 +181,7 @@ func (s *GroupsService) ListGroupMembers(gid any, opt *ListGroupMembersOptions, 
 // https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project-including-inherited-and-invited-members
 func (s *GroupsService) ListAllGroupMembers(gid any, opt *ListGroupMembersOptions, options ...RequestOptionFunc) ([]*GroupMember, *Response, error) {
 	return do[[]*GroupMember](s.client,
-		withPath("groups/%s/members/all", GroupID{gid}),
+		withPath(routeGroupsIDMembersAll, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -189,14 +201,14 @@ type AddGroupMemberOptions struct {
 
 func (s *GroupMembersService) GetGroupMember(gid any, user int64, options ...RequestOptionFunc) (*GroupMember, *Response, error) {
 	return do[*GroupMember](s.client,
-		withPath("groups/%s/members/%d", GroupID{gid}, user),
+		withPath(routeGroupsIDMembersID, GroupID{gid}, user),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *GroupMembersService) GetInheritedGroupMember(gid any, user int64, options ...RequestOptionFunc) (*GroupMember, *Response, error) {
 	return do[*GroupMember](s.client,
-		withPath("groups/%s/members/all/%d", GroupID{gid}, user),
+		withPath(routeGroupsIDMembersAllID, GroupID{gid}, user),
 		withRequestOpts(options...),
 	)
 }
@@ -219,7 +231,7 @@ type ListBillableGroupMembersOptions struct {
 // https://docs.gitlab.com/api/members/#list-all-billable-members-of-a-group
 func (s *GroupsService) ListBillableGroupMembers(gid any, opt *ListBillableGroupMembersOptions, options ...RequestOptionFunc) ([]*BillableGroupMember, *Response, error) {
 	return do[[]*BillableGroupMember](s.client,
-		withPath("groups/%s/billable_members", GroupID{gid}),
+		withPath(routeGroupsIDBillableMembers, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -241,7 +253,7 @@ type ListMembershipsForBillableGroupMemberOptions struct {
 // https://docs.gitlab.com/api/members/#list-memberships-for-a-billable-member-of-a-group
 func (s *GroupsService) ListMembershipsForBillableGroupMember(gid any, user int64, opt *ListMembershipsForBillableGroupMemberOptions, options ...RequestOptionFunc) ([]*BillableUserMembership, *Response, error) {
 	return do[[]*BillableUserMembership](s.client,
-		withPath("groups/%s/billable_members/%d/memberships", GroupID{gid}, user),
+		withPath(routeGroupsIDBillableMembersIDMemberships, GroupID{gid}, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -254,7 +266,7 @@ func (s *GroupsService) ListMembershipsForBillableGroupMember(gid any, user int6
 func (s *GroupsService) RemoveBillableGroupMember(gid any, user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/billable_members/%d", GroupID{gid}, user),
+		withPath(routeGroupsIDBillableMembersID, GroupID{gid}, user),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -263,7 +275,7 @@ func (s *GroupsService) RemoveBillableGroupMember(gid any, user int64, options .
 func (s *GroupMembersService) AddGroupMember(gid any, opt *AddGroupMemberOptions, options ...RequestOptionFunc) (*GroupMember, *Response, error) {
 	return do[*GroupMember](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/members", GroupID{gid}),
+		withPath(routeGroupsIDMembers, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -272,7 +284,7 @@ func (s *GroupMembersService) AddGroupMember(gid any, opt *AddGroupMemberOptions
 func (s *GroupMembersService) ShareWithGroup(gid any, opt *ShareWithGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
 	return do[*Group](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/share", GroupID{gid}),
+		withPath(routeGroupsIDShare, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -281,7 +293,7 @@ func (s *GroupMembersService) ShareWithGroup(gid any, opt *ShareWithGroupOptions
 func (s *GroupMembersService) DeleteShareWithGroup(gid any, groupID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/share/%d", GroupID{gid}, groupID),
+		withPath(routeGroupsIDShareID, GroupID{gid}, groupID),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -301,7 +313,7 @@ type EditGroupMemberOptions struct {
 func (s *GroupMembersService) EditGroupMember(gid any, user int64, opt *EditGroupMemberOptions, options ...RequestOptionFunc) (*GroupMember, *Response, error) {
 	return do[*GroupMember](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/members/%d", GroupID{gid}, user),
+		withPath(routeGroupsIDMembersID, GroupID{gid}, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -319,7 +331,7 @@ type RemoveGroupMemberOptions struct {
 func (s *GroupMembersService) RemoveGroupMember(gid any, user int64, opt *RemoveGroupMemberOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/members/%d", GroupID{gid}, user),
+		withPath(routeGroupsIDMembersID, GroupID{gid}, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -20,6 +20,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDDeployments           = route("projects/%s/deployments")
+	routeProjectsIDDeploymentsID         = route("projects/%s/deployments/%d")
+	routeProjectsIDDeploymentsIDApproval = route("projects/%s/deployments/%d/approval")
+)
+
 type (
 	// DeploymentsServiceInterface defines all the API methods for the DeploymentsService
 	DeploymentsServiceInterface interface {
@@ -141,7 +147,7 @@ type ListProjectDeploymentsOptions struct {
 
 func (s *DeploymentsService) ListProjectDeployments(pid any, opts *ListProjectDeploymentsOptions, options ...RequestOptionFunc) ([]*Deployment, *Response, error) {
 	return do[[]*Deployment](s.client,
-		withPath("projects/%s/deployments", ProjectID{pid}),
+		withPath(routeProjectsIDDeployments, ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -149,7 +155,7 @@ func (s *DeploymentsService) ListProjectDeployments(pid any, opts *ListProjectDe
 
 func (s *DeploymentsService) GetProjectDeployment(pid any, deployment int64, options ...RequestOptionFunc) (*Deployment, *Response, error) {
 	return do[*Deployment](s.client,
-		withPath("projects/%s/deployments/%d", ProjectID{pid}, deployment),
+		withPath(routeProjectsIDDeploymentsID, ProjectID{pid}, deployment),
 		withRequestOpts(options...),
 	)
 }
@@ -170,7 +176,7 @@ type CreateProjectDeploymentOptions struct {
 func (s *DeploymentsService) CreateProjectDeployment(pid any, opt *CreateProjectDeploymentOptions, options ...RequestOptionFunc) (*Deployment, *Response, error) {
 	return do[*Deployment](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/deployments", ProjectID{pid}),
+		withPath(routeProjectsIDDeployments, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -188,7 +194,7 @@ type UpdateProjectDeploymentOptions struct {
 func (s *DeploymentsService) UpdateProjectDeployment(pid any, deployment int64, opt *UpdateProjectDeploymentOptions, options ...RequestOptionFunc) (*Deployment, *Response, error) {
 	return do[*Deployment](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/deployments/%d", ProjectID{pid}, deployment),
+		withPath(routeProjectsIDDeploymentsID, ProjectID{pid}, deployment),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -208,7 +214,7 @@ type ApproveOrRejectProjectDeploymentOptions struct {
 func (s *DeploymentsService) ApproveOrRejectProjectDeployment(pid any, deployment int64, opt *ApproveOrRejectProjectDeploymentOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/deployments/%d/approval", ProjectID{pid}, deployment),
+		withPath(routeProjectsIDDeploymentsIDApproval, ProjectID{pid}, deployment),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -218,7 +224,7 @@ func (s *DeploymentsService) ApproveOrRejectProjectDeployment(pid any, deploymen
 func (s *DeploymentsService) DeleteProjectDeployment(pid any, deployment int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/deployments/%d", ProjectID{pid}, deployment),
+		withPath(routeProjectsIDDeploymentsID, ProjectID{pid}, deployment),
 		withRequestOpts(options...),
 	)
 	return resp, err

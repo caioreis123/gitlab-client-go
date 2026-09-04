@@ -18,6 +18,12 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeFeatures            = route("features")
+	routeFeaturesDefinitions = route("features/definitions")
+	routeFeaturesID          = route("features/%s")
+)
+
 type (
 	// FeaturesServiceInterface defines all the API methods for the FeaturesService
 	FeaturesServiceInterface interface {
@@ -66,7 +72,7 @@ func (f Feature) String() string {
 // https://docs.gitlab.com/api/features/#list-all-features
 func (s *FeaturesService) ListFeatures(options ...RequestOptionFunc) ([]*Feature, *Response, error) {
 	return do[[]*Feature](s.client,
-		withPath("features"),
+		withPath(routeFeatures),
 		withRequestOpts(options...),
 	)
 }
@@ -96,7 +102,7 @@ func (fd FeatureDefinition) String() string {
 // https://docs.gitlab.com/api/features/#list-all-feature-definitions
 func (s *FeaturesService) ListFeatureDefinitions(options ...RequestOptionFunc) ([]*FeatureDefinition, *Response, error) {
 	return do[[]*FeatureDefinition](s.client,
-		withPath("features/definitions"),
+		withPath(routeFeaturesDefinitions),
 		withRequestOpts(options...),
 	)
 }
@@ -125,7 +131,7 @@ type SetFeatureFlagOptions struct {
 func (s *FeaturesService) SetFeatureFlag(name string, opt *SetFeatureFlagOptions, options ...RequestOptionFunc) (*Feature, *Response, error) {
 	return do[*Feature](s.client,
 		withMethod(http.MethodPost),
-		withPath("features/%s", name),
+		withPath(routeFeaturesID, name),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -138,7 +144,7 @@ func (s *FeaturesService) SetFeatureFlag(name string, opt *SetFeatureFlagOptions
 func (s *FeaturesService) DeleteFeatureFlag(name string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("features/%s", name),
+		withPath(routeFeaturesID, name),
 		withRequestOpts(options...),
 	)
 	return resp, err

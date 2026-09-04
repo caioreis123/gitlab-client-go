@@ -5,6 +5,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDMergeTrains                = route("projects/%s/merge_trains")
+	routeProjectsIDMergeTrainsID              = route("projects/%s/merge_trains/%s")
+	routeProjectsIDMergeTrainsMergeRequestsID = route("projects/%s/merge_trains/merge_requests/%d")
+)
+
 type (
 	MergeTrainsServiceInterface interface {
 		ListProjectMergeTrains(pid any, opt *ListMergeTrainsOptions, options ...RequestOptionFunc) ([]*MergeTrain, *Response, error)
@@ -72,7 +78,7 @@ type ListMergeTrainsOptions struct {
 func (s *MergeTrainsService) ListProjectMergeTrains(pid any, opt *ListMergeTrainsOptions, options ...RequestOptionFunc) ([]*MergeTrain, *Response, error) {
 	return do[[]*MergeTrain](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_trains", ProjectID{pid}),
+		withPath(routeProjectsIDMergeTrains, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -86,7 +92,7 @@ func (s *MergeTrainsService) ListProjectMergeTrains(pid any, opt *ListMergeTrain
 func (s *MergeTrainsService) ListMergeRequestInMergeTrain(pid any, targetBranch string, opts *ListMergeTrainsOptions, options ...RequestOptionFunc) ([]*MergeTrain, *Response, error) {
 	return do[[]*MergeTrain](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_trains/%s", ProjectID{pid}, targetBranch),
+		withPath(routeProjectsIDMergeTrainsID, ProjectID{pid}, targetBranch),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -99,7 +105,7 @@ func (s *MergeTrainsService) ListMergeRequestInMergeTrain(pid any, targetBranch 
 // https://docs.gitlab.com/api/merge_trains/#get-the-status-of-a-merge-request-on-a-merge-train
 func (s *MergeTrainsService) GetMergeRequestOnAMergeTrain(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeTrain, *Response, error) {
 	return do[*MergeTrain](s.client,
-		withPath("projects/%s/merge_trains/merge_requests/%d", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeTrainsMergeRequestsID, ProjectID{pid}, mergeRequest),
 		withRequestOpts(options...),
 	)
 }
@@ -126,7 +132,7 @@ type AddMergeRequestToMergeTrainOptions struct {
 func (s *MergeTrainsService) AddMergeRequestToMergeTrain(pid any, mergeRequest int64, opts *AddMergeRequestToMergeTrainOptions, options ...RequestOptionFunc) ([]*MergeTrain, *Response, error) {
 	return do[[]*MergeTrain](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_trains/merge_requests/%d", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeTrainsMergeRequestsID, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

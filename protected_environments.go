@@ -20,6 +20,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDProtectedEnvironments   = route("projects/%s/protected_environments")
+	routeProjectsIDProtectedEnvironmentsID = route("projects/%s/protected_environments/%s")
+)
+
 type (
 	ProtectedEnvironmentsServiceInterface interface {
 		ListProtectedEnvironments(pid any, opt *ListProtectedEnvironmentsOptions, options ...RequestOptionFunc) ([]*ProtectedEnvironment, *Response, error)
@@ -97,7 +102,7 @@ type ListProtectedEnvironmentsOptions struct {
 // https://docs.gitlab.com/api/protected_environments/#list-protected-environments
 func (s *ProtectedEnvironmentsService) ListProtectedEnvironments(pid any, opt *ListProtectedEnvironmentsOptions, options ...RequestOptionFunc) ([]*ProtectedEnvironment, *Response, error) {
 	return do[[]*ProtectedEnvironment](s.client,
-		withPath("projects/%s/protected_environments", ProjectID{pid}),
+		withPath(routeProjectsIDProtectedEnvironments, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -110,7 +115,7 @@ func (s *ProtectedEnvironmentsService) ListProtectedEnvironments(pid any, opt *L
 // https://docs.gitlab.com/api/protected_environments/#get-a-single-protected-environment
 func (s *ProtectedEnvironmentsService) GetProtectedEnvironment(pid any, environment string, options ...RequestOptionFunc) (*ProtectedEnvironment, *Response, error) {
 	return do[*ProtectedEnvironment](s.client,
-		withPath("projects/%s/protected_environments/%s", ProjectID{pid}, environment),
+		withPath(routeProjectsIDProtectedEnvironmentsID, ProjectID{pid}, environment),
 		withRequestOpts(options...),
 	)
 }
@@ -161,7 +166,7 @@ type EnvironmentApprovalRuleOptions struct {
 func (s *ProtectedEnvironmentsService) ProtectRepositoryEnvironments(pid any, opt *ProtectRepositoryEnvironmentsOptions, options ...RequestOptionFunc) (*ProtectedEnvironment, *Response, error) {
 	return do[*ProtectedEnvironment](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/protected_environments", ProjectID{pid}),
+		withPath(routeProjectsIDProtectedEnvironments, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -217,7 +222,7 @@ type UpdateEnvironmentApprovalRuleOptions struct {
 func (s *ProtectedEnvironmentsService) UpdateProtectedEnvironments(pid any, environment string, opt *UpdateProtectedEnvironmentsOptions, options ...RequestOptionFunc) (*ProtectedEnvironment, *Response, error) {
 	return do[*ProtectedEnvironment](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/protected_environments/%s", ProjectID{pid}, environment),
+		withPath(routeProjectsIDProtectedEnvironmentsID, ProjectID{pid}, environment),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -231,7 +236,7 @@ func (s *ProtectedEnvironmentsService) UpdateProtectedEnvironments(pid any, envi
 func (s *ProtectedEnvironmentsService) UnprotectEnvironment(pid any, environment string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/protected_environments/%s", ProjectID{pid}, environment),
+		withPath(routeProjectsIDProtectedEnvironmentsID, ProjectID{pid}, environment),
 		withRequestOpts(options...),
 	)
 	return resp, err

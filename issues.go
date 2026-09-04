@@ -24,6 +24,22 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDIssues                         = route("groups/%s/issues")
+	routeIssues                                 = route("issues")
+	routeIssuesID                               = route("issues/%d")
+	routeProjectsIDIssues                       = route("projects/%s/issues")
+	routeProjectsIDIssuesID                     = route("projects/%s/issues/%d")
+	routeProjectsIDIssuesIDClosedBy             = route("projects/%s/issues/%d/closed_by")
+	routeProjectsIDIssuesIDMove                 = route("projects/%s/issues/%d/move")
+	routeProjectsIDIssuesIDParticipants         = route("projects/%s/issues/%d/participants")
+	routeProjectsIDIssuesIDRelatedMergeRequests = route("projects/%s/issues/%d/related_merge_requests")
+	routeProjectsIDIssuesIDReorder              = route("projects/%s/issues/%d/reorder")
+	routeProjectsIDIssuesIDSubscribe            = route("projects/%s/issues/%d/subscribe")
+	routeProjectsIDIssuesIDTodo                 = route("projects/%s/issues/%d/todo")
+	routeProjectsIDIssuesIDUnsubscribe          = route("projects/%s/issues/%d/unsubscribe")
+)
+
 type (
 	IssuesServiceInterface interface {
 		ListIssues(opt *ListIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error)
@@ -252,7 +268,7 @@ type ListIssuesOptions struct {
 // GitLab API docs: https://docs.gitlab.com/api/issues/#list-issues
 func (s *IssuesService) ListIssues(opt *ListIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
-		withPath("issues"),
+		withPath(routeIssues),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -307,7 +323,7 @@ type ListGroupIssuesOptions struct {
 // GitLab API docs: https://docs.gitlab.com/api/issues/#list-group-issues
 func (s *IssuesService) ListGroupIssues(pid any, opt *ListGroupIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
-		withPath("groups/%s/issues", GroupID{pid}),
+		withPath(routeGroupsIDIssues, GroupID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -361,7 +377,7 @@ type ListProjectIssuesOptions struct {
 // GitLab API docs: https://docs.gitlab.com/api/issues/#list-project-issues
 func (s *IssuesService) ListProjectIssues(pid any, opt *ListProjectIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
-		withPath("projects/%s/issues", ProjectID{pid}),
+		withPath(routeProjectsIDIssues, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -372,7 +388,7 @@ func (s *IssuesService) ListProjectIssues(pid any, opt *ListProjectIssuesOptions
 // GitLab API docs: https://docs.gitlab.com/api/issues/#single-issue
 func (s *IssuesService) GetIssueByID(issue int64, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
-		withPath("issues/%d", issue),
+		withPath(routeIssuesID, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -382,7 +398,7 @@ func (s *IssuesService) GetIssueByID(issue int64, options ...RequestOptionFunc) 
 // GitLab API docs: https://docs.gitlab.com/api/issues/#single-project-issue
 func (s *IssuesService) GetIssue(pid any, issue int64, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
-		withPath("projects/%s/issues/%d", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesID, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -416,7 +432,7 @@ type CreateIssueOptions struct {
 func (s *IssuesService) CreateIssue(pid any, opt *CreateIssueOptions, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues", ProjectID{pid}),
+		withPath(routeProjectsIDIssues, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -513,7 +529,7 @@ func (o UpdateIssueOptions) MarshalJSON() ([]byte, error) {
 func (s *IssuesService) UpdateIssue(pid any, issue int64, opt *UpdateIssueOptions, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/issues/%d", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesID, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -525,7 +541,7 @@ func (s *IssuesService) UpdateIssue(pid any, issue int64, opt *UpdateIssueOption
 func (s *IssuesService) DeleteIssue(pid any, issue int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/issues/%d", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesID, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -545,7 +561,7 @@ type ReorderIssueOptions struct {
 func (s *IssuesService) ReorderIssue(pid any, issue int64, opt *ReorderIssueOptions, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/issues/%d/reorder", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDReorder, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -565,7 +581,7 @@ type MoveIssueOptions struct {
 func (s *IssuesService) MoveIssue(pid any, issue int64, opt *MoveIssueOptions, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues/%d/move", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDMove, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -580,7 +596,7 @@ func (s *IssuesService) MoveIssue(pid any, issue int64, opt *MoveIssueOptions, o
 func (s *IssuesService) SubscribeToIssue(pid any, issue int64, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues/%d/subscribe", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDSubscribe, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -594,7 +610,7 @@ func (s *IssuesService) SubscribeToIssue(pid any, issue int64, options ...Reques
 func (s *IssuesService) UnsubscribeFromIssue(pid any, issue int64, options ...RequestOptionFunc) (*Issue, *Response, error) {
 	return do[*Issue](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues/%d/unsubscribe", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDUnsubscribe, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -608,7 +624,7 @@ func (s *IssuesService) UnsubscribeFromIssue(pid any, issue int64, options ...Re
 func (s *IssuesService) CreateTodo(pid any, issue int64, options ...RequestOptionFunc) (*Todo, *Response, error) {
 	return do[*Todo](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/issues/%d/todo", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDTodo, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 }
@@ -629,7 +645,7 @@ type ListMergeRequestsClosingIssueOptions struct {
 // https://docs.gitlab.com/api/issues/#list-merge-requests-that-close-a-particular-issue-on-merge
 func (s *IssuesService) ListMergeRequestsClosingIssue(pid any, issue int64, opt *ListMergeRequestsClosingIssueOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	return do[[]*BasicMergeRequest](s.client,
-		withPath("projects/%s/issues/%d/closed_by", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDClosedBy, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -651,7 +667,7 @@ type ListMergeRequestsRelatedToIssueOptions struct {
 // https://docs.gitlab.com/api/issues/#list-merge-requests-related-to-issue
 func (s *IssuesService) ListMergeRequestsRelatedToIssue(pid any, issue int64, opt *ListMergeRequestsRelatedToIssueOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	return do[[]*BasicMergeRequest](s.client,
-		withPath("projects/%s/issues/%d/related_merge_requests", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDRelatedMergeRequests, ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -703,7 +719,7 @@ func (s *IssuesService) GetTimeSpent(pid any, issue int64, options ...RequestOpt
 // https://docs.gitlab.com/api/issues/#list-participants-in-an-issue
 func (s *IssuesService) GetParticipants(pid any, issue int64, options ...RequestOptionFunc) ([]*BasicUser, *Response, error) {
 	return do[[]*BasicUser](s.client,
-		withPath("projects/%s/issues/%d/participants", ProjectID{pid}, issue),
+		withPath(routeProjectsIDIssuesIDParticipants, ProjectID{pid}, issue),
 		withRequestOpts(options...),
 	)
 }

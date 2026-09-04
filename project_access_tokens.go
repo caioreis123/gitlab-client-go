@@ -20,6 +20,13 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDAccessTokens           = route("projects/%s/access_tokens")
+	routeProjectsIDAccessTokensID         = route("projects/%s/access_tokens/%d")
+	routeProjectsIDAccessTokensIDRotate   = route("projects/%s/access_tokens/%d/rotate")
+	routeProjectsIDAccessTokensSelfRotate = route("projects/%s/access_tokens/self/rotate")
+)
+
 type (
 	ProjectAccessTokensServiceInterface interface {
 		ListProjectAccessTokens(pid any, opt *ListProjectAccessTokensOptions, options ...RequestOptionFunc) ([]*ProjectAccessToken, *Response, error)
@@ -69,7 +76,7 @@ type ListProjectAccessTokensOptions struct {
 // https://docs.gitlab.com/api/project_access_tokens/#list-all-project-access-tokens
 func (s *ProjectAccessTokensService) ListProjectAccessTokens(pid any, opt *ListProjectAccessTokensOptions, options ...RequestOptionFunc) ([]*ProjectAccessToken, *Response, error) {
 	return do[[]*ProjectAccessToken](s.client,
-		withPath("projects/%s/access_tokens", ProjectID{pid}),
+		withPath(routeProjectsIDAccessTokens, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -81,7 +88,7 @@ func (s *ProjectAccessTokensService) ListProjectAccessTokens(pid any, opt *ListP
 // https://docs.gitlab.com/api/project_access_tokens/#get-details-on-a-project-access-token
 func (s *ProjectAccessTokensService) GetProjectAccessToken(pid any, id int64, options ...RequestOptionFunc) (*ProjectAccessToken, *Response, error) {
 	return do[*ProjectAccessToken](s.client,
-		withPath("projects/%s/access_tokens/%d", ProjectID{pid}, id),
+		withPath(routeProjectsIDAccessTokensID, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 }
@@ -106,7 +113,7 @@ type CreateProjectAccessTokenOptions struct {
 func (s *ProjectAccessTokensService) CreateProjectAccessToken(pid any, opt *CreateProjectAccessTokenOptions, options ...RequestOptionFunc) (*ProjectAccessToken, *Response, error) {
 	return do[*ProjectAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/access_tokens", ProjectID{pid}),
+		withPath(routeProjectsIDAccessTokens, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -129,7 +136,7 @@ type RotateProjectAccessTokenOptions struct {
 func (s *ProjectAccessTokensService) RotateProjectAccessToken(pid any, id int64, opt *RotateProjectAccessTokenOptions, options ...RequestOptionFunc) (*ProjectAccessToken, *Response, error) {
 	return do[*ProjectAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/access_tokens/%d/rotate", ProjectID{pid}, id),
+		withPath(routeProjectsIDAccessTokensIDRotate, ProjectID{pid}, id),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -143,7 +150,7 @@ func (s *ProjectAccessTokensService) RotateProjectAccessToken(pid any, id int64,
 func (s *ProjectAccessTokensService) RotateProjectAccessTokenSelf(pid any, opt *RotateProjectAccessTokenOptions, options ...RequestOptionFunc) (*ProjectAccessToken, *Response, error) {
 	return do[*ProjectAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/access_tokens/self/rotate", ProjectID{pid}),
+		withPath(routeProjectsIDAccessTokensSelfRotate, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -156,7 +163,7 @@ func (s *ProjectAccessTokensService) RotateProjectAccessTokenSelf(pid any, opt *
 func (s *ProjectAccessTokensService) RevokeProjectAccessToken(pid any, id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/access_tokens/%d", ProjectID{pid}, id),
+		withPath(routeProjectsIDAccessTokensID, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 	return resp, err

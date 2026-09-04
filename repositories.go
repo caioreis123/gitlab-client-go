@@ -23,6 +23,17 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDRepositoryArchiveFormat = route("projects/%s/repository/archive%s")
+	routeProjectsIDRepositoryBlobsID       = route("projects/%s/repository/blobs/%s")
+	routeProjectsIDRepositoryBlobsIDRaw    = route("projects/%s/repository/blobs/%s/raw")
+	routeProjectsIDRepositoryChangelog     = route("projects/%s/repository/changelog")
+	routeProjectsIDRepositoryCompare       = route("projects/%s/repository/compare")
+	routeProjectsIDRepositoryContributors  = route("projects/%s/repository/contributors")
+	routeProjectsIDRepositoryMergeBase     = route("projects/%s/repository/merge_base")
+	routeProjectsIDRepositoryTree          = route("projects/%s/repository/tree")
+)
+
 type (
 	RepositoriesServiceInterface interface {
 		// ListTree gets a list of repository files and directories in a project.
@@ -119,7 +130,7 @@ type ListTreeOptions struct {
 
 func (s *RepositoriesService) ListTree(pid any, opt *ListTreeOptions, options ...RequestOptionFunc) ([]*TreeNode, *Response, error) {
 	return do[[]*TreeNode](s.client,
-		withPath("projects/%s/repository/tree", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryTree, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -127,7 +138,7 @@ func (s *RepositoriesService) ListTree(pid any, opt *ListTreeOptions, options ..
 
 func (s *RepositoriesService) Blob(pid any, sha string, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/repository/blobs/%s", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryBlobsID, ProjectID{pid}, sha),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -138,7 +149,7 @@ func (s *RepositoriesService) Blob(pid any, sha string, options ...RequestOption
 
 func (s *RepositoriesService) RawBlobContent(pid any, sha string, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/repository/blobs/%s/raw", ProjectID{pid}, sha),
+		withPath(routeProjectsIDRepositoryBlobsIDRaw, ProjectID{pid}, sha),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -164,7 +175,7 @@ func (s *RepositoriesService) Archive(pid any, opt *ArchiveOptions, options ...R
 	}
 
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/repository/archive%s", ProjectID{pid}, NoEscape{suffix}),
+		withPath(routeProjectsIDRepositoryArchiveFormat, ProjectID{pid}, NoEscape{suffix}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -225,7 +236,7 @@ type CompareOptions struct {
 
 func (s *RepositoriesService) Compare(pid any, opt *CompareOptions, options ...RequestOptionFunc) (*Compare, *Response, error) {
 	return do[*Compare](s.client,
-		withPath("projects/%s/repository/compare", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryCompare, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -257,7 +268,7 @@ type ListContributorsOptions struct {
 
 func (s *RepositoriesService) Contributors(pid any, opt *ListContributorsOptions, options ...RequestOptionFunc) ([]*Contributor, *Response, error) {
 	return do[[]*Contributor](s.client,
-		withPath("projects/%s/repository/contributors", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryContributors, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -273,7 +284,7 @@ type MergeBaseOptions struct {
 
 func (s *RepositoriesService) MergeBase(pid any, opt *MergeBaseOptions, options ...RequestOptionFunc) (*Commit, *Response, error) {
 	return do[*Commit](s.client,
-		withPath("projects/%s/repository/merge_base", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryMergeBase, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -298,7 +309,7 @@ type AddChangelogOptions struct {
 func (s *RepositoriesService) AddChangelog(pid any, opt *AddChangelogOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/changelog", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryChangelog, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -333,7 +344,7 @@ type GenerateChangelogDataOptions struct {
 
 func (s *RepositoriesService) GenerateChangelogData(pid any, opt GenerateChangelogDataOptions, options ...RequestOptionFunc) (*ChangelogData, *Response, error) {
 	return do[*ChangelogData](s.client,
-		withPath("projects/%s/repository/changelog", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryChangelog, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

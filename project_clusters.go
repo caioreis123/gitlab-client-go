@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDClusters     = route("projects/%s/clusters")
+	routeProjectsIDClustersID   = route("projects/%s/clusters/%d")
+	routeProjectsIDClustersUser = route("projects/%s/clusters/user")
+)
+
 type (
 	// Deprecated: in GitLab 14.5, to be removed in 19.0
 	ProjectClustersServiceInterface interface {
@@ -103,7 +109,7 @@ type ManagementProject struct {
 // https://docs.gitlab.com/api/project_clusters/#list-project-clusters
 func (s *ProjectClustersService) ListClusters(pid any, options ...RequestOptionFunc) ([]*ProjectCluster, *Response, error) {
 	return do[[]*ProjectCluster](s.client,
-		withPath("projects/%s/clusters", ProjectID{pid}),
+		withPath(routeProjectsIDClusters, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -115,7 +121,7 @@ func (s *ProjectClustersService) ListClusters(pid any, options ...RequestOptionF
 // https://docs.gitlab.com/api/project_clusters/#get-a-single-project-cluster
 func (s *ProjectClustersService) GetCluster(pid any, cluster int64, options ...RequestOptionFunc) (*ProjectCluster, *Response, error) {
 	return do[*ProjectCluster](s.client,
-		withPath("projects/%s/clusters/%d", ProjectID{pid}, cluster),
+		withPath(routeProjectsIDClustersID, ProjectID{pid}, cluster),
 		withRequestOpts(options...),
 	)
 }
@@ -153,7 +159,7 @@ type AddPlatformKubernetesOptions struct {
 func (s *ProjectClustersService) AddCluster(pid any, opt *AddClusterOptions, options ...RequestOptionFunc) (*ProjectCluster, *Response, error) {
 	return do[*ProjectCluster](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/clusters/user", ProjectID{pid}),
+		withPath(routeProjectsIDClustersUser, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -189,7 +195,7 @@ type EditPlatformKubernetesOptions struct {
 func (s *ProjectClustersService) EditCluster(pid any, cluster int64, opt *EditClusterOptions, options ...RequestOptionFunc) (*ProjectCluster, *Response, error) {
 	return do[*ProjectCluster](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/clusters/%d", ProjectID{pid}, cluster),
+		withPath(routeProjectsIDClustersID, ProjectID{pid}, cluster),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -203,7 +209,7 @@ func (s *ProjectClustersService) EditCluster(pid any, cluster int64, opt *EditCl
 func (s *ProjectClustersService) DeleteCluster(pid any, cluster int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/clusters/%d", ProjectID{pid}, cluster),
+		withPath(routeProjectsIDClustersID, ProjectID{pid}, cluster),
 		withRequestOpts(options...),
 	)
 	return resp, err

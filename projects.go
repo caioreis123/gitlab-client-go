@@ -24,6 +24,39 @@ import (
 	"time"
 )
 
+var (
+	routeProjects                   = route("projects")
+	routeProjectsID                 = route("projects/%s")
+	routeProjectsIDApprovalRules    = route("projects/%s/approval_rules")
+	routeProjectsIDApprovalRulesID  = route("projects/%s/approval_rules/%d")
+	routeProjectsIDApprovals        = route("projects/%s/approvals")
+	routeProjectsIDArchive          = route("projects/%s/archive")
+	routeProjectsIDAvatar           = route("projects/%s/avatar")
+	routeProjectsIDFork             = route("projects/%s/fork")
+	routeProjectsIDForkID           = route("projects/%s/fork/%d")
+	routeProjectsIDForks            = route("projects/%s/forks")
+	routeProjectsIDGroups           = route("projects/%s/groups")
+	routeProjectsIDHousekeeping     = route("projects/%s/housekeeping")
+	routeProjectsIDInvitedGroups    = route("projects/%s/invited_groups")
+	routeProjectsIDLanguages        = route("projects/%s/languages")
+	routeProjectsIDMirrorPull       = route("projects/%s/mirror/pull")
+	routeProjectsIDPushRule         = route("projects/%s/push_rule")
+	routeProjectsIDRestore          = route("projects/%s/restore")
+	routeProjectsIDShare            = route("projects/%s/share")
+	routeProjectsIDShareID          = route("projects/%s/share/%d")
+	routeProjectsIDStar             = route("projects/%s/star")
+	routeProjectsIDStarrers         = route("projects/%s/starrers")
+	routeProjectsIDStorage          = route("projects/%s/storage")
+	routeProjectsIDTransfer         = route("projects/%s/transfer")
+	routeProjectsIDUnarchive        = route("projects/%s/unarchive")
+	routeProjectsIDUnstar           = route("projects/%s/unstar")
+	routeProjectsIDUsers            = route("projects/%s/users")
+	routeProjectsUserID             = route("projects/user/%d")
+	routeUsersIDContributedProjects = route("users/%s/contributed_projects")
+	routeUsersIDProjects            = route("users/%s/projects")
+	routeUsersIDStarredProjects     = route("users/%s/starred_projects")
+)
+
 type (
 	// ProjectsServiceInterface handles communication with the repositories related methods
 	// of the GitLab API.
@@ -733,7 +766,7 @@ type ListProjectsOptions struct {
 func (s *ProjectsService) ListProjects(opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](
 		s.client,
-		withPath("projects"),
+		withPath(routeProjects),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -742,7 +775,7 @@ func (s *ProjectsService) ListProjects(opt *ListProjectsOptions, options ...Requ
 func (s *ProjectsService) ListUserProjects(uid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](
 		s.client,
-		withPath("users/%s/projects", UserID{uid}),
+		withPath(routeUsersIDProjects, UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -759,7 +792,7 @@ func (s *ProjectsService) ListUserProjects(uid any, opt *ListProjectsOptions, op
 func (s *ProjectsService) ListUserContributedProjects(uid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](
 		s.client,
-		withPath("users/%s/contributed_projects", UserID{uid}),
+		withPath(routeUsersIDContributedProjects, UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -768,7 +801,7 @@ func (s *ProjectsService) ListUserContributedProjects(uid any, opt *ListProjects
 func (s *ProjectsService) ListUserStarredProjects(uid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](
 		s.client,
-		withPath("users/%s/starred_projects", UserID{uid}),
+		withPath(routeUsersIDStarredProjects, UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -795,7 +828,7 @@ type ListProjectUserOptions struct {
 func (s *ProjectsService) ListProjectsUsers(pid any, opt *ListProjectUserOptions, options ...RequestOptionFunc) ([]*ProjectUser, *Response, error) {
 	return do[[]*ProjectUser](
 		s.client,
-		withPath("projects/%s/users", ProjectID{pid}),
+		withPath(routeProjectsIDUsers, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -827,7 +860,7 @@ type ListProjectGroupOptions struct {
 func (s *ProjectsService) ListProjectsGroups(pid any, opt *ListProjectGroupOptions, options ...RequestOptionFunc) ([]*ProjectGroup, *Response, error) {
 	return do[[]*ProjectGroup](
 		s.client,
-		withPath("projects/%s/groups", ProjectID{pid}),
+		withPath(routeProjectsIDGroups, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -842,7 +875,7 @@ type ProjectLanguages map[string]float32
 func (s *ProjectsService) GetProjectLanguages(pid any, options ...RequestOptionFunc) (*ProjectLanguages, *Response, error) {
 	return do[*ProjectLanguages](
 		s.client,
-		withPath("projects/%s/languages", ProjectID{pid}),
+		withPath(routeProjectsIDLanguages, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -859,7 +892,7 @@ type GetProjectOptions struct {
 func (s *ProjectsService) GetProject(pid any, opt *GetProjectOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
 	return do[*Project](
 		s.client,
-		withPath("projects/%s", ProjectID{pid}),
+		withPath(routeProjectsID, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1022,7 +1055,7 @@ func (s *ProjectsService) CreateProject(opt *CreateProjectOptions, options ...Re
 
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
-		withPath("projects"),
+		withPath(routeProjects),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -1048,7 +1081,7 @@ func (s *ProjectsService) CreateProjectForUser(user int64, opt *CreateProjectFor
 
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
-		withPath("projects/user/%d", user),
+		withPath(routeProjectsUserID, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -1193,7 +1226,7 @@ func (s *ProjectsService) EditProject(pid any, opt *EditProjectOptions, options 
 
 	reqOpts := []doOption{
 		withMethod(http.MethodPut),
-		withPath("projects/%s", ProjectID{pid}),
+		withPath(routeProjectsID, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -1225,7 +1258,7 @@ func (s *ProjectsService) ForkProject(pid any, opt *ForkProjectOptions, options 
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/fork", ProjectID{pid}),
+		withPath(routeProjectsIDFork, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1235,7 +1268,7 @@ func (s *ProjectsService) StarProject(pid any, options ...RequestOptionFunc) (*P
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/star", ProjectID{pid}),
+		withPath(routeProjectsIDStar, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1256,7 +1289,7 @@ type ListProjectInvitedGroupOptions struct {
 func (s *ProjectsService) ListProjectsInvitedGroups(pid any, opt *ListProjectInvitedGroupOptions, options ...RequestOptionFunc) ([]*ProjectGroup, *Response, error) {
 	return do[[]*ProjectGroup](
 		s.client,
-		withPath("projects/%s/invited_groups", ProjectID{pid}),
+		withPath(routeProjectsIDInvitedGroups, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1266,7 +1299,7 @@ func (s *ProjectsService) UnstarProject(pid any, options ...RequestOptionFunc) (
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/unstar", ProjectID{pid}),
+		withPath(routeProjectsIDUnstar, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1275,7 +1308,7 @@ func (s *ProjectsService) ArchiveProject(pid any, options ...RequestOptionFunc) 
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/archive", ProjectID{pid}),
+		withPath(routeProjectsIDArchive, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1284,7 +1317,7 @@ func (s *ProjectsService) UnarchiveProject(pid any, options ...RequestOptionFunc
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/unarchive", ProjectID{pid}),
+		withPath(routeProjectsIDUnarchive, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1293,7 +1326,7 @@ func (s *ProjectsService) RestoreProject(pid any, options ...RequestOptionFunc) 
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/restore", ProjectID{pid}),
+		withPath(routeProjectsIDRestore, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1311,7 +1344,7 @@ func (s *ProjectsService) DeleteProject(pid any, opt *DeleteProjectOptions, opti
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s", ProjectID{pid}),
+		withPath(routeProjectsID, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1331,7 +1364,7 @@ func (s *ProjectsService) ShareProjectWithGroup(pid any, opt *ShareWithGroupOpti
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/share", ProjectID{pid}),
+		withPath(routeProjectsIDShare, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1342,7 +1375,7 @@ func (s *ProjectsService) DeleteSharedProjectFromGroup(pid any, groupID int64, o
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/share/%d", ProjectID{pid}, groupID),
+		withPath(routeProjectsIDShareID, ProjectID{pid}, groupID),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1364,7 +1397,7 @@ func (s *ProjectsService) CreateProjectForkRelation(pid any, fork int64, options
 	return do[*ProjectForkRelation](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/fork/%d", ProjectID{pid}, fork),
+		withPath(routeProjectsIDForkID, ProjectID{pid}, fork),
 		withRequestOpts(options...),
 	)
 }
@@ -1373,7 +1406,7 @@ func (s *ProjectsService) DeleteProjectForkRelation(pid any, options ...RequestO
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/fork", ProjectID{pid}),
+		withPath(routeProjectsIDFork, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1383,7 +1416,7 @@ func (s *ProjectsService) UploadAvatar(pid any, avatar io.Reader, filename strin
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s", ProjectID{pid}),
+		withPath(routeProjectsID, ProjectID{pid}),
 		withUpload(avatar, filename, UploadAvatar),
 		withRequestOpts(options...),
 	)
@@ -1392,7 +1425,7 @@ func (s *ProjectsService) UploadAvatar(pid any, avatar io.Reader, filename strin
 func (s *ProjectsService) DownloadAvatar(pid any, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](
 		s.client,
-		withPath("projects/%s/avatar", ProjectID{pid}),
+		withPath(routeProjectsIDAvatar, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -1404,7 +1437,7 @@ func (s *ProjectsService) DownloadAvatar(pid any, options ...RequestOptionFunc) 
 func (s *ProjectsService) ListProjectForks(pid any, opt *ListProjectsOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](
 		s.client,
-		withPath("projects/%s/forks", ProjectID{pid}),
+		withPath(routeProjectsIDForks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1436,7 +1469,7 @@ type ProjectPushRules struct {
 func (s *ProjectsService) GetProjectPushRules(pid any, options ...RequestOptionFunc) (*ProjectPushRules, *Response, error) {
 	return do[*ProjectPushRules](
 		s.client,
-		withPath("projects/%s/push_rule", ProjectID{pid}),
+		withPath(routeProjectsIDPushRule, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1466,7 +1499,7 @@ func (s *ProjectsService) AddProjectPushRule(pid any, opt *AddProjectPushRuleOpt
 	return do[*ProjectPushRules](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/push_rule", ProjectID{pid}),
+		withPath(routeProjectsIDPushRule, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1497,7 +1530,7 @@ func (s *ProjectsService) EditProjectPushRule(pid any, opt *EditProjectPushRuleO
 	return do[*ProjectPushRules](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/push_rule", ProjectID{pid}),
+		withPath(routeProjectsIDPushRule, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1507,7 +1540,7 @@ func (s *ProjectsService) DeleteProjectPushRule(pid any, options ...RequestOptio
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/push_rule", ProjectID{pid}),
+		withPath(routeProjectsIDPushRule, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1537,7 +1570,7 @@ type ProjectApprovals struct {
 func (s *ProjectsService) GetApprovalConfiguration(pid any, options ...RequestOptionFunc) (*ProjectApprovals, *Response, error) {
 	return do[*ProjectApprovals](
 		s.client,
-		withPath("projects/%s/approvals", ProjectID{pid}),
+		withPath(routeProjectsIDApprovals, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1565,7 +1598,7 @@ func (s *ProjectsService) ChangeApprovalConfiguration(pid any, opt *ChangeApprov
 	return do[*ProjectApprovals](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/approvals", ProjectID{pid}),
+		withPath(routeProjectsIDApprovals, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1583,7 +1616,7 @@ type GetProjectApprovalRulesListsOptions struct {
 func (s *ProjectsService) GetProjectApprovalRules(pid any, opt *GetProjectApprovalRulesListsOptions, options ...RequestOptionFunc) ([]*ProjectApprovalRule, *Response, error) {
 	return do[[]*ProjectApprovalRule](
 		s.client,
-		withPath("projects/%s/approval_rules", ProjectID{pid}),
+		withPath(routeProjectsIDApprovalRules, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1592,7 +1625,7 @@ func (s *ProjectsService) GetProjectApprovalRules(pid any, opt *GetProjectApprov
 func (s *ProjectsService) GetProjectApprovalRule(pid any, ruleID int64, options ...RequestOptionFunc) (*ProjectApprovalRule, *Response, error) {
 	return do[*ProjectApprovalRule](
 		s.client,
-		withPath("projects/%s/approval_rules/%d", ProjectID{pid}, ruleID),
+		withPath(routeProjectsIDApprovalRulesID, ProjectID{pid}, ruleID),
 		withRequestOpts(options...),
 	)
 }
@@ -1618,7 +1651,7 @@ func (s *ProjectsService) CreateProjectApprovalRule(pid any, opt *CreateProjectL
 	return do[*ProjectApprovalRule](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/approval_rules", ProjectID{pid}),
+		withPath(routeProjectsIDApprovalRules, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1643,7 +1676,7 @@ func (s *ProjectsService) UpdateProjectApprovalRule(pid any, approvalRule int64,
 	return do[*ProjectApprovalRule](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/approval_rules/%d", ProjectID{pid}, approvalRule),
+		withPath(routeProjectsIDApprovalRulesID, ProjectID{pid}, approvalRule),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1653,7 +1686,7 @@ func (s *ProjectsService) DeleteProjectApprovalRule(pid any, approvalRule int64,
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/approval_rules/%d", ProjectID{pid}, approvalRule),
+		withPath(routeProjectsIDApprovalRulesID, ProjectID{pid}, approvalRule),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1682,7 +1715,7 @@ type ProjectPullMirrorDetails struct {
 func (s *ProjectsService) GetProjectPullMirrorDetails(pid any, options ...RequestOptionFunc) (*ProjectPullMirrorDetails, *Response, error) {
 	return do[*ProjectPullMirrorDetails](
 		s.client,
-		withPath("projects/%s/mirror/pull", ProjectID{pid}),
+		withPath(routeProjectsIDMirrorPull, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1706,7 +1739,7 @@ func (s *ProjectsService) ConfigureProjectPullMirror(pid any, opt *ConfigureProj
 	return do[*ProjectPullMirrorDetails](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/mirror/pull", ProjectID{pid}),
+		withPath(routeProjectsIDMirrorPull, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1716,7 +1749,7 @@ func (s *ProjectsService) StartMirroringProject(pid any, options ...RequestOptio
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/mirror/pull", ProjectID{pid}),
+		withPath(routeProjectsIDMirrorPull, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1734,7 +1767,7 @@ func (s *ProjectsService) TransferProject(pid any, opt *TransferProjectOptions, 
 	return do[*Project](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/transfer", ProjectID{pid}),
+		withPath(routeProjectsIDTransfer, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1744,7 +1777,7 @@ func (s *ProjectsService) StartHousekeepingProject(pid any, options ...RequestOp
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/housekeeping", ProjectID{pid}),
+		withPath(routeProjectsIDHousekeeping, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1764,7 +1797,7 @@ type ProjectRepositoryStorage struct {
 func (s *ProjectsService) GetRepositoryStorage(pid any, options ...RequestOptionFunc) (*ProjectRepositoryStorage, *Response, error) {
 	return do[*ProjectRepositoryStorage](
 		s.client,
-		withPath("projects/%s/storage", ProjectID{pid}),
+		withPath(routeProjectsIDStorage, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1790,7 +1823,7 @@ type ListProjectStarrersOptions struct {
 func (s *ProjectsService) ListProjectStarrers(pid any, opts *ListProjectStarrersOptions, options ...RequestOptionFunc) ([]*ProjectStarrer, *Response, error) {
 	return do[[]*ProjectStarrer](
 		s.client,
-		withPath("projects/%s/starrers", ProjectID{pid}),
+		withPath(routeProjectsIDStarrers, ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

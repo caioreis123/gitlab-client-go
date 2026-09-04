@@ -20,6 +20,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDProtectedEnvironments   = route("groups/%s/protected_environments")
+	routeGroupsIDProtectedEnvironmentsID = route("groups/%s/protected_environments/%s")
+)
+
 type (
 	GroupProtectedEnvironmentsServiceInterface interface {
 		ListGroupProtectedEnvironments(gid any, opt *ListGroupProtectedEnvironmentsOptions, options ...RequestOptionFunc) ([]*GroupProtectedEnvironment, *Response, error)
@@ -97,7 +102,7 @@ type ListGroupProtectedEnvironmentsOptions struct {
 // https://docs.gitlab.com/api/group_protected_environments/#list-group-level-protected-environments
 func (s *GroupProtectedEnvironmentsService) ListGroupProtectedEnvironments(gid any, opt *ListGroupProtectedEnvironmentsOptions, options ...RequestOptionFunc) ([]*GroupProtectedEnvironment, *Response, error) {
 	return do[[]*GroupProtectedEnvironment](s.client,
-		withPath("groups/%s/protected_environments", GroupID{gid}),
+		withPath(routeGroupsIDProtectedEnvironments, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -110,7 +115,7 @@ func (s *GroupProtectedEnvironmentsService) ListGroupProtectedEnvironments(gid a
 // https://docs.gitlab.com/api/group_protected_environments/#get-a-single-protected-environment
 func (s *GroupProtectedEnvironmentsService) GetGroupProtectedEnvironment(gid any, environment string, options ...RequestOptionFunc) (*GroupProtectedEnvironment, *Response, error) {
 	return do[*GroupProtectedEnvironment](s.client,
-		withPath("groups/%s/protected_environments/%s", GroupID{gid}, environment),
+		withPath(routeGroupsIDProtectedEnvironmentsID, GroupID{gid}, environment),
 		withRequestOpts(options...),
 	)
 }
@@ -160,7 +165,7 @@ type GroupEnvironmentApprovalRuleOptions struct {
 func (s *GroupProtectedEnvironmentsService) ProtectGroupEnvironment(gid any, opt *ProtectGroupEnvironmentOptions, options ...RequestOptionFunc) (*GroupProtectedEnvironment, *Response, error) {
 	return do[*GroupProtectedEnvironment](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/protected_environments", GroupID{gid}),
+		withPath(routeGroupsIDProtectedEnvironments, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -216,7 +221,7 @@ type UpdateGroupEnvironmentApprovalRuleOptions struct {
 func (s *GroupProtectedEnvironmentsService) UpdateGroupProtectedEnvironment(gid any, environment string, opt *UpdateGroupProtectedEnvironmentOptions, options ...RequestOptionFunc) (*GroupProtectedEnvironment, *Response, error) {
 	return do[*GroupProtectedEnvironment](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/protected_environments/%s", GroupID{gid}, environment),
+		withPath(routeGroupsIDProtectedEnvironmentsID, GroupID{gid}, environment),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -230,7 +235,7 @@ func (s *GroupProtectedEnvironmentsService) UpdateGroupProtectedEnvironment(gid 
 func (s *GroupProtectedEnvironmentsService) UnprotectGroupEnvironment(gid any, environment string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/protected_environments/%s", GroupID{gid}, environment),
+		withPath(routeGroupsIDProtectedEnvironmentsID, GroupID{gid}, environment),
 		withRequestOpts(options...),
 	)
 	return resp, err
