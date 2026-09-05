@@ -200,9 +200,9 @@ func TestCreateProjectFeatureFlag_Strategies(t *testing.T) {
 		Strategies: &[]*CreateFeatureFlagStrategyOptions{
 			{
 				Name: Ptr("default"),
-				Scopes: &[]*ProjectFeatureFlagScope{
+				Scopes: &[]*CreateProjectFeatureFlagScopeOptions{
 					{
-						EnvironmentScope: "production",
+						EnvironmentScope: Ptr("production"),
 					},
 				},
 			},
@@ -368,9 +368,8 @@ func TestUpdateProjectFeatureFlag_ScopeDestroy(t *testing.T) {
 					"id": float64(36),
 					"scopes": []any{
 						map[string]any{
-							"id":                float64(37),
-							"environment_scope": "",
-							"_destroy":          true,
+							"id":       float64(37),
+							"_destroy": true,
 						},
 					},
 				},
@@ -383,9 +382,9 @@ func TestUpdateProjectFeatureFlag_ScopeDestroy(t *testing.T) {
 		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
 				ID: Ptr(int64(36)),
-				Scopes: &[]*ProjectFeatureFlagScope{
+				Scopes: &[]*UpdateProjectFeatureFlagScopeOptions{
 					{
-						ID:      37,
+						ID:      Ptr(int64(37)),
 						Destroy: Ptr(true),
 					},
 				},
@@ -441,9 +440,9 @@ func TestUpdateProjectFeatureFlag_ScopeCreate(t *testing.T) {
 		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
 				ID: Ptr(int64(36)),
-				Scopes: &[]*ProjectFeatureFlagScope{
+				Scopes: &[]*UpdateProjectFeatureFlagScopeOptions{
 					{
-						EnvironmentScope: "staging",
+						EnvironmentScope: Ptr("staging"),
 					},
 				},
 			},
