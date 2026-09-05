@@ -4,6 +4,7 @@ package gitlab
 
 var serviceMap = map[any]any{
 	&AccessRequestsService{}:                      (*AccessRequestsServiceInterface)(nil),
+	&AchievementsService{}:                        (*AchievementsServiceInterface)(nil),
 	&AdminCompliancePolicySettingsService{}:       (*AdminCompliancePolicySettingsServiceInterface)(nil),
 	&AlertManagementService{}:                     (*AlertManagementServiceInterface)(nil),
 	&AppearanceService{}:                          (*AppearanceServiceInterface)(nil),
