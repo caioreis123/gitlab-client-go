@@ -138,6 +138,88 @@ _, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "awesome_fea
 })
 ```
 
+## Replaced "ProjectFeatureFlagScope" with create and update options variants
+
+`FeatureFlagStrategyOptions`, now replaced by `CreateProjectFeatureFlagOptions` and `UpdateProjectFeatureFlagOptions` used
+`ProjectFeatureFlagScope` for its `Scopes` field, which exposed fields on
+the create endpoint that only the update endpoint accepts. The struct is now split
+so each endpoint only offers the attributes its API documentation lists.
+
+**Changes:**
+
+- Added: `CreateProjectFeatureFlagScopeOptions`, used by `CreateFeatureFlagStrategyOptions`
+- Added: `UpdateProjectFeatureFlagScopeOptions`, used by `UpdateFeatureFlagStrategyOptions`
+
+`CreateProjectFeatureFlagScopeOptions` omits the `ID` and `Destroy` fields, as the
+create endpoint documents neither `scopes:id` nor `scopes:_destroy`.
+There is no pre-existing scope to identify or delete when creating a flag.
+
+```go
+// Before (v2.x)
+_, _, err := client.ProjectFeatureFlags.CreateProjectFeatureFlag(1, &CreateProjectFeatureFlagOptions{
+    Name: Ptr("awesome_feature"),
+    Strategies: &[]*FeatureFlagStrategyOptions{
+        {
+            Name: Ptr("default"),
+            Scopes: &[]*ProjectFeatureFlagScope{
+                {
+                    EnvironmentScope: "*",
+                },
+            },
+        },
+    },
+})
+
+// After (v3.0)
+_, _, err := client.ProjectFeatureFlags.CreateProjectFeatureFlag(1, &CreateProjectFeatureFlagOptions{
+    Name: Ptr("awesome_feature"),
+    Strategies: &[]*CreateFeatureFlagStrategyOptions{
+        {
+            Name: Ptr("default"),
+            Scopes: &[]*CreateProjectFeatureFlagScopeOptions{
+                {
+                    EnvironmentScope: Ptr("*"),
+                },
+            },
+        },
+    },
+})
+```
+
+Update calls keep the full set of fields, and only need the type renamed:
+
+```go
+// Before (v2.x)
+_, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "awesome_feature", &UpdateProjectFeatureFlagOptions{
+    Strategies: &[]*FeatureFlagStrategyOptions{
+        {
+            ID: Ptr(int64(38)),
+            Scopes: &[]*ProjectFeatureFlagScope{
+                {
+                    ID: int64(1),
+                    Destroy: Ptr(true),
+                },
+            },
+        },
+    },
+})
+
+// After (v3.0)
+_, _, err := client.ProjectFeatureFlags.UpdateProjectFeatureFlag(1, "awesome_feature", &UpdateProjectFeatureFlagOptions{
+    Strategies: &[]*UpdateFeatureFlagStrategyOptions{
+        {
+            ID: Ptr(int64(38)),
+            Scopes: &[]*UpdateProjectFeatureFlagScopeOptions{
+                {
+                    ID: Ptr(int64(1)),
+                    Destroy: Ptr(true),
+                },
+            },
+        },
+    },
+})
+```
+
 ## Merge request webhook reviewers now use `EventReviewer`
 
 Merge request webhook events model reviewers with a dedicated `EventReviewer`
