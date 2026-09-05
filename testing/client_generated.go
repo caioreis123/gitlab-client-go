@@ -13,6 +13,7 @@ import (
 type testClientMocks struct {
 	MockGraphQL                             *MockGraphQLInterface
 	MockAccessRequests                      *MockAccessRequestsServiceInterface
+	MockAchievements                        *MockAchievementsServiceInterface
 	MockAdminCompliancePolicySettings       *MockAdminCompliancePolicySettingsServiceInterface
 	MockAlertManagement                     *MockAlertManagementServiceInterface
 	MockAppearance                          *MockAppearanceServiceInterface
@@ -183,6 +184,7 @@ type testClientMocks struct {
 func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOptionFunc) *TestClient {
 	mockGraphQL := NewMockGraphQLInterface(ctrl)
 	mockAccessRequests := NewMockAccessRequestsServiceInterface(ctrl)
+	mockAchievements := NewMockAchievementsServiceInterface(ctrl)
 	mockAdminCompliancePolicySettings := NewMockAdminCompliancePolicySettingsServiceInterface(ctrl)
 	mockAlertManagement := NewMockAlertManagementServiceInterface(ctrl)
 	mockAppearance := NewMockAppearanceServiceInterface(ctrl)
@@ -352,6 +354,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	c := &gitlab.Client{
 		GraphQL:                             mockGraphQL,
 		AccessRequests:                      mockAccessRequests,
+		Achievements:                        mockAchievements,
 		AdminCompliancePolicySettings:       mockAdminCompliancePolicySettings,
 		AlertManagement:                     mockAlertManagement,
 		Appearance:                          mockAppearance,
@@ -533,6 +536,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		testClientMocks: &testClientMocks{
 			MockGraphQL:                             mockGraphQL,
 			MockAccessRequests:                      mockAccessRequests,
+			MockAchievements:                        mockAchievements,
 			MockAdminCompliancePolicySettings:       mockAdminCompliancePolicySettings,
 			MockAlertManagement:                     mockAlertManagement,
 			MockAppearance:                          mockAppearance,

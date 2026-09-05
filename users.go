@@ -1415,8 +1415,8 @@ func (s *UsersService) DeleteUserIdentity(user int64, provider string, options .
 	return resp, err
 }
 
-// userCoreBasicTemplate defines the common fields for a user in GraphQL queries.
-var userCoreBasicTemplate = template.Must(template.New("UserCoreBasic").Parse(`
+// userCoreBasicFields defines the common fields for a user in GraphQL queries.
+const userCoreBasicFields = `
 	id
 	username
 	name
@@ -1424,7 +1424,11 @@ var userCoreBasicTemplate = template.Must(template.New("UserCoreBasic").Parse(`
 	createdAt
 	avatarUrl
 	webUrl
-`))
+`
+
+// userCoreBasicTemplate exposes userCoreBasicFields to the queries that are
+// built with text/template.
+var userCoreBasicTemplate = template.Must(template.New("UserCoreBasic").Parse(userCoreBasicFields))
 
 // userCoreBasicGQL represents the UserCore GraphQL type. It unwraps to a *BasicUser type.
 type userCoreBasicGQL struct {
