@@ -1,3 +1,23 @@
+## 2.64.0
+
+### 🚀 Features
+
+- feat: support achievements CRUD operations ([!2962](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2962)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+### 🔄 Other Changes
+
+- chore(deps): update module github.com/google/cel-go to v0.32.0 ([!3010](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3010)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update docker docker tag to v29.8.0 ([!3024](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3024)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [2.64.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.63.0...v2.64.0) (2026-09-05)
+
+
+### Features
+
+* support achievements CRUD operations ([c292954](https://gitlab.com/gitlab-org/api/client-go/commit/c292954a3d48eafd3b99516e348bbfe29b834a73))
+
 ## 2.63.0
 
 ### 🚀 Features
