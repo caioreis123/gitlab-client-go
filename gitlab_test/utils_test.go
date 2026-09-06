@@ -23,7 +23,7 @@ func SetupIntegrationClient(t *testing.T) *gitlab.Client {
 	// Get the token from environment
 	token := os.Getenv("GITLAB_TOKEN_TEST")
 	if token == "" {
-		t.Skip("GITLAB_TOKEN environment variable not set")
+		t.Skip("GITLAB_TOKEN_TEST environment variable not set")
 	}
 
 	// Get the baseUrl from environment. If it's not set, default
