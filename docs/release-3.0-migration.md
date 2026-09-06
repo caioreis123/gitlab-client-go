@@ -4,6 +4,16 @@ This document outlines the breaking changes introduced in GitLab Go Client v3.0 
 
 ## Overview
 
+## Update minimum required Go version
+
+The client-go 3.0 major version upgrade aligns our supported Go versions to the Golang [Release Policy](https://go.dev/doc/devel/release#policy), and 
+changes the minimum required Go version to 1.26 (up from 1.25). 
+
+client-go 4.0 will release in roughly 6 months when Go version 1.28 releases, and will change the minimum required Go version to 1.27. 
+
+With upgrading client-go to require go 1.26, the `gitlab.Ptr` function has been officially marked as deprecated, which will cause linters to flag its usage.
+Starting in client-go 4.0, the Ptr function will be removed.
+
 ## `config` package extracted into a standalone module
 
 In v2, the `config` package was part of the main `gitlab.com/gitlab-org/api/client-go/v2` module. In v3, it has been extracted into its own Go module at `gitlab.com/gitlab-org/api/client-go/config/v3`, with its own `go.mod` and independent dependency graph. This removes a significant number of heavy dependencies from the main module that were not required for using the module to make API calls.
