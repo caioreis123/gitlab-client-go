@@ -104,6 +104,10 @@ func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
 		// nosemgrep - testing password
 		Password:         gitlab.Ptr("f0hYXux#yy2CFypKq!aV"),
 		SkipConfirmation: gitlab.Ptr(true), // Skip email confirmation
+		// Explicitly public: some instances default new users to a private
+		// profile (application setting "make_profile_private"), which hides
+		// profile-scoped data such as achievements from other users.
+		PrivateProfile: gitlab.Ptr(false),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create user: %w", err)
@@ -133,6 +137,32 @@ func SetTestUserCustomAttribute(t *testing.T, client *gitlab.Client, uid int64, 
 	t.Cleanup(func() {
 		_, _ = client.CustomAttribute.DeleteCustomUserAttribute(uid, key, gitlab.WithContext(context.Background()))
 	})
+}
+
+// ImpersonateTestUser returns a client authenticated as userID via an impersonation
+// token. Some GitLab actions (e.g. toggling an achievement's showOnProfile flag) are
+// only permitted for the resource's owning user, not an admin acting on their behalf.
+func ImpersonateTestUser(t *testing.T, client *gitlab.Client, userID int64) *gitlab.Client {
+	t.Helper()
+
+	token, _, err := client.Users.CreateImpersonationToken(userID, &gitlab.CreateImpersonationTokenOptions{
+		Name:      gitlab.Ptr(fmt.Sprintf("integration-test-impersonation-%d", time.Now().UnixNano())),
+		Scopes:    &[]string{"api"},
+		ExpiresAt: gitlab.Ptr(time.Now().Add(24 * time.Hour)),
+	})
+	require.NoError(t, err, "failed to create impersonation token")
+
+	t.Cleanup(func() {
+		_, err := client.Users.RevokeImpersonationToken(userID, token.ID)
+		if err != nil {
+			t.Logf("failed to revoke impersonation token: %v", err)
+		}
+	})
+
+	impersonatedClient, err := gitlab.NewClient(token.Token, gitlab.WithBaseURL(client.BaseURL().String()))
+	require.NoError(t, err, "failed to create impersonated client")
+
+	return impersonatedClient
 }
 
 // CreateTestProject creates a test Project with a random name. It'll be set to `public` to

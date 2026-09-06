@@ -16,6 +16,11 @@
 
 package gitlab
 
+var (
+	routeGroupsIDDoraMetrics   = route("groups/%s/dora/metrics")
+	routeProjectsIDDoraMetrics = route("projects/%s/dora/metrics")
+)
+
 type (
 	// DORAMetricsServiceInterface defines all the API methods for the DORAMetricsService
 	DORAMetricsServiceInterface interface {
@@ -72,7 +77,7 @@ type GetDORAMetricsOptions struct {
 
 func (s *DORAMetricsService) GetProjectDORAMetrics(pid any, opt GetDORAMetricsOptions, options ...RequestOptionFunc) ([]DORAMetric, *Response, error) {
 	return do[[]DORAMetric](s.client,
-		withPath("projects/%s/dora/metrics", ProjectID{pid}),
+		withPath(routeProjectsIDDoraMetrics, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -80,7 +85,7 @@ func (s *DORAMetricsService) GetProjectDORAMetrics(pid any, opt GetDORAMetricsOp
 
 func (s *DORAMetricsService) GetGroupDORAMetrics(gid any, opt GetDORAMetricsOptions, options ...RequestOptionFunc) ([]DORAMetric, *Response, error) {
 	return do[[]DORAMetric](s.client,
-		withPath("groups/%s/dora/metrics", GroupID{gid}),
+		withPath(routeGroupsIDDoraMetrics, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

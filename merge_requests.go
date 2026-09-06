@@ -23,6 +23,32 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDMergeRequests                                    = route("groups/%s/merge_requests")
+	routeMergeRequests                                            = route("merge_requests")
+	routeProjectsIDMergeRequests                                  = route("projects/%s/merge_requests")
+	routeProjectsIDMergeRequestsID                                = route("projects/%s/merge_requests/%d")
+	routeProjectsIDMergeRequestsIDBlocks                          = route("projects/%s/merge_requests/%d/blocks")
+	routeProjectsIDMergeRequestsIDBlocksID                        = route("projects/%s/merge_requests/%d/blocks/%d")
+	routeProjectsIDMergeRequestsIDCancelMergeWhenPipelineSucceeds = route("projects/%s/merge_requests/%d/cancel_merge_when_pipeline_succeeds")
+	routeProjectsIDMergeRequestsIDChanges                         = route("projects/%s/merge_requests/%d/changes")
+	routeProjectsIDMergeRequestsIDClosesIssues                    = route("projects/%s/merge_requests/%d/closes_issues")
+	routeProjectsIDMergeRequestsIDCommits                         = route("projects/%s/merge_requests/%d/commits")
+	routeProjectsIDMergeRequestsIDDiffs                           = route("projects/%s/merge_requests/%d/diffs")
+	routeProjectsIDMergeRequestsIDMerge                           = route("projects/%s/merge_requests/%d/merge")
+	routeProjectsIDMergeRequestsIDParticipants                    = route("projects/%s/merge_requests/%d/participants")
+	routeProjectsIDMergeRequestsIDPipelines                       = route("projects/%s/merge_requests/%d/pipelines")
+	routeProjectsIDMergeRequestsIDRawDiffs                        = route("projects/%s/merge_requests/%d/raw_diffs")
+	routeProjectsIDMergeRequestsIDRebase                          = route("projects/%s/merge_requests/%d/rebase")
+	routeProjectsIDMergeRequestsIDRelatedIssues                   = route("projects/%s/merge_requests/%d/related_issues")
+	routeProjectsIDMergeRequestsIDReviewers                       = route("projects/%s/merge_requests/%d/reviewers")
+	routeProjectsIDMergeRequestsIDSubscribe                       = route("projects/%s/merge_requests/%d/subscribe")
+	routeProjectsIDMergeRequestsIDTodo                            = route("projects/%s/merge_requests/%d/todo")
+	routeProjectsIDMergeRequestsIDUnsubscribe                     = route("projects/%s/merge_requests/%d/unsubscribe")
+	routeProjectsIDMergeRequestsIDVersions                        = route("projects/%s/merge_requests/%d/versions")
+	routeProjectsIDMergeRequestsIDVersionsID                      = route("projects/%s/merge_requests/%d/versions/%d")
+)
+
 type (
 	MergeRequestsServiceInterface interface {
 		ListMergeRequests(opt *ListMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error)
@@ -321,7 +347,7 @@ type ListMergeRequestsOptions struct {
 func (s *MergeRequestsService) ListMergeRequests(opt *ListMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	mrs, resp, err := do[[]*MergeRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("merge_requests"),
+		withPath(routeMergeRequests),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -382,7 +408,7 @@ type ListProjectMergeRequestsOptions struct {
 func (s *MergeRequestsService) ListProjectMergeRequests(pid any, opt *ListProjectMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	mrs, resp, err := do[[]*MergeRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests", ProjectID{pid}),
+		withPath(routeProjectsIDMergeRequests, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -440,7 +466,7 @@ type ListGroupMergeRequestsOptions struct {
 func (s *MergeRequestsService) ListGroupMergeRequests(gid any, opt *ListGroupMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	mrs, resp, err := do[[]*MergeRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/merge_requests", GroupID{gid}),
+		withPath(routeGroupsIDMergeRequests, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -469,7 +495,7 @@ type GetMergeRequestsOptions struct {
 func (s *MergeRequestsService) GetMergeRequest(pid any, mergeRequest int64, opt *GetMergeRequestsOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsID, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -482,7 +508,7 @@ func (s *MergeRequestsService) GetMergeRequest(pid any, mergeRequest int64, opt 
 func (s *MergeRequestsService) GetMergeRequestApprovals(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequestApprovals, *Response, error) {
 	return do[*MergeRequestApprovals](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/approvals", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDApprovals, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -504,7 +530,7 @@ type GetMergeRequestCommitsOptions struct {
 func (s *MergeRequestsService) GetMergeRequestCommits(pid any, mergeRequest int64, opt *GetMergeRequestCommitsOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/commits", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDCommits, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -533,7 +559,7 @@ type GetMergeRequestChangesOptions struct {
 func (s *MergeRequestsService) GetMergeRequestChanges(pid any, mergeRequest int64, opt *GetMergeRequestChangesOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/changes", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDChanges, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -556,7 +582,7 @@ type ListMergeRequestDiffsOptions struct {
 func (s *MergeRequestsService) ListMergeRequestDiffs(pid any, mergeRequest int64, opt *ListMergeRequestDiffsOptions, options ...RequestOptionFunc) ([]*MergeRequestDiff, *Response, error) {
 	return do[[]*MergeRequestDiff](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/diffs", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDDiffs, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -575,7 +601,7 @@ type ShowMergeRequestRawDiffsOptions struct{}
 // https://docs.gitlab.com/api/merge_requests/#show-merge-request-raw-diffs
 func (s *MergeRequestsService) ShowMergeRequestRawDiffs(pid any, mergeRequest int64, opt *ShowMergeRequestRawDiffsOptions, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/merge_requests/%d/raw_diffs", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDRawDiffs, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -590,7 +616,7 @@ func (s *MergeRequestsService) ShowMergeRequestRawDiffs(pid any, mergeRequest in
 func (s *MergeRequestsService) GetMergeRequestParticipants(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*BasicUser, *Response, error) {
 	return do[[]*BasicUser](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/participants", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDParticipants, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -603,7 +629,7 @@ func (s *MergeRequestsService) GetMergeRequestParticipants(pid any, mergeRequest
 func (s *MergeRequestsService) GetMergeRequestReviewers(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*MergeRequestReviewer, *Response, error) {
 	return do[[]*MergeRequestReviewer](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/reviewers", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDReviewers, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -616,7 +642,7 @@ func (s *MergeRequestsService) GetMergeRequestReviewers(pid any, mergeRequest in
 func (s *MergeRequestsService) ListMergeRequestPipelines(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*PipelineInfo, *Response, error) {
 	return do[[]*PipelineInfo](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/pipelines", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDPipelines, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -629,7 +655,7 @@ func (s *MergeRequestsService) ListMergeRequestPipelines(pid any, mergeRequest i
 func (s *MergeRequestsService) CreateMergeRequestPipeline(pid any, mergeRequest int64, options ...RequestOptionFunc) (*PipelineInfo, *Response, error) {
 	return do[*PipelineInfo](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/pipelines", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDPipelines, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -652,7 +678,7 @@ type GetIssuesClosedOnMergeOptions struct {
 func (s *MergeRequestsService) GetIssuesClosedOnMerge(pid any, mergeRequest int64, opt *GetIssuesClosedOnMergeOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/closes_issues", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDClosesIssues, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -673,7 +699,7 @@ type ListRelatedIssuesOptions struct {
 func (s *MergeRequestsService) ListRelatedIssues(pid any, mergeRequest int64, opt *ListRelatedIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/related_issues", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDRelatedIssues, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -710,7 +736,7 @@ type CreateMergeRequestOptions struct {
 func (s *MergeRequestsService) CreateMergeRequest(pid any, opt *CreateMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests", ProjectID{pid}),
+		withPath(routeProjectsIDMergeRequests, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -746,7 +772,7 @@ type UpdateMergeRequestOptions struct {
 func (s *MergeRequestsService) UpdateMergeRequest(pid any, mergeRequest int64, opt *UpdateMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/merge_requests/%d", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsID, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -759,7 +785,7 @@ func (s *MergeRequestsService) UpdateMergeRequest(pid any, mergeRequest int64, o
 func (s *MergeRequestsService) DeleteMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/merge_requests/%d", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsID, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -793,7 +819,7 @@ type AcceptMergeRequestOptions struct {
 func (s *MergeRequestsService) AcceptMergeRequest(pid any, mergeRequest int64, opt *AcceptMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/merge_requests/%d/merge", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDMerge, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -810,7 +836,7 @@ func (s *MergeRequestsService) AcceptMergeRequest(pid any, mergeRequest int64, o
 func (s *MergeRequestsService) CancelMergeWhenPipelineSucceeds(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/cancel_merge_when_pipeline_succeeds", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDCancelMergeWhenPipelineSucceeds, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -834,7 +860,7 @@ type RebaseMergeRequestOptions struct {
 func (s *MergeRequestsService) RebaseMergeRequest(pid any, mergeRequest int64, opt *RebaseMergeRequestOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/merge_requests/%d/rebase", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDRebase, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -857,7 +883,7 @@ type GetMergeRequestDiffVersionsOptions struct {
 func (s *MergeRequestsService) GetMergeRequestDiffVersions(pid any, mergeRequest int64, opt *GetMergeRequestDiffVersionsOptions, options ...RequestOptionFunc) ([]*MergeRequestDiffVersion, *Response, error) {
 	return do[[]*MergeRequestDiffVersion](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/versions", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDVersions, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -879,7 +905,7 @@ type GetSingleMergeRequestDiffVersionOptions struct {
 func (s *MergeRequestsService) GetSingleMergeRequestDiffVersion(pid any, mergeRequest, version int64, opt *GetSingleMergeRequestDiffVersionOptions, options ...RequestOptionFunc) (*MergeRequestDiffVersion, *Response, error) {
 	return do[*MergeRequestDiffVersion](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/versions/%d", ProjectID{pid}, mergeRequest, version),
+		withPath(routeProjectsIDMergeRequestsIDVersionsID, ProjectID{pid}, mergeRequest, version),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -894,7 +920,7 @@ func (s *MergeRequestsService) GetSingleMergeRequestDiffVersion(pid any, mergeRe
 func (s *MergeRequestsService) SubscribeToMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/subscribe", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDSubscribe, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -910,7 +936,7 @@ func (s *MergeRequestsService) SubscribeToMergeRequest(pid any, mergeRequest int
 func (s *MergeRequestsService) UnsubscribeFromMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/unsubscribe", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDUnsubscribe, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -925,7 +951,7 @@ func (s *MergeRequestsService) UnsubscribeFromMergeRequest(pid any, mergeRequest
 func (s *MergeRequestsService) CreateTodo(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Todo, *Response, error) {
 	return do[*Todo](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/todo", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDTodo, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -1068,7 +1094,7 @@ type CreateMergeRequestDependencyOptions struct {
 func (s *MergeRequestsService) CreateMergeRequestDependency(pid any, mergeRequest int64, opts CreateMergeRequestDependencyOptions, options ...RequestOptionFunc) (*MergeRequestDependency, *Response, error) {
 	return do[*MergeRequestDependency](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/blocks", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDBlocks, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -1082,7 +1108,7 @@ func (s *MergeRequestsService) CreateMergeRequestDependency(pid any, mergeReques
 func (s *MergeRequestsService) DeleteMergeRequestDependency(pid any, mergeRequest int64, blockingMergeRequest int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/merge_requests/%d/blocks/%d", ProjectID{pid}, mergeRequest, blockingMergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDBlocksID, ProjectID{pid}, mergeRequest, blockingMergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -1096,7 +1122,7 @@ func (s *MergeRequestsService) DeleteMergeRequestDependency(pid any, mergeReques
 func (s *MergeRequestsService) GetMergeRequestDependencies(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]MergeRequestDependency, *Response, error) {
 	return do[[]MergeRequestDependency](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/merge_requests/%d/blocks", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDBlocks, ProjectID{pid}, mergeRequest),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

@@ -21,6 +21,11 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDFreezePeriods   = route("projects/%s/freeze_periods")
+	routeProjectsIDFreezePeriodsID = route("projects/%s/freeze_periods/%d")
+)
+
 // FreezePeriodsService handles the communication with the freeze periods
 // related methods of the GitLab API.
 //
@@ -74,7 +79,7 @@ type ListFreezePeriodsOptions struct {
 // https://docs.gitlab.com/api/freeze_periods/#list-freeze-periods
 func (s *FreezePeriodsService) ListFreezePeriods(pid any, opt *ListFreezePeriodsOptions, options ...RequestOptionFunc) ([]*FreezePeriod, *Response, error) {
 	return do[[]*FreezePeriod](s.client,
-		withPath("projects/%s/freeze_periods", ProjectID{pid}),
+		withPath(routeProjectsIDFreezePeriods, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -86,7 +91,7 @@ func (s *FreezePeriodsService) ListFreezePeriods(pid any, opt *ListFreezePeriods
 // https://docs.gitlab.com/api/freeze_periods/#get-a-freeze-period-by-a-freeze_period_id
 func (s *FreezePeriodsService) GetFreezePeriod(pid any, freezePeriod int64, options ...RequestOptionFunc) (*FreezePeriod, *Response, error) {
 	return do[*FreezePeriod](s.client,
-		withPath("projects/%s/freeze_periods/%d", ProjectID{pid}, freezePeriod),
+		withPath(routeProjectsIDFreezePeriodsID, ProjectID{pid}, freezePeriod),
 		withRequestOpts(options...),
 	)
 }
@@ -109,7 +114,7 @@ type CreateFreezePeriodOptions struct {
 func (s *FreezePeriodsService) CreateFreezePeriodOptions(pid any, opt *CreateFreezePeriodOptions, options ...RequestOptionFunc) (*FreezePeriod, *Response, error) {
 	return do[*FreezePeriod](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/freeze_periods", ProjectID{pid}),
+		withPath(routeProjectsIDFreezePeriods, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -133,7 +138,7 @@ type UpdateFreezePeriodOptions struct {
 func (s *FreezePeriodsService) UpdateFreezePeriodOptions(pid any, freezePeriod int64, opt *UpdateFreezePeriodOptions, options ...RequestOptionFunc) (*FreezePeriod, *Response, error) {
 	return do[*FreezePeriod](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/freeze_periods/%d", ProjectID{pid}, freezePeriod),
+		withPath(routeProjectsIDFreezePeriodsID, ProjectID{pid}, freezePeriod),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +153,7 @@ func (s *FreezePeriodsService) UpdateFreezePeriodOptions(pid any, freezePeriod i
 func (s *FreezePeriodsService) DeleteFreezePeriod(pid any, freezePeriod int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/freeze_periods/%d", ProjectID{pid}, freezePeriod),
+		withPath(routeProjectsIDFreezePeriodsID, ProjectID{pid}, freezePeriod),
 		withRequestOpts(options...),
 	)
 	return resp, err

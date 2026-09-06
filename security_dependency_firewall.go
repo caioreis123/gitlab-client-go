@@ -6,6 +6,8 @@ import (
 	"net/http"
 )
 
+var routeProjectsIDDependencyFirewallEvaluate = route("projects/%s/dependency_firewall/evaluate")
+
 type (
 	SecurityDependencyFirewallServiceInterface interface {
 		// EvaluatePackage evaluates a single package coordinate against the
@@ -43,10 +45,17 @@ type DependencyFirewallEcosystemValue string
 //
 // GitLab API docs: https://docs.gitlab.com/api/dependency_firewall/
 const (
-	DependencyFirewallEcosystemMaven DependencyFirewallEcosystemValue = "maven"
-	DependencyFirewallEcosystemNPM   DependencyFirewallEcosystemValue = "npm"
-	DependencyFirewallEcosystemPyPI  DependencyFirewallEcosystemValue = "pypi"
-	DependencyFirewallEcosystemGem   DependencyFirewallEcosystemValue = "gem"
+	DependencyFirewallEcosystemMaven    DependencyFirewallEcosystemValue = "maven"
+	DependencyFirewallEcosystemNPM      DependencyFirewallEcosystemValue = "npm"
+	DependencyFirewallEcosystemPyPI     DependencyFirewallEcosystemValue = "pypi"
+	DependencyFirewallEcosystemGem      DependencyFirewallEcosystemValue = "gem"
+	DependencyFirewallEcosystemComposer DependencyFirewallEcosystemValue = "composer"
+	DependencyFirewallEcosystemConan    DependencyFirewallEcosystemValue = "conan"
+	DependencyFirewallEcosystemGolang   DependencyFirewallEcosystemValue = "golang"
+	DependencyFirewallEcosystemNuGet    DependencyFirewallEcosystemValue = "nuget"
+	DependencyFirewallEcosystemCargo    DependencyFirewallEcosystemValue = "cargo"
+	DependencyFirewallEcosystemSwift    DependencyFirewallEcosystemValue = "swift"
+	DependencyFirewallEcosystemPub      DependencyFirewallEcosystemValue = "pub"
 )
 
 // DependencyFirewallOutcomeValue represents the outcome of a Dependency
@@ -121,7 +130,7 @@ type EvaluatePackageOptions struct {
 func (s *SecurityDependencyFirewallService) EvaluatePackage(pid any, opt *EvaluatePackageOptions, options ...RequestOptionFunc) (*PackageEvaluation, *Response, error) {
 	return do[*PackageEvaluation](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/dependency_firewall/evaluate", ProjectID{pid}),
+		withPath(routeProjectsIDDependencyFirewallEvaluate, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

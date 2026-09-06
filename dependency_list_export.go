@@ -5,6 +5,12 @@ import (
 	"net/http"
 )
 
+var (
+	routeDependencyListExportsID          = route("dependency_list_exports/%d")
+	routeDependencyListExportsIDDownload  = route("dependency_list_exports/%d/download")
+	routePipelinesIDDependencyListExports = route("pipelines/%d/dependency_list_exports")
+)
+
 type (
 	DependencyListExportServiceInterface interface {
 		// CreateDependencyListExport creates a new CycloneDX JSON export for all the project dependencies
@@ -87,7 +93,7 @@ func (s *DependencyListExportService) CreateDependencyListExport(pipelineID int6
 
 	return do[*DependencyListExport](s.client,
 		withMethod(http.MethodPost),
-		withPath("pipelines/%d/dependency_list_exports", pipelineID),
+		withPath(routePipelinesIDDependencyListExports, pipelineID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -95,14 +101,14 @@ func (s *DependencyListExportService) CreateDependencyListExport(pipelineID int6
 
 func (s *DependencyListExportService) GetDependencyListExport(id int64, options ...RequestOptionFunc) (*DependencyListExport, *Response, error) {
 	return do[*DependencyListExport](s.client,
-		withPath("dependency_list_exports/%d", id),
+		withPath(routeDependencyListExportsID, id),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *DependencyListExportService) DownloadDependencyListExport(id int64, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
-		withPath("dependency_list_exports/%d/download", id),
+		withPath(routeDependencyListExportsIDDownload, id),
 		withRequestOpts(options...),
 	)
 	if err != nil {

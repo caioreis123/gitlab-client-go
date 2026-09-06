@@ -21,6 +21,12 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDNotificationSettings   = route("groups/%s/notification_settings")
+	routeNotificationSettings           = route("notification_settings")
+	routeProjectsIDNotificationSettings = route("projects/%s/notification_settings")
+)
+
 type (
 	NotificationSettingsServiceInterface interface {
 		// GetGlobalSettings returns current notification settings and email address.
@@ -107,7 +113,7 @@ func (ns NotificationSettings) String() string {
 
 func (s *NotificationSettingsService) GetGlobalSettings(options ...RequestOptionFunc) (*NotificationSettings, *Response, error) {
 	return do[*NotificationSettings](s.client,
-		withPath("notification_settings"),
+		withPath(routeNotificationSettings),
 		withRequestOpts(options...),
 	)
 }
@@ -145,7 +151,7 @@ func (s *NotificationSettingsService) UpdateGlobalSettings(opt *NotificationSett
 
 	return do[*NotificationSettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("notification_settings"),
+		withPath(routeNotificationSettings),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -153,14 +159,14 @@ func (s *NotificationSettingsService) UpdateGlobalSettings(opt *NotificationSett
 
 func (s *NotificationSettingsService) GetSettingsForGroup(gid any, options ...RequestOptionFunc) (*NotificationSettings, *Response, error) {
 	return do[*NotificationSettings](s.client,
-		withPath("groups/%s/notification_settings", GroupID{gid}),
+		withPath(routeGroupsIDNotificationSettings, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *NotificationSettingsService) GetSettingsForProject(pid any, options ...RequestOptionFunc) (*NotificationSettings, *Response, error) {
 	return do[*NotificationSettings](s.client,
-		withPath("projects/%s/notification_settings", ProjectID{pid}),
+		withPath(routeProjectsIDNotificationSettings, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -168,7 +174,7 @@ func (s *NotificationSettingsService) GetSettingsForProject(pid any, options ...
 func (s *NotificationSettingsService) UpdateSettingsForGroup(gid any, opt *NotificationSettingsOptions, options ...RequestOptionFunc) (*NotificationSettings, *Response, error) {
 	return do[*NotificationSettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/notification_settings", GroupID{gid}),
+		withPath(routeGroupsIDNotificationSettings, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -177,7 +183,7 @@ func (s *NotificationSettingsService) UpdateSettingsForGroup(gid any, opt *Notif
 func (s *NotificationSettingsService) UpdateSettingsForProject(pid any, opt *NotificationSettingsOptions, options ...RequestOptionFunc) (*NotificationSettings, *Response, error) {
 	return do[*NotificationSettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/notification_settings", ProjectID{pid}),
+		withPath(routeProjectsIDNotificationSettings, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

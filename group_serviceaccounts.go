@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDServiceAccounts                               = route("groups/%s/service_accounts")
+	routeGroupsIDServiceAccountsID                             = route("groups/%s/service_accounts/%d")
+	routeGroupsIDServiceAccountsIDPersonalAccessTokens         = route("groups/%s/service_accounts/%d/personal_access_tokens")
+	routeGroupsIDServiceAccountsIDPersonalAccessTokensID       = route("groups/%s/service_accounts/%d/personal_access_tokens/%d")
+	routeGroupsIDServiceAccountsIDPersonalAccessTokensIDRotate = route("groups/%s/service_accounts/%d/personal_access_tokens/%d/rotate")
+)
+
 // GroupServiceAccount represents a GitLab service account user.
 //
 // GitLab API docs:
@@ -48,7 +56,7 @@ type ListServiceAccountsOptions struct {
 // https://docs.gitlab.com/api/service_accounts/#list-all-group-service-accounts
 func (s *GroupsService) ListServiceAccounts(gid any, opt *ListServiceAccountsOptions, options ...RequestOptionFunc) ([]*GroupServiceAccount, *Response, error) {
 	return do[[]*GroupServiceAccount](s.client,
-		withPath("groups/%s/service_accounts", GroupID{gid}),
+		withPath(routeGroupsIDServiceAccounts, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -73,7 +81,7 @@ type CreateServiceAccountOptions struct {
 func (s *GroupsService) CreateServiceAccount(gid any, opt *CreateServiceAccountOptions, options ...RequestOptionFunc) (*GroupServiceAccount, *Response, error) {
 	return do[*GroupServiceAccount](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/service_accounts", GroupID{gid}),
+		withPath(routeGroupsIDServiceAccounts, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -98,7 +106,7 @@ type UpdateServiceAccountOptions struct {
 func (s *GroupsService) UpdateServiceAccount(gid any, serviceAccount int64, opt *UpdateServiceAccountOptions, options ...RequestOptionFunc) (*GroupServiceAccount, *Response, error) {
 	return do[*GroupServiceAccount](s.client,
 		withMethod(http.MethodPatch),
-		withPath("groups/%s/service_accounts/%d", GroupID{gid}, serviceAccount),
+		withPath(routeGroupsIDServiceAccountsID, GroupID{gid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -121,7 +129,7 @@ type DeleteServiceAccountOptions struct {
 func (s *GroupsService) DeleteServiceAccount(gid any, serviceAccount int64, opt *DeleteServiceAccountOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/service_accounts/%d", GroupID{gid}, serviceAccount),
+		withPath(routeGroupsIDServiceAccountsID, GroupID{gid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -155,7 +163,7 @@ type ListServiceAccountPersonalAccessTokensOptions struct {
 // https://docs.gitlab.com/api/service_accounts/#list-all-personal-access-tokens-for-a-group-service-account
 func (s *GroupsService) ListServiceAccountPersonalAccessTokens(gid any, serviceAccount int64, opt *ListServiceAccountPersonalAccessTokensOptions, options ...RequestOptionFunc) ([]*PersonalAccessToken, *Response, error) {
 	return do[[]*PersonalAccessToken](s.client,
-		withPath("groups/%s/service_accounts/%d/personal_access_tokens", GroupID{gid}, serviceAccount),
+		withPath(routeGroupsIDServiceAccountsIDPersonalAccessTokens, GroupID{gid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -181,7 +189,7 @@ type CreateServiceAccountPersonalAccessTokenOptions struct {
 func (s *GroupsService) CreateServiceAccountPersonalAccessToken(gid any, serviceAccount int64, opt *CreateServiceAccountPersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/service_accounts/%d/personal_access_tokens", GroupID{gid}, serviceAccount),
+		withPath(routeGroupsIDServiceAccountsIDPersonalAccessTokens, GroupID{gid}, serviceAccount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -195,7 +203,7 @@ func (s *GroupsService) CreateServiceAccountPersonalAccessToken(gid any, service
 func (s *GroupsService) RevokeServiceAccountPersonalAccessToken(gid any, serviceAccount, token int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/service_accounts/%d/personal_access_tokens/%d", GroupID{gid}, serviceAccount, token),
+		withPath(routeGroupsIDServiceAccountsIDPersonalAccessTokensID, GroupID{gid}, serviceAccount, token),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -218,7 +226,7 @@ type RotateServiceAccountPersonalAccessTokenOptions struct {
 func (s *GroupsService) RotateServiceAccountPersonalAccessToken(gid any, serviceAccount, token int64, opt *RotateServiceAccountPersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/service_accounts/%d/personal_access_tokens/%d/rotate", GroupID{gid}, serviceAccount, token),
+		withPath(routeGroupsIDServiceAccountsIDPersonalAccessTokensIDRotate, GroupID{gid}, serviceAccount, token),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

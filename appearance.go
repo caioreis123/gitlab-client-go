@@ -18,6 +18,8 @@ package gitlab
 
 import "net/http"
 
+var routeApplicationAppearance = route("application/appearance")
+
 type (
 	AppearanceServiceInterface interface {
 		// GetAppearance gets the current appearance configuration of the GitLab instance.
@@ -69,7 +71,7 @@ type Appearance struct {
 func (s *AppearanceService) GetAppearance(options ...RequestOptionFunc) (*Appearance, *Response, error) {
 	return do[*Appearance](s.client,
 		withMethod(http.MethodGet),
-		withPath("application/appearance"),
+		withPath(routeApplicationAppearance),
 		withRequestOpts(options...),
 	)
 }
@@ -102,7 +104,7 @@ type ChangeAppearanceOptions struct {
 func (s *AppearanceService) ChangeAppearance(opt *ChangeAppearanceOptions, options ...RequestOptionFunc) (*Appearance, *Response, error) {
 	return do[*Appearance](s.client,
 		withMethod(http.MethodPut),
-		withPath("application/appearance"),
+		withPath(routeApplicationAppearance),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

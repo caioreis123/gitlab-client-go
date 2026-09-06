@@ -7,6 +7,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDTerraformStateID           = route("projects/%s/terraform/state/%s")
+	routeProjectsIDTerraformStateIDLock       = route("projects/%s/terraform/state/%s/lock")
+	routeProjectsIDTerraformStateIDVersionsID = route("projects/%s/terraform/state/%s/versions/%d")
+)
+
 type (
 	TerraformStatesServiceInterface interface {
 		List(projectFullPath string, options ...RequestOptionFunc) ([]TerraformState, *Response, error)
@@ -159,7 +165,7 @@ func (s *TerraformStatesService) Get(projectFullPath string, name string, option
 // GitLab API docs: https://docs.gitlab.com/user/infrastructure/iac/terraform_state/
 func (s *TerraformStatesService) DownloadLatest(pid any, name string, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
-		withPath("projects/%s/terraform/state/%s", ProjectID{pid}, name),
+		withPath(routeProjectsIDTerraformStateID, ProjectID{pid}, name),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -176,7 +182,7 @@ func (s *TerraformStatesService) DownloadLatest(pid any, name string, options ..
 // GitLab API docs: https://docs.gitlab.com/user/infrastructure/iac/terraform_state/
 func (s *TerraformStatesService) Download(pid any, name string, serial uint64, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
-		withPath("projects/%s/terraform/state/%s/versions/%d", ProjectID{pid}, name, serial),
+		withPath(routeProjectsIDTerraformStateIDVersionsID, ProjectID{pid}, name, serial),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -191,7 +197,7 @@ func (s *TerraformStatesService) Download(pid any, name string, serial uint64, o
 func (s *TerraformStatesService) Delete(pid any, name string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/terraform/state/%s", ProjectID{pid}, name),
+		withPath(routeProjectsIDTerraformStateID, ProjectID{pid}, name),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -203,7 +209,7 @@ func (s *TerraformStatesService) Delete(pid any, name string, options ...Request
 func (s *TerraformStatesService) DeleteVersion(pid any, name string, serial uint64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/terraform/state/%s/versions/%d", ProjectID{pid}, name, serial),
+		withPath(routeProjectsIDTerraformStateIDVersionsID, ProjectID{pid}, name, serial),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -215,7 +221,7 @@ func (s *TerraformStatesService) DeleteVersion(pid any, name string, serial uint
 func (s *TerraformStatesService) Lock(pid any, name string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/terraform/state/%s/lock", ProjectID{pid}, name),
+		withPath(routeProjectsIDTerraformStateIDLock, ProjectID{pid}, name),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -227,7 +233,7 @@ func (s *TerraformStatesService) Lock(pid any, name string, options ...RequestOp
 func (s *TerraformStatesService) Unlock(pid any, name string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/terraform/state/%s/lock", ProjectID{pid}, name),
+		withPath(routeProjectsIDTerraformStateIDLock, ProjectID{pid}, name),
 		withRequestOpts(options...),
 	)
 	return resp, err

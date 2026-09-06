@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDClusters     = route("groups/%s/clusters")
+	routeGroupsIDClustersID   = route("groups/%s/clusters/%d")
+	routeGroupsIDClustersUser = route("groups/%s/clusters/user")
+)
+
 type (
 	// Deprecated: in GitLab 14.5, to be removed in 19.0
 	GroupClustersServiceInterface interface {
@@ -83,7 +89,7 @@ func (v GroupCluster) String() string {
 // https://docs.gitlab.com/api/group_clusters/#list-group-clusters
 func (s *GroupClustersService) ListClusters(pid any, options ...RequestOptionFunc) ([]*GroupCluster, *Response, error) {
 	return do[[]*GroupCluster](s.client,
-		withPath("groups/%s/clusters", GroupID{pid}),
+		withPath(routeGroupsIDClusters, GroupID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -95,7 +101,7 @@ func (s *GroupClustersService) ListClusters(pid any, options ...RequestOptionFun
 // https://docs.gitlab.com/api/group_clusters/#get-a-single-group-cluster
 func (s *GroupClustersService) GetCluster(pid any, cluster int64, options ...RequestOptionFunc) (*GroupCluster, *Response, error) {
 	return do[*GroupCluster](s.client,
-		withPath("groups/%s/clusters/%d", GroupID{pid}, cluster),
+		withPath(routeGroupsIDClustersID, GroupID{pid}, cluster),
 		withRequestOpts(options...),
 	)
 }
@@ -133,7 +139,7 @@ type AddGroupPlatformKubernetesOptions struct {
 func (s *GroupClustersService) AddCluster(pid any, opt *AddGroupClusterOptions, options ...RequestOptionFunc) (*GroupCluster, *Response, error) {
 	return do[*GroupCluster](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/clusters/user", GroupID{pid}),
+		withPath(routeGroupsIDClustersUser, GroupID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -168,7 +174,7 @@ type EditGroupPlatformKubernetesOptions struct {
 func (s *GroupClustersService) EditCluster(pid any, cluster int64, opt *EditGroupClusterOptions, options ...RequestOptionFunc) (*GroupCluster, *Response, error) {
 	return do[*GroupCluster](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/clusters/%d", GroupID{pid}, cluster),
+		withPath(routeGroupsIDClustersID, GroupID{pid}, cluster),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -182,7 +188,7 @@ func (s *GroupClustersService) EditCluster(pid any, cluster int64, opt *EditGrou
 func (s *GroupClustersService) DeleteCluster(pid any, cluster int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/clusters/%d", GroupID{pid}, cluster),
+		withPath(routeGroupsIDClustersID, GroupID{pid}, cluster),
 		withRequestOpts(options...),
 	)
 	return resp, err

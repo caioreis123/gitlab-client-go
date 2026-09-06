@@ -23,6 +23,31 @@ import (
 	"strconv"
 )
 
+var (
+	routeProjectsIDIntegrationsDatadog                = route("projects/%s/integrations/datadog")
+	routeProjectsIDIntegrationsEmailsOnPush           = route("projects/%s/integrations/emails-on-push")
+	routeProjectsIDIntegrationsGitlabSlackApplication = route("projects/%s/integrations/gitlab-slack-application")
+	routeProjectsIDIntegrationsHarbor                 = route("projects/%s/integrations/harbor")
+	routeProjectsIDIntegrationsJira                   = route("projects/%s/integrations/jira")
+	routeProjectsIDIntegrationsMatrix                 = route("projects/%s/integrations/matrix")
+	routeProjectsIDIntegrationsRedmine                = route("projects/%s/integrations/redmine")
+	routeProjectsIDServices                           = route("projects/%s/services")
+	routeProjectsIDServicesCustomIssueTracker         = route("projects/%s/services/custom-issue-tracker")
+	routeProjectsIDServicesDiscord                    = route("projects/%s/services/discord")
+	routeProjectsIDServicesDroneCi                    = route("projects/%s/services/drone-ci")
+	routeProjectsIDServicesExternalWiki               = route("projects/%s/services/external-wiki")
+	routeProjectsIDServicesGithub                     = route("projects/%s/services/github")
+	routeProjectsIDServicesJenkins                    = route("projects/%s/services/jenkins")
+	routeProjectsIDServicesMattermost                 = route("projects/%s/services/mattermost")
+	routeProjectsIDServicesMattermostSlashCommands    = route("projects/%s/services/mattermost-slash-commands")
+	routeProjectsIDServicesMicrosoftTeams             = route("projects/%s/services/microsoft-teams")
+	routeProjectsIDServicesPipelinesEmail             = route("projects/%s/services/pipelines-email")
+	routeProjectsIDServicesSlack                      = route("projects/%s/services/slack")
+	routeProjectsIDServicesSlackSlashCommands         = route("projects/%s/services/slack-slash-commands")
+	routeProjectsIDServicesTelegram                   = route("projects/%s/services/telegram")
+	routeProjectsIDServicesYoutrack                   = route("projects/%s/services/youtrack")
+)
+
 type (
 	ServicesServiceInterface interface {
 		ListServices(pid any, options ...RequestOptionFunc) ([]*Service, *Response, error)
@@ -113,7 +138,7 @@ type Service = Integration
 func (s *ServicesService) ListServices(pid any, options ...RequestOptionFunc) ([]*Service, *Response, error) {
 	return do[[]*Service](
 		s.client,
-		withPath("projects/%s/services", ProjectID{pid}),
+		withPath(routeProjectsIDServices, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -144,7 +169,7 @@ type CustomIssueTrackerServiceProperties struct {
 func (s *ServicesService) GetCustomIssueTrackerService(pid any, options ...RequestOptionFunc) (*CustomIssueTrackerService, *Response, error) {
 	return do[*CustomIssueTrackerService](
 		s.client,
-		withPath("projects/%s/services/custom-issue-tracker", ProjectID{pid}),
+		withPath(routeProjectsIDServicesCustomIssueTracker, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -168,7 +193,7 @@ func (s *ServicesService) SetCustomIssueTrackerService(pid any, opt *SetCustomIs
 	return do[*CustomIssueTrackerService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/custom-issue-tracker", ProjectID{pid}),
+		withPath(routeProjectsIDServicesCustomIssueTracker, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -182,7 +207,7 @@ func (s *ServicesService) DeleteCustomIssueTrackerService(pid any, options ...Re
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/custom-issue-tracker", ProjectID{pid}),
+		withPath(routeProjectsIDServicesCustomIssueTracker, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -219,7 +244,7 @@ type DataDogServiceProperties struct {
 func (s *ServicesService) GetDataDogService(pid any, options ...RequestOptionFunc) (*DataDogService, *Response, error) {
 	return do[*DataDogService](
 		s.client,
-		withPath("projects/%s/integrations/datadog", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsDatadog, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -249,7 +274,7 @@ func (s *ServicesService) SetDataDogService(pid any, opt *SetDataDogServiceOptio
 	return do[*DataDogService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/datadog", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsDatadog, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -263,7 +288,7 @@ func (s *ServicesService) DeleteDataDogService(pid any, options ...RequestOption
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/datadog", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsDatadog, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -294,7 +319,7 @@ type DiscordServiceProperties struct {
 func (s *ServicesService) GetDiscordService(pid any, options ...RequestOptionFunc) (*DiscordService, *Response, error) {
 	return do[*DiscordService](
 		s.client,
-		withPath("projects/%s/services/discord", ProjectID{pid}),
+		withPath(routeProjectsIDServicesDiscord, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -342,7 +367,7 @@ func (s *ServicesService) SetDiscordService(pid any, opt *SetDiscordServiceOptio
 	return do[*DiscordService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/discord", ProjectID{pid}),
+		withPath(routeProjectsIDServicesDiscord, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -356,7 +381,7 @@ func (s *ServicesService) DeleteDiscordService(pid any, options ...RequestOption
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/discord", ProjectID{pid}),
+		withPath(routeProjectsIDServicesDiscord, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -387,7 +412,7 @@ type DroneCIServiceProperties struct {
 func (s *ServicesService) GetDroneCIService(pid any, options ...RequestOptionFunc) (*DroneCIService, *Response, error) {
 	return do[*DroneCIService](
 		s.client,
-		withPath("projects/%s/services/drone-ci", ProjectID{pid}),
+		withPath(routeProjectsIDServicesDroneCi, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -414,7 +439,7 @@ func (s *ServicesService) SetDroneCIService(pid any, opt *SetDroneCIServiceOptio
 	return do[*DroneCIService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/drone-ci", ProjectID{pid}),
+		withPath(routeProjectsIDServicesDroneCi, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -428,7 +453,7 @@ func (s *ServicesService) DeleteDroneCIService(pid any, options ...RequestOption
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/drone-ci", ProjectID{pid}),
+		withPath(routeProjectsIDServicesDroneCi, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -466,7 +491,7 @@ type EmailsOnPushServiceProperties struct {
 func (s *ServicesService) GetEmailsOnPushService(pid any, options ...RequestOptionFunc) (*EmailsOnPushService, *Response, error) {
 	return do[*EmailsOnPushService](
 		s.client,
-		withPath("projects/%s/integrations/emails-on-push", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsEmailsOnPush, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -493,7 +518,7 @@ func (s *ServicesService) SetEmailsOnPushService(pid any, opt *SetEmailsOnPushSe
 	return do[*EmailsOnPushService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/emails-on-push", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsEmailsOnPush, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -507,7 +532,7 @@ func (s *ServicesService) DeleteEmailsOnPushService(pid any, options ...RequestO
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/emails-on-push", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsEmailsOnPush, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -537,7 +562,7 @@ type ExternalWikiServiceProperties struct {
 func (s *ServicesService) GetExternalWikiService(pid any, options ...RequestOptionFunc) (*ExternalWikiService, *Response, error) {
 	return do[*ExternalWikiService](
 		s.client,
-		withPath("projects/%s/services/external-wiki", ProjectID{pid}),
+		withPath(routeProjectsIDServicesExternalWiki, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -559,7 +584,7 @@ func (s *ServicesService) SetExternalWikiService(pid any, opt *SetExternalWikiSe
 	return do[*ExternalWikiService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/external-wiki", ProjectID{pid}),
+		withPath(routeProjectsIDServicesExternalWiki, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -573,7 +598,7 @@ func (s *ServicesService) DeleteExternalWikiService(pid any, options ...RequestO
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/external-wiki", ProjectID{pid}),
+		withPath(routeProjectsIDServicesExternalWiki, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -604,7 +629,7 @@ type GithubServiceProperties struct {
 func (s *ServicesService) GetGithubService(pid any, options ...RequestOptionFunc) (*GithubService, *Response, error) {
 	return do[*GithubService](
 		s.client,
-		withPath("projects/%s/services/github", ProjectID{pid}),
+		withPath(routeProjectsIDServicesGithub, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -628,7 +653,7 @@ func (s *ServicesService) SetGithubService(pid any, opt *SetGithubServiceOptions
 	return do[*GithubService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/github", ProjectID{pid}),
+		withPath(routeProjectsIDServicesGithub, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -642,7 +667,7 @@ func (s *ServicesService) DeleteGithubService(pid any, options ...RequestOptionF
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/github", ProjectID{pid}),
+		withPath(routeProjectsIDServicesGithub, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -676,7 +701,7 @@ type HarborServiceProperties struct {
 func (s *ServicesService) GetHarborService(pid any, options ...RequestOptionFunc) (*HarborService, *Response, error) {
 	return do[*HarborService](
 		s.client,
-		withPath("projects/%s/integrations/harbor", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsHarbor, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -696,7 +721,7 @@ func (s *ServicesService) SetHarborService(pid any, opt *SetHarborServiceOptions
 	return do[*HarborService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/harbor", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsHarbor, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -710,7 +735,7 @@ func (s *ServicesService) DeleteHarborService(pid any, options ...RequestOptionF
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/harbor", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsHarbor, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -761,7 +786,7 @@ type SlackApplicationProperties struct {
 func (s *ServicesService) GetSlackApplication(pid any, options ...RequestOptionFunc) (*SlackApplication, *Response, error) {
 	return do[*SlackApplication](
 		s.client,
-		withPath("projects/%s/integrations/gitlab-slack-application", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsGitlabSlackApplication, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -817,7 +842,7 @@ func (s *ServicesService) SetSlackApplication(pid any, opt *SetSlackApplicationO
 	return do[*SlackApplication](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/gitlab-slack-application", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsGitlabSlackApplication, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -831,7 +856,7 @@ func (s *ServicesService) DisableSlackApplication(pid any, options ...RequestOpt
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/gitlab-slack-application", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsGitlabSlackApplication, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -864,7 +889,7 @@ type JenkinsCIServiceProperties struct {
 func (s *ServicesService) GetJenkinsCIService(pid any, options ...RequestOptionFunc) (*JenkinsCIService, *Response, error) {
 	return do[*JenkinsCIService](
 		s.client,
-		withPath("projects/%s/services/jenkins", ProjectID{pid}),
+		withPath(routeProjectsIDServicesJenkins, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -893,7 +918,7 @@ func (s *ServicesService) SetJenkinsCIService(pid any, opt *SetJenkinsCIServiceO
 	return do[*JenkinsCIService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/jenkins", ProjectID{pid}),
+		withPath(routeProjectsIDServicesJenkins, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -907,7 +932,7 @@ func (s *ServicesService) DeleteJenkinsCIService(pid any, options ...RequestOpti
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/jenkins", ProjectID{pid}),
+		withPath(routeProjectsIDServicesJenkins, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -993,7 +1018,7 @@ func (p *JiraServiceProperties) UnmarshalJSON(b []byte) error {
 func (s *ServicesService) GetJiraService(pid any, options ...RequestOptionFunc) (*JiraService, *Response, error) {
 	return do[*JiraService](
 		s.client,
-		withPath("projects/%s/integrations/jira", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsJira, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1041,7 +1066,7 @@ func (s *ServicesService) SetJiraService(pid any, opt *SetJiraServiceOptions, op
 	return do[*JiraService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/jira", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsJira, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1055,7 +1080,7 @@ func (s *ServicesService) DeleteJiraService(pid any, options ...RequestOptionFun
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/jira", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsJira, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1091,7 +1116,7 @@ func (s *ServicesService) GetMatrixService(pid any, options ...RequestOptionFunc
 	return do[*MatrixService](
 		s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/integrations/matrix", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsMatrix, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1127,7 +1152,7 @@ func (s *ServicesService) SetMatrixService(pid any, opt *SetMatrixServiceOptions
 	return do[*MatrixService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/matrix", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsMatrix, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1141,7 +1166,7 @@ func (s *ServicesService) DeleteMatrixService(pid any, options ...RequestOptionF
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/matrix", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsMatrix, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1185,7 +1210,7 @@ type MattermostServiceProperties struct {
 func (s *ServicesService) GetMattermostService(pid any, options ...RequestOptionFunc) (*MattermostService, *Response, error) {
 	return do[*MattermostService](
 		s.client,
-		withPath("projects/%s/services/mattermost", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMattermost, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1229,7 +1254,7 @@ func (s *ServicesService) SetMattermostService(pid any, opt *SetMattermostServic
 	return do[*MattermostService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/mattermost", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMattermost, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1243,7 +1268,7 @@ func (s *ServicesService) DeleteMattermostService(pid any, options ...RequestOpt
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/mattermost", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMattermost, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1274,7 +1299,7 @@ type MattermostSlashCommandsProperties struct {
 func (s *ServicesService) GetMattermostSlashCommandsService(pid any, options ...RequestOptionFunc) (*MattermostSlashCommandsService, *Response, error) {
 	return do[*MattermostSlashCommandsService](
 		s.client,
-		withPath("projects/%s/services/mattermost-slash-commands", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMattermostSlashCommands, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1297,7 +1322,7 @@ func (s *ServicesService) SetMattermostSlashCommandsService(pid any, opt *SetMat
 	return do[*MattermostSlashCommandsService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/mattermost-slash-commands", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMattermostSlashCommands, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1311,7 +1336,7 @@ func (s *ServicesService) DeleteMattermostSlashCommandsService(pid any, options 
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/mattermost-slash-commands", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMattermostSlashCommands, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1351,7 +1376,7 @@ type MicrosoftTeamsServiceProperties struct {
 func (s *ServicesService) GetMicrosoftTeamsService(pid any, options ...RequestOptionFunc) (*MicrosoftTeamsService, *Response, error) {
 	return do[*MicrosoftTeamsService](
 		s.client,
-		withPath("projects/%s/services/microsoft-teams", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMicrosoftTeams, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1384,7 +1409,7 @@ func (s *ServicesService) SetMicrosoftTeamsService(pid any, opt *SetMicrosoftTea
 	return do[*MicrosoftTeamsService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/microsoft-teams", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMicrosoftTeams, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1398,7 +1423,7 @@ func (s *ServicesService) DeleteMicrosoftTeamsService(pid any, options ...Reques
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/microsoft-teams", ProjectID{pid}),
+		withPath(routeProjectsIDServicesMicrosoftTeams, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1431,7 +1456,7 @@ type PipelinesEmailProperties struct {
 func (s *ServicesService) GetPipelinesEmailService(pid any, options ...RequestOptionFunc) (*PipelinesEmailService, *Response, error) {
 	return do[*PipelinesEmailService](
 		s.client,
-		withPath("projects/%s/services/pipelines-email", ProjectID{pid}),
+		withPath(routeProjectsIDServicesPipelinesEmail, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1458,7 +1483,7 @@ func (s *ServicesService) SetPipelinesEmailService(pid any, opt *SetPipelinesEma
 	return do[*PipelinesEmailService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/pipelines-email", ProjectID{pid}),
+		withPath(routeProjectsIDServicesPipelinesEmail, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1472,7 +1497,7 @@ func (s *ServicesService) DeletePipelinesEmailService(pid any, options ...Reques
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/pipelines-email", ProjectID{pid}),
+		withPath(routeProjectsIDServicesPipelinesEmail, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1505,7 +1530,7 @@ type RedmineServiceProperties struct {
 func (s *ServicesService) GetRedmineService(pid any, options ...RequestOptionFunc) (*RedmineService, *Response, error) {
 	return do[*RedmineService](
 		s.client,
-		withPath("projects/%s/integrations/redmine", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsRedmine, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1530,7 +1555,7 @@ func (s *ServicesService) SetRedmineService(pid any, opt *SetRedmineServiceOptio
 	return do[*RedmineService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/integrations/redmine", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsRedmine, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1544,7 +1569,7 @@ func (s *ServicesService) DeleteRedmineService(pid any, options ...RequestOption
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/integrations/redmine", ProjectID{pid}),
+		withPath(routeProjectsIDIntegrationsRedmine, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1591,7 +1616,7 @@ type SlackServiceProperties struct {
 func (s *ServicesService) GetSlackService(pid any, options ...RequestOptionFunc) (*SlackService, *Response, error) {
 	return do[*SlackService](
 		s.client,
-		withPath("projects/%s/services/slack", ProjectID{pid}),
+		withPath(routeProjectsIDServicesSlack, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1640,7 +1665,7 @@ func (s *ServicesService) SetSlackService(pid any, opt *SetSlackServiceOptions, 
 	return do[*SlackService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/slack", ProjectID{pid}),
+		withPath(routeProjectsIDServicesSlack, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1654,7 +1679,7 @@ func (s *ServicesService) DeleteSlackService(pid any, options ...RequestOptionFu
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/slack", ProjectID{pid}),
+		withPath(routeProjectsIDServicesSlack, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1684,7 +1709,7 @@ type SlackSlashCommandsProperties struct {
 func (s *ServicesService) GetSlackSlashCommandsService(pid any, options ...RequestOptionFunc) (*SlackSlashCommandsService, *Response, error) {
 	return do[*SlackSlashCommandsService](
 		s.client,
-		withPath("projects/%s/services/slack-slash-commands", ProjectID{pid}),
+		withPath(routeProjectsIDServicesSlackSlashCommands, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1706,7 +1731,7 @@ func (s *ServicesService) SetSlackSlashCommandsService(pid any, opt *SetSlackSla
 	return do[*SlackSlashCommandsService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/slack-slash-commands", ProjectID{pid}),
+		withPath(routeProjectsIDServicesSlackSlashCommands, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1720,7 +1745,7 @@ func (s *ServicesService) DeleteSlackSlashCommandsService(pid any, options ...Re
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/slack-slash-commands", ProjectID{pid}),
+		withPath(routeProjectsIDServicesSlackSlashCommands, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1752,7 +1777,7 @@ type TelegramServiceProperties struct {
 func (s *ServicesService) GetTelegramService(pid any, options ...RequestOptionFunc) (*TelegramService, *Response, error) {
 	return do[*TelegramService](
 		s.client,
-		withPath("projects/%s/services/telegram", ProjectID{pid}),
+		withPath(routeProjectsIDServicesTelegram, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1786,7 +1811,7 @@ func (s *ServicesService) SetTelegramService(pid any, opt *SetTelegramServiceOpt
 	return do[*TelegramService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/telegram", ProjectID{pid}),
+		withPath(routeProjectsIDServicesTelegram, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1800,7 +1825,7 @@ func (s *ServicesService) DeleteTelegramService(pid any, options ...RequestOptio
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/telegram", ProjectID{pid}),
+		withPath(routeProjectsIDServicesTelegram, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -1833,7 +1858,7 @@ type YouTrackServiceProperties struct {
 func (s *ServicesService) GetYouTrackService(pid any, options ...RequestOptionFunc) (*YouTrackService, *Response, error) {
 	return do[*YouTrackService](
 		s.client,
-		withPath("projects/%s/services/youtrack", ProjectID{pid}),
+		withPath(routeProjectsIDServicesYoutrack, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -1858,7 +1883,7 @@ func (s *ServicesService) SetYouTrackService(pid any, opt *SetYouTrackServiceOpt
 	return do[*YouTrackService](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/services/youtrack", ProjectID{pid}),
+		withPath(routeProjectsIDServicesYoutrack, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -1872,7 +1897,7 @@ func (s *ServicesService) DeleteYouTrackService(pid any, options ...RequestOptio
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/services/youtrack", ProjectID{pid}),
+		withPath(routeProjectsIDServicesYoutrack, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err

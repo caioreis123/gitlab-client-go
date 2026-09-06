@@ -16,6 +16,11 @@
 
 package gitlab
 
+var (
+	routeTemplatesLicenses   = route("templates/licenses")
+	routeTemplatesLicensesID = route("templates/licenses/%s")
+)
+
 // LicenseTemplate represents a license template.
 //
 // GitLab API docs:
@@ -67,7 +72,7 @@ type ListLicenseTemplatesOptions struct {
 // https://docs.gitlab.com/api/templates/licenses/#list-license-templates
 func (s *LicenseTemplatesService) ListLicenseTemplates(opt *ListLicenseTemplatesOptions, options ...RequestOptionFunc) ([]*LicenseTemplate, *Response, error) {
 	return do[[]*LicenseTemplate](s.client,
-		withPath("templates/licenses"),
+		withPath(routeTemplatesLicenses),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -90,7 +95,7 @@ type GetLicenseTemplateOptions struct {
 // https://docs.gitlab.com/api/templates/licenses/#single-license-template
 func (s *LicenseTemplatesService) GetLicenseTemplate(template string, opt *GetLicenseTemplateOptions, options ...RequestOptionFunc) (*LicenseTemplate, *Response, error) {
 	return do[*LicenseTemplate](s.client,
-		withPath("templates/licenses/%s", NoEscape{template}),
+		withPath(routeTemplatesLicensesID, NoEscape{template}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

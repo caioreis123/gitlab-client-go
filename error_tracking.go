@@ -18,6 +18,12 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeProjectsIDErrorTrackingClientKeys   = route("projects/%s/error_tracking/client_keys")
+	routeProjectsIDErrorTrackingClientKeysID = route("projects/%s/error_tracking/client_keys/%d")
+	routeProjectsIDErrorTrackingSettings     = route("projects/%s/error_tracking/settings")
+)
+
 type (
 	// ErrorTrackingServiceInterface defines all the API methods for the ErrorTrackingService
 	ErrorTrackingServiceInterface interface {
@@ -106,7 +112,7 @@ func (p ErrorTrackingSettings) String() string {
 
 func (s *ErrorTrackingService) GetErrorTrackingSettings(pid any, options ...RequestOptionFunc) (*ErrorTrackingSettings, *Response, error) {
 	return do[*ErrorTrackingSettings](s.client,
-		withPath("projects/%s/error_tracking/settings", ProjectID{pid}),
+		withPath(routeProjectsIDErrorTrackingSettings, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -124,7 +130,7 @@ type CreateErrorTrackingSettingsOptions struct {
 func (s *ErrorTrackingService) CreateErrorTrackingSettings(pid any, opt *CreateErrorTrackingSettingsOptions, options ...RequestOptionFunc) (*ErrorTrackingSettings, *Response, error) {
 	return do[*ErrorTrackingSettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/error_tracking/settings", ProjectID{pid}),
+		withPath(routeProjectsIDErrorTrackingSettings, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -143,7 +149,7 @@ type UpdateErrorTrackingSettingsOptions struct {
 func (s *ErrorTrackingService) UpdateErrorTrackingSettings(pid any, opt *UpdateErrorTrackingSettingsOptions, options ...RequestOptionFunc) (*ErrorTrackingSettings, *Response, error) {
 	return do[*ErrorTrackingSettings](s.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/error_tracking/settings", ProjectID{pid}),
+		withPath(routeProjectsIDErrorTrackingSettings, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -173,7 +179,7 @@ type ListClientKeysOptions struct {
 
 func (s *ErrorTrackingService) ListClientKeys(pid any, opt *ListClientKeysOptions, options ...RequestOptionFunc) ([]*ErrorTrackingClientKey, *Response, error) {
 	return do[[]*ErrorTrackingClientKey](s.client,
-		withPath("projects/%s/error_tracking/client_keys", ProjectID{pid}),
+		withPath(routeProjectsIDErrorTrackingClientKeys, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -182,7 +188,7 @@ func (s *ErrorTrackingService) ListClientKeys(pid any, opt *ListClientKeysOption
 func (s *ErrorTrackingService) CreateClientKey(pid any, options ...RequestOptionFunc) (*ErrorTrackingClientKey, *Response, error) {
 	return do[*ErrorTrackingClientKey](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/error_tracking/client_keys", ProjectID{pid}),
+		withPath(routeProjectsIDErrorTrackingClientKeys, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -194,7 +200,7 @@ func (s *ErrorTrackingService) CreateClientKey(pid any, options ...RequestOption
 func (s *ErrorTrackingService) DeleteClientKey(pid any, keyID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/error_tracking/client_keys/%d", ProjectID{pid}, keyID),
+		withPath(routeProjectsIDErrorTrackingClientKeysID, ProjectID{pid}, keyID),
 		withRequestOpts(options...),
 	)
 	return resp, err

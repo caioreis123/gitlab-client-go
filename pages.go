@@ -21,6 +21,8 @@ import (
 	"time"
 )
 
+var routeProjectsIDPages = route("projects/%s/pages")
+
 type (
 	PagesServiceInterface interface {
 		// UnpublishPages unpublishes pages. The user must have admin privileges.
@@ -77,7 +79,7 @@ type PagesDeployment struct {
 func (s *PagesService) UnpublishPages(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/pages", ProjectID{gid}),
+		withPath(routeProjectsIDPages, ProjectID{gid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -85,7 +87,7 @@ func (s *PagesService) UnpublishPages(gid any, options ...RequestOptionFunc) (*R
 
 func (s *PagesService) GetPages(gid any, options ...RequestOptionFunc) (*Pages, *Response, error) {
 	return do[*Pages](s.client,
-		withPath("projects/%s/pages", ProjectID{gid}),
+		withPath(routeProjectsIDPages, ProjectID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -103,7 +105,7 @@ type UpdatePagesOptions struct {
 func (s *PagesService) UpdatePages(pid any, opt UpdatePagesOptions, options ...RequestOptionFunc) (*Pages, *Response, error) {
 	return do[*Pages](s.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/pages", ProjectID{pid}),
+		withPath(routeProjectsIDPages, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

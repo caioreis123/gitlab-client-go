@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectRepositoryStorageMoves      = route("project_repository_storage_moves")
+	routeProjectRepositoryStorageMovesID    = route("project_repository_storage_moves/%d")
+	routeProjectsIDRepositoryStorageMoves   = route("projects/%d/repository_storage_moves")
+	routeProjectsIDRepositoryStorageMovesID = route("projects/%d/repository_storage_moves/%d")
+)
+
 type (
 	ProjectRepositoryStorageMoveServiceInterface interface {
 		// RetrieveAllStorageMoves retrieves all project repository storage moves
@@ -103,7 +110,7 @@ type RetrieveAllProjectStorageMovesOptions struct {
 
 func (p ProjectRepositoryStorageMoveService) RetrieveAllStorageMoves(opts RetrieveAllProjectStorageMovesOptions, options ...RequestOptionFunc) ([]*ProjectRepositoryStorageMove, *Response, error) {
 	return do[[]*ProjectRepositoryStorageMove](p.client,
-		withPath("project_repository_storage_moves"),
+		withPath(routeProjectRepositoryStorageMoves),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -111,7 +118,7 @@ func (p ProjectRepositoryStorageMoveService) RetrieveAllStorageMoves(opts Retrie
 
 func (p ProjectRepositoryStorageMoveService) RetrieveAllStorageMovesForProject(project int64, opts RetrieveAllProjectStorageMovesOptions, options ...RequestOptionFunc) ([]*ProjectRepositoryStorageMove, *Response, error) {
 	return do[[]*ProjectRepositoryStorageMove](p.client,
-		withPath("projects/%d/repository_storage_moves", project),
+		withPath(routeProjectsIDRepositoryStorageMoves, project),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -119,14 +126,14 @@ func (p ProjectRepositoryStorageMoveService) RetrieveAllStorageMovesForProject(p
 
 func (p ProjectRepositoryStorageMoveService) GetStorageMove(repositoryStorage int64, options ...RequestOptionFunc) (*ProjectRepositoryStorageMove, *Response, error) {
 	return do[*ProjectRepositoryStorageMove](p.client,
-		withPath("project_repository_storage_moves/%d", repositoryStorage),
+		withPath(routeProjectRepositoryStorageMovesID, repositoryStorage),
 		withRequestOpts(options...),
 	)
 }
 
 func (p ProjectRepositoryStorageMoveService) GetStorageMoveForProject(project int64, repositoryStorage int64, options ...RequestOptionFunc) (*ProjectRepositoryStorageMove, *Response, error) {
 	return do[*ProjectRepositoryStorageMove](p.client,
-		withPath("projects/%d/repository_storage_moves/%d", project, repositoryStorage),
+		withPath(routeProjectsIDRepositoryStorageMovesID, project, repositoryStorage),
 		withRequestOpts(options...),
 	)
 }
@@ -143,7 +150,7 @@ type ScheduleStorageMoveForProjectOptions struct {
 func (p ProjectRepositoryStorageMoveService) ScheduleStorageMoveForProject(project int64, opts ScheduleStorageMoveForProjectOptions, options ...RequestOptionFunc) (*ProjectRepositoryStorageMove, *Response, error) {
 	return do[*ProjectRepositoryStorageMove](p.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%d/repository_storage_moves", project),
+		withPath(routeProjectsIDRepositoryStorageMoves, project),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -162,7 +169,7 @@ type ScheduleAllProjectStorageMovesOptions struct {
 func (p ProjectRepositoryStorageMoveService) ScheduleAllStorageMoves(opts ScheduleAllProjectStorageMovesOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](p.client,
 		withMethod(http.MethodPost),
-		withPath("project_repository_storage_moves"),
+		withPath(routeProjectRepositoryStorageMoves),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

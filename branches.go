@@ -20,6 +20,12 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDRepositoryBranches       = route("projects/%s/repository/branches")
+	routeProjectsIDRepositoryBranchesID     = route("projects/%s/repository/branches/%s")
+	routeProjectsIDRepositoryMergedBranches = route("projects/%s/repository/merged_branches")
+)
+
 type (
 	BranchesServiceInterface interface {
 		// ListBranches gets a list of repository branches from a project, sorted by name alphabetically.
@@ -96,7 +102,7 @@ type ListBranchesOptions struct {
 func (s *BranchesService) ListBranches(pid any, opts *ListBranchesOptions, options ...RequestOptionFunc) ([]*Branch, *Response, error) {
 	return do[[]*Branch](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/branches", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryBranches, ProjectID{pid}),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -105,7 +111,7 @@ func (s *BranchesService) ListBranches(pid any, opts *ListBranchesOptions, optio
 func (s *BranchesService) GetBranch(pid any, branch string, options ...RequestOptionFunc) (*Branch, *Response, error) {
 	return do[*Branch](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/repository/branches/%s", ProjectID{pid}, branch),
+		withPath(routeProjectsIDRepositoryBranchesID, ProjectID{pid}, branch),
 		withRequestOpts(options...),
 	)
 }
@@ -122,7 +128,7 @@ type CreateBranchOptions struct {
 func (s *BranchesService) CreateBranch(pid any, opt *CreateBranchOptions, options ...RequestOptionFunc) (*Branch, *Response, error) {
 	return do[*Branch](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/repository/branches", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryBranches, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -131,7 +137,7 @@ func (s *BranchesService) CreateBranch(pid any, opt *CreateBranchOptions, option
 func (s *BranchesService) DeleteBranch(pid any, branch string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/repository/branches/%s", ProjectID{pid}, branch),
+		withPath(routeProjectsIDRepositoryBranchesID, ProjectID{pid}, branch),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -140,7 +146,7 @@ func (s *BranchesService) DeleteBranch(pid any, branch string, options ...Reques
 func (s *BranchesService) DeleteMergedBranches(pid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/repository/merged_branches", ProjectID{pid}),
+		withPath(routeProjectsIDRepositoryMergedBranches, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err

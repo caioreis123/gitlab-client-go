@@ -1,5 +1,7 @@
 package gitlab
 
+var routeProjectsIDStatistics = route("projects/%s/statistics")
+
 type (
 	ProjectStatisticsServiceInterface interface {
 		// Last30DaysStatistics gets the project statistics for the last 30 days.
@@ -38,7 +40,7 @@ var _ ProjectStatisticsServiceInterface = (*ProjectStatisticsService)(nil)
 
 func (s *ProjectStatisticsService) Last30DaysStatistics(pid any, options ...RequestOptionFunc) (*ProjectStatistics, *Response, error) {
 	return do[*ProjectStatistics](s.client,
-		withPath("projects/%s/statistics", ProjectID{pid}),
+		withPath(routeProjectsIDStatistics, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }

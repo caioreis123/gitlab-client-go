@@ -18,6 +18,14 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeGeoNodes         = route("geo_nodes")
+	routeGeoNodesID       = route("geo_nodes/%d")
+	routeGeoNodesIDRepair = route("geo_nodes/%d/repair")
+	routeGeoNodesIDStatus = route("geo_nodes/%d/status")
+	routeGeoNodesStatus   = route("geo_nodes/status")
+)
+
 type (
 	// Deprecated: will be removed in v5 of the API, use Geo Sites API instead
 	GeoNodesServiceInterface interface {
@@ -119,7 +127,7 @@ type CreateGeoNodesOptions struct {
 func (s *GeoNodesService) CreateGeoNode(opt *CreateGeoNodesOptions, options ...RequestOptionFunc) (*GeoNode, *Response, error) {
 	return do[*GeoNode](s.client,
 		withMethod(http.MethodPost),
-		withPath("geo_nodes"),
+		withPath(routeGeoNodes),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -141,7 +149,7 @@ type ListGeoNodesOptions struct {
 // https://docs.gitlab.com/api/geo_nodes/#retrieve-configuration-about-all-geo-nodes
 func (s *GeoNodesService) ListGeoNodes(opt *ListGeoNodesOptions, options ...RequestOptionFunc) ([]*GeoNode, *Response, error) {
 	return do[[]*GeoNode](s.client,
-		withPath("geo_nodes"),
+		withPath(routeGeoNodes),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -154,7 +162,7 @@ func (s *GeoNodesService) ListGeoNodes(opt *ListGeoNodesOptions, options ...Requ
 // https://docs.gitlab.com/api/geo_nodes/#retrieve-configuration-about-a-specific-geo-node
 func (s *GeoNodesService) GetGeoNode(id int64, options ...RequestOptionFunc) (*GeoNode, *Response, error) {
 	return do[*GeoNode](s.client,
-		withPath("geo_nodes/%d", id),
+		withPath(routeGeoNodesID, id),
 		withRequestOpts(options...),
 	)
 }
@@ -189,7 +197,7 @@ type UpdateGeoNodesOptions struct {
 func (s *GeoNodesService) EditGeoNode(id int64, opt *UpdateGeoNodesOptions, options ...RequestOptionFunc) (*GeoNode, *Response, error) {
 	return do[*GeoNode](s.client,
 		withMethod(http.MethodPut),
-		withPath("geo_nodes/%d", id),
+		withPath(routeGeoNodesID, id),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -203,7 +211,7 @@ func (s *GeoNodesService) EditGeoNode(id int64, opt *UpdateGeoNodesOptions, opti
 func (s *GeoNodesService) DeleteGeoNode(id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("geo_nodes/%d", id),
+		withPath(routeGeoNodesID, id),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -217,7 +225,7 @@ func (s *GeoNodesService) DeleteGeoNode(id int64, options ...RequestOptionFunc) 
 func (s *GeoNodesService) RepairGeoNode(id int64, options ...RequestOptionFunc) (*GeoNode, *Response, error) {
 	return do[*GeoNode](s.client,
 		withMethod(http.MethodPost),
-		withPath("geo_nodes/%d/repair", id),
+		withPath(routeGeoNodesIDRepair, id),
 		withRequestOpts(options...),
 	)
 }
@@ -394,7 +402,7 @@ type GeoNodeStatus struct {
 // https://docs.gitlab.com/api/geo_nodes/#retrieve-status-about-all-geo-nodes
 func (s *GeoNodesService) RetrieveStatusOfAllGeoNodes(options ...RequestOptionFunc) ([]*GeoNodeStatus, *Response, error) {
 	return do[[]*GeoNodeStatus](s.client,
-		withPath("geo_nodes/status"),
+		withPath(routeGeoNodesStatus),
 		withRequestOpts(options...),
 	)
 }
@@ -406,7 +414,7 @@ func (s *GeoNodesService) RetrieveStatusOfAllGeoNodes(options ...RequestOptionFu
 // https://docs.gitlab.com/api/geo_nodes/#retrieve-status-about-a-specific-geo-node
 func (s *GeoNodesService) RetrieveStatusOfGeoNode(id int64, options ...RequestOptionFunc) (*GeoNodeStatus, *Response, error) {
 	return do[*GeoNodeStatus](s.client,
-		withPath("geo_nodes/%d/status", id),
+		withPath(routeGeoNodesIDStatus, id),
 		withRequestOpts(options...),
 	)
 }

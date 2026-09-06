@@ -19,6 +19,12 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDSecureFiles           = route("projects/%s/secure_files")
+	routeProjectsIDSecureFilesID         = route("projects/%s/secure_files/%d")
+	routeProjectsIDSecureFilesIDDownload = route("projects/%s/secure_files/%d/download")
+)
+
 type (
 	SecureFilesServiceInterface interface {
 		ListProjectSecureFiles(pid any, opt *ListProjectSecureFilesOptions, options ...RequestOptionFunc) ([]*SecureFile, *Response, error)
@@ -118,7 +124,7 @@ type ListProjectSecureFilesOptions struct {
 // https://docs.gitlab.com/api/secure_files/#list-project-secure-files
 func (s SecureFilesService) ListProjectSecureFiles(pid any, opt *ListProjectSecureFilesOptions, options ...RequestOptionFunc) ([]*SecureFile, *Response, error) {
 	return do[[]*SecureFile](s.client,
-		withPath("projects/%s/secure_files", ProjectID{pid}),
+		withPath(routeProjectsIDSecureFiles, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -130,7 +136,7 @@ func (s SecureFilesService) ListProjectSecureFiles(pid any, opt *ListProjectSecu
 // https://docs.gitlab.com/api/secure_files/#show-secure-file-details
 func (s SecureFilesService) ShowSecureFileDetails(pid any, id int64, options ...RequestOptionFunc) (*SecureFile, *Response, error) {
 	return do[*SecureFile](s.client,
-		withPath("projects/%s/secure_files/%d", ProjectID{pid}, id),
+		withPath(routeProjectsIDSecureFilesID, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 }
@@ -151,7 +157,7 @@ type CreateSecureFileOptions struct {
 func (s SecureFilesService) CreateSecureFile(pid any, content io.Reader, opt *CreateSecureFileOptions, options ...RequestOptionFunc) (*SecureFile, *Response, error) {
 	return do[*SecureFile](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/secure_files", ProjectID{pid}),
+		withPath(routeProjectsIDSecureFiles, ProjectID{pid}),
 		withUpload(content, *opt.Name, UploadFile),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -167,7 +173,7 @@ func (s SecureFilesService) CreateSecureFile(pid any, content io.Reader, opt *Cr
 // https://docs.gitlab.com/api/secure_files/#download-secure-file
 func (s SecureFilesService) DownloadSecureFile(pid any, id int64, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
-		withPath("projects/%s/secure_files/%d/download", ProjectID{pid}, id),
+		withPath(routeProjectsIDSecureFilesIDDownload, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -183,7 +189,7 @@ func (s SecureFilesService) DownloadSecureFile(pid any, id int64, options ...Req
 func (s SecureFilesService) RemoveSecureFile(pid any, id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/secure_files/%d", ProjectID{pid}, id),
+		withPath(routeProjectsIDSecureFilesID, ProjectID{pid}, id),
 		withRequestOpts(options...),
 	)
 	return resp, err

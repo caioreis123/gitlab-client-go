@@ -19,6 +19,14 @@ import (
 	"time"
 )
 
+var (
+	routeGeoSites         = route("geo_sites")
+	routeGeoSitesID       = route("geo_sites/%d")
+	routeGeoSitesIDRepair = route("geo_sites/%d/repair")
+	routeGeoSitesIDStatus = route("geo_sites/%d/status")
+	routeGeoSitesStatus   = route("geo_sites/status")
+)
+
 type (
 	GeoSitesServiceInterface interface {
 		// CreateGeoSite creates a new Geo Site.
@@ -132,7 +140,7 @@ type CreateGeoSitesOptions struct {
 func (s *GeoSitesService) CreateGeoSite(opt *CreateGeoSitesOptions, options ...RequestOptionFunc) (*GeoSite, *Response, error) {
 	return do[*GeoSite](s.client,
 		withMethod(http.MethodPost),
-		withPath("geo_sites"),
+		withPath(routeGeoSites),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +156,7 @@ type ListGeoSitesOptions struct {
 
 func (s *GeoSitesService) ListGeoSites(opt *ListGeoSitesOptions, options ...RequestOptionFunc) ([]*GeoSite, *Response, error) {
 	return do[[]*GeoSite](s.client,
-		withPath("geo_sites"),
+		withPath(routeGeoSites),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -156,7 +164,7 @@ func (s *GeoSitesService) ListGeoSites(opt *ListGeoSitesOptions, options ...Requ
 
 func (s *GeoSitesService) GetGeoSite(id int64, options ...RequestOptionFunc) (*GeoSite, *Response, error) {
 	return do[*GeoSite](s.client,
-		withPath("geo_sites/%d", id),
+		withPath(routeGeoSitesID, id),
 		withRequestOpts(options...),
 	)
 }
@@ -183,7 +191,7 @@ type EditGeoSiteOptions struct {
 func (s *GeoSitesService) EditGeoSite(id int64, opt *EditGeoSiteOptions, options ...RequestOptionFunc) (*GeoSite, *Response, error) {
 	return do[*GeoSite](s.client,
 		withMethod(http.MethodPut),
-		withPath("geo_sites/%d", id),
+		withPath(routeGeoSitesID, id),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -192,7 +200,7 @@ func (s *GeoSitesService) EditGeoSite(id int64, opt *EditGeoSiteOptions, options
 func (s *GeoSitesService) DeleteGeoSite(id int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("geo_sites/%d", id),
+		withPath(routeGeoSitesID, id),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -201,7 +209,7 @@ func (s *GeoSitesService) DeleteGeoSite(id int64, options ...RequestOptionFunc) 
 func (s *GeoSitesService) RepairGeoSite(id int64, options ...RequestOptionFunc) (*GeoSite, *Response, error) {
 	return do[*GeoSite](s.client,
 		withMethod(http.MethodPost),
-		withPath("geo_sites/%d/repair", id),
+		withPath(routeGeoSitesIDRepair, id),
 		withRequestOpts(options...),
 	)
 }
@@ -443,7 +451,7 @@ type ListStatusOfAllGeoSitesOptions struct {
 
 func (s *GeoSitesService) ListStatusOfAllGeoSites(opt *ListStatusOfAllGeoSitesOptions, options ...RequestOptionFunc) ([]*GeoSiteStatus, *Response, error) {
 	return do[[]*GeoSiteStatus](s.client,
-		withPath("geo_sites/status"),
+		withPath(routeGeoSitesStatus),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -451,7 +459,7 @@ func (s *GeoSitesService) ListStatusOfAllGeoSites(opt *ListStatusOfAllGeoSitesOp
 
 func (s *GeoSitesService) GetStatusOfGeoSite(id int64, options ...RequestOptionFunc) (*GeoSiteStatus, *Response, error) {
 	return do[*GeoSiteStatus](s.client,
-		withPath("geo_sites/%d/status", id),
+		withPath(routeGeoSitesIDStatus, id),
 		withRequestOpts(options...),
 	)
 }

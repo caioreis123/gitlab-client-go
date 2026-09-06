@@ -20,6 +20,12 @@ import (
 	"net/http"
 )
 
+var (
+	routeApplications              = route("applications")
+	routeApplicationsID            = route("applications/%d")
+	routeApplicationsIDRenewSecret = route("applications/%d/renew-secret")
+)
+
 type (
 	ApplicationsServiceInterface interface {
 		// CreateApplication creates a new application owned by the authenticated user.
@@ -83,7 +89,7 @@ type CreateApplicationOptions struct {
 func (s *ApplicationsService) CreateApplication(opt *CreateApplicationOptions, options ...RequestOptionFunc) (*Application, *Response, error) {
 	return do[*Application](s.client,
 		withMethod(http.MethodPost),
-		withPath("applications"),
+		withPath(routeApplications),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -98,7 +104,7 @@ type ListApplicationsOptions struct {
 func (s *ApplicationsService) ListApplications(opt *ListApplicationsOptions, options ...RequestOptionFunc) ([]*Application, *Response, error) {
 	return do[[]*Application](s.client,
 		withMethod(http.MethodGet),
-		withPath("applications"),
+		withPath(routeApplications),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -107,7 +113,7 @@ func (s *ApplicationsService) ListApplications(opt *ListApplicationsOptions, opt
 func (s *ApplicationsService) DeleteApplication(application int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("applications/%d", application),
+		withPath(routeApplicationsID, application),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -120,7 +126,7 @@ func (s *ApplicationsService) DeleteApplication(application int64, options ...Re
 func (s *ApplicationsService) RenewApplicationSecret(application int64, options ...RequestOptionFunc) (*Application, *Response, error) {
 	return do[*Application](s.client,
 		withMethod(http.MethodPost),
-		withPath("applications/%d/renew-secret", application),
+		withPath(routeApplicationsIDRenewSecret, application),
 		withRequestOpts(options...),
 	)
 }

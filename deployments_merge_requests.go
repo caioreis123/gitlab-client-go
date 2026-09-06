@@ -14,6 +14,8 @@
 
 package gitlab
 
+var routeProjectsIDDeploymentsIDMergeRequests = route("projects/%s/deployments/%d/merge_requests")
+
 type (
 	// DeploymentMergeRequestsServiceInterface defines all the API methods for the DeploymentMergeRequestsService
 	DeploymentMergeRequestsServiceInterface interface {
@@ -38,7 +40,7 @@ var _ DeploymentMergeRequestsServiceInterface = (*DeploymentMergeRequestsService
 
 func (s *DeploymentMergeRequestsService) ListDeploymentMergeRequests(pid any, deployment int64, opts *ListMergeRequestsOptions, options ...RequestOptionFunc) ([]*MergeRequest, *Response, error) {
 	return do[[]*MergeRequest](s.client,
-		withPath("projects/%s/deployments/%d/merge_requests", ProjectID{pid}, deployment),
+		withPath(routeProjectsIDDeploymentsIDMergeRequests, ProjectID{pid}, deployment),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

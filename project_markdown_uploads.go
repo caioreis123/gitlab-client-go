@@ -21,6 +21,8 @@ import (
 	"net/http"
 )
 
+var routeProjectsIDUploads = route("projects/%s/uploads")
+
 type (
 	ProjectMarkdownUploadsServiceInterface interface {
 		// UploadProjectMarkdown uploads a markdown file to a project.
@@ -84,7 +86,7 @@ type (
 func (s *ProjectMarkdownUploadsService) UploadProjectMarkdown(pid any, content io.Reader, filename string, options ...RequestOptionFunc) (*ProjectMarkdownUploadedFile, *Response, error) {
 	return do[*ProjectMarkdownUploadedFile](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/uploads", ProjectID{pid}),
+		withPath(routeProjectsIDUploads, ProjectID{pid}),
 		withUpload(content, filename, UploadFile),
 		withRequestOpts(options...),
 	)

@@ -21,6 +21,11 @@ import (
 	"net/url"
 )
 
+var (
+	routeAdminCiVariables   = route("admin/ci/variables")
+	routeAdminCiVariablesID = route("admin/ci/variables/%s")
+)
+
 type (
 	InstanceVariablesServiceInterface interface {
 		// ListVariables gets a list of all variables for an instance.
@@ -91,7 +96,7 @@ type ListInstanceVariablesOptions struct {
 
 func (s *InstanceVariablesService) ListVariables(opt *ListInstanceVariablesOptions, options ...RequestOptionFunc) ([]*InstanceVariable, *Response, error) {
 	return do[[]*InstanceVariable](s.client,
-		withPath("admin/ci/variables"),
+		withPath(routeAdminCiVariables),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -99,7 +104,7 @@ func (s *InstanceVariablesService) ListVariables(opt *ListInstanceVariablesOptio
 
 func (s *InstanceVariablesService) GetVariable(key string, options ...RequestOptionFunc) (*InstanceVariable, *Response, error) {
 	return do[*InstanceVariable](s.client,
-		withPath("admin/ci/variables/%s", url.PathEscape(key)),
+		withPath(routeAdminCiVariablesID, url.PathEscape(key)),
 		withRequestOpts(options...),
 	)
 }
@@ -122,7 +127,7 @@ type CreateInstanceVariableOptions struct {
 func (s *InstanceVariablesService) CreateVariable(opt *CreateInstanceVariableOptions, options ...RequestOptionFunc) (*InstanceVariable, *Response, error) {
 	return do[*InstanceVariable](s.client,
 		withMethod(http.MethodPost),
-		withPath("admin/ci/variables"),
+		withPath(routeAdminCiVariables),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -145,7 +150,7 @@ type UpdateInstanceVariableOptions struct {
 func (s *InstanceVariablesService) UpdateVariable(key string, opt *UpdateInstanceVariableOptions, options ...RequestOptionFunc) (*InstanceVariable, *Response, error) {
 	return do[*InstanceVariable](s.client,
 		withMethod(http.MethodPut),
-		withPath("admin/ci/variables/%s", url.PathEscape(key)),
+		withPath(routeAdminCiVariablesID, url.PathEscape(key)),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -154,7 +159,7 @@ func (s *InstanceVariablesService) UpdateVariable(key string, opt *UpdateInstanc
 func (s *InstanceVariablesService) RemoveVariable(key string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("admin/ci/variables/%s", url.PathEscape(key)),
+		withPath(routeAdminCiVariablesID, url.PathEscape(key)),
 		withRequestOpts(options...),
 	)
 	return resp, err

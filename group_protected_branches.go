@@ -4,6 +4,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDProtectedBranches   = route("groups/%s/protected_branches")
+	routeGroupsIDProtectedBranchesID = route("groups/%s/protected_branches/%s")
+)
+
 type (
 	GroupProtectedBranchesServiceInterface interface {
 		// ListProtectedBranches returns a list of protected branches from a group.
@@ -90,7 +95,7 @@ type ListGroupProtectedBranchesOptions struct {
 func (s *GroupProtectedBranchesService) ListProtectedBranches(gid any, opt *ListGroupProtectedBranchesOptions, options ...RequestOptionFunc) ([]*GroupProtectedBranch, *Response, error) {
 	return do[[]*GroupProtectedBranch](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/protected_branches", GroupID{gid}),
+		withPath(routeGroupsIDProtectedBranches, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -99,7 +104,7 @@ func (s *GroupProtectedBranchesService) ListProtectedBranches(gid any, opt *List
 func (s *GroupProtectedBranchesService) GetProtectedBranch(gid any, branch string, options ...RequestOptionFunc) (*GroupProtectedBranch, *Response, error) {
 	return do[*GroupProtectedBranch](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/protected_branches/%s", GroupID{gid}, branch),
+		withPath(routeGroupsIDProtectedBranchesID, GroupID{gid}, branch),
 		withRequestOpts(options...),
 	)
 }
@@ -137,7 +142,7 @@ type GroupBranchPermissionOptions struct {
 func (s *GroupProtectedBranchesService) ProtectRepositoryBranches(gid any, opt *ProtectGroupRepositoryBranchesOptions, options ...RequestOptionFunc) (*GroupProtectedBranch, *Response, error) {
 	return do[*GroupProtectedBranch](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/protected_branches", GroupID{gid}),
+		withPath(routeGroupsIDProtectedBranches, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -160,7 +165,7 @@ type UpdateGroupProtectedBranchOptions struct {
 func (s *GroupProtectedBranchesService) UpdateProtectedBranch(gid any, branch string, opt *UpdateGroupProtectedBranchOptions, options ...RequestOptionFunc) (*GroupProtectedBranch, *Response, error) {
 	return do[*GroupProtectedBranch](s.client,
 		withMethod(http.MethodPatch),
-		withPath("groups/%s/protected_branches/%s", GroupID{gid}, branch),
+		withPath(routeGroupsIDProtectedBranchesID, GroupID{gid}, branch),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -169,7 +174,7 @@ func (s *GroupProtectedBranchesService) UpdateProtectedBranch(gid any, branch st
 func (s *GroupProtectedBranchesService) UnprotectRepositoryBranches(gid any, branch string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/protected_branches/%s", GroupID{gid}, branch),
+		withPath(routeGroupsIDProtectedBranchesID, GroupID{gid}, branch),
 		withRequestOpts(options...),
 	)
 	return resp, err

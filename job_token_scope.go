@@ -16,6 +16,14 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeProjectsIDJobTokenScope                  = route("projects/%s/job_token_scope")
+	routeProjectsIDJobTokenScopeAllowlist         = route("projects/%s/job_token_scope/allowlist")
+	routeProjectsIDJobTokenScopeAllowlistID       = route("projects/%s/job_token_scope/allowlist/%d")
+	routeProjectsIDJobTokenScopeGroupsAllowlist   = route("projects/%s/job_token_scope/groups_allowlist")
+	routeProjectsIDJobTokenScopeGroupsAllowlistID = route("projects/%s/job_token_scope/groups_allowlist/%d")
+)
+
 type (
 	JobTokenScopeServiceInterface interface {
 		GetProjectJobTokenAccessSettings(pid any, options ...RequestOptionFunc) (*JobTokenAccessSettings, *Response, error)
@@ -52,7 +60,7 @@ type JobTokenAccessSettings struct {
 // https://docs.gitlab.com/api/project_job_token_scopes/#get-a-projects-cicd-job-token-access-settings
 func (j *JobTokenScopeService) GetProjectJobTokenAccessSettings(pid any, options ...RequestOptionFunc) (*JobTokenAccessSettings, *Response, error) {
 	return do[*JobTokenAccessSettings](j.client,
-		withPath("projects/%s/job_token_scope", ProjectID{pid}),
+		withPath(routeProjectsIDJobTokenScope, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -73,7 +81,7 @@ type PatchProjectJobTokenAccessSettingsOptions struct {
 func (j *JobTokenScopeService) PatchProjectJobTokenAccessSettings(pid any, opt *PatchProjectJobTokenAccessSettingsOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](j.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/job_token_scope", ProjectID{pid}),
+		withPath(routeProjectsIDJobTokenScope, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +112,7 @@ type GetJobTokenInboundAllowListOptions struct {
 // https://docs.gitlab.com/api/project_job_token_scopes/#get-a-projects-cicd-job-token-inbound-allowlist
 func (j *JobTokenScopeService) GetProjectJobTokenInboundAllowList(pid any, opt *GetJobTokenInboundAllowListOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](j.client,
-		withPath("projects/%s/job_token_scope/allowlist", ProjectID{pid}),
+		withPath(routeProjectsIDJobTokenScopeAllowlist, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -127,7 +135,7 @@ type JobTokenInboundAllowOptions struct {
 func (j *JobTokenScopeService) AddProjectToJobScopeAllowList(pid any, opt *JobTokenInboundAllowOptions, options ...RequestOptionFunc) (*JobTokenInboundAllowItem, *Response, error) {
 	return do[*JobTokenInboundAllowItem](j.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/job_token_scope/allowlist", ProjectID{pid}),
+		withPath(routeProjectsIDJobTokenScopeAllowlist, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -141,7 +149,7 @@ func (j *JobTokenScopeService) AddProjectToJobScopeAllowList(pid any, opt *JobTo
 func (j *JobTokenScopeService) RemoveProjectFromJobScopeAllowList(pid any, targetProject int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](j.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/job_token_scope/allowlist/%d", ProjectID{pid}, targetProject),
+		withPath(routeProjectsIDJobTokenScopeAllowlistID, ProjectID{pid}, targetProject),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -171,7 +179,7 @@ type GetJobTokenAllowlistGroupsOptions struct {
 // https://docs.gitlab.com/api/project_job_token_scopes/#get-a-projects-cicd-job-token-allowlist-of-groups
 func (j *JobTokenScopeService) GetJobTokenAllowlistGroups(pid any, opt *GetJobTokenAllowlistGroupsOptions, options ...RequestOptionFunc) ([]*Group, *Response, error) {
 	return do[[]*Group](j.client,
-		withPath("projects/%s/job_token_scope/groups_allowlist", ProjectID{pid}),
+		withPath(routeProjectsIDJobTokenScopeGroupsAllowlist, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -194,7 +202,7 @@ type AddGroupToJobTokenAllowlistOptions struct {
 func (j *JobTokenScopeService) AddGroupToJobTokenAllowlist(pid any, opt *AddGroupToJobTokenAllowlistOptions, options ...RequestOptionFunc) (*JobTokenAllowlistItem, *Response, error) {
 	return do[*JobTokenAllowlistItem](j.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/job_token_scope/groups_allowlist", ProjectID{pid}),
+		withPath(routeProjectsIDJobTokenScopeGroupsAllowlist, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -208,7 +216,7 @@ func (j *JobTokenScopeService) AddGroupToJobTokenAllowlist(pid any, opt *AddGrou
 func (j *JobTokenScopeService) RemoveGroupFromJobTokenAllowlist(pid any, targetGroup int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](j.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/job_token_scope/groups_allowlist/%d", ProjectID{pid}, targetGroup),
+		withPath(routeProjectsIDJobTokenScopeGroupsAllowlistID, ProjectID{pid}, targetGroup),
 		withRequestOpts(options...),
 	)
 	return resp, err

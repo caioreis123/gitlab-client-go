@@ -21,6 +21,11 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDInvitations   = route("groups/%s/invitations")
+	routeProjectsIDInvitations = route("projects/%s/invitations")
+)
+
 type (
 	InvitesServiceInterface interface {
 		ListPendingGroupInvitations(gid any, opt *ListPendingInvitationsOptions, options ...RequestOptionFunc) ([]*PendingInvite, *Response, error)
@@ -69,7 +74,7 @@ type ListPendingInvitationsOptions struct {
 // https://docs.gitlab.com/api/invitations/#list-all-invitations-pending-for-a-group-or-project
 func (s *InvitesService) ListPendingGroupInvitations(gid any, opt *ListPendingInvitationsOptions, options ...RequestOptionFunc) ([]*PendingInvite, *Response, error) {
 	return do[[]*PendingInvite](s.client,
-		withPath("groups/%s/invitations", GroupID{gid}),
+		withPath(routeGroupsIDInvitations, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -81,7 +86,7 @@ func (s *InvitesService) ListPendingGroupInvitations(gid any, opt *ListPendingIn
 // https://docs.gitlab.com/api/invitations/#list-all-invitations-pending-for-a-group-or-project
 func (s *InvitesService) ListPendingProjectInvitations(pid any, opt *ListPendingInvitationsOptions, options ...RequestOptionFunc) ([]*PendingInvite, *Response, error) {
 	return do[[]*PendingInvite](s.client,
-		withPath("projects/%s/invitations", ProjectID{pid}),
+		withPath(routeProjectsIDInvitations, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -116,7 +121,7 @@ type InvitesResult struct {
 func (s *InvitesService) GroupInvites(gid any, opt *InvitesOptions, options ...RequestOptionFunc) (*InvitesResult, *Response, error) {
 	return do[*InvitesResult](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/invitations", GroupID{gid}),
+		withPath(routeGroupsIDInvitations, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -129,7 +134,7 @@ func (s *InvitesService) GroupInvites(gid any, opt *InvitesOptions, options ...R
 func (s *InvitesService) ProjectInvites(pid any, opt *InvitesOptions, options ...RequestOptionFunc) (*InvitesResult, *Response, error) {
 	return do[*InvitesResult](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/invitations", ProjectID{pid}),
+		withPath(routeProjectsIDInvitations, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

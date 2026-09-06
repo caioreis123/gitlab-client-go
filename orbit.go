@@ -24,6 +24,14 @@ import (
 	"time"
 )
 
+var (
+	routeOrbitGraphStatus = route("orbit/graph_status")
+	routeOrbitQuery       = route("orbit/query")
+	routeOrbitSchema      = route("orbit/schema")
+	routeOrbitStatus      = route("orbit/status")
+	routeOrbitTools       = route("orbit/tools")
+)
+
 type (
 	// OrbitServiceInterface handles communication with the Orbit
 	// (GitLab Knowledge Graph) endpoints of the GitLab API.
@@ -420,7 +428,7 @@ func (s *OrbitService) GetStatus(opt *GetOrbitStatusOptions, options ...RequestO
 	return do[*OrbitStatus](
 		s.client,
 		withMethod(http.MethodGet),
-		withPath("orbit/status"),
+		withPath(routeOrbitStatus),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -437,7 +445,7 @@ func (s *OrbitService) GetSchema(opt *GetOrbitSchemaOptions, options ...RequestO
 	return do[*OrbitSchema](
 		s.client,
 		withMethod(http.MethodGet),
-		withPath("orbit/schema"),
+		withPath(routeOrbitSchema),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -454,7 +462,7 @@ func (s *OrbitService) GetTools(options ...RequestOptionFunc) (*OrbitTools, *Res
 	return do[*OrbitTools](
 		s.client,
 		withMethod(http.MethodGet),
-		withPath("orbit/tools"),
+		withPath(routeOrbitTools),
 		withRequestOpts(options...),
 	)
 }
@@ -510,7 +518,7 @@ func (s *OrbitService) Query(opt *OrbitQueryRequest, options ...RequestOptionFun
 	return do[*OrbitQueryResult](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("orbit/query"),
+		withPath(routeOrbitQuery),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -650,7 +658,7 @@ func (s *OrbitService) GetGraphStatus(opt *GetGraphStatusOptions, options ...Req
 	return do[*OrbitGraphStatus](
 		s.client,
 		withMethod(http.MethodGet),
-		withPath("orbit/graph_status"),
+		withPath(routeOrbitGraphStatus),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

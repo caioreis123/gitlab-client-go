@@ -20,6 +20,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDProtectedTags   = route("projects/%s/protected_tags")
+	routeProjectsIDProtectedTagsID = route("projects/%s/protected_tags/%s")
+)
+
 type (
 	ProtectedTagsServiceInterface interface {
 		ListProtectedTags(pid any, opt *ListProtectedTagsOptions, options ...RequestOptionFunc) ([]*ProtectedTag, *Response, error)
@@ -77,7 +82,7 @@ type ListProtectedTagsOptions struct {
 // https://docs.gitlab.com/api/protected_tags/#list-protected-tags
 func (s *ProtectedTagsService) ListProtectedTags(pid any, opt *ListProtectedTagsOptions, options ...RequestOptionFunc) ([]*ProtectedTag, *Response, error) {
 	return do[[]*ProtectedTag](s.client,
-		withPath("projects/%s/protected_tags", ProjectID{pid}),
+		withPath(routeProjectsIDProtectedTags, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -89,7 +94,7 @@ func (s *ProtectedTagsService) ListProtectedTags(pid any, opt *ListProtectedTags
 // https://docs.gitlab.com/api/protected_tags/#get-a-single-protected-tag-or-wildcard-protected-tag
 func (s *ProtectedTagsService) GetProtectedTag(pid any, tag string, options ...RequestOptionFunc) (*ProtectedTag, *Response, error) {
 	return do[*ProtectedTag](s.client,
-		withPath("projects/%s/protected_tags/%s", ProjectID{pid}, tag),
+		withPath(routeProjectsIDProtectedTagsID, ProjectID{pid}, tag),
 		withRequestOpts(options...),
 	)
 }
@@ -124,7 +129,7 @@ type TagsPermissionOptions struct {
 func (s *ProtectedTagsService) ProtectRepositoryTags(pid any, opt *ProtectRepositoryTagsOptions, options ...RequestOptionFunc) (*ProtectedTag, *Response, error) {
 	return do[*ProtectedTag](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/protected_tags", ProjectID{pid}),
+		withPath(routeProjectsIDProtectedTags, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -138,7 +143,7 @@ func (s *ProtectedTagsService) ProtectRepositoryTags(pid any, opt *ProtectReposi
 func (s *ProtectedTagsService) UnprotectRepositoryTags(pid any, tag string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/protected_tags/%s", ProjectID{pid}, tag),
+		withPath(routeProjectsIDProtectedTagsID, ProjectID{pid}, tag),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -20,6 +20,8 @@ import (
 	"time"
 )
 
+var routeProjectsIDSecuritySettings = route("projects/%s/security_settings")
+
 type (
 	ProjectSecuritySettingsServiceInterface interface {
 		// ListProjectSecuritySettings lists all of a project's security settings.
@@ -74,7 +76,7 @@ func (s ProjectSecuritySettings) String() string {
 
 func (s *ProjectSecuritySettingsService) ListProjectSecuritySettings(pid any, options ...RequestOptionFunc) (*ProjectSecuritySettings, *Response, error) {
 	return do[*ProjectSecuritySettings](s.client,
-		withPath("projects/%s/security_settings", ProjectID{pid}),
+		withPath(routeProjectsIDSecuritySettings, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -91,7 +93,7 @@ type UpdateProjectSecuritySettingsOptions struct {
 func (s *ProjectSecuritySettingsService) UpdateSecretPushProtectionEnabledSetting(pid any, opt UpdateProjectSecuritySettingsOptions, options ...RequestOptionFunc) (*ProjectSecuritySettings, *Response, error) {
 	return do[*ProjectSecuritySettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/security_settings", ProjectID{pid}),
+		withPath(routeProjectsIDSecuritySettings, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDMembers      = route("projects/%s/members")
+	routeProjectsIDMembersAll   = route("projects/%s/members/all")
+	routeProjectsIDMembersAllID = route("projects/%s/members/all/%d")
+	routeProjectsIDMembersID    = route("projects/%s/members/%d")
+)
+
 type (
 	ProjectMembersServiceInterface interface {
 		ListProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error)
@@ -92,7 +99,7 @@ type ListProjectMembersOptions struct {
 // https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
 func (s *ProjectMembersService) ListProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error) {
 	return do[[]*ProjectMember](s.client,
-		withPath("projects/%s/members", ProjectID{pid}),
+		withPath(routeProjectsIDMembers, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -106,7 +113,7 @@ func (s *ProjectMembersService) ListProjectMembers(pid any, opt *ListProjectMemb
 // https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project-including-inherited-and-invited-members
 func (s *ProjectMembersService) ListAllProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error) {
 	return do[[]*ProjectMember](s.client,
-		withPath("projects/%s/members/all", ProjectID{pid}),
+		withPath(routeProjectsIDMembersAll, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -118,7 +125,7 @@ func (s *ProjectMembersService) ListAllProjectMembers(pid any, opt *ListProjectM
 // https://docs.gitlab.com/api/members/#get-a-member-of-a-group-or-project
 func (s *ProjectMembersService) GetProjectMember(pid any, user int64, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
-		withPath("projects/%s/members/%d", ProjectID{pid}, user),
+		withPath(routeProjectsIDMembersID, ProjectID{pid}, user),
 		withRequestOpts(options...),
 	)
 }
@@ -129,7 +136,7 @@ func (s *ProjectMembersService) GetProjectMember(pid any, user int64, options ..
 // https://docs.gitlab.com/api/members/#get-a-member-of-a-group-or-project-including-inherited-and-invited-members
 func (s *ProjectMembersService) GetInheritedProjectMember(pid any, user int64, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
-		withPath("projects/%s/members/all/%d", ProjectID{pid}, user),
+		withPath(routeProjectsIDMembersAllID, ProjectID{pid}, user),
 		withRequestOpts(options...),
 	)
 }
@@ -156,7 +163,7 @@ type AddProjectMemberOptions struct {
 func (s *ProjectMembersService) AddProjectMember(pid any, opt *AddProjectMemberOptions, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/members", ProjectID{pid}),
+		withPath(routeProjectsIDMembers, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -179,7 +186,7 @@ type EditProjectMemberOptions struct {
 func (s *ProjectMembersService) EditProjectMember(pid any, user int64, opt *EditProjectMemberOptions, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/members/%d", ProjectID{pid}, user),
+		withPath(routeProjectsIDMembersID, ProjectID{pid}, user),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -192,7 +199,7 @@ func (s *ProjectMembersService) EditProjectMember(pid any, user int64, opt *Edit
 func (s *ProjectMembersService) DeleteProjectMember(pid any, user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/members/%d", ProjectID{pid}, user),
+		withPath(routeProjectsIDMembersID, ProjectID{pid}, user),
 		withRequestOpts(options...),
 	)
 	return resp, err

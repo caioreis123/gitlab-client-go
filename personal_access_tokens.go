@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routePersonalAccessTokens           = route("personal_access_tokens")
+	routePersonalAccessTokensID         = route("personal_access_tokens/%d")
+	routePersonalAccessTokensIDRotate   = route("personal_access_tokens/%d/rotate")
+	routePersonalAccessTokensSelf       = route("personal_access_tokens/self")
+	routePersonalAccessTokensSelfRotate = route("personal_access_tokens/self/rotate")
+)
+
 type (
 	PersonalAccessTokensServiceInterface interface {
 		ListPersonalAccessTokens(opt *ListPersonalAccessTokensOptions, options ...RequestOptionFunc) ([]*PersonalAccessToken, *Response, error)
@@ -99,7 +107,7 @@ type ListPersonalAccessTokensOptions struct {
 // https://docs.gitlab.com/api/personal_access_tokens/#list-all-personal-access-tokens
 func (s *PersonalAccessTokensService) ListPersonalAccessTokens(opt *ListPersonalAccessTokensOptions, options ...RequestOptionFunc) ([]*PersonalAccessToken, *Response, error) {
 	return do[[]*PersonalAccessToken](s.client,
-		withPath("personal_access_tokens"),
+		withPath(routePersonalAccessTokens),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -111,7 +119,7 @@ func (s *PersonalAccessTokensService) ListPersonalAccessTokens(opt *ListPersonal
 // https://docs.gitlab.com/api/personal_access_tokens/#get-details-on-a-personal-access-token
 func (s *PersonalAccessTokensService) GetSinglePersonalAccessTokenByID(token int64, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
-		withPath("personal_access_tokens/%d", token),
+		withPath(routePersonalAccessTokensID, token),
 		withRequestOpts(options...),
 	)
 }
@@ -123,7 +131,7 @@ func (s *PersonalAccessTokensService) GetSinglePersonalAccessTokenByID(token int
 // https://docs.gitlab.com/api/personal_access_tokens/#self-inform
 func (s *PersonalAccessTokensService) GetSinglePersonalAccessToken(options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
-		withPath("personal_access_tokens/self"),
+		withPath(routePersonalAccessTokensSelf),
 		withRequestOpts(options...),
 	)
 }
@@ -150,7 +158,7 @@ func (s *PersonalAccessTokensService) RotatePersonalAccessToken(token int64, opt
 func (s *PersonalAccessTokensService) RotatePersonalAccessTokenByID(token int64, opt *RotatePersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("personal_access_tokens/%d/rotate", token),
+		withPath(routePersonalAccessTokensIDRotate, token),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -164,7 +172,7 @@ func (s *PersonalAccessTokensService) RotatePersonalAccessTokenByID(token int64,
 func (s *PersonalAccessTokensService) RotatePersonalAccessTokenSelf(opt *RotatePersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("personal_access_tokens/self/rotate"),
+		withPath(routePersonalAccessTokensSelfRotate),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -177,7 +185,7 @@ func (s *PersonalAccessTokensService) RotatePersonalAccessTokenSelf(opt *RotateP
 func (s *PersonalAccessTokensService) RevokePersonalAccessTokenByID(token int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("personal_access_tokens/%d", token),
+		withPath(routePersonalAccessTokensID, token),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -191,7 +199,7 @@ func (s *PersonalAccessTokensService) RevokePersonalAccessTokenByID(token int64,
 func (s *PersonalAccessTokensService) RevokePersonalAccessTokenSelf(options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("personal_access_tokens/self"),
+		withPath(routePersonalAccessTokensSelf),
 		withRequestOpts(options...),
 	)
 	return resp, err

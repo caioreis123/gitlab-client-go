@@ -22,6 +22,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeTopics   = route("topics")
+	routeTopicsID = route("topics/%d")
+)
+
 type (
 	TopicsServiceInterface interface {
 		// ListTopics returns a list of project topics in the GitLab instance ordered
@@ -91,7 +96,7 @@ type ListTopicsOptions struct {
 func (s *TopicsService) ListTopics(opt *ListTopicsOptions, options ...RequestOptionFunc) ([]*Topic, *Response, error) {
 	res, resp, err := do[[]*Topic](s.client,
 		withMethod(http.MethodGet),
-		withPath("topics"),
+		withPath(routeTopics),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +109,7 @@ func (s *TopicsService) ListTopics(opt *ListTopicsOptions, options ...RequestOpt
 func (s *TopicsService) GetTopic(topic int64, options ...RequestOptionFunc) (*Topic, *Response, error) {
 	res, resp, err := do[*Topic](s.client,
 		withMethod(http.MethodGet),
-		withPath("topics/%d", topic),
+		withPath(routeTopicsID, topic),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -143,7 +148,7 @@ func (a *TopicAvatar) MarshalJSON() ([]byte, error) {
 func (s *TopicsService) CreateTopic(opt *CreateTopicOptions, options ...RequestOptionFunc) (*Topic, *Response, error) {
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
-		withPath("topics"),
+		withPath(routeTopics),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -167,7 +172,7 @@ type UpdateTopicOptions struct {
 func (s *TopicsService) UpdateTopic(topic int64, opt *UpdateTopicOptions, options ...RequestOptionFunc) (*Topic, *Response, error) {
 	reqOpts := []doOption{
 		withMethod(http.MethodPut),
-		withPath("topics/%d", topic),
+		withPath(routeTopicsID, topic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
@@ -180,7 +185,7 @@ func (s *TopicsService) UpdateTopic(topic int64, opt *UpdateTopicOptions, option
 func (s *TopicsService) DeleteTopic(topic int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("topics/%d", topic),
+		withPath(routeTopicsID, topic),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

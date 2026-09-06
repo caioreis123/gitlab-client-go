@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDPackages                   = route("groups/%s/packages")
+	routeProjectsIDPackages                 = route("projects/%s/packages")
+	routeProjectsIDPackagesID               = route("projects/%s/packages/%d")
+	routeProjectsIDPackagesIDPackageFiles   = route("projects/%s/packages/%d/package_files")
+	routeProjectsIDPackagesIDPackageFilesID = route("projects/%s/packages/%d/package_files/%d")
+)
+
 type (
 	PackagesServiceInterface interface {
 		ListProjectPackages(pid any, opt *ListProjectPackagesOptions, options ...RequestOptionFunc) ([]*Package, *Response, error)
@@ -157,7 +165,7 @@ type ListProjectPackagesOptions struct {
 // https://docs.gitlab.com/api/packages/#for-a-project
 func (s *PackagesService) ListProjectPackages(pid any, opt *ListProjectPackagesOptions, options ...RequestOptionFunc) ([]*Package, *Response, error) {
 	return do[[]*Package](s.client,
-		withPath("projects/%s/packages", ProjectID{pid}),
+		withPath(routeProjectsIDPackages, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -185,7 +193,7 @@ type ListGroupPackagesOptions struct {
 // https://docs.gitlab.com/api/packages/#for-a-group
 func (s *PackagesService) ListGroupPackages(gid any, opt *ListGroupPackagesOptions, options ...RequestOptionFunc) ([]*GroupPackage, *Response, error) {
 	return do[[]*GroupPackage](s.client,
-		withPath("groups/%s/packages", GroupID{gid}),
+		withPath(routeGroupsIDPackages, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -206,7 +214,7 @@ type ListPackageFilesOptions struct {
 // https://docs.gitlab.com/api/packages/#list-package-files
 func (s *PackagesService) ListPackageFiles(pid any, pkg int64, opt *ListPackageFilesOptions, options ...RequestOptionFunc) ([]*PackageFile, *Response, error) {
 	return do[[]*PackageFile](s.client,
-		withPath("projects/%s/packages/%d/package_files", ProjectID{pid}, pkg),
+		withPath(routeProjectsIDPackagesIDPackageFiles, ProjectID{pid}, pkg),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -219,7 +227,7 @@ func (s *PackagesService) ListPackageFiles(pid any, pkg int64, opt *ListPackageF
 func (s *PackagesService) DeleteProjectPackage(pid any, pkg int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/packages/%d", ProjectID{pid}, pkg),
+		withPath(routeProjectsIDPackagesID, ProjectID{pid}, pkg),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -232,7 +240,7 @@ func (s *PackagesService) DeleteProjectPackage(pid any, pkg int64, options ...Re
 func (s *PackagesService) DeletePackageFile(pid any, pkg, file int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/packages/%d/package_files/%d", ProjectID{pid}, pkg, file),
+		withPath(routeProjectsIDPackagesIDPackageFilesID, ProjectID{pid}, pkg, file),
 		withRequestOpts(options...),
 	)
 	return resp, err

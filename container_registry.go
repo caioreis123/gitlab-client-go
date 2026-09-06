@@ -21,6 +21,15 @@ import (
 	"time"
 )
 
+var (
+	routeGroupsIDRegistryRepositories           = route("groups/%s/registry/repositories")
+	routeProjectsIDRegistryRepositories         = route("projects/%s/registry/repositories")
+	routeProjectsIDRegistryRepositoriesID       = route("projects/%s/registry/repositories/%d")
+	routeProjectsIDRegistryRepositoriesIDTags   = route("projects/%s/registry/repositories/%d/tags")
+	routeProjectsIDRegistryRepositoriesIDTagsID = route("projects/%s/registry/repositories/%d/tags/%s")
+	routeRegistryRepositoriesID                 = route("registry/repositories/%s")
+)
+
 type (
 	ContainerRegistryServiceInterface interface {
 		// ListProjectRegistryRepositories gets a list of registry repositories in a project.
@@ -145,7 +154,7 @@ type ListGroupRegistryRepositoriesOptions struct {
 func (s *ContainerRegistryService) ListProjectRegistryRepositories(pid any, opt *ListProjectRegistryRepositoriesOptions, options ...RequestOptionFunc) ([]*RegistryRepository, *Response, error) {
 	return do[[]*RegistryRepository](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/registry/repositories", ProjectID{pid}),
+		withPath(routeProjectsIDRegistryRepositories, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -154,7 +163,7 @@ func (s *ContainerRegistryService) ListProjectRegistryRepositories(pid any, opt 
 func (s *ContainerRegistryService) ListGroupRegistryRepositories(gid any, opt *ListGroupRegistryRepositoriesOptions, options ...RequestOptionFunc) ([]*RegistryRepository, *Response, error) {
 	return do[[]*RegistryRepository](s.client,
 		withMethod(http.MethodGet),
-		withPath("groups/%s/registry/repositories", GroupID{gid}),
+		withPath(routeGroupsIDRegistryRepositories, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -173,7 +182,7 @@ type GetSingleRegistryRepositoryOptions struct {
 func (s *ContainerRegistryService) GetSingleRegistryRepository(pid any, opt *GetSingleRegistryRepositoryOptions, options ...RequestOptionFunc) (*RegistryRepository, *Response, error) {
 	return do[*RegistryRepository](s.client,
 		withMethod(http.MethodGet),
-		withPath("registry/repositories/%s", ProjectID{pid}),
+		withPath(routeRegistryRepositoriesID, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -182,7 +191,7 @@ func (s *ContainerRegistryService) GetSingleRegistryRepository(pid any, opt *Get
 func (s *ContainerRegistryService) DeleteRegistryRepository(pid any, repository int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/registry/repositories/%d", ProjectID{pid}, repository),
+		withPath(routeProjectsIDRegistryRepositoriesID, ProjectID{pid}, repository),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -200,7 +209,7 @@ type ListRegistryRepositoryTagsOptions struct {
 func (s *ContainerRegistryService) ListRegistryRepositoryTags(pid any, repository int64, opt *ListRegistryRepositoryTagsOptions, options ...RequestOptionFunc) ([]*RegistryRepositoryTag, *Response, error) {
 	return do[[]*RegistryRepositoryTag](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/registry/repositories/%d/tags", ProjectID{pid}, repository),
+		withPath(routeProjectsIDRegistryRepositoriesIDTags, ProjectID{pid}, repository),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -209,7 +218,7 @@ func (s *ContainerRegistryService) ListRegistryRepositoryTags(pid any, repositor
 func (s *ContainerRegistryService) GetRegistryRepositoryTagDetail(pid any, repository int64, tagName string, options ...RequestOptionFunc) (*RegistryRepositoryTag, *Response, error) {
 	return do[*RegistryRepositoryTag](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/registry/repositories/%d/tags/%s", ProjectID{pid}, repository, tagName),
+		withPath(routeProjectsIDRegistryRepositoriesIDTagsID, ProjectID{pid}, repository, tagName),
 		withRequestOpts(options...),
 	)
 }
@@ -217,7 +226,7 @@ func (s *ContainerRegistryService) GetRegistryRepositoryTagDetail(pid any, repos
 func (s *ContainerRegistryService) DeleteRegistryRepositoryTag(pid any, repository int64, tagName string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/registry/repositories/%d/tags/%s", ProjectID{pid}, repository, tagName),
+		withPath(routeProjectsIDRegistryRepositoriesIDTagsID, ProjectID{pid}, repository, tagName),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -241,7 +250,7 @@ type DeleteRegistryRepositoryTagsOptions struct {
 func (s *ContainerRegistryService) DeleteRegistryRepositoryTags(pid any, repository int64, opt *DeleteRegistryRepositoryTagsOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/registry/repositories/%d/tags", ProjectID{pid}, repository),
+		withPath(routeProjectsIDRegistryRepositoriesIDTags, ProjectID{pid}, repository),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

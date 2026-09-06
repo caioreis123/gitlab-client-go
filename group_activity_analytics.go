@@ -16,6 +16,12 @@ package gitlab
 
 import "net/http"
 
+var (
+	routeAnalyticsGroupActivityIssuesCount        = route("analytics/group_activity/issues_count")
+	routeAnalyticsGroupActivityMergeRequestsCount = route("analytics/group_activity/merge_requests_count")
+	routeAnalyticsGroupActivityNewMembersCount    = route("analytics/group_activity/new_members_count")
+)
+
 type (
 	GroupActivityAnalyticsServiceInterface interface {
 		// GetRecentlyCreatedIssuesCount gets the count of recently created issues for a group.
@@ -67,7 +73,7 @@ type GetRecentlyCreatedIssuesCountOptions struct {
 func (s *GroupActivityAnalyticsService) GetRecentlyCreatedIssuesCount(opt *GetRecentlyCreatedIssuesCountOptions, options ...RequestOptionFunc) (*IssuesCount, *Response, error) {
 	return do[*IssuesCount](s.client,
 		withMethod(http.MethodGet),
-		withPath("analytics/group_activity/issues_count"),
+		withPath(routeAnalyticsGroupActivityIssuesCount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -94,7 +100,7 @@ type GetRecentlyCreatedMergeRequestsCountOptions struct {
 func (s *GroupActivityAnalyticsService) GetRecentlyCreatedMergeRequestsCount(opt *GetRecentlyCreatedMergeRequestsCountOptions, options ...RequestOptionFunc) (*MergeRequestsCount, *Response, error) {
 	return do[*MergeRequestsCount](s.client,
 		withMethod(http.MethodGet),
-		withPath("analytics/group_activity/merge_requests_count"),
+		withPath(routeAnalyticsGroupActivityMergeRequestsCount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -120,7 +126,7 @@ type GetRecentlyAddedMembersCountOptions struct {
 func (s *GroupActivityAnalyticsService) GetRecentlyAddedMembersCount(opt *GetRecentlyAddedMembersCountOptions, options ...RequestOptionFunc) (*NewMembersCount, *Response, error) {
 	return do[*NewMembersCount](s.client,
 		withMethod(http.MethodGet),
-		withPath("analytics/group_activity/new_members_count"),
+		withPath(routeAnalyticsGroupActivityNewMembersCount),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

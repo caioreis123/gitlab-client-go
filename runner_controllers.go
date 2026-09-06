@@ -5,6 +5,11 @@ import (
 	"time"
 )
 
+var (
+	routeRunnerControllers   = route("runner_controllers")
+	routeRunnerControllersID = route("runner_controllers/%d")
+)
+
 type (
 	// RunnerControllersServiceInterface handles communication with the runner
 	// controller related methods of the GitLab API. This is an admin-only endpoint.
@@ -96,7 +101,7 @@ type ListRunnerControllersOptions struct {
 
 func (s *RunnerControllersService) ListRunnerControllers(opt *ListRunnerControllersOptions, options ...RequestOptionFunc) ([]*RunnerController, *Response, error) {
 	return do[[]*RunnerController](s.client,
-		withPath("runner_controllers"),
+		withPath(routeRunnerControllers),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -104,7 +109,7 @@ func (s *RunnerControllersService) ListRunnerControllers(opt *ListRunnerControll
 
 func (s *RunnerControllersService) GetRunnerController(rid int64, options ...RequestOptionFunc) (*RunnerControllerDetails, *Response, error) {
 	return do[*RunnerControllerDetails](s.client,
-		withPath("runner_controllers/%d", rid),
+		withPath(routeRunnerControllersID, rid),
 		withRequestOpts(options...),
 	)
 }
@@ -121,7 +126,7 @@ type CreateRunnerControllerOptions struct {
 func (s *RunnerControllersService) CreateRunnerController(opt *CreateRunnerControllerOptions, options ...RequestOptionFunc) (*RunnerController, *Response, error) {
 	return do[*RunnerController](s.client,
 		withMethod(http.MethodPost),
-		withPath("runner_controllers"),
+		withPath(routeRunnerControllers),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -139,7 +144,7 @@ type UpdateRunnerControllerOptions struct {
 func (s *RunnerControllersService) UpdateRunnerController(rid int64, opt *UpdateRunnerControllerOptions, options ...RequestOptionFunc) (*RunnerController, *Response, error) {
 	return do[*RunnerController](s.client,
 		withMethod(http.MethodPut),
-		withPath("runner_controllers/%d", rid),
+		withPath(routeRunnerControllersID, rid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -148,7 +153,7 @@ func (s *RunnerControllersService) UpdateRunnerController(rid int64, opt *Update
 func (s *RunnerControllersService) DeleteRunnerController(rid int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("runner_controllers/%d", rid),
+		withPath(routeRunnerControllersID, rid),
 		withRequestOpts(options...),
 	)
 	return resp, err

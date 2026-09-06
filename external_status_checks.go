@@ -5,6 +5,14 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDExternalStatusChecks                = route("projects/%s/external_status_checks")
+	routeProjectsIDExternalStatusChecksID              = route("projects/%s/external_status_checks/%d")
+	routeProjectsIDMergeRequestsIDStatusCheckResponses = route("projects/%s/merge_requests/%d/status_check_responses")
+	routeProjectsIDMergeRequestsIDStatusChecks         = route("projects/%s/merge_requests/%d/status_checks")
+	routeProjectsIDMergeRequestsIDStatusChecksIDRetry  = route("projects/%s/merge_requests/%d/status_checks/%d/retry")
+)
+
 type (
 	// ExternalStatusChecksServiceInterface defines all the API methods for the ExternalStatusChecksService
 	ExternalStatusChecksServiceInterface interface {
@@ -146,7 +154,7 @@ type StatusCheckProtectedBranch struct {
 // https://docs.gitlab.com/api/status_checks/#list-status-checks-for-a-merge-request
 func (s *ExternalStatusChecksService) ListMergeStatusChecks(pid any, mr int64, opt *ListOptions, options ...RequestOptionFunc) ([]*MergeStatusCheck, *Response, error) {
 	return do[[]*MergeStatusCheck](s.client,
-		withPath("projects/%s/merge_requests/%d/status_checks", ProjectID{pid}, mr),
+		withPath(routeProjectsIDMergeRequestsIDStatusChecks, ProjectID{pid}, mr),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -172,7 +180,7 @@ type SetExternalStatusCheckStatusOptions struct {
 func (s *ExternalStatusChecksService) SetExternalStatusCheckStatus(pid any, mergeRequest int64, opt *SetExternalStatusCheckStatusOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/status_check_responses", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDStatusCheckResponses, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -181,7 +189,7 @@ func (s *ExternalStatusChecksService) SetExternalStatusCheckStatus(pid any, merg
 
 func (s *ExternalStatusChecksService) ListProjectStatusChecks(pid any, opt *ListOptions, options ...RequestOptionFunc) ([]*ProjectStatusCheck, *Response, error) {
 	return do[[]*ProjectStatusCheck](s.client,
-		withPath("projects/%s/external_status_checks", ProjectID{pid}),
+		withPath(routeProjectsIDExternalStatusChecks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -202,7 +210,7 @@ type CreateExternalStatusCheckOptions struct {
 func (s *ExternalStatusChecksService) CreateExternalStatusCheck(pid any, opt *CreateExternalStatusCheckOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/external_status_checks", ProjectID{pid}),
+		withPath(routeProjectsIDExternalStatusChecks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -217,7 +225,7 @@ func (s *ExternalStatusChecksService) CreateExternalStatusCheck(pid any, opt *Cr
 func (s *ExternalStatusChecksService) DeleteExternalStatusCheck(pid any, check int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/external_status_checks/%d", ProjectID{pid}, check),
+		withPath(routeProjectsIDExternalStatusChecksID, ProjectID{pid}, check),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -243,7 +251,7 @@ type UpdateExternalStatusCheckOptions struct {
 func (s *ExternalStatusChecksService) UpdateExternalStatusCheck(pid any, check int64, opt *UpdateExternalStatusCheckOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/external_status_checks/%d", ProjectID{pid}, check),
+		withPath(routeProjectsIDExternalStatusChecksID, ProjectID{pid}, check),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -258,7 +266,7 @@ func (s *ExternalStatusChecksService) UpdateExternalStatusCheck(pid any, check i
 func (s *ExternalStatusChecksService) RetryFailedStatusCheckForAMergeRequest(pid any, mergeRequest int64, externalStatusCheck int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/status_checks/%d/retry", ProjectID{pid}, mergeRequest, externalStatusCheck),
+		withPath(routeProjectsIDMergeRequestsIDStatusChecksIDRetry, ProjectID{pid}, mergeRequest, externalStatusCheck),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -280,7 +288,7 @@ type ListProjectMergeRequestExternalStatusChecksOptions struct {
 // https://docs.gitlab.com/api/status_checks/#list-status-checks-for-a-merge-request
 func (s *ExternalStatusChecksService) ListProjectMergeRequestExternalStatusChecks(pid any, mr int64, opt *ListProjectMergeRequestExternalStatusChecksOptions, options ...RequestOptionFunc) ([]*MergeStatusCheck, *Response, error) {
 	return do[[]*MergeStatusCheck](s.client,
-		withPath("projects/%s/merge_requests/%d/status_checks", ProjectID{pid}, mr),
+		withPath(routeProjectsIDMergeRequestsIDStatusChecks, ProjectID{pid}, mr),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -297,7 +305,7 @@ type ListProjectExternalStatusChecksOptions struct {
 
 func (s *ExternalStatusChecksService) ListProjectExternalStatusChecks(pid any, opt *ListProjectExternalStatusChecksOptions, options ...RequestOptionFunc) ([]*ProjectStatusCheck, *Response, error) {
 	return do[[]*ProjectStatusCheck](s.client,
-		withPath("projects/%s/external_status_checks", ProjectID{pid}),
+		withPath(routeProjectsIDExternalStatusChecks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -318,7 +326,7 @@ type CreateProjectExternalStatusCheckOptions struct {
 func (s *ExternalStatusChecksService) CreateProjectExternalStatusCheck(pid any, opt *CreateProjectExternalStatusCheckOptions, options ...RequestOptionFunc) (*ProjectStatusCheck, *Response, error) {
 	return do[*ProjectStatusCheck](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/external_status_checks", ProjectID{pid}),
+		withPath(routeProjectsIDExternalStatusChecks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -338,7 +346,7 @@ type DeleteProjectExternalStatusCheckOptions struct{}
 func (s *ExternalStatusChecksService) DeleteProjectExternalStatusCheck(pid any, check int64, opt *DeleteProjectExternalStatusCheckOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/external_status_checks/%d", ProjectID{pid}, check),
+		withPath(routeProjectsIDExternalStatusChecksID, ProjectID{pid}, check),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -364,7 +372,7 @@ type UpdateProjectExternalStatusCheckOptions struct {
 func (s *ExternalStatusChecksService) UpdateProjectExternalStatusCheck(pid any, check int64, opt *UpdateProjectExternalStatusCheckOptions, options ...RequestOptionFunc) (*ProjectStatusCheck, *Response, error) {
 	return do[*ProjectStatusCheck](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/external_status_checks/%d", ProjectID{pid}, check),
+		withPath(routeProjectsIDExternalStatusChecksID, ProjectID{pid}, check),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -384,7 +392,7 @@ type RetryFailedExternalStatusCheckForProjectMergeRequestOptions struct{}
 func (s *ExternalStatusChecksService) RetryFailedExternalStatusCheckForProjectMergeRequest(pid any, mergeRequest int64, externalStatusCheck int64, opt *RetryFailedExternalStatusCheckForProjectMergeRequestOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/status_checks/%d/retry", ProjectID{pid}, mergeRequest, externalStatusCheck),
+		withPath(routeProjectsIDMergeRequestsIDStatusChecksIDRetry, ProjectID{pid}, mergeRequest, externalStatusCheck),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -409,7 +417,7 @@ type SetProjectMergeRequestExternalStatusCheckStatusOptions struct {
 func (s *ExternalStatusChecksService) SetProjectMergeRequestExternalStatusCheckStatus(pid any, mergeRequest int64, opt *SetProjectMergeRequestExternalStatusCheckStatusOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/merge_requests/%d/status_check_responses", ProjectID{pid}, mergeRequest),
+		withPath(routeProjectsIDMergeRequestsIDStatusCheckResponses, ProjectID{pid}, mergeRequest),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

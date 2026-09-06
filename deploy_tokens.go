@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routeDeployTokens             = route("deploy_tokens")
+	routeGroupsIDDeployTokens     = route("groups/%s/deploy_tokens")
+	routeGroupsIDDeployTokensID   = route("groups/%s/deploy_tokens/%d")
+	routeProjectsIDDeployTokens   = route("projects/%s/deploy_tokens")
+	routeProjectsIDDeployTokensID = route("projects/%s/deploy_tokens/%d")
+)
+
 type (
 	DeployTokensServiceInterface interface {
 		// ListAllDeployTokens gets a list of all deploy tokens.
@@ -114,7 +122,7 @@ func (k DeployToken) String() string {
 
 func (s *DeployTokensService) ListAllDeployTokens(options ...RequestOptionFunc) ([]*DeployToken, *Response, error) {
 	return do[[]*DeployToken](s.client,
-		withPath("deploy_tokens"),
+		withPath(routeDeployTokens),
 		withRequestOpts(options...),
 	)
 }
@@ -130,7 +138,7 @@ type ListProjectDeployTokensOptions struct {
 
 func (s *DeployTokensService) ListProjectDeployTokens(pid any, opt *ListProjectDeployTokensOptions, options ...RequestOptionFunc) ([]*DeployToken, *Response, error) {
 	return do[[]*DeployToken](s.client,
-		withPath("projects/%s/deploy_tokens", ProjectID{pid}),
+		withPath(routeProjectsIDDeployTokens, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -138,7 +146,7 @@ func (s *DeployTokensService) ListProjectDeployTokens(pid any, opt *ListProjectD
 
 func (s *DeployTokensService) GetProjectDeployToken(pid any, deployToken int64, options ...RequestOptionFunc) (*DeployToken, *Response, error) {
 	return do[*DeployToken](s.client,
-		withPath("projects/%s/deploy_tokens/%d", ProjectID{pid}, deployToken),
+		withPath(routeProjectsIDDeployTokensID, ProjectID{pid}, deployToken),
 		withRequestOpts(options...),
 	)
 }
@@ -157,7 +165,7 @@ type CreateProjectDeployTokenOptions struct {
 func (s *DeployTokensService) CreateProjectDeployToken(pid any, opt *CreateProjectDeployTokenOptions, options ...RequestOptionFunc) (*DeployToken, *Response, error) {
 	return do[*DeployToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/deploy_tokens", ProjectID{pid}),
+		withPath(routeProjectsIDDeployTokens, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -166,7 +174,7 @@ func (s *DeployTokensService) CreateProjectDeployToken(pid any, opt *CreateProje
 func (s *DeployTokensService) DeleteProjectDeployToken(pid any, deployToken int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/deploy_tokens/%d", ProjectID{pid}, deployToken),
+		withPath(routeProjectsIDDeployTokensID, ProjectID{pid}, deployToken),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -183,7 +191,7 @@ type ListGroupDeployTokensOptions struct {
 
 func (s *DeployTokensService) ListGroupDeployTokens(gid any, opt *ListGroupDeployTokensOptions, options ...RequestOptionFunc) ([]*DeployToken, *Response, error) {
 	return do[[]*DeployToken](s.client,
-		withPath("groups/%s/deploy_tokens", GroupID{gid}),
+		withPath(routeGroupsIDDeployTokens, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -191,7 +199,7 @@ func (s *DeployTokensService) ListGroupDeployTokens(gid any, opt *ListGroupDeplo
 
 func (s *DeployTokensService) GetGroupDeployToken(gid any, deployToken int64, options ...RequestOptionFunc) (*DeployToken, *Response, error) {
 	return do[*DeployToken](s.client,
-		withPath("groups/%s/deploy_tokens/%d", GroupID{gid}, deployToken),
+		withPath(routeGroupsIDDeployTokensID, GroupID{gid}, deployToken),
 		withRequestOpts(options...),
 	)
 }
@@ -210,7 +218,7 @@ type CreateGroupDeployTokenOptions struct {
 func (s *DeployTokensService) CreateGroupDeployToken(gid any, opt *CreateGroupDeployTokenOptions, options ...RequestOptionFunc) (*DeployToken, *Response, error) {
 	return do[*DeployToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("groups/%s/deploy_tokens", GroupID{gid}),
+		withPath(routeGroupsIDDeployTokens, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -219,7 +227,7 @@ func (s *DeployTokensService) CreateGroupDeployToken(gid any, opt *CreateGroupDe
 func (s *DeployTokensService) DeleteGroupDeployToken(gid any, deployToken int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/deploy_tokens/%d", GroupID{gid}, deployToken),
+		withPath(routeGroupsIDDeployTokensID, GroupID{gid}, deployToken),
 		withRequestOpts(options...),
 	)
 	return resp, err

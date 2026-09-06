@@ -20,6 +20,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeIDIDCustomAttributes   = route("%s/%d/custom_attributes")
+	routeIDIDCustomAttributesID = route("%s/%d/custom_attributes/%s")
+)
+
 type (
 	CustomAttributesServiceInterface interface {
 		// ListCustomUserAttributes lists the custom attributes of the specified user.
@@ -129,7 +134,7 @@ func (s *CustomAttributesService) ListCustomProjectAttributes(project int64, opt
 func (s *CustomAttributesService) listCustomAttributes(resource string, id int64, options ...RequestOptionFunc) ([]*CustomAttribute, *Response, error) {
 	res, resp, err := do[[]*CustomAttribute](s.client,
 		withMethod(http.MethodGet),
-		withPath("%s/%d/custom_attributes", resource, id),
+		withPath(routeIDIDCustomAttributes, resource, id),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -154,7 +159,7 @@ func (s *CustomAttributesService) GetCustomProjectAttribute(project int64, key s
 func (s *CustomAttributesService) getCustomAttribute(resource string, id int64, key string, options ...RequestOptionFunc) (*CustomAttribute, *Response, error) {
 	res, resp, err := do[*CustomAttribute](s.client,
 		withMethod(http.MethodGet),
-		withPath("%s/%d/custom_attributes/%s", resource, id, key),
+		withPath(routeIDIDCustomAttributesID, resource, id, key),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -179,7 +184,7 @@ func (s *CustomAttributesService) SetCustomProjectAttribute(project int64, c Cus
 func (s *CustomAttributesService) setCustomAttribute(resource string, id int64, c CustomAttribute, options ...RequestOptionFunc) (*CustomAttribute, *Response, error) {
 	res, resp, err := do[*CustomAttribute](s.client,
 		withMethod(http.MethodPut),
-		withPath("%s/%d/custom_attributes/%s", resource, id, c.Key),
+		withPath(routeIDIDCustomAttributesID, resource, id, c.Key),
 		withAPIOpts(c),
 		withRequestOpts(options...),
 	)
@@ -204,7 +209,7 @@ func (s *CustomAttributesService) DeleteCustomProjectAttribute(project int64, ke
 func (s *CustomAttributesService) deleteCustomAttribute(resource string, id int64, key string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("%s/%d/custom_attributes/%s", resource, id, key),
+		withPath(routeIDIDCustomAttributesID, resource, id, key),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)

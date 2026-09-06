@@ -21,6 +21,13 @@ import (
 	"time"
 )
 
+var (
+	routeSnippetRepositoryStorageMoves      = route("snippet_repository_storage_moves")
+	routeSnippetRepositoryStorageMovesID    = route("snippet_repository_storage_moves/%d")
+	routeSnippetsIDRepositoryStorageMoves   = route("snippets/%d/repository_storage_moves")
+	routeSnippetsIDRepositoryStorageMovesID = route("snippets/%d/repository_storage_moves/%d")
+)
+
 type (
 	SnippetRepositoryStorageMoveServiceInterface interface {
 		RetrieveAllStorageMoves(opts RetrieveAllSnippetStorageMovesOptions, options ...RequestOptionFunc) ([]*SnippetRepositoryStorageMove, *Response, error)
@@ -87,7 +94,7 @@ type RetrieveAllSnippetStorageMovesOptions struct {
 // https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-all-snippet-repository-storage-moves
 func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMoves(opts RetrieveAllSnippetStorageMovesOptions, options ...RequestOptionFunc) ([]*SnippetRepositoryStorageMove, *Response, error) {
 	return do[[]*SnippetRepositoryStorageMove](s.client,
-		withPath("snippet_repository_storage_moves"),
+		withPath(routeSnippetRepositoryStorageMoves),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -100,7 +107,7 @@ func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMoves(opts Retrie
 // https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-all-repository-storage-moves-for-a-snippet
 func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMovesForSnippet(snippet int64, opts RetrieveAllSnippetStorageMovesOptions, options ...RequestOptionFunc) ([]*SnippetRepositoryStorageMove, *Response, error) {
 	return do[[]*SnippetRepositoryStorageMove](s.client,
-		withPath("snippets/%d/repository_storage_moves", snippet),
+		withPath(routeSnippetsIDRepositoryStorageMoves, snippet),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -112,7 +119,7 @@ func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMovesForSnippet(s
 // https://docs.gitlab.com/api/snippet_repository_storage_moves/#get-a-single-snippet-repository-storage-move
 func (s SnippetRepositoryStorageMoveService) GetStorageMove(repositoryStorage int64, options ...RequestOptionFunc) (*SnippetRepositoryStorageMove, *Response, error) {
 	return do[*SnippetRepositoryStorageMove](s.client,
-		withPath("snippet_repository_storage_moves/%d", repositoryStorage),
+		withPath(routeSnippetRepositoryStorageMovesID, repositoryStorage),
 		withRequestOpts(options...),
 	)
 }
@@ -123,7 +130,7 @@ func (s SnippetRepositoryStorageMoveService) GetStorageMove(repositoryStorage in
 // https://docs.gitlab.com/api/snippet_repository_storage_moves/#get-a-single-repository-storage-move-for-a-snippet
 func (s SnippetRepositoryStorageMoveService) GetStorageMoveForSnippet(snippet int64, repositoryStorage int64, options ...RequestOptionFunc) (*SnippetRepositoryStorageMove, *Response, error) {
 	return do[*SnippetRepositoryStorageMove](s.client,
-		withPath("snippets/%d/repository_storage_moves/%d", snippet, repositoryStorage),
+		withPath(routeSnippetsIDRepositoryStorageMovesID, snippet, repositoryStorage),
 		withRequestOpts(options...),
 	)
 }
@@ -144,7 +151,7 @@ type ScheduleStorageMoveForSnippetOptions struct {
 func (s SnippetRepositoryStorageMoveService) ScheduleStorageMoveForSnippet(snippet int64, opts ScheduleStorageMoveForSnippetOptions, options ...RequestOptionFunc) (*SnippetRepositoryStorageMove, *Response, error) {
 	return do[*SnippetRepositoryStorageMove](s.client,
 		withMethod(http.MethodPost),
-		withPath("snippets/%d/repository_storage_moves", snippet),
+		withPath(routeSnippetsIDRepositoryStorageMoves, snippet),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
@@ -167,7 +174,7 @@ type ScheduleAllSnippetStorageMovesOptions struct {
 func (s SnippetRepositoryStorageMoveService) ScheduleAllStorageMoves(opts ScheduleAllSnippetStorageMovesOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
-		withPath("snippet_repository_storage_moves"),
+		withPath(routeSnippetRepositoryStorageMoves),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)

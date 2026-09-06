@@ -21,6 +21,8 @@ import (
 	"time"
 )
 
+var routeProjectsIDRepositorySubmodulesID = route("projects/%s/repository/submodules/%s")
+
 type (
 	RepositorySubmodulesServiceInterface interface {
 		UpdateSubmodule(pid any, submodule string, opt *UpdateSubmoduleOptions, options ...RequestOptionFunc) (*SubmoduleCommit, *Response, error)
@@ -77,7 +79,7 @@ type UpdateSubmoduleOptions struct {
 func (s *RepositorySubmodulesService) UpdateSubmodule(pid any, submodule string, opt *UpdateSubmoduleOptions, options ...RequestOptionFunc) (*SubmoduleCommit, *Response, error) {
 	return do[*SubmoduleCommit](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/repository/submodules/%s", ProjectID{pid}, submodule),
+		withPath(routeProjectsIDRepositorySubmodulesID, ProjectID{pid}, submodule),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

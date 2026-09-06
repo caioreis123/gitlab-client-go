@@ -21,6 +21,14 @@ import (
 	"time"
 )
 
+var (
+	routeProjectsIDHooks                  = route("projects/%s/hooks")
+	routeProjectsIDHooksID                = route("projects/%s/hooks/%d")
+	routeProjectsIDHooksIDCustomHeadersID = route("projects/%s/hooks/%d/custom_headers/%s")
+	routeProjectsIDHooksIDTestID          = route("projects/%s/hooks/%d/test/%s")
+	routeProjectsIDHooksIDUrlVariablesID  = route("projects/%s/hooks/%d/url_variables/%s")
+)
+
 // HookCustomHeader represents a project or group hook custom header
 // Note: "Key" is returned from the Get operation, but "Value" is not
 // The List operation doesn't return any headers at all for Projects,
@@ -93,7 +101,7 @@ type ListProjectHooksOptions struct {
 func (s *ProjectsService) ListProjectHooks(pid any, opt *ListProjectHooksOptions, options ...RequestOptionFunc) ([]*ProjectHook, *Response, error) {
 	return do[[]*ProjectHook](
 		s.client,
-		withPath("projects/%s/hooks", ProjectID{pid}),
+		withPath(routeProjectsIDHooks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -106,7 +114,7 @@ func (s *ProjectsService) ListProjectHooks(pid any, opt *ListProjectHooksOptions
 func (s *ProjectsService) GetProjectHook(pid any, hook int64, options ...RequestOptionFunc) (*ProjectHook, *Response, error) {
 	return do[*ProjectHook](
 		s.client,
-		withPath("projects/%s/hooks/%d", ProjectID{pid}, hook),
+		withPath(routeProjectsIDHooksID, ProjectID{pid}, hook),
 		withRequestOpts(options...),
 	)
 }
@@ -155,7 +163,7 @@ func (s *ProjectsService) AddProjectHook(pid any, opt *AddProjectHookOptions, op
 	return do[*ProjectHook](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/hooks", ProjectID{pid}),
+		withPath(routeProjectsIDHooks, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -205,7 +213,7 @@ func (s *ProjectsService) EditProjectHook(pid any, hook int64, opt *EditProjectH
 	return do[*ProjectHook](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/hooks/%d", ProjectID{pid}, hook),
+		withPath(routeProjectsIDHooksID, ProjectID{pid}, hook),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -220,7 +228,7 @@ func (s *ProjectsService) DeleteProjectHook(pid any, hook int64, options ...Requ
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/hooks/%d", ProjectID{pid}, hook),
+		withPath(routeProjectsIDHooksID, ProjectID{pid}, hook),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -242,7 +250,7 @@ func (s *ProjectsService) TriggerTestProjectHook(pid any, hook int64, event Proj
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/hooks/%d/test/%s", ProjectID{pid}, hook, string(event)),
+		withPath(routeProjectsIDHooksIDTestID, ProjectID{pid}, hook, string(event)),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -265,7 +273,7 @@ func (s *ProjectsService) SetProjectCustomHeader(pid any, hook int64, key string
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/hooks/%d/custom_headers/%s", ProjectID{pid}, hook, key),
+		withPath(routeProjectsIDHooksIDCustomHeadersID, ProjectID{pid}, hook, key),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -280,7 +288,7 @@ func (s *ProjectsService) DeleteProjectCustomHeader(pid any, hook int64, key str
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/hooks/%d/custom_headers/%s", ProjectID{pid}, hook, key),
+		withPath(routeProjectsIDHooksIDCustomHeadersID, ProjectID{pid}, hook, key),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -303,7 +311,7 @@ func (s *ProjectsService) SetProjectWebhookURLVariable(pid any, hook int64, key 
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/hooks/%d/url_variables/%s", ProjectID{pid}, hook, key),
+		withPath(routeProjectsIDHooksIDUrlVariablesID, ProjectID{pid}, hook, key),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -318,7 +326,7 @@ func (s *ProjectsService) DeleteProjectWebhookURLVariable(pid any, hook int64, k
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/hooks/%d/url_variables/%s", ProjectID{pid}, hook, key),
+		withPath(routeProjectsIDHooksIDUrlVariablesID, ProjectID{pid}, hook, key),
 		withRequestOpts(options...),
 	)
 	return resp, err

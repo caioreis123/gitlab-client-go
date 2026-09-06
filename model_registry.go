@@ -5,6 +5,8 @@ import (
 	"net/url"
 )
 
+var routeProjectsIDPackagesMlModelsIDFilesIDID = route("projects/%s/packages/ml_models/%s/files/%s/%s")
+
 type (
 	ModelRegistryServiceInterface interface {
 		DownloadMachineLearningModelPackage(pid, modelVersionID any, path string, filename string, options ...RequestOptionFunc) (*bytes.Reader, *Response, error)
@@ -33,7 +35,7 @@ func (s *ModelRegistryService) DownloadMachineLearningModelPackage(pid, modelVer
 	}
 
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("projects/%s/packages/ml_models/%s/files/%s/%s",
+		withPath(routeProjectsIDPackagesMlModelsIDFilesIDID,
 			ProjectID{pid},
 			// the following URI components must not escape `.` which is what withPath does by default
 			// without NoEscape.

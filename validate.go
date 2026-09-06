@@ -18,6 +18,8 @@ package gitlab
 
 import "net/http"
 
+var routeProjectsIDCiLint = route("projects/%s/ci/lint")
+
 type (
 	ValidateServiceInterface interface {
 		// ProjectNamespaceLint validates .gitlab-ci.yml content by project.
@@ -94,7 +96,7 @@ type ProjectNamespaceLintOptions struct {
 func (s *ValidateService) ProjectNamespaceLint(pid any, opt *ProjectNamespaceLintOptions, options ...RequestOptionFunc) (*ProjectLintResult, *Response, error) {
 	return do[*ProjectLintResult](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/ci/lint", ProjectID{pid}),
+		withPath(routeProjectsIDCiLint, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -114,7 +116,7 @@ type ProjectLintOptions struct {
 
 func (s *ValidateService) ProjectLint(pid any, opt *ProjectLintOptions, options ...RequestOptionFunc) (*ProjectLintResult, *Response, error) {
 	return do[*ProjectLintResult](s.client,
-		withPath("projects/%s/ci/lint", ProjectID{pid}),
+		withPath(routeProjectsIDCiLint, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

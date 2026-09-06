@@ -14,6 +14,8 @@
 
 package gitlab
 
+var routeProjectsIDDependencies = route("projects/%s/dependencies")
+
 type (
 	DependenciesServiceInterface interface {
 		// ListProjectDependencies Get a list of project dependencies. This API partially
@@ -78,7 +80,7 @@ type ListProjectDependenciesOptions struct {
 
 func (s *DependenciesService) ListProjectDependencies(pid any, opt *ListProjectDependenciesOptions, options ...RequestOptionFunc) ([]*Dependency, *Response, error) {
 	return do[[]*Dependency](s.client,
-		withPath("projects/%s/dependencies", ProjectID{pid}),
+		withPath(routeProjectsIDDependencies, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -5,6 +5,12 @@ import (
 	"time"
 )
 
+var (
+	routeRunnerControllersIDTokens         = route("runner_controllers/%d/tokens")
+	routeRunnerControllersIDTokensID       = route("runner_controllers/%d/tokens/%d")
+	routeRunnerControllersIDTokensIDRotate = route("runner_controllers/%d/tokens/%d/rotate")
+)
+
 type (
 	// RunnerControllerTokensServiceInterface handles communication with the runner
 	// controller token related methods of the GitLab API. This is an admin-only
@@ -78,7 +84,7 @@ type ListRunnerControllerTokensOptions struct {
 
 func (s *RunnerControllerTokensService) ListRunnerControllerTokens(rid int64, opt *ListRunnerControllerTokensOptions, options ...RequestOptionFunc) ([]*RunnerControllerToken, *Response, error) {
 	return do[[]*RunnerControllerToken](s.client,
-		withPath("runner_controllers/%d/tokens", rid),
+		withPath(routeRunnerControllersIDTokens, rid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -86,7 +92,7 @@ func (s *RunnerControllerTokensService) ListRunnerControllerTokens(rid int64, op
 
 func (s *RunnerControllerTokensService) GetRunnerControllerToken(rid int64, tokenID int64, options ...RequestOptionFunc) (*RunnerControllerToken, *Response, error) {
 	return do[*RunnerControllerToken](s.client,
-		withPath("runner_controllers/%d/tokens/%d", rid, tokenID),
+		withPath(routeRunnerControllersIDTokensID, rid, tokenID),
 		withRequestOpts(options...),
 	)
 }
@@ -102,7 +108,7 @@ type CreateRunnerControllerTokenOptions struct {
 func (s *RunnerControllerTokensService) CreateRunnerControllerToken(rid int64, opt *CreateRunnerControllerTokenOptions, options ...RequestOptionFunc) (*RunnerControllerToken, *Response, error) {
 	return do[*RunnerControllerToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("runner_controllers/%d/tokens", rid),
+		withPath(routeRunnerControllersIDTokens, rid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -111,7 +117,7 @@ func (s *RunnerControllerTokensService) CreateRunnerControllerToken(rid int64, o
 func (s *RunnerControllerTokensService) RotateRunnerControllerToken(rid int64, tokenID int64, options ...RequestOptionFunc) (*RunnerControllerToken, *Response, error) {
 	return do[*RunnerControllerToken](s.client,
 		withMethod(http.MethodPost),
-		withPath("runner_controllers/%d/tokens/%d/rotate", rid, tokenID),
+		withPath(routeRunnerControllersIDTokensIDRotate, rid, tokenID),
 		withRequestOpts(options...),
 	)
 }
@@ -119,7 +125,7 @@ func (s *RunnerControllerTokensService) RotateRunnerControllerToken(rid int64, t
 func (s *RunnerControllerTokensService) RevokeRunnerControllerToken(rid int64, tokenID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("runner_controllers/%d/tokens/%d", rid, tokenID),
+		withPath(routeRunnerControllersIDTokensID, rid, tokenID),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -16,6 +16,12 @@
 
 package gitlab
 
+var (
+	routeNamespaces         = route("namespaces")
+	routeNamespacesID       = route("namespaces/%s")
+	routeNamespacesIDExists = route("namespaces/%s/exists")
+)
+
 type (
 	NamespacesServiceInterface interface {
 		ListNamespaces(opt *ListNamespacesOptions, options ...RequestOptionFunc) ([]*Namespace, *Response, error)
@@ -75,7 +81,7 @@ type ListNamespacesOptions struct {
 // GitLab API docs: https://docs.gitlab.com/api/namespaces/#list-all-namespaces
 func (s *NamespacesService) ListNamespaces(opt *ListNamespacesOptions, options ...RequestOptionFunc) ([]*Namespace, *Response, error) {
 	return do[[]*Namespace](s.client,
-		withPath("namespaces"),
+		withPath(routeNamespaces),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -93,7 +99,7 @@ func (s *NamespacesService) SearchNamespace(query string, options ...RequestOpti
 	q.Search = query
 
 	return do[[]*Namespace](s.client,
-		withPath("namespaces"),
+		withPath(routeNamespaces),
 		withAPIOpts(&q),
 		withRequestOpts(options...),
 	)
@@ -109,7 +115,7 @@ func (s *NamespacesService) GetNamespace(id any, options ...RequestOptionFunc) (
 		return nil, nil, err
 	}
 	return do[*Namespace](s.client,
-		withPath("namespaces/%s", namespace),
+		withPath(routeNamespacesID, namespace),
 		withRequestOpts(options...),
 	)
 }
@@ -141,7 +147,7 @@ func (s *NamespacesService) NamespaceExists(id any, opt *NamespaceExistsOptions,
 		return nil, nil, err
 	}
 	return do[*NamespaceExistance](s.client,
-		withPath("namespaces/%s/exists", namespace),
+		withPath(routeNamespacesIDExists, namespace),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -22,6 +22,15 @@ import (
 	"time"
 )
 
+var (
+	routeSnippets               = route("snippets")
+	routeSnippetsAll            = route("snippets/all")
+	routeSnippetsID             = route("snippets/%d")
+	routeSnippetsIDFilesIDIDRaw = route("snippets/%d/files/%s/%s/raw")
+	routeSnippetsIDRaw          = route("snippets/%d/raw")
+	routeSnippetsPublic         = route("snippets/public")
+)
+
 type (
 	SnippetsServiceInterface interface {
 		ListSnippets(opt *ListSnippetsOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error)
@@ -112,7 +121,7 @@ type ListSnippetsOptions struct {
 func (s *SnippetsService) ListSnippets(opt *ListSnippetsOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error) {
 	res, resp, err := do[[]*Snippet](s.client,
 		withMethod(http.MethodGet),
-		withPath("snippets"),
+		withPath(routeSnippets),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -129,7 +138,7 @@ func (s *SnippetsService) ListSnippets(opt *ListSnippetsOptions, options ...Requ
 func (s *SnippetsService) GetSnippet(snippet int64, options ...RequestOptionFunc) (*Snippet, *Response, error) {
 	res, resp, err := do[*Snippet](s.client,
 		withMethod(http.MethodGet),
-		withPath("snippets/%d", snippet),
+		withPath(routeSnippetsID, snippet),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -145,7 +154,7 @@ func (s *SnippetsService) GetSnippet(snippet int64, options ...RequestOptionFunc
 // https://docs.gitlab.com/api/snippets/#single-snippet-contents
 func (s *SnippetsService) SnippetContent(snippet int64, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("snippets/%d/raw", snippet),
+		withPath(routeSnippetsIDRaw, snippet),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -160,7 +169,7 @@ func (s *SnippetsService) SnippetContent(snippet int64, options ...RequestOption
 // https://docs.gitlab.com/api/snippets/#snippet-repository-file-content
 func (s *SnippetsService) SnippetFileContent(snippet int64, ref, filename string, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath("snippets/%d/files/%s/%s/raw", snippet, ref, filename),
+		withPath(routeSnippetsIDFilesIDIDRaw, snippet, ref, filename),
 		withRequestOpts(options...),
 	)
 	if err != nil {
@@ -199,7 +208,7 @@ type CreateSnippetOptions struct {
 func (s *SnippetsService) CreateSnippet(opt *CreateSnippetOptions, options ...RequestOptionFunc) (*Snippet, *Response, error) {
 	res, resp, err := do[*Snippet](s.client,
 		withMethod(http.MethodPost),
-		withPath("snippets"),
+		withPath(routeSnippets),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -241,7 +250,7 @@ type UpdateSnippetOptions struct {
 func (s *SnippetsService) UpdateSnippet(snippet int64, opt *UpdateSnippetOptions, options ...RequestOptionFunc) (*Snippet, *Response, error) {
 	res, resp, err := do[*Snippet](s.client,
 		withMethod(http.MethodPut),
-		withPath("snippets/%d", snippet),
+		withPath(routeSnippetsID, snippet),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -260,7 +269,7 @@ func (s *SnippetsService) UpdateSnippet(snippet int64, opt *UpdateSnippetOptions
 func (s *SnippetsService) DeleteSnippet(snippet int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("snippets/%d", snippet),
+		withPath(routeSnippetsID, snippet),
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
@@ -282,7 +291,7 @@ type ExploreSnippetsOptions struct {
 func (s *SnippetsService) ExploreSnippets(opt *ExploreSnippetsOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error) {
 	res, resp, err := do[[]*Snippet](s.client,
 		withMethod(http.MethodGet),
-		withPath("snippets/public"),
+		withPath(routeSnippetsPublic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -310,7 +319,7 @@ type ListAllSnippetsOptions struct {
 func (s *SnippetsService) ListAllSnippets(opt *ListAllSnippetsOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error) {
 	res, resp, err := do[[]*Snippet](s.client,
 		withMethod(http.MethodGet),
-		withPath("snippets/all"),
+		withPath(routeSnippetsAll),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

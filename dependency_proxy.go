@@ -16,6 +16,8 @@ package gitlab
 
 import "net/http"
 
+var routeGroupsIDDependencyProxyCache = route("groups/%s/dependency_proxy/cache")
+
 type (
 	DependencyProxyServiceInterface interface {
 		// PurgeGroupDependencyProxy schedules for deletion the cached manifests and blobs
@@ -40,7 +42,7 @@ var _ DependencyProxyServiceInterface = (*DependencyProxyService)(nil)
 func (s *DependencyProxyService) PurgeGroupDependencyProxy(gid any, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/dependency_proxy/cache", GroupID{gid}),
+		withPath(routeGroupsIDDependencyProxyCache, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 	return resp, err

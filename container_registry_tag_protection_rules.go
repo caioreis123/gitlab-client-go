@@ -4,6 +4,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeProjectsIDRegistryProtectionTagRules   = route("projects/%s/registry/protection/tag/rules")
+	routeProjectsIDRegistryProtectionTagRulesID = route("projects/%s/registry/protection/tag/rules/%d")
+)
+
 type (
 	// ContainerRegistryTagProtectionRulesServiceInterface defines methods for tag protection rules.
 	// The implementation uses REST calls to the GitLab API.
@@ -91,7 +96,7 @@ type UpdateContainerRegistryTagProtectionRuleOptions struct {
 func (s *ContainerRegistryTagProtectionRulesService) ListContainerRegistryTagProtectionRules(pid any, options ...RequestOptionFunc) ([]*ContainerRegistryTagProtectionRule, *Response, error) {
 	return do[[]*ContainerRegistryTagProtectionRule](s.client,
 		withMethod(http.MethodGet),
-		withPath("projects/%s/registry/protection/tag/rules", ProjectID{pid}),
+		withPath(routeProjectsIDRegistryProtectionTagRules, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 }
@@ -103,7 +108,7 @@ func (s *ContainerRegistryTagProtectionRulesService) ListContainerRegistryTagPro
 func (s *ContainerRegistryTagProtectionRulesService) CreateContainerRegistryTagProtectionRule(pid any, opt *CreateContainerRegistryTagProtectionRuleOptions, options ...RequestOptionFunc) (*ContainerRegistryTagProtectionRule, *Response, error) {
 	return do[*ContainerRegistryTagProtectionRule](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/registry/protection/tag/rules", ProjectID{pid}),
+		withPath(routeProjectsIDRegistryProtectionTagRules, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -116,7 +121,7 @@ func (s *ContainerRegistryTagProtectionRulesService) CreateContainerRegistryTagP
 func (s *ContainerRegistryTagProtectionRulesService) UpdateContainerRegistryTagProtectionRule(pid any, ruleID int64, opt *UpdateContainerRegistryTagProtectionRuleOptions, options ...RequestOptionFunc) (*ContainerRegistryTagProtectionRule, *Response, error) {
 	return do[*ContainerRegistryTagProtectionRule](s.client,
 		withMethod(http.MethodPatch),
-		withPath("projects/%s/registry/protection/tag/rules/%d", ProjectID{pid}, ruleID),
+		withPath(routeProjectsIDRegistryProtectionTagRulesID, ProjectID{pid}, ruleID),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -129,7 +134,7 @@ func (s *ContainerRegistryTagProtectionRulesService) UpdateContainerRegistryTagP
 func (s *ContainerRegistryTagProtectionRulesService) DeleteContainerRegistryTagProtectionRule(pid any, ruleID int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/registry/protection/tag/rules/%d", ProjectID{pid}, ruleID),
+		withPath(routeProjectsIDRegistryProtectionTagRulesID, ProjectID{pid}, ruleID),
 		withRequestOpts(options...),
 	)
 	return resp, err

@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routeHooks                 = route("hooks")
+	routeHooksID               = route("hooks/%d")
+	routeHooksIDUrlVariablesID = route("hooks/%d/url_variables/%s")
+)
+
 type (
 	SystemHooksServiceInterface interface {
 		// ListHooks gets a list of system hooks.
@@ -103,14 +109,14 @@ func (h Hook) String() string {
 
 func (s *SystemHooksService) ListHooks(options ...RequestOptionFunc) ([]*Hook, *Response, error) {
 	return do[[]*Hook](s.client,
-		withPath("hooks"),
+		withPath(routeHooks),
 		withRequestOpts(options...),
 	)
 }
 
 func (s *SystemHooksService) GetHook(hook int64, options ...RequestOptionFunc) (*Hook, *Response, error) {
 	return do[*Hook](s.client,
-		withPath("hooks/%d", hook),
+		withPath(routeHooksID, hook),
 		withRequestOpts(options...),
 	)
 }
@@ -138,7 +144,7 @@ type AddHookOptions struct {
 func (s *SystemHooksService) AddHook(opt *AddHookOptions, options ...RequestOptionFunc) (*Hook, *Response, error) {
 	return do[*Hook](s.client,
 		withMethod(http.MethodPost),
-		withPath("hooks"),
+		withPath(routeHooks),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -167,7 +173,7 @@ type EditHookOptions struct {
 func (s *SystemHooksService) EditHook(hook int64, opt *EditHookOptions, options ...RequestOptionFunc) (*Hook, *Response, error) {
 	return do[*Hook](s.client,
 		withMethod(http.MethodPut),
-		withPath("hooks/%d", hook),
+		withPath(routeHooksID, hook),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -192,7 +198,7 @@ func (h HookEvent) String() string {
 func (s *SystemHooksService) TestHook(hook int64, options ...RequestOptionFunc) (*HookEvent, *Response, error) {
 	return do[*HookEvent](s.client,
 		withMethod(http.MethodPost),
-		withPath("hooks/%d", hook),
+		withPath(routeHooksID, hook),
 		withRequestOpts(options...),
 	)
 }
@@ -200,7 +206,7 @@ func (s *SystemHooksService) TestHook(hook int64, options ...RequestOptionFunc) 
 func (s *SystemHooksService) DeleteHook(hook int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("hooks/%d", hook),
+		withPath(routeHooksID, hook),
 		withRequestOpts(options...),
 	)
 	return resp, err
@@ -214,7 +220,7 @@ func (s *SystemHooksService) SetHookURLVariable(hook int64, key string, opt *Set
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodPut),
-		withPath("hooks/%d/url_variables/%s", hook, NoEscape{key}),
+		withPath(routeHooksIDUrlVariablesID, hook, NoEscape{key}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -229,7 +235,7 @@ func (s *SystemHooksService) DeleteHookURLVariable(hook int64, key string, optio
 	_, resp, err := do[none](
 		s.client,
 		withMethod(http.MethodDelete),
-		withPath("hooks/%d/url_variables/%s", hook, NoEscape{key}),
+		withPath(routeHooksIDUrlVariablesID, hook, NoEscape{key}),
 		withRequestOpts(options...),
 	)
 	return resp, err

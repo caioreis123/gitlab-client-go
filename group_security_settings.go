@@ -19,6 +19,8 @@ import (
 	"net/http"
 )
 
+var routeGroupsIDSecuritySettings = route("groups/%s/security_settings")
+
 type (
 	GroupSecuritySettingsServiceInterface interface {
 		UpdateSecretPushProtectionEnabledSetting(gid any, opt UpdateGroupSecuritySettingsOptions, options ...RequestOptionFunc) (*GroupSecuritySettings, *Response, error)
@@ -71,7 +73,7 @@ type UpdateGroupSecuritySettingsOptions struct {
 func (s *GroupSecuritySettingsService) UpdateSecretPushProtectionEnabledSetting(gid any, opt UpdateGroupSecuritySettingsOptions, options ...RequestOptionFunc) (*GroupSecuritySettings, *Response, error) {
 	return do[*GroupSecuritySettings](s.client,
 		withMethod(http.MethodPut),
-		withPath("groups/%s/security_settings", GroupID{gid}),
+		withPath(routeGroupsIDSecuritySettings, GroupID{gid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

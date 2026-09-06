@@ -18,6 +18,8 @@ package gitlab
 
 import "time"
 
+var routeProjectsIDIterations = route("projects/%s/iterations")
+
 type (
 	ProjectIterationsServiceInterface interface {
 		ListProjectIterations(pid any, opt *ListProjectIterationsOptions, options ...RequestOptionFunc) ([]*ProjectIteration, *Response, error)
@@ -74,7 +76,7 @@ type ListProjectIterationsOptions struct {
 // https://docs.gitlab.com/api/iterations/#list-project-iterations
 func (i *ProjectIterationsService) ListProjectIterations(pid any, opt *ListProjectIterationsOptions, options ...RequestOptionFunc) ([]*ProjectIteration, *Response, error) {
 	return do[[]*ProjectIteration](i.client,
-		withPath("projects/%s/iterations", ProjectID{pid}),
+		withPath(routeProjectsIDIterations, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

@@ -165,6 +165,7 @@ type Client struct {
 
 	// Services used for talking to different parts of the GitLab API.
 	AccessRequests                      AccessRequestsServiceInterface
+	Achievements                        AchievementsServiceInterface
 	AdminCompliancePolicySettings       AdminCompliancePolicySettingsServiceInterface
 	AlertManagement                     AlertManagementServiceInterface
 	Appearance                          AppearanceServiceInterface
@@ -329,6 +330,7 @@ type Client struct {
 	Validate                            ValidateServiceInterface
 	Version                             VersionServiceInterface
 	Wikis                               WikisServiceInterface
+	WorkItemSavedViews                  WorkItemSavedViewsServiceInterface
 	WorkItems                           WorkItemsServiceInterface
 }
 
@@ -494,6 +496,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 
 	// Create all the public services.
 	c.AccessRequests = &AccessRequestsService{client: c}
+	c.Achievements = &AchievementsService{client: c}
 	c.AdminCompliancePolicySettings = &AdminCompliancePolicySettingsService{client: c}
 	c.AlertManagement = &AlertManagementService{client: c}
 	c.Appearance = &AppearanceService{client: c}
@@ -658,6 +661,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Validate = &ValidateService{client: c}
 	c.Version = &VersionService{client: c}
 	c.Wikis = &WikisService{client: c}
+	c.WorkItemSavedViews = &WorkItemSavedViewsService{client: c}
 	c.WorkItems = &WorkItemsService{client: c}
 
 	return c, nil

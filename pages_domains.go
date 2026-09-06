@@ -21,6 +21,12 @@ import (
 	"time"
 )
 
+var (
+	routePagesDomains             = route("pages/domains")
+	routeProjectsIDPagesDomains   = route("projects/%s/pages/domains")
+	routeProjectsIDPagesDomainsID = route("projects/%s/pages/domains/%s")
+)
+
 type (
 	PagesDomainsServiceInterface interface {
 		ListPagesDomains(pid any, opt *ListPagesDomainsOptions, options ...RequestOptionFunc) ([]*PagesDomain, *Response, error)
@@ -81,7 +87,7 @@ type ListPagesDomainsOptions struct {
 // https://docs.gitlab.com/api/pages_domains/#list-pages-domains
 func (s *PagesDomainsService) ListPagesDomains(pid any, opt *ListPagesDomainsOptions, options ...RequestOptionFunc) ([]*PagesDomain, *Response, error) {
 	return do[[]*PagesDomain](s.client,
-		withPath("projects/%s/pages/domains", ProjectID{pid}),
+		withPath(routeProjectsIDPagesDomains, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -93,7 +99,7 @@ func (s *PagesDomainsService) ListPagesDomains(pid any, opt *ListPagesDomainsOpt
 // https://docs.gitlab.com/api/pages_domains/#list-all-pages-domains
 func (s *PagesDomainsService) ListAllPagesDomains(options ...RequestOptionFunc) ([]*PagesDomain, *Response, error) {
 	return do[[]*PagesDomain](s.client,
-		withPath("pages/domains"),
+		withPath(routePagesDomains),
 		withRequestOpts(options...),
 	)
 }
@@ -104,7 +110,7 @@ func (s *PagesDomainsService) ListAllPagesDomains(options ...RequestOptionFunc) 
 // https://docs.gitlab.com/api/pages_domains/#single-pages-domain
 func (s *PagesDomainsService) GetPagesDomain(pid any, domain string, options ...RequestOptionFunc) (*PagesDomain, *Response, error) {
 	return do[*PagesDomain](s.client,
-		withPath("projects/%s/pages/domains/%s", ProjectID{pid}, domain),
+		withPath(routeProjectsIDPagesDomainsID, ProjectID{pid}, domain),
 		withRequestOpts(options...),
 	)
 }
@@ -127,7 +133,7 @@ type CreatePagesDomainOptions struct {
 func (s *PagesDomainsService) CreatePagesDomain(pid any, opt *CreatePagesDomainOptions, options ...RequestOptionFunc) (*PagesDomain, *Response, error) {
 	return do[*PagesDomain](s.client,
 		withMethod(http.MethodPost),
-		withPath("projects/%s/pages/domains", ProjectID{pid}),
+		withPath(routeProjectsIDPagesDomains, ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -150,7 +156,7 @@ type UpdatePagesDomainOptions struct {
 func (s *PagesDomainsService) UpdatePagesDomain(pid any, domain string, opt *UpdatePagesDomainOptions, options ...RequestOptionFunc) (*PagesDomain, *Response, error) {
 	return do[*PagesDomain](s.client,
 		withMethod(http.MethodPut),
-		withPath("projects/%s/pages/domains/%s", ProjectID{pid}, domain),
+		withPath(routeProjectsIDPagesDomainsID, ProjectID{pid}, domain),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -163,7 +169,7 @@ func (s *PagesDomainsService) UpdatePagesDomain(pid any, domain string, opt *Upd
 func (s *PagesDomainsService) DeletePagesDomain(pid any, domain string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("projects/%s/pages/domains/%s", ProjectID{pid}, domain),
+		withPath(routeProjectsIDPagesDomainsID, ProjectID{pid}, domain),
 		withRequestOpts(options...),
 	)
 	return resp, err

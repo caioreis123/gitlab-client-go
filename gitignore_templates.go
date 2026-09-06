@@ -16,6 +16,11 @@
 
 package gitlab
 
+var (
+	routeTemplatesGitignores   = route("templates/gitignores")
+	routeTemplatesGitignoresID = route("templates/gitignores/%s")
+)
+
 type (
 	// GitIgnoreTemplatesServiceInterface defines all the API methods for the GitIgnoreTemplatesService
 	GitIgnoreTemplatesServiceInterface interface {
@@ -64,7 +69,7 @@ type ListTemplatesOptions struct {
 // https://docs.gitlab.com/api/templates/gitignores/#get-all-gitignore-templates
 func (s *GitIgnoreTemplatesService) ListTemplates(opt *ListTemplatesOptions, options ...RequestOptionFunc) ([]*GitIgnoreTemplateListItem, *Response, error) {
 	return do[[]*GitIgnoreTemplateListItem](s.client,
-		withPath("templates/gitignores"),
+		withPath(routeTemplatesGitignores),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -76,7 +81,7 @@ func (s *GitIgnoreTemplatesService) ListTemplates(opt *ListTemplatesOptions, opt
 // https://docs.gitlab.com/api/templates/gitignores/#get-a-single-gitignore-template
 func (s *GitIgnoreTemplatesService) GetTemplate(key string, options ...RequestOptionFunc) (*GitIgnoreTemplate, *Response, error) {
 	return do[*GitIgnoreTemplate](s.client,
-		withPath("templates/gitignores/%s", key),
+		withPath(routeTemplatesGitignoresID, key),
 		withRequestOpts(options...),
 	)
 }

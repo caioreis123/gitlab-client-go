@@ -17,6 +17,11 @@ import (
 	"net/http"
 )
 
+var (
+	routeGroupsIDScimID         = route("groups/%s/scim/%s")
+	routeGroupsIDScimIdentities = route("groups/%s/scim/identities")
+)
+
 type (
 	GroupSCIMServiceInterface interface {
 		GetSCIMIdentitiesForGroup(gid any, options ...RequestOptionFunc) ([]*GroupSCIMIdentity, *Response, error)
@@ -51,7 +56,7 @@ type GroupSCIMIdentity struct {
 // https://docs.gitlab.com/api/scim/#get-scim-identities-for-a-group
 func (s *GroupSCIMService) GetSCIMIdentitiesForGroup(gid any, options ...RequestOptionFunc) ([]*GroupSCIMIdentity, *Response, error) {
 	return do[[]*GroupSCIMIdentity](s.client,
-		withPath("groups/%s/scim/identities", GroupID{gid}),
+		withPath(routeGroupsIDScimIdentities, GroupID{gid}),
 		withRequestOpts(options...),
 	)
 }
@@ -62,7 +67,7 @@ func (s *GroupSCIMService) GetSCIMIdentitiesForGroup(gid any, options ...Request
 // https://docs.gitlab.com/api/scim/#get-a-single-scim-identity
 func (s *GroupSCIMService) GetSCIMIdentity(gid any, uid string, options ...RequestOptionFunc) (*GroupSCIMIdentity, *Response, error) {
 	return do[*GroupSCIMIdentity](s.client,
-		withPath("groups/%s/scim/%s", GroupID{gid}, uid),
+		withPath(routeGroupsIDScimID, GroupID{gid}, uid),
 		withRequestOpts(options...),
 	)
 }
@@ -83,7 +88,7 @@ type UpdateSCIMIdentityOptions struct {
 func (s *GroupSCIMService) UpdateSCIMIdentity(gid any, uid string, opt *UpdateSCIMIdentityOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPatch),
-		withPath("groups/%s/scim/%s", GroupID{gid}, uid),
+		withPath(routeGroupsIDScimID, GroupID{gid}, uid),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -97,7 +102,7 @@ func (s *GroupSCIMService) UpdateSCIMIdentity(gid any, uid string, opt *UpdateSC
 func (s *GroupSCIMService) DeleteSCIMIdentity(gid any, uid string, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
-		withPath("groups/%s/scim/%s", GroupID{gid}, uid),
+		withPath(routeGroupsIDScimID, GroupID{gid}, uid),
 		withRequestOpts(options...),
 	)
 	return resp, err
