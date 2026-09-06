@@ -3,7 +3,7 @@ package gitlab_test
 import (
 	"fmt"
 
-	gitlab "gitlab.com/gitlab-org/api/client-go/v2"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 // Example_pagination demonstrates standard offset-based pagination.

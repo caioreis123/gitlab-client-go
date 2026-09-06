@@ -1,4 +1,4 @@
-module gitlab.com/gitlab-org/api/client-go/v2
+module gitlab.com/gitlab-org/api/client-go/v3
 
 go 1.26.0
 

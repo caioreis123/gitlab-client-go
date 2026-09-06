@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	gitlab "gitlab.com/gitlab-org/api/client-go/v2"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 // Example_graphQLFileUpload demonstrates uploading a file through the GraphQL
