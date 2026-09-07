@@ -16,9 +16,9 @@ Starting in client-go 4.0, the Ptr function will be removed.
 
 ## `config` package extracted into a standalone module
 
-In v2, the `config` package was part of the main `gitlab.com/gitlab-org/api/client-go/v2` module. In v3, it has been extracted into its own Go module at `gitlab.com/gitlab-org/api/client-go/config/v3`, with its own `go.mod` and independent dependency graph. This removes a significant number of heavy dependencies from the main module that were not required for using the module to make API calls.
+In v2, the `config` package was part of the main module. In v3, it has been extracted into its own Go module at `gitlab.com/gitlab-org/api/client-go/config/v2`, with its own `go.mod` and independent dependency graph. This removes a significant number of heavy dependencies from the main module that were not required for using the module to make API calls.
 
-> `config/v3` and `client-go/v3` were released at the same time, and the major release versions will be released in parallel. This is why there is no released v1 or v2 tag for the `config` package.
+> `config/v2` and `client-go/v3` were released at the same time, and the major release versions will be released in parallel. This is why there is no released v1 tag for the `config` package.
 
 **Why this matters:** If you were importing `config` or `config/v1beta1` from the main module path, those import paths no longer exist. You must update your `go.mod` to add the new module and update all import paths.
 
