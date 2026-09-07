@@ -920,9 +920,85 @@ func TestMergeEventUnmarshal(t *testing.T) {
 			},
 		},
 		Assignees: []*EventUser{user1},
-		Reviewers: []*EventUser{user1},
+		Reviewers: []*EventReviewer{
+			{
+				ID:        1,
+				Name:      "User1",
+				Username:  "user1",
+				AvatarURL: "http://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=40\u0026d=identicon",
+			},
+		},
 	}
 	assert.Equal(t, expectedEvent, event)
+}
+
+func TestMergeEventUnmarshal_ReRequestReview(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a merge request webhook payload for a re-request review action,
+	// where changes.reviewers holds the previous and current reviewer states.
+	jsonObject := []byte(`{
+		"object_kind": "merge_request",
+		"event_type": "merge_request",
+		"object_attributes": {
+			"action": "update"
+		},
+		"changes": {
+			"reviewers": {
+				"previous": [
+					{
+						"id": 6,
+						"name": "User1",
+						"username": "user1",
+						"state": "approved",
+						"re_requested": false,
+						"avatar_url": "http://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
+						"email": "user1@example.com"
+					}
+				],
+				"current": [
+					{
+						"id": 6,
+						"name": "User1",
+						"username": "user1",
+						"state": "unreviewed",
+						"re_requested": true,
+						"avatar_url": "http://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
+						"email": "user1@example.com"
+					}
+				]
+			}
+		}
+	}`)
+
+	// WHEN the payload is unmarshalled into a MergeEvent.
+	var event *MergeEvent
+	err := json.Unmarshal(jsonObject, &event)
+	require.NoError(t, err)
+
+	// THEN the reviewer's state transition and re_requested flag are captured.
+	require.Len(t, event.Changes.Reviewers.Previous, 1)
+	require.Len(t, event.Changes.Reviewers.Current, 1)
+
+	assert.Equal(t, &EventReviewer{
+		ID:          6,
+		Name:        "User1",
+		Username:    "user1",
+		AvatarURL:   "http://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
+		Email:       "user1@example.com",
+		State:       "approved",
+		ReRequested: false,
+	}, event.Changes.Reviewers.Previous[0])
+
+	assert.Equal(t, &EventReviewer{
+		ID:          6,
+		Name:        "User1",
+		Username:    "user1",
+		AvatarURL:   "http://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
+		Email:       "user1@example.com",
+		State:       "unreviewed",
+		ReRequested: true,
+	}, event.Changes.Reviewers.Current[0])
 }
 
 func TestMemberEventUnmarshal(t *testing.T) {

@@ -65,8 +65,8 @@ stages:
   parallel:
     matrix:
       - GOLANG_IMAGE_VERSION:
-          - "1.25"
           - "1.26"
+          - "1.27"
 
 .go:base:
   extends:
@@ -124,7 +124,7 @@ golangci-lint:
     REPORT_FILENAME: "gl-code-quality-report.json"
   image: golang:1.27-bookworm
   script:
-    - golangci-lint run
+    - go list -f '{{.Dir}}' -m | xargs golangci-lint run
   artifacts:
     reports:
       codequality: $REPORT_FILENAME
@@ -173,7 +173,7 @@ tests:unit:
     COVERPROFILE_FILENAME: coverage.out
     COVERPROFILE_XML_FILENAME: coverage.xml
   script:
-    - go run gotest.tools/gotestsum@${GOTESTSUM_VERSION} --format=standard-quiet --junitfile=$JUNIT_FILENAME -- -race -coverprofile=$COVERPROFILE_FILENAME -covermode=atomic ./...
+    - go run gotest.tools/gotestsum@${GOTESTSUM_VERSION} --format=standard-quiet --junitfile=$JUNIT_FILENAME -- -race -coverprofile=$COVERPROFILE_FILENAME -covermode=atomic work
     - grep -v '_generated.go' "$COVERPROFILE_FILENAME" | grep -v '_mock.go' > "${COVERPROFILE_FILENAME}.tmp"
     - mv "${COVERPROFILE_FILENAME}.tmp" "$COVERPROFILE_FILENAME"
     - go run github.com/boumenot/gocover-cobertura@${GOCOVER_COBERTURA_VERSION} < $COVERPROFILE_FILENAME > $COVERPROFILE_XML_FILENAME

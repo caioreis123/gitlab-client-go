@@ -502,12 +502,12 @@ func TestCreateGroupDefaultBranchSettings(t *testing.T) {
 				Name: Ptr("g"),
 				Path: Ptr("g"),
 				DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
-					AllowedToPush: &[]*GroupAccessLevel{
+					AllowedToPush: []*GroupAccessLevel{
 						{
 							AccessLevel: Ptr(MaintainerPermissions),
 						},
 					},
-					AllowedToMerge: &[]*GroupAccessLevel{
+					AllowedToMerge: []*GroupAccessLevel{
 						{
 							AccessLevel: Ptr(MaintainerPermissions),
 						},
@@ -543,12 +543,12 @@ func TestCreateGroupDefaultBranchSettings(t *testing.T) {
 		Name: Ptr("g"),
 		Path: Ptr("g"),
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
-			AllowedToPush: &[]*GroupAccessLevel{
+			AllowedToPush: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
 			},
-			AllowedToMerge: &[]*GroupAccessLevel{
+			AllowedToMerge: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
@@ -577,6 +577,55 @@ func TestCreateGroupDefaultBranchSettings(t *testing.T) {
 				},
 			},
 			CodeOwnerApprovalRequired: true,
+		},
+	}
+
+	assert.Equal(t, want, group)
+}
+
+func TestUpdateGroupDefaultBranchSettingsClearAllowedLists(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			// Explicitly setting the lists to an empty slice must send an
+			// empty JSON array, not omit the field, so callers can clear a
+			// previously configured rule rather than leaving it untouched.
+			testBodyJSON(t, r, map[string]any{
+				"default_branch_protection_defaults": map[string]any{
+					"allowed_to_push":  []any{},
+					"allowed_to_merge": []any{},
+				},
+			})
+
+			fmt.Fprint(w, `
+			{
+				"id": 1,
+				"default_branch_protection_defaults": {
+					"allowed_to_push": [],
+					"allowed_to_merge": []
+				}
+			}
+			`)
+		})
+
+	opt := &UpdateGroupOptions{
+		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
+			AllowedToPush:  []*GroupAccessLevel{},
+			AllowedToMerge: []*GroupAccessLevel{},
+		},
+	}
+
+	group, _, err := client.Groups.UpdateGroup(1, opt)
+	require.NoError(t, err)
+
+	want := &Group{
+		ID: 1,
+		DefaultBranchProtectionDefaults: &BranchProtectionDefaults{
+			AllowedToPush:  []*GroupAccessLevel{},
+			AllowedToMerge: []*GroupAccessLevel{},
 		},
 	}
 
@@ -1577,12 +1626,12 @@ func TestCreateGroupDefaultBranchSettingsWithAvatar(t *testing.T) {
 		Path:   Ptr("g"),
 		Avatar: groupAvatar,
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
-			AllowedToPush: &[]*GroupAccessLevel{
+			AllowedToPush: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
 			},
-			AllowedToMerge: &[]*GroupAccessLevel{
+			AllowedToMerge: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
@@ -1636,7 +1685,7 @@ func TestCreateGroupMultipleDefaultBranchSettingsWithAvatarShouldError(t *testin
 		Path:   Ptr("g"),
 		Avatar: groupAvatar,
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
-			AllowedToPush: &[]*GroupAccessLevel{
+			AllowedToPush: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
@@ -1644,7 +1693,7 @@ func TestCreateGroupMultipleDefaultBranchSettingsWithAvatarShouldError(t *testin
 					AccessLevel: Ptr(AccessLevelValue(30)),
 				},
 			},
-			AllowedToMerge: &[]*GroupAccessLevel{
+			AllowedToMerge: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
@@ -1679,7 +1728,7 @@ func TestUpdateGroupMultipleDefaultBranchSettingsWithAvatarShouldError(t *testin
 		Path:   Ptr("g"),
 		Avatar: groupAvatar,
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
-			AllowedToPush: &[]*GroupAccessLevel{
+			AllowedToPush: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},
@@ -1687,7 +1736,7 @@ func TestUpdateGroupMultipleDefaultBranchSettingsWithAvatarShouldError(t *testin
 					AccessLevel: Ptr(AccessLevelValue(30)),
 				},
 			},
-			AllowedToMerge: &[]*GroupAccessLevel{
+			AllowedToMerge: []*GroupAccessLevel{
 				{
 					AccessLevel: Ptr(AccessLevelValue(40)),
 				},

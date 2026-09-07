@@ -29,6 +29,8 @@ import (
 )
 
 // Ptr is a helper that returns a pointer to v.
+//
+// Deprecated: Use the `new()` function instead from go 1.26
 func Ptr[T any](v T) *T {
 	return &v
 }

@@ -27,8 +27,8 @@ import (
 	"buf.build/go/protovalidate"
 	"buf.build/go/protoyaml"
 	"github.com/zalando/go-keyring"
+	"gitlab.com/gitlab-org/api/client-go/config/v2/v1beta1"
 	gitlab "gitlab.com/gitlab-org/api/client-go/v2"
-	"gitlab.com/gitlab-org/api/client-go/v2/config/v1beta1"
 	"gitlab.com/gitlab-org/api/client-go/v2/gitlaboauth2"
 	"golang.org/x/oauth2"
 	"golang.org/x/time/rate"
@@ -900,8 +900,7 @@ func (c *Config) resolveCredentialSource(cs *v1beta1.CredentialSource) (string, 
 		output, err := cmd.Output()
 		if err != nil {
 			e := fmt.Errorf("unable to read credential from command output: %w", err)
-			var ee *exec.ExitError
-			if errors.As(err, &ee) {
+			if ee, ok := errors.AsType[*exec.ExitError](err); ok {
 				if ee.ExitCode() == CredentialSourceNotFoundExitCode {
 					return "", &errCredentialSourceNotFound{inner: e}
 				}

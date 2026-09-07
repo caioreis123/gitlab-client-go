@@ -12,7 +12,7 @@ import (
 	"text/template"
 	"time"
 
-	"gitlab.com/gitlab-org/api/client-go/v2/internal/graphqlfields"
+	"gitlab.com/gitlab-org/api/client-go/v3/internal/graphqlfields"
 )
 
 type (

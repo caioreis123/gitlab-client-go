@@ -11,8 +11,7 @@ import (
 	"strings"
 
 	retryablehttp "github.com/hashicorp/go-retryablehttp"
-
-	"gitlab.com/gitlab-org/api/client-go/v2/internal/graphql"
+	"gitlab.com/gitlab-org/api/client-go/v3/internal/graphql"
 )
 
 const (

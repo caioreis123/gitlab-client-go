@@ -37,7 +37,7 @@ done
   echo ''
   echo '   "go.uber.org/mock/gomock"'
   echo ''
-  echo '   gitlab "gitlab.com/gitlab-org/api/client-go/v2"'
+  echo '   gitlab "gitlab.com/gitlab-org/api/client-go/v3"'
   echo ')'
   echo ''
   echo 'type testClientMocks struct {'

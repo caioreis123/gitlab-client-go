@@ -715,7 +715,7 @@ type MergeEvent struct {
 	Labels           []*EventLabel              `json:"labels"`
 	Changes          MergeEventChanges          `json:"changes"`
 	Assignees        []*EventUser               `json:"assignees"`
-	Reviewers        []*EventUser               `json:"reviewers"`
+	Reviewers        []*EventReviewer           `json:"reviewers"`
 }
 
 type MergeEventProject struct {
@@ -821,8 +821,8 @@ type MergeEventChanges struct {
 }
 
 type MergeEventChangesReviewers struct {
-	Previous []*EventUser `json:"previous"`
-	Current  []*EventUser `json:"current"`
+	Previous []*EventReviewer `json:"previous"`
+	Current  []*EventReviewer `json:"current"`
 }
 
 type MergeEventChangesDraft struct {
@@ -878,6 +878,19 @@ type EventUser struct {
 	Username  string `json:"username"`
 	AvatarURL string `json:"avatar_url"`
 	Email     string `json:"email"`
+}
+
+// EventReviewer represents a merge request reviewer in a webhook event.
+// GitLab API docs:
+// https://docs.gitlab.com/user/project/integrations/webhook_events/#reviewer-state-tracking
+type EventReviewer struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	Username    string `json:"username"`
+	AvatarURL   string `json:"avatar_url"`
+	Email       string `json:"email"`
+	State       string `json:"state"`
+	ReRequested bool   `json:"re_requested"`
 }
 
 // MergeParams represents the merge params.

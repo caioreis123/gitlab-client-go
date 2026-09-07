@@ -304,8 +304,6 @@ type MergeRequestReviewer struct {
 // https://docs.gitlab.com/api/merge_requests/#list-merge-requests
 type ListMergeRequestsOptions struct {
 	ListOptions
-	// Deprecated: use ApprovedByIDs instead
-	Approved               *string           `url:"approved,omitempty" json:"approved,omitempty"`
 	State                  *string           `url:"state,omitempty" json:"state,omitempty"`
 	OrderBy                *string           `url:"order_by,omitempty" json:"order_by,omitempty"`
 	Sort                   *string           `url:"sort,omitempty" json:"sort,omitempty"`
