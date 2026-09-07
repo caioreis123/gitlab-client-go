@@ -1,3 +1,34 @@
+## 3.0.0
+
+### 💥 Breaking Changes
+
+- Release client-go 3.0 ([!3026](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3026)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [3.0.0](https://gitlab.com/gitlab-org/api/client-go/compare/v2.64.0...v3.0.0) (2026-09-07)
+
+
+* Merge branch 'release-client-3.0' into 'main' ([f79fc93](https://gitlab.com/gitlab-org/api/client-go/commit/f79fc9364934cb96871068c0b1f7617b081a0b9a))
+
+
+### Bug Fixes
+
+* decrease the number of the library dependencies ([a0dfb23](https://gitlab.com/gitlab-org/api/client-go/commit/a0dfb23a5011f92d9f7187940bbafa40daf5f488))
+* **feature_flags:** Use ProjectFeatureFlagScopeOptions for FeatureFlagStrategyOptions.Scopes ([6921e43](https://gitlab.com/gitlab-org/api/client-go/commit/6921e43079e5a7da94a1987abbce81c96fdb9815))
+* **group_boards:** return the single updated list from UpdateIssueBoardList ([22c480d](https://gitlab.com/gitlab-org/api/client-go/commit/22c480d76811cfa75a214f64778f2eea6f0dbe6c))
+* Subdirectory module names ([1851a7e](https://gitlab.com/gitlab-org/api/client-go/commit/1851a7e0349d85ede84ee60404a8674f6b685e72))
+
+
+### Features
+
+* Expose `re_requested` and `state` on merge request webhook reviewers ([8ef279d](https://gitlab.com/gitlab-org/api/client-go/commit/8ef279d7f3a477473ffe5dbb133f88b547f7b77b))
+
+
+### BREAKING CHANGES
+
+* Release 3.0
+
 ## 2.64.0
 
 ### 🚀 Features
