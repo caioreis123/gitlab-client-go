@@ -108,7 +108,7 @@ func TestDependencies_ListProjectDependencies_WithPackageManagers(t *testing.T) 
 	})
 
 	_, resp, err := client.Dependencies.ListProjectDependencies(1, &ListProjectDependenciesOptions{
-		PackageManager: []*DependencyPackageManagerValue{Ptr(Go), Ptr(Bundler)},
+		PackageManager: []*DependencyPackageManagerValue{new(Go), new(Bundler)},
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)

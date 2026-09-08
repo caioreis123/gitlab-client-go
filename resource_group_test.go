@@ -165,7 +165,7 @@ func TestResourceGroup_EditAnExistingResourceGroup(t *testing.T) {
 		UpdatedAt:   testDate,
 	}
 
-	opts := &EditAnExistingResourceGroupOptions{ProcessMode: Ptr(OldestFirst)}
+	opts := &EditAnExistingResourceGroupOptions{ProcessMode: new(OldestFirst)}
 
 	rg, resp, err := client.ResourceGroup.EditAnExistingResourceGroup(1, "production", opts)
 	require.NoError(t, err)

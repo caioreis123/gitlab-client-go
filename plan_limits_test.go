@@ -44,7 +44,7 @@ func TestGetCurrentPlanLimits(t *testing.T) {
 	})
 
 	opt := &GetCurrentPlanLimitsOptions{
-		PlanName: Ptr("default"),
+		PlanName: new("default"),
 	}
 	planlimit, _, err := client.PlanLimits.GetCurrentPlanLimits(opt)
 	require.NoError(t, err)
@@ -82,8 +82,8 @@ func TestChangePlanLimits(t *testing.T) {
 	})
 
 	opt := &ChangePlanLimitOptions{
-		PlanName:         Ptr("default"),
-		ConanMaxFileSize: Ptr(int64(3221225472)),
+		PlanName:         new("default"),
+		ConanMaxFileSize: new(int64(3221225472)),
 	}
 	planlimit, _, err := client.PlanLimits.ChangePlanLimits(opt)
 	require.NoError(t, err)

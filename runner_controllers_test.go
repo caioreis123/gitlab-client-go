@@ -41,15 +41,15 @@ func TestListRunnerControllers(t *testing.T) {
 			ID:          1,
 			Description: "Controller 1",
 			State:       RunnerControllerStateEnabled,
-			CreatedAt:   Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
 		},
 		{
 			ID:          2,
 			Description: "Controller 2",
 			State:       RunnerControllerStateDisabled,
-			CreatedAt:   Ptr(time.Date(2020, time.March, 14, 0, 0, 0, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2020, time.March, 15, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2020, time.March, 14, 0, 0, 0, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2020, time.March, 15, 0, 0, 0, 0, time.UTC)),
 		},
 	}
 	assert.Equal(t, want, controllers)
@@ -79,8 +79,8 @@ func TestGetRunnerController(t *testing.T) {
 			ID:          1,
 			Description: "Test Controller",
 			State:       RunnerControllerStateEnabled,
-			CreatedAt:   Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
 		},
 		Connected: true,
 	}
@@ -107,8 +107,8 @@ func TestCreateRunnerController(t *testing.T) {
 	})
 
 	opt := &CreateRunnerControllerOptions{
-		Description: Ptr("New Controller"),
-		State:       Ptr(RunnerControllerStateDryRun),
+		Description: new("New Controller"),
+		State:       new(RunnerControllerStateDryRun),
 	}
 	controller, _, err := client.RunnerControllers.CreateRunnerController(opt)
 	assert.NoError(t, err)
@@ -117,8 +117,8 @@ func TestCreateRunnerController(t *testing.T) {
 		ID:          3,
 		Description: "New Controller",
 		State:       RunnerControllerStateDryRun,
-		CreatedAt:   Ptr(time.Date(2020, time.April, 14, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2020, time.April, 14, 0, 0, 0, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2020, time.April, 14, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2020, time.April, 14, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, controller)
 }
@@ -143,8 +143,8 @@ func TestUpdateRunnerController(t *testing.T) {
 	})
 
 	opt := &UpdateRunnerControllerOptions{
-		Description: Ptr("Updated Controller"),
-		State:       Ptr(RunnerControllerStateDisabled),
+		Description: new("Updated Controller"),
+		State:       new(RunnerControllerStateDisabled),
 	}
 	controller, _, err := client.RunnerControllers.UpdateRunnerController(1, opt)
 	assert.NoError(t, err)
@@ -153,8 +153,8 @@ func TestUpdateRunnerController(t *testing.T) {
 		ID:          1,
 		Description: "Updated Controller",
 		State:       RunnerControllerStateDisabled,
-		CreatedAt:   Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2020, time.May, 15, 0, 0, 0, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2020, time.May, 15, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, controller)
 }

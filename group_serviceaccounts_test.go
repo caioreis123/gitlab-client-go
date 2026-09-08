@@ -81,9 +81,9 @@ func TestCreateServiceAccount(t *testing.T) {
 	})
 
 	sa, resp, err := client.Groups.CreateServiceAccount(1, &CreateServiceAccountOptions{
-		Name:     Ptr("Service account user"),
-		Username: Ptr("service_account_group_345_6018816a18e515214e0c34c2b33523fc"),
-		Email:    Ptr("test@test.com"),
+		Name:     new("Service account user"),
+		Username: new("service_account_group_345_6018816a18e515214e0c34c2b33523fc"),
+		Email:    new("test@test.com"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -113,9 +113,9 @@ func TestUpdateServiceAccount(t *testing.T) {
 	})
 
 	sa, resp, err := client.Groups.UpdateServiceAccount(1, 57, &UpdateServiceAccountOptions{
-		Name:     Ptr("Service account user"),
-		Username: Ptr("service_account_group_345_6018816a18e515214e0c34c2b33523fc"),
-		Email:    Ptr("service_account@example.com"),
+		Name:     new("Service account user"),
+		Username: new("service_account_group_345_6018816a18e515214e0c34c2b33523fc"),
+		Email:    new("service_account@example.com"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -137,7 +137,7 @@ func TestDeleteServiceAccount(t *testing.T) {
 		testMethod(t, r, http.MethodDelete)
 	})
 
-	resp, err := client.Groups.DeleteServiceAccount(1, 57, &DeleteServiceAccountOptions{HardDelete: Ptr(true)})
+	resp, err := client.Groups.DeleteServiceAccount(1, 57, &DeleteServiceAccountOptions{HardDelete: new(true)})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 }
@@ -165,7 +165,7 @@ func TestListServiceAccountPersonalAccessTokens(t *testing.T) {
 	})
 
 	options := &ListServiceAccountPersonalAccessTokensOptions{
-		State: Ptr("active"),
+		State: new("active"),
 	}
 	pats, resp, err := client.Groups.ListServiceAccountPersonalAccessTokens(1, 57, options)
 	assert.NoError(t, err)
@@ -216,9 +216,9 @@ func TestCreateServiceAccountPersonalAccessToken(t *testing.T) {
 	require.NoError(t, err)
 
 	options := &CreateServiceAccountPersonalAccessTokenOptions{
-		Scopes:    Ptr([]string{"api"}),
-		Name:      Ptr("service_account_token"),
-		ExpiresAt: Ptr(expireTime),
+		Scopes:    new([]string{"api"}),
+		Name:      new("service_account_token"),
+		ExpiresAt: new(expireTime),
 	}
 	pat, resp, err := client.Groups.CreateServiceAccountPersonalAccessToken(1, 57, options)
 	assert.NoError(t, err)

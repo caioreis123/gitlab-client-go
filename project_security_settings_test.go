@@ -86,7 +86,7 @@ func TestProjectSecuritySettings_UpdateSecretPushProtectionEnabledSetting(t *tes
 	}
 
 	d, resp, err := client.ProjectSecuritySettings.UpdateSecretPushProtectionEnabledSetting(1, UpdateProjectSecuritySettingsOptions{
-		SecretPushProtectionEnabled: Ptr(true),
+		SecretPushProtectionEnabled: new(true),
 	})
 	require.NoError(t, err)
 	require.NotNil(t, resp)

@@ -844,7 +844,7 @@ func (s *WorkItemSavedViewsService) ListWorkItemSavedViews(
 		}
 	}
 	if opt == nil || (opt.First == nil && opt.Last == nil) {
-		vars["first"] = Ptr(int64(100))
+		vars["first"] = new(int64(100))
 	}
 
 	query := GraphQLQuery{

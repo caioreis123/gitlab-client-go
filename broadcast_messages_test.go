@@ -168,15 +168,15 @@ func TestCreateBroadcastMessages(t *testing.T) {
 	})
 
 	opt := &CreateBroadcastMessageOptions{
-		Message:            Ptr("Some Message"),
+		Message:            new("Some Message"),
 		StartsAt:           &wantedStartsAt,
 		EndsAt:             &wantedEndsAt,
-		Font:               Ptr("#FFFFFF"),
+		Font:               new("#FFFFFF"),
 		TargetAccessLevels: []AccessLevelValue{GuestPermissions, DeveloperPermissions},
-		TargetPath:         Ptr("*/welcome"),
-		BroadcastType:      Ptr("banner"),
-		Dismissable:        Ptr(false),
-		Theme:              Ptr("indigo"),
+		TargetPath:         new("*/welcome"),
+		BroadcastType:      new("banner"),
+		Dismissable:        new(false),
+		Theme:              new("indigo"),
 	}
 
 	got, resp, err := client.BroadcastMessage.CreateBroadcastMessage(opt)
@@ -226,15 +226,15 @@ func TestUpdateBroadcastMessages(t *testing.T) {
 	})
 
 	opt := &UpdateBroadcastMessageOptions{
-		Message:            Ptr("Some Message Updated"),
+		Message:            new("Some Message Updated"),
 		StartsAt:           &wantedStartsAt,
 		EndsAt:             &wantedEndsAt,
-		Font:               Ptr("#FFFFFF"),
+		Font:               new("#FFFFFF"),
 		TargetAccessLevels: []AccessLevelValue{GuestPermissions, DeveloperPermissions},
-		TargetPath:         Ptr("*/welcome"),
-		BroadcastType:      Ptr("banner"),
-		Dismissable:        Ptr(false),
-		Theme:              Ptr("indigo"),
+		TargetPath:         new("*/welcome"),
+		BroadcastType:      new("banner"),
+		Dismissable:        new(false),
+		Theme:              new("indigo"),
 	}
 
 	got, resp, err := client.BroadcastMessage.UpdateBroadcastMessage(1, opt)

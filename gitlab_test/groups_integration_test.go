@@ -43,9 +43,9 @@ func Test_GroupsUpdateGroup_MergeSettings_Integration(t *testing.T) {
 
 	// WHEN updating the group with merge settings enabled
 	updatedGroup, _, err := client.Groups.UpdateGroup(group.ID, &gitlab.UpdateGroupOptions{
-		OnlyAllowMergeIfPipelineSucceeds:          gitlab.Ptr(true),
-		AllowMergeOnSkippedPipeline:               gitlab.Ptr(true),
-		OnlyAllowMergeIfAllDiscussionsAreResolved: gitlab.Ptr(true),
+		OnlyAllowMergeIfPipelineSucceeds:          new(true),
+		AllowMergeOnSkippedPipeline:               new(true),
+		OnlyAllowMergeIfAllDiscussionsAreResolved: new(true),
 	})
 	require.NoError(t, err, "Failed to update group")
 
@@ -71,17 +71,17 @@ func Test_GroupsUpdateGroup_MergeSettings_Disable_Integration(t *testing.T) {
 
 	// Enable merge settings first
 	_, _, err := client.Groups.UpdateGroup(group.ID, &gitlab.UpdateGroupOptions{
-		OnlyAllowMergeIfPipelineSucceeds:          gitlab.Ptr(true),
-		AllowMergeOnSkippedPipeline:               gitlab.Ptr(true),
-		OnlyAllowMergeIfAllDiscussionsAreResolved: gitlab.Ptr(true),
+		OnlyAllowMergeIfPipelineSucceeds:          new(true),
+		AllowMergeOnSkippedPipeline:               new(true),
+		OnlyAllowMergeIfAllDiscussionsAreResolved: new(true),
 	})
 	require.NoError(t, err, "Failed to enable merge settings")
 
 	// WHEN updating the group to disable merge settings
 	updatedGroup, _, err := client.Groups.UpdateGroup(group.ID, &gitlab.UpdateGroupOptions{
-		OnlyAllowMergeIfPipelineSucceeds:          gitlab.Ptr(false),
-		AllowMergeOnSkippedPipeline:               gitlab.Ptr(false),
-		OnlyAllowMergeIfAllDiscussionsAreResolved: gitlab.Ptr(false),
+		OnlyAllowMergeIfPipelineSucceeds:          new(false),
+		AllowMergeOnSkippedPipeline:               new(false),
+		OnlyAllowMergeIfAllDiscussionsAreResolved: new(false),
 	})
 	require.NoError(t, err, "Failed to update group")
 
@@ -98,7 +98,7 @@ func Test_GroupsMaxArtifactsSize_Integration(t *testing.T) {
 
 	// WHEN updating the group to set MaxArtifactsSize to 100 MB
 	updatedGroup, _, err := client.Groups.UpdateGroup(group.ID, &gitlab.UpdateGroupOptions{
-		MaxArtifactsSize: gitlab.Ptr(int64(100)), // 100 MB
+		MaxArtifactsSize: new(int64(100)), // 100 MB
 	})
 	require.NoError(t, err, "Failed to update group MaxArtifactsSize")
 
@@ -123,9 +123,9 @@ func Test_GroupProtectedBranches_Integration(t *testing.T) {
 
 	// WHEN protecting a branch
 	protectedBranch, _, err := client.GroupProtectedBranches.ProtectRepositoryBranches(group.ID, &gitlab.ProtectGroupRepositoryBranchesOptions{
-		Name:             gitlab.Ptr(branchName),
-		PushAccessLevel:  gitlab.Ptr(gitlab.MaintainerPermissions),
-		MergeAccessLevel: gitlab.Ptr(gitlab.MaintainerPermissions),
+		Name:             new(branchName),
+		PushAccessLevel:  new(gitlab.MaintainerPermissions),
+		MergeAccessLevel: new(gitlab.MaintainerPermissions),
 	})
 	require.NoError(t, err, "Failed to protect branch")
 
@@ -155,7 +155,7 @@ func Test_GroupProtectedBranches_Integration(t *testing.T) {
 
 	// WHEN updating the protected branch
 	updatedBranch, _, err := client.GroupProtectedBranches.UpdateProtectedBranch(group.ID, branchName, &gitlab.UpdateGroupProtectedBranchOptions{
-		AllowForcePush: gitlab.Ptr(true),
+		AllowForcePush: new(true),
 	})
 	require.NoError(t, err, "Failed to update protected branch")
 
@@ -178,10 +178,10 @@ func Test_GroupsCreateGroup_CodeOwnerApprovalRequired_Integration(t *testing.T) 
 
 	// WHEN creating a group with CodeOwnerApprovalRequired enabled
 	group, _, err := client.Groups.CreateGroup(&gitlab.CreateGroupOptions{
-		Name: gitlab.Ptr("code-owner-create-test"),
-		Path: gitlab.Ptr("code-owner-create-test"),
+		Name: new("code-owner-create-test"),
+		Path: new("code-owner-create-test"),
 		DefaultBranchProtectionDefaults: &gitlab.DefaultBranchProtectionDefaultsOptions{
-			CodeOwnerApprovalRequired: gitlab.Ptr(true),
+			CodeOwnerApprovalRequired: new(true),
 		},
 	})
 	require.NoError(t, err, "Failed to create group")
@@ -207,7 +207,7 @@ func Test_GroupsUpdateGroup_CodeOwnerApprovalRequired_Integration(t *testing.T) 
 	// WHEN updating CodeOwnerApprovalRequired to true
 	updatedGroup, _, err := client.Groups.UpdateGroup(group.ID, &gitlab.UpdateGroupOptions{
 		DefaultBranchProtectionDefaults: &gitlab.DefaultBranchProtectionDefaultsOptions{
-			CodeOwnerApprovalRequired: gitlab.Ptr(true),
+			CodeOwnerApprovalRequired: new(true),
 		},
 	})
 	require.NoError(t, err)
@@ -316,9 +316,9 @@ func Test_GroupsCreateGroup_AllFields_Integration(t *testing.T) {
 			// Build options: required setup + the single field under test.
 			name := fmt.Sprintf("test-%s-%d", f.Name, suffix)
 			opts := &gitlab.CreateGroupOptions{
-				Name:       gitlab.Ptr(name),
-				Path:       gitlab.Ptr(name),
-				Visibility: gitlab.Ptr(gitlab.PublicVisibility),
+				Name:       new(name),
+				Path:       new(name),
+				Visibility: new(gitlab.PublicVisibility),
 			}
 			reflect.ValueOf(opts).Elem().FieldByName(f.Name).Set(fieldVal)
 
@@ -414,7 +414,7 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 		"allow_merge_on_skipped_pipeline": func(t *testing.T, c *gitlab.Client, g *gitlab.Group) any {
 			t.Helper()
 			_, _, err := c.Groups.UpdateGroup(g.ID, &gitlab.UpdateGroupOptions{
-				OnlyAllowMergeIfPipelineSucceeds: gitlab.Ptr(true),
+				OnlyAllowMergeIfPipelineSucceeds: new(true),
 			}, gitlab.WithContext(t.Context()))
 			require.NoErrorf(t, err, "prerequisite: enable pipeline success requirement on group %d", g.ID)
 			return nil
@@ -423,9 +423,9 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 			t.Helper()
 			// The template project must live inside the group's namespace.
 			project := CreateTestProjectWithOptions(t, c, &gitlab.CreateProjectOptions{
-				Name:        gitlab.Ptr(fmt.Sprintf("template-project-%d", time.Now().UnixNano())),
-				Visibility:  gitlab.Ptr(gitlab.PublicVisibility),
-				NamespaceID: gitlab.Ptr(g.ID),
+				Name:        new(fmt.Sprintf("template-project-%d", time.Now().UnixNano())),
+				Visibility:  new(gitlab.PublicVisibility),
+				NamespaceID: new(g.ID),
 			})
 			return project.ID
 		},
@@ -603,7 +603,7 @@ func Test_GroupsListGroups_CustomAttributesFiltering_Integration(t *testing.T) {
 
 	// WHEN listing groups filtered by both custom attributes
 	groups, _, err := client.Groups.ListGroups(&gitlab.ListGroupsOptions{
-		WithCustomAttributes: gitlab.Ptr(true),
+		WithCustomAttributes: new(true),
 		CustomAttributes: gitlab.CustomAttributesFilter{
 			"location": location,
 			"role":     "developer",
@@ -651,7 +651,7 @@ func Test_GroupsListSubGroups_CustomAttributesFiltering_Integration(t *testing.T
 
 	// WHEN listing the subgroups filtered by the custom attribute
 	groups, _, err := client.Groups.ListSubGroups(parent.ID, &gitlab.ListSubGroupsOptions{
-		WithCustomAttributes: gitlab.Ptr(true),
+		WithCustomAttributes: new(true),
 		CustomAttributes:     gitlab.CustomAttributesFilter{"location": location},
 	}, gitlab.WithContext(t.Context()))
 	require.NoError(t, err, "Failed to list subgroups")
@@ -684,7 +684,7 @@ func Test_GroupsListDescendantGroups_CustomAttributesFiltering_Integration(t *te
 
 	// WHEN listing the descendant groups filtered by the custom attribute
 	groups, _, err := client.Groups.ListDescendantGroups(parent.ID, &gitlab.ListDescendantGroupsOptions{
-		WithCustomAttributes: gitlab.Ptr(true),
+		WithCustomAttributes: new(true),
 		CustomAttributes:     gitlab.CustomAttributesFilter{"location": location},
 	}, gitlab.WithContext(t.Context()))
 	require.NoError(t, err, "Failed to list descendant groups")

@@ -103,7 +103,7 @@ func TestListProjectDeployTokens(t *testing.T) {
 			ID:        1,
 			Name:      "MyToken",
 			Username:  "gitlab+deploy-token-1",
-			ExpiresAt: Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+			ExpiresAt: new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
 			Scopes: []string{
 				"read_repository",
 				"read_registry",
@@ -141,7 +141,7 @@ func TestGetProjectDeployTokens(t *testing.T) {
 		ID:        1,
 		Name:      "MyToken",
 		Username:  "gitlab+deploy-token-1",
-		ExpiresAt: Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+		ExpiresAt: new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
 		Scopes: []string{
 			"read_repository",
 			"read_registry",
@@ -172,9 +172,9 @@ func TestCreateProjectDeployToken(t *testing.T) {
 	})
 
 	deployToken, _, err := client.DeployTokens.CreateProjectDeployToken(5, &CreateProjectDeployTokenOptions{
-		Name:      Ptr("My deploy token"),
-		Username:  Ptr("custom-user"),
-		ExpiresAt: Ptr(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		Name:      new("My deploy token"),
+		Username:  new("custom-user"),
+		ExpiresAt: new(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
 		Scopes: &[]string{
 			"read_repository",
 		},
@@ -185,7 +185,7 @@ func TestCreateProjectDeployToken(t *testing.T) {
 		ID:        1,
 		Name:      "My deploy token",
 		Username:  "custom-user",
-		ExpiresAt: Ptr(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		ExpiresAt: new(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
 		Token:     "jMRvtPNxrn3crTAGukpZ",
 		Scopes: []string{
 			"read_repository",
@@ -239,7 +239,7 @@ func TestListGroupDeployTokens(t *testing.T) {
 			ID:        1,
 			Name:      "MyToken",
 			Username:  "gitlab+deploy-token-1",
-			ExpiresAt: Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+			ExpiresAt: new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
 			Scopes: []string{
 				"read_repository",
 				"read_registry",
@@ -277,7 +277,7 @@ func TestGetGroupDeployTokens(t *testing.T) {
 		ID:        1,
 		Name:      "MyToken",
 		Username:  "gitlab+deploy-token-1",
-		ExpiresAt: Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+		ExpiresAt: new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
 		Scopes: []string{
 			"read_repository",
 			"read_registry",
@@ -308,9 +308,9 @@ func TestCreateGroupDeployToken(t *testing.T) {
 	})
 
 	deployToken, _, err := client.DeployTokens.CreateGroupDeployToken(5, &CreateGroupDeployTokenOptions{
-		Name:      Ptr("My deploy token"),
-		Username:  Ptr("custom-user"),
-		ExpiresAt: Ptr(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		Name:      new("My deploy token"),
+		Username:  new("custom-user"),
+		ExpiresAt: new(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
 		Scopes: &[]string{
 			"read_repository",
 		},
@@ -321,7 +321,7 @@ func TestCreateGroupDeployToken(t *testing.T) {
 		ID:        1,
 		Name:      "My deploy token",
 		Username:  "custom-user",
-		ExpiresAt: Ptr(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		ExpiresAt: new(time.Date(2021, time.January, 1, 0, 0, 0, 0, time.UTC)),
 		Token:     "jMRvtPNxrn3crTAGukpZ",
 		Scopes: []string{
 			"read_repository",

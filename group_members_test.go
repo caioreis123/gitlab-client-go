@@ -540,7 +540,7 @@ func TestListGroupMembersWithSeatInfo(t *testing.T) {
 		})
 
 	members, _, err := client.Groups.ListGroupMembers(1, &ListGroupMembersOptions{
-		ShowSeatInfo: Ptr(true),
+		ShowSeatInfo: new(true),
 	})
 	require.NoError(t, err)
 

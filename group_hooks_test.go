@@ -271,7 +271,7 @@ func TestAddGroupHook(t *testing.T) {
 	url := "http://www.example.com/hook"
 	opt := &AddGroupHookOptions{
 		URL:          &url,
-		SigningToken: Ptr("whsec_dGVzdA=="),
+		SigningToken: new("whsec_dGVzdA=="),
 	}
 
 	groupHooks, resp, err := client.Groups.AddGroupHook(1, opt)
@@ -370,7 +370,7 @@ func TestEditGroupHook(t *testing.T) {
 	url := "http://www.example.com/hook"
 	opt := &EditGroupHookOptions{
 		URL:          &url,
-		SigningToken: Ptr("whsec_dGVzdA=="),
+		SigningToken: new("whsec_dGVzdA=="),
 	}
 
 	groupHooks, resp, err := client.Groups.EditGroupHook(1, 1, opt)
@@ -529,7 +529,7 @@ func TestSetGroupWebhookHeader(t *testing.T) {
 		fmt.Fprint(w, ``)
 	})
 
-	req, err := client.Groups.SetGroupCustomHeader(1, 1, "Authorization.Header", &SetHookCustomHeaderOptions{Value: Ptr("testValue")})
+	req, err := client.Groups.SetGroupCustomHeader(1, 1, "Authorization.Header", &SetHookCustomHeaderOptions{Value: new("testValue")})
 	require.NoError(t, err)
 
 	assert.Equal(t, "testValue", bodyJSON["value"])
@@ -557,7 +557,7 @@ func TestSetGroupHookURLVariable(t *testing.T) {
 		testURL(t, r, r.Pattern)
 	})
 
-	resp, err := client.Groups.SetGroupHookURLVariable(1, 1, "KEY.NAME", &SetHookURLVariableOptions{Value: Ptr("VALUE")})
+	resp, err := client.Groups.SetGroupHookURLVariable(1, 1, "KEY.NAME", &SetHookURLVariableOptions{Value: new("VALUE")})
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 }

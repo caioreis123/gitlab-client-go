@@ -31,8 +31,10 @@ import (
 // Ptr is a helper that returns a pointer to v.
 //
 // Deprecated: Use the `new()` function instead from go 1.26
+//
+//go:fix inline
 func Ptr[T any](v T) *T {
-	return &v
+	return new(v)
 }
 
 // deref is a helper function that safely dereferences a pointer and returns the

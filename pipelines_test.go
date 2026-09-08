@@ -37,7 +37,7 @@ func TestListProjectPipelines(t *testing.T) {
 		})
 	})
 
-	opt := &ListProjectPipelinesOptions{Ref: Ptr("master"), CreatedAfter: mustParseTime("2023-05-01T15:00:00Z")}
+	opt := &ListProjectPipelinesOptions{Ref: new("master"), CreatedAfter: mustParseTime("2023-05-01T15:00:00Z")}
 	pipelines, _, err := client.Pipelines.ListProjectPipelines(1, opt)
 	require.NoError(t, err)
 
@@ -183,7 +183,7 @@ func TestGetPipelineTestReportSummary(t *testing.T) {
 			Failed:     0,
 			Skipped:    12,
 			Error:      0,
-			SuiteError: Ptr("JUnit XML parsing failed: 1:1: FATAL: Document is empty"),
+			SuiteError: new("JUnit XML parsing failed: 1:1: FATAL: Document is empty"),
 		},
 		TestSuites: []PipelineTestSuiteSummary{
 			{
@@ -195,7 +195,7 @@ func TestGetPipelineTestReportSummary(t *testing.T) {
 				SkippedCount: 12,
 				ErrorCount:   0,
 				BuildIDs:     []int64{66004},
-				SuiteError:   Ptr("JUnit XML parsing failed: 1:1: FATAL: Document is empty"),
+				SuiteError:   new("JUnit XML parsing failed: 1:1: FATAL: Document is empty"),
 			},
 		},
 	}
@@ -230,7 +230,7 @@ func TestGetLatestPipeline_WithRef(t *testing.T) {
 	})
 
 	pipeline, _, err := client.Pipelines.GetLatestPipeline(1, &GetLatestPipelineOptions{
-		Ref: Ptr("abc"),
+		Ref: new("abc"),
 	})
 
 	assert.NoError(t, err)
@@ -250,7 +250,7 @@ func TestCreatePipeline(t *testing.T) {
 	}{
 		{
 			name: "base",
-			opt:  &CreatePipelineOptions{Ref: Ptr("main")},
+			opt:  &CreatePipelineOptions{Ref: new("main")},
 			want: map[string]any{
 				"ref": "main",
 			},
@@ -258,17 +258,17 @@ func TestCreatePipeline(t *testing.T) {
 		{
 			name: "with variables",
 			opt: &CreatePipelineOptions{
-				Ref: Ptr("main"),
-				Variables: Ptr([]*PipelineVariableOptions{
+				Ref: new("main"),
+				Variables: new([]*PipelineVariableOptions{
 					{
-						Key:          Ptr("UPLOAD_TO_S3"),
-						Value:        Ptr("true"),
-						VariableType: Ptr(FileVariableType),
+						Key:          new("UPLOAD_TO_S3"),
+						Value:        new("true"),
+						VariableType: new(FileVariableType),
 					},
 					{
-						Key:          Ptr("TEST"),
-						Value:        Ptr("test variable"),
-						VariableType: Ptr(EnvVariableType),
+						Key:          new("TEST"),
+						Value:        new("test variable"),
+						VariableType: new(EnvVariableType),
 					},
 				}),
 			},
@@ -291,7 +291,7 @@ func TestCreatePipeline(t *testing.T) {
 		{
 			name: "with inputs",
 			opt: &CreatePipelineOptions{
-				Ref: Ptr("main"),
+				Ref: new("main"),
 				Inputs: map[string]PipelineInputValueInterface{
 					"string_option":  NewPipelineInputValue("foo"),
 					"integer_option": NewPipelineInputValue(42),
@@ -385,7 +385,7 @@ func TestUpdateMetadata(t *testing.T) {
 		mustWriteJSONResponse(t, w, map[string]any{"id": 1, "status": "running"})
 	})
 
-	opt := &UpdatePipelineMetadataOptions{Name: Ptr("new pipeline title")}
+	opt := &UpdatePipelineMetadataOptions{Name: new("new pipeline title")}
 	pipeline, _, err := client.Pipelines.UpdatePipelineMetadata("1", 234, opt)
 	require.NoError(t, err)
 

@@ -115,9 +115,9 @@ func TestUpdateProjectSettings(t *testing.T) {
 	customLevel := notificationLevelTypes["custom"]
 	options := NotificationSettingsOptions{
 		Level:        &customLevel,
-		NewEpic:      Ptr(true),
-		MovedProject: Ptr(true),
-		CloseIssue:   Ptr(true),
+		NewEpic:      new(true),
+		MovedProject: new(true),
+		CloseIssue:   new(true),
 	}
 
 	// Handle the request on the server, and return a fully hydrated response
@@ -186,7 +186,7 @@ func TestUpdateGlobalSettings(t *testing.T) {
 	mux, client := setup(t)
 
 	options := NotificationSettingsOptions{
-		NotificationEmail: Ptr("admin@example.com"),
+		NotificationEmail: new("admin@example.com"),
 	}
 	mux.HandleFunc("/api/v4/notification_settings", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)
@@ -209,7 +209,7 @@ func TestUpdateGlobalSettings_InvalidLevel(t *testing.T) {
 	// GIVEN notification settings with global level
 	// WHEN updating global settings with global level
 	options := NotificationSettingsOptions{
-		Level: Ptr(GlobalNotificationLevel),
+		Level: new(GlobalNotificationLevel),
 	}
 
 	// THEN an error should be returned
@@ -243,7 +243,7 @@ func TestUpdateSettingsForGroup(t *testing.T) {
 	mux, client := setup(t)
 
 	options := NotificationSettingsOptions{
-		NotificationEmail: Ptr("group@example.com"),
+		NotificationEmail: new("group@example.com"),
 	}
 	mux.HandleFunc("/api/v4/groups/1/notification_settings", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)

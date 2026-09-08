@@ -69,7 +69,7 @@ func TestAddGroupBadge(t *testing.T) {
 			fmt.Fprint(w, `{"id":3, "name":"three", "link_url":"LINK", "image_url":"IMAGE", "kind":"group"}`)
 		})
 
-	opt := &AddGroupBadgeOptions{ImageURL: Ptr("IMAGE"), LinkURL: Ptr("LINK")}
+	opt := &AddGroupBadgeOptions{ImageURL: new("IMAGE"), LinkURL: new("LINK")}
 	badge, _, err := client.GroupBadges.AddGroupBadge(1, opt)
 	require.NoError(t, err)
 
@@ -87,7 +87,7 @@ func TestEditGroupBadge(t *testing.T) {
 			fmt.Fprint(w, `{"id":2, "name":"two", "link_url":"NEW_LINK", "image_url":"NEW_IMAGE", "kind":"group"}`)
 		})
 
-	opt := &EditGroupBadgeOptions{ImageURL: Ptr("NEW_IMAGE"), LinkURL: Ptr("NEW_LINK")}
+	opt := &EditGroupBadgeOptions{ImageURL: new("NEW_IMAGE"), LinkURL: new("NEW_LINK")}
 	badge, _, err := client.GroupBadges.EditGroupBadge(1, 2, opt)
 	require.NoError(t, err)
 
@@ -130,8 +130,8 @@ func TestPreviewGroupBadge(t *testing.T) {
 	)
 
 	opt := &GroupBadgePreviewOptions{
-		LinkURL:  Ptr("https://example.com/project/%{project_path}"),
-		ImageURL: Ptr("https://shields.io/badge/coverage-95%25-green"),
+		LinkURL:  new("https://example.com/project/%{project_path}"),
+		ImageURL: new("https://shields.io/badge/coverage-95%25-green"),
 	}
 
 	// THEN the badge preview should be returned with rendered URLs
@@ -166,8 +166,8 @@ func TestPreviewGroupBadgeWithURLEncodedPath(t *testing.T) {
 	)
 
 	opt := &GroupBadgePreviewOptions{
-		LinkURL:  Ptr("https://example.com/project/%{project_path}"),
-		ImageURL: Ptr("https://shields.io/badge/build-passing-brightgreen"),
+		LinkURL:  new("https://example.com/project/%{project_path}"),
+		ImageURL: new("https://shields.io/badge/build-passing-brightgreen"),
 	}
 
 	// THEN the badge preview should work with URL-encoded group path

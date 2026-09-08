@@ -1144,7 +1144,7 @@ func (opt *CreateWorkItemOptions) wrap(namespacePath string, workItemTypeID Work
 
 	if opt.MilestoneID != nil {
 		input.MilestoneWidget = &workItemWidgetMilestoneInputGQL{
-			MilestoneID: Ptr(gidGQL{"Milestone", *opt.MilestoneID}.String()),
+			MilestoneID: new(gidGQL{"Milestone", *opt.MilestoneID}.String()),
 		}
 	}
 
@@ -1156,7 +1156,7 @@ func (opt *CreateWorkItemOptions) wrap(namespacePath string, workItemTypeID Work
 
 	if opt.ParentID != nil {
 		input.HierarchyWidget = &workItemWidgetHierarchyCreateInputGQL{
-			ParentID: Ptr(gidGQL{"WorkItem", *opt.ParentID}.String()),
+			ParentID: new(gidGQL{"WorkItem", *opt.ParentID}.String()),
 		}
 	}
 
@@ -1176,10 +1176,10 @@ func (opt *CreateWorkItemOptions) wrap(namespacePath string, workItemTypeID Work
 	if opt.StartDate != nil || opt.DueDate != nil {
 		widget := &workItemWidgetStartAndDueDateInputGQL{}
 		if opt.StartDate != nil {
-			widget.StartDate = Ptr(opt.StartDate.String())
+			widget.StartDate = new(opt.StartDate.String())
 		}
 		if opt.DueDate != nil {
-			widget.DueDate = Ptr(opt.DueDate.String())
+			widget.DueDate = new(opt.DueDate.String())
 		}
 		input.StartAndDueDateWidget = widget
 	}
@@ -1198,7 +1198,7 @@ func (opt *CreateWorkItemOptions) wrap(namespacePath string, workItemTypeID Work
 
 	if opt.IterationID != nil {
 		input.IterationWidget = &workItemWidgetIterationInputGQL{
-			IterationID: Ptr(gidGQL{"Iteration", *opt.IterationID}.String()),
+			IterationID: new(gidGQL{"Iteration", *opt.IterationID}.String()),
 		}
 	}
 
@@ -1390,20 +1390,20 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 
 	if opt.MilestoneID != nil {
 		input.MilestoneWidget = &workItemWidgetMilestoneInputGQL{
-			MilestoneID: Ptr(gidGQL{"Milestone", *opt.MilestoneID}.String()),
+			MilestoneID: new(gidGQL{"Milestone", *opt.MilestoneID}.String()),
 		}
 	}
 
 	if opt.CRMContactIDs != nil {
 		input.CRMContactsWidget = &workItemWidgetCRMContactsUpdateInputGQL{
 			ContactIDs:    newGIDStrings("CustomerRelations::Contact", opt.CRMContactIDs...),
-			OperationMode: Ptr("REPLACE"),
+			OperationMode: new("REPLACE"),
 		}
 	}
 
 	if opt.ParentID != nil {
 		input.HierarchyWidget = &workItemWidgetHierarchyUpdateInputGQL{
-			ParentID: Ptr(gidGQL{"WorkItem", *opt.ParentID}.String()),
+			ParentID: new(gidGQL{"WorkItem", *opt.ParentID}.String()),
 		}
 	}
 
@@ -1421,10 +1421,10 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 	if opt.StartDate != nil || opt.DueDate != nil {
 		widget := &workItemWidgetStartAndDueDateUpdateInputGQL{}
 		if opt.StartDate != nil {
-			widget.StartDate = Ptr(opt.StartDate.String())
+			widget.StartDate = new(opt.StartDate.String())
 		}
 		if opt.DueDate != nil {
-			widget.DueDate = Ptr(opt.DueDate.String())
+			widget.DueDate = new(opt.DueDate.String())
 		}
 		input.StartAndDueDateWidget = widget
 	}
@@ -1443,7 +1443,7 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 
 	if opt.IterationID != nil {
 		input.IterationWidget = &workItemWidgetIterationInputGQL{
-			IterationID: Ptr(gidGQL{"Iteration", *opt.IterationID}.String()),
+			IterationID: new(gidGQL{"Iteration", *opt.IterationID}.String()),
 		}
 	}
 
@@ -1812,7 +1812,7 @@ func (c *workItemWidgetIterationGQL) unwrap() *int64 {
 		return nil
 	}
 
-	return Ptr(c.Iteration.ID.Int64)
+	return new(c.Iteration.ID.Int64)
 }
 
 // workItemWidgetLabelsGQL represents the labels widget.
@@ -1882,7 +1882,7 @@ func (m *workItemWidgetMilestoneGQL) unwrap() *int64 {
 		return nil
 	}
 
-	return Ptr(m.Milestone.ID.Int64)
+	return new(m.Milestone.ID.Int64)
 }
 
 // workItemWidgetStartAndDueDateGQL represents a start and due date widget.

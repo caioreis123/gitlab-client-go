@@ -15,17 +15,17 @@ func TestBulkImportsService_StartMigration(t *testing.T) {
 	t.Parallel()
 	startMigrationOptions := &BulkImportStartMigrationOptions{
 		Configuration: &BulkImportStartMigrationConfiguration{
-			URL:         Ptr("https://source-gitlab-instance.example.com"),
-			AccessToken: Ptr("source-gitlab-instance-access-token"),
+			URL:         new("https://source-gitlab-instance.example.com"),
+			AccessToken: new("source-gitlab-instance-access-token"),
 		},
 		Entities: []BulkImportStartMigrationEntity{
 			{
-				SourceType:           Ptr("group_entity"),
-				SourceFullPath:       Ptr("gitlab-org/gitlab"),
-				DestinationSlug:      Ptr("destination_slug"),
-				DestinationNamespace: Ptr("destination/namespace/path"),
-				MigrateProjects:      Ptr(true),
-				MigrateMemberships:   Ptr(true),
+				SourceType:           new("group_entity"),
+				SourceFullPath:       new("gitlab-org/gitlab"),
+				DestinationSlug:      new("destination_slug"),
+				DestinationNamespace: new("destination/namespace/path"),
+				MigrateProjects:      new(true),
+				MigrateMemberships:   new(true),
 			},
 		},
 	}

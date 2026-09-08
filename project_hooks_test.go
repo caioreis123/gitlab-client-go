@@ -142,12 +142,12 @@ func TestAddProjectHook(t *testing.T) {
 	})
 
 	opt := &AddProjectHookOptions{
-		URL:                       Ptr("http://example.com/hook"),
-		EmojiEvents:               Ptr(true),
-		SigningToken:              Ptr("whsec_dGVzdA=="),
-		FeatureFlagEvents:         Ptr(true),
-		MilestoneEvents:           Ptr(true),
-		ResourceDeployTokenEvents: Ptr(true),
+		URL:                       new("http://example.com/hook"),
+		EmojiEvents:               new(true),
+		SigningToken:              new("whsec_dGVzdA=="),
+		FeatureFlagEvents:         new(true),
+		MilestoneEvents:           new(true),
+		ResourceDeployTokenEvents: new(true),
 	}
 
 	hook, resp, err := client.Projects.AddProjectHook(1, opt)
@@ -203,12 +203,12 @@ func TestEditProjectHook(t *testing.T) {
 	})
 
 	opt := &EditProjectHookOptions{
-		PushEvents:                Ptr(false),
-		EmojiEvents:               Ptr(true),
-		SigningToken:              Ptr("whsec_dGVzdA=="),
-		FeatureFlagEvents:         Ptr(true),
-		MilestoneEvents:           Ptr(true),
-		ResourceDeployTokenEvents: Ptr(true),
+		PushEvents:                new(false),
+		EmojiEvents:               new(true),
+		SigningToken:              new("whsec_dGVzdA=="),
+		FeatureFlagEvents:         new(true),
+		MilestoneEvents:           new(true),
+		ResourceDeployTokenEvents: new(true),
 	}
 
 	hook, resp, err := client.Projects.EditProjectHook(1, 1, opt)
@@ -272,7 +272,7 @@ func TestAddProjectHook_CustomTemplateStuff(t *testing.T) {
 	)
 
 	hook, resp, err := client.Projects.AddProjectHook(1, &AddProjectHookOptions{
-		CustomWebhookTemplate: Ptr(`{"example":"{{object_kind}}"}`),
+		CustomWebhookTemplate: new(`{"example":"{{object_kind}}"}`),
 		CustomHeaders: &[]*HookCustomHeader{
 			{
 				Key:   "Authorization",
@@ -329,7 +329,7 @@ func TestEditProjectHook_CustomTemplateStuff(t *testing.T) {
 	)
 
 	hook, resp, err := client.Projects.EditProjectHook(1, 1, &EditProjectHookOptions{
-		CustomWebhookTemplate: Ptr(`{"example":"{{object_kind}}"}`),
+		CustomWebhookTemplate: new(`{"example":"{{object_kind}}"}`),
 		CustomHeaders: &[]*HookCustomHeader{
 			{
 				Key:   "Authorization",
@@ -450,7 +450,7 @@ func TestSetProjectWebhookURLVariable(t *testing.T) {
 	})
 
 	opt := &SetProjectWebhookURLVariableOptions{
-		Value: Ptr("testValue"),
+		Value: new("testValue"),
 	}
 	resp, err := client.Projects.SetProjectWebhookURLVariable(1, 2, "TEST_KEY", opt)
 	assert.NoError(t, err)
@@ -531,7 +531,7 @@ func TestSetProjectWebhookHeader(t *testing.T) {
 		fmt.Fprint(w, ``)
 	})
 
-	resp, err := client.Projects.SetProjectCustomHeader(1, 1, "Authorization", &SetHookCustomHeaderOptions{Value: Ptr("testValue")})
+	resp, err := client.Projects.SetProjectCustomHeader(1, 1, "Authorization", &SetHookCustomHeaderOptions{Value: new("testValue")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, http.StatusNoContent, resp.StatusCode)

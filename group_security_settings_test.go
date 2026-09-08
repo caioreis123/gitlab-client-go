@@ -26,8 +26,8 @@ func TestGroupSecuritySettings_UpdateSecretPushProtectionEnabledSetting(t *testi
 	}
 
 	d, resp, err := client.GroupSecuritySettings.UpdateSecretPushProtectionEnabledSetting(1, UpdateGroupSecuritySettingsOptions{
-		SecretPushProtectionEnabled: Ptr(true),
-		ProjectsToExclude:           Ptr([]int64{1, 2}),
+		SecretPushProtectionEnabled: new(true),
+		ProjectsToExclude:           new([]int64{1, 2}),
 	})
 	require.NoError(t, err)
 	require.NotNil(t, resp)

@@ -159,7 +159,7 @@ func TestListWorkItemSavedViews(t *testing.T) {
 			Query: listSavedViewsQuery,
 			Variables: map[string]any{
 				"fullPath": "gitlab-org/gitlab",
-				"first":    Ptr(int64(100)),
+				"first":    new(int64(100)),
 			},
 		})
 
@@ -291,7 +291,7 @@ func TestListWorkItemSavedViewsCustomFirst(t *testing.T) {
 			Query: listSavedViewsQuery,
 			Variables: map[string]any{
 				"fullPath": "gitlab-org/gitlab",
-				"first":    Ptr(int64(10)),
+				"first":    new(int64(10)),
 			},
 		})
 
@@ -317,7 +317,7 @@ func TestListWorkItemSavedViewsCustomFirst(t *testing.T) {
 	// WHEN ListWorkItemSavedViews is called with First: 10
 	_, _, err := client.WorkItemSavedViews.ListWorkItemSavedViews(
 		"gitlab-org/gitlab",
-		&ListWorkItemSavedViewsOptions{First: Ptr(int64(10))},
+		&ListWorkItemSavedViewsOptions{First: new(int64(10))},
 	)
 
 	// THEN the caller-specified First overrides the default of 100
@@ -335,7 +335,7 @@ func TestListWorkItemSavedViewsFirstAndLastTogether(t *testing.T) {
 			Query: listSavedViewsQuery,
 			Variables: map[string]any{
 				"fullPath": "gitlab-org/gitlab",
-				"first":    Ptr(int64(10)),
+				"first":    new(int64(10)),
 			},
 		})
 
@@ -361,7 +361,7 @@ func TestListWorkItemSavedViewsFirstAndLastTogether(t *testing.T) {
 	// WHEN ListWorkItemSavedViews is called with both First and Last set
 	_, _, err := client.WorkItemSavedViews.ListWorkItemSavedViews(
 		"gitlab-org/gitlab",
-		&ListWorkItemSavedViewsOptions{First: Ptr(int64(10)), Last: Ptr(int64(5))},
+		&ListWorkItemSavedViewsOptions{First: new(int64(10)), Last: new(int64(5))},
 	)
 
 	// THEN only "first" is sent to the server, not "last"
@@ -379,8 +379,8 @@ func TestListWorkItemSavedViewsLastAndBefore(t *testing.T) {
 			Query: listSavedViewsQuery,
 			Variables: map[string]any{
 				"fullPath": "gitlab-org/gitlab",
-				"last":     Ptr(int64(5)),
-				"before":   Ptr("cursor-page-2"),
+				"last":     new(int64(5)),
+				"before":   new("cursor-page-2"),
 			},
 		})
 
@@ -406,7 +406,7 @@ func TestListWorkItemSavedViewsLastAndBefore(t *testing.T) {
 	// WHEN ListWorkItemSavedViews is called with Last and Before, First left unset
 	_, _, err := client.WorkItemSavedViews.ListWorkItemSavedViews(
 		"gitlab-org/gitlab",
-		&ListWorkItemSavedViewsOptions{Last: Ptr(int64(5)), Before: Ptr("cursor-page-2")},
+		&ListWorkItemSavedViewsOptions{Last: new(int64(5)), Before: new("cursor-page-2")},
 	)
 
 	// THEN "last" is sent and the default First: 100 does not override it
@@ -424,8 +424,8 @@ func TestListWorkItemSavedViewsAfterCursor(t *testing.T) {
 			Query: listSavedViewsQuery,
 			Variables: map[string]any{
 				"fullPath": "gitlab-org/gitlab",
-				"first":    Ptr(int64(100)),
-				"after":    Ptr("cursor-page-1"),
+				"first":    new(int64(100)),
+				"after":    new("cursor-page-1"),
 			},
 		})
 
@@ -451,7 +451,7 @@ func TestListWorkItemSavedViewsAfterCursor(t *testing.T) {
 	// WHEN ListWorkItemSavedViews is called with After set, First left unset
 	_, _, err := client.WorkItemSavedViews.ListWorkItemSavedViews(
 		"gitlab-org/gitlab",
-		&ListWorkItemSavedViewsOptions{After: Ptr("cursor-page-1")},
+		&ListWorkItemSavedViewsOptions{After: new("cursor-page-1")},
 	)
 
 	// THEN the default First: 100 still applies alongside the caller's After
@@ -568,8 +568,8 @@ func TestCreateWorkItemSavedView(t *testing.T) {
 		"gitlab-org/gitlab",
 		&CreateWorkItemSavedViewOptions{
 			Name:            "New View",
-			Description:     Ptr("Desc"),
-			IsPrivate:       Ptr(false),
+			Description:     new("Desc"),
+			IsPrivate:       new(false),
 			Filters:         WorkItemSavedViewFilters{},
 			Sort:            "TITLE_ASC",
 			DisplaySettings: json.RawMessage(`{}`),
@@ -726,9 +726,9 @@ func TestCreateWorkItemSavedViewWithFiltersAndDisplaySettings(t *testing.T) {
 		"gitlab-org/gitlab",
 		&CreateWorkItemSavedViewOptions{
 			Name:      "Filtered View",
-			IsPrivate: Ptr(true),
+			IsPrivate: new(true),
 			Filters: WorkItemSavedViewFilters{
-				AuthorUsername: Ptr("alice"),
+				AuthorUsername: new("alice"),
 				LabelName:      []string{"bug", "urgent"},
 			},
 			Sort:            "TITLE_ASC",
@@ -823,14 +823,14 @@ func TestCreateWorkItemSavedViewWithNestedFilters(t *testing.T) {
 					AuthorUsernames: []string{"alice", "bob"},
 				},
 				HierarchyFilters: &WorkItemHierarchyFilter{
-					ParentWildcardID: Ptr("NONE"),
+					ParentWildcardID: new("NONE"),
 				},
 				Status: &WorkItemStatusFilter{
-					Name: Ptr("In progress"),
+					Name: new("In progress"),
 				},
 				CustomField: []WorkItemCustomFieldFilter{
 					{
-						CustomFieldID: Ptr("gid://gitlab/Issuables::CustomField/1"),
+						CustomFieldID: new("gid://gitlab/Issuables::CustomField/1"),
 						SelectedOptionIDs: []string{
 							"gid://gitlab/Issuables::CustomFieldSelectOption/1",
 						},
@@ -1010,7 +1010,7 @@ func TestUpdateWorkItemSavedView(t *testing.T) {
 	view, _, err := client.WorkItemSavedViews.UpdateWorkItemSavedView(
 		2,
 		&UpdateWorkItemSavedViewOptions{
-			Name: Ptr("Updated View"),
+			Name: new("Updated View"),
 		},
 	)
 
@@ -1032,7 +1032,7 @@ func TestUpdateWorkItemSavedViewGraphQLError(t *testing.T) {
 	view, _, err := client.WorkItemSavedViews.UpdateWorkItemSavedView(
 		2,
 		&UpdateWorkItemSavedViewOptions{
-			Name: Ptr("Updated View"),
+			Name: new("Updated View"),
 		},
 	)
 
@@ -1064,7 +1064,7 @@ func TestUpdateWorkItemSavedViewMutationError(t *testing.T) {
 	view, _, err := client.WorkItemSavedViews.UpdateWorkItemSavedView(
 		2,
 		&UpdateWorkItemSavedViewOptions{
-			Name: Ptr("Updated View"),
+			Name: new("Updated View"),
 		},
 	)
 
@@ -1094,7 +1094,7 @@ func TestUpdateWorkItemSavedViewNilSavedView(t *testing.T) {
 	view, _, err := client.WorkItemSavedViews.UpdateWorkItemSavedView(
 		2,
 		&UpdateWorkItemSavedViewOptions{
-			Name: Ptr("Updated View"),
+			Name: new("Updated View"),
 		},
 	)
 
@@ -1147,8 +1147,8 @@ func TestUpdateWorkItemSavedViewWithFiltersAndDisplaySettings(t *testing.T) {
 	view, _, err := client.WorkItemSavedViews.UpdateWorkItemSavedView(
 		2,
 		&UpdateWorkItemSavedViewOptions{
-			IsPrivate:       Ptr(true),
-			Filters:         &WorkItemSavedViewFilters{AuthorUsername: Ptr("bob")},
+			IsPrivate:       new(true),
+			Filters:         &WorkItemSavedViewFilters{AuthorUsername: new("bob")},
 			DisplaySettings: json.RawMessage(`{"showDescription": false}`),
 		},
 	)

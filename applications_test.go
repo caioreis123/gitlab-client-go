@@ -44,8 +44,8 @@ func TestCreateApplication(t *testing.T) {
 
 	// WHEN creating an application with scopes
 	opt := &CreateApplicationOptions{
-		Name:   Ptr("testApplication"),
-		Scopes: Ptr("api read_user"),
+		Name:   new("testApplication"),
+		Scopes: new("api read_user"),
 	}
 	app, _, err := client.Applications.CreateApplication(opt)
 	require.NoError(t, err)

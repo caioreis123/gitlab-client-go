@@ -258,11 +258,11 @@ func TestProtectRepositoryBranches(t *testing.T) {
 	}`)
 	})
 	opt := &ProtectRepositoryBranchesOptions{
-		Name:                      Ptr("master"),
-		PushAccessLevel:           Ptr(MaintainerPermissions),
-		MergeAccessLevel:          Ptr(MaintainerPermissions),
-		AllowForcePush:            Ptr(true),
-		CodeOwnerApprovalRequired: Ptr(true),
+		Name:                      new("master"),
+		PushAccessLevel:           new(MaintainerPermissions),
+		MergeAccessLevel:          new(MaintainerPermissions),
+		AllowForcePush:            new(true),
+		CodeOwnerApprovalRequired: new(true),
 	}
 	protectedBranches, resp, err := client.ProtectedBranches.ProtectRepositoryBranches("1", opt)
 	assert.NoError(t, err)
@@ -315,7 +315,7 @@ func TestUpdateRepositoryBranches(t *testing.T) {
 		}`)
 	})
 	opt := &UpdateProtectedBranchOptions{
-		CodeOwnerApprovalRequired: Ptr(true),
+		CodeOwnerApprovalRequired: new(true),
 	}
 	protectedBranch, resp, err := client.ProtectedBranches.UpdateProtectedBranch("1", "master", opt)
 	assert.NoError(t, err)

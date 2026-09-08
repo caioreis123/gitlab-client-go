@@ -24,7 +24,7 @@ func createTestSystemHook(t *testing.T, client *gitlab.Client) *gitlab.Hook {
 
 	hook, _, err := client.SystemHooks.AddHook(&gitlab.AddHookOptions{
 		URL:        &hookURL,
-		PushEvents: gitlab.Ptr(true),
+		PushEvents: new(true),
 	})
 	require.NoError(t, err, "Failed to create test system hook")
 
@@ -82,12 +82,12 @@ func Test_SystemHooksAddHook_Integration(t *testing.T) {
 
 	hook, _, err := client.SystemHooks.AddHook(&gitlab.AddHookOptions{
 		URL:                    &hookURL,
-		PushEvents:             gitlab.Ptr(true),
-		TagPushEvents:          gitlab.Ptr(true),
-		MergeRequestsEvents:    gitlab.Ptr(true),
-		RepositoryUpdateEvents: gitlab.Ptr(true),
-		EnableSSLVerification:  gitlab.Ptr(true),
-		Token:                  gitlab.Ptr("secret-token"),
+		PushEvents:             new(true),
+		TagPushEvents:          new(true),
+		MergeRequestsEvents:    new(true),
+		RepositoryUpdateEvents: new(true),
+		EnableSSLVerification:  new(true),
+		Token:                  new("secret-token"),
 	})
 	require.NoError(t, err, "Failed to add system hook")
 
@@ -115,12 +115,12 @@ func Test_SystemHooksEditHook_Integration(t *testing.T) {
 
 	updated, _, err := client.SystemHooks.EditHook(hook.ID, &gitlab.EditHookOptions{
 		URL:                    &hookURL,
-		PushEvents:             gitlab.Ptr(true),
-		TagPushEvents:          gitlab.Ptr(true),
-		MergeRequestsEvents:    gitlab.Ptr(true),
-		RepositoryUpdateEvents: gitlab.Ptr(true),
-		EnableSSLVerification:  gitlab.Ptr(true),
-		Token:                  gitlab.Ptr("secret-token"),
+		PushEvents:             new(true),
+		TagPushEvents:          new(true),
+		MergeRequestsEvents:    new(true),
+		RepositoryUpdateEvents: new(true),
+		EnableSSLVerification:  new(true),
+		Token:                  new("secret-token"),
 	})
 	require.NoError(t, err, "Failed to edit system hook")
 

@@ -85,9 +85,9 @@ func TestCreateGroupWikiPage(t *testing.T) {
 		})
 
 	groupwiki, _, err := client.GroupWikis.CreateGroupWikiPage(1, &CreateGroupWikiPageOptions{
-		Content: Ptr("content here"),
-		Title:   Ptr("deploy title"),
-		Format:  Ptr(WikiFormatRDoc),
+		Content: new("content here"),
+		Title:   new("deploy title"),
+		Format:  new(WikiFormatRDoc),
 	})
 	require.NoError(t, err)
 
@@ -116,9 +116,9 @@ func TestEditGroupWikiPage(t *testing.T) {
 		})
 
 	groupwiki, _, err := client.GroupWikis.EditGroupWikiPage(1, "deploy", &EditGroupWikiPageOptions{
-		Content: Ptr("content here"),
-		Title:   Ptr("deploy title"),
-		Format:  Ptr(WikiFormatRDoc),
+		Content: new("content here"),
+		Title:   new("deploy title"),
+		Format:  new(WikiFormatRDoc),
 	})
 	require.NoError(t, err)
 

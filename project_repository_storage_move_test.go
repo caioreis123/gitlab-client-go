@@ -224,7 +224,7 @@ func TestProjectRepositoryStorageMove_ScheduleAllStorageMoves(t *testing.T) {
 
 	_, err := client.ProjectRepositoryStorageMove.ScheduleAllStorageMoves(
 		ScheduleAllProjectStorageMovesOptions{
-			SourceStorageName: Ptr("default"),
+			SourceStorageName: new("default"),
 		},
 	)
 	require.NoError(t, err)

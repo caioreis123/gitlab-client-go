@@ -157,13 +157,13 @@ func WithAutoCISupport() ConfigOption {
 			c.config = &v1beta1.Config{
 				Instances: []*v1beta1.Instance{
 					{
-						Name:   gitlab.Ptr("auto-ci-support"),
-						Server: gitlab.Ptr(ciAPIURL),
+						Name:   new("auto-ci-support"),
+						Server: new(ciAPIURL),
 					},
 				},
 				Auths: []*v1beta1.Auth{
 					{
-						Name: gitlab.Ptr("auto-ci-support-job-token"),
+						Name: new("auto-ci-support-job-token"),
 						AuthInfo: &v1beta1.AuthInfo{
 							AuthProvider: &v1beta1.AuthInfo_JobToken{
 								JobToken: &v1beta1.JobToken{
@@ -181,12 +181,12 @@ func WithAutoCISupport() ConfigOption {
 				},
 				Contexts: []*v1beta1.Context{
 					{
-						Name:     gitlab.Ptr("auto-ci-support"),
-						Instance: gitlab.Ptr("auto-ci-support"),
-						Auth:     gitlab.Ptr("auto-ci-support-job-token"),
+						Name:     new("auto-ci-support"),
+						Instance: new("auto-ci-support"),
+						Auth:     new("auto-ci-support-job-token"),
 					},
 				},
-				CurrentContext: gitlab.Ptr("auto-ci-support"),
+				CurrentContext: new("auto-ci-support"),
 			}
 
 			if caFile, found := os.LookupEnv("CI_SERVER_TLS_CA_FILE"); found && caFile != "" {
@@ -1056,7 +1056,7 @@ func (c *Config) resolveBaseURL(instance *v1beta1.Instance) (*url.URL, error) {
 
 func (c *Config) defaulting() {
 	if c.config.Version == nil {
-		c.config.Version = gitlab.Ptr(ConfigVersion)
+		c.config.Version = new(ConfigVersion)
 	}
 
 	if c.config.Preferences == nil {

@@ -25,9 +25,9 @@ func TestWorkItemLifeCycle(t *testing.T) {
 	// WHEN creating a new work item with initial options
 	createOpt := gitlab.CreateWorkItemOptions{
 		Title:        "Integration Test Work Item",
-		Description:  gitlab.Ptr("Initial description"),
-		HealthStatus: gitlab.Ptr("onTrack"),
-		Color:        gitlab.Ptr("green"),
+		Description:  new("Initial description"),
+		HealthStatus: new("onTrack"),
+		Color:        new("green"),
 	}
 
 	createdWI, _, err := client.WorkItems.CreateWorkItem(group.FullPath, gitlab.WorkItemTypeEpic, &createOpt)
@@ -65,7 +65,7 @@ func TestWorkItemLifeCycle(t *testing.T) {
 	// WHEN listing work items in the group
 	first := int64(10)
 	workItems, _, err := client.WorkItems.ListWorkItems(group.FullPath, &gitlab.ListWorkItemsOptions{
-		First: gitlab.Ptr(first),
+		First: new(first),
 	})
 	require.NoError(t, err, "ListWorkItems failed")
 
@@ -82,10 +82,10 @@ func TestWorkItemLifeCycle(t *testing.T) {
 	// STEP 3: Update the work item
 	// WHEN updating the work item with new values
 	updateOpt := gitlab.UpdateWorkItemOptions{
-		Title:        gitlab.Ptr("Updated Work Item Title"),
-		Description:  gitlab.Ptr("Updated description"),
-		HealthStatus: gitlab.Ptr("needsAttention"),
-		Color:        gitlab.Ptr("red"),
+		Title:        new("Updated Work Item Title"),
+		Description:  new("Updated description"),
+		HealthStatus: new("needsAttention"),
+		Color:        new("red"),
 	}
 
 	updatedWI, _, err := client.WorkItems.UpdateWorkItem(group.FullPath, createdWI.IID, &updateOpt)

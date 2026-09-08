@@ -64,7 +64,7 @@ func TestListEnvironments(t *testing.T) {
 		]`)
 	})
 
-	envs, _, err := client.Environments.ListEnvironments(1, &ListEnvironmentsOptions{Name: Ptr("review/fix-foo"), ListOptions: ListOptions{Page: 1, PerPage: 10}})
+	envs, _, err := client.Environments.ListEnvironments(1, &ListEnvironmentsOptions{Name: new("review/fix-foo"), ListOptions: ListOptions{Page: 1, PerPage: 10}})
 	require.NoError(t, err)
 
 	createdAtWant := mustParseTime("2013-10-02T10:12:29Z")
@@ -205,14 +205,14 @@ func TestCreateEnvironment(t *testing.T) {
 	})
 
 	envs, _, err := client.Environments.CreateEnvironment(1, &CreateEnvironmentOptions{
-		Name:                Ptr("deploy"),
-		Description:         Ptr("test"),
-		ExternalURL:         Ptr("https://deploy.example.gitlab.com"),
-		Tier:                Ptr("production"),
-		ClusterAgentID:      Ptr(int64(1)),
-		KubernetesNamespace: Ptr("flux-system"),
-		FluxResourcePath:    Ptr("HelmRelease/flux-system"),
-		AutoStopSetting:     Ptr("always"),
+		Name:                new("deploy"),
+		Description:         new("test"),
+		ExternalURL:         new("https://deploy.example.gitlab.com"),
+		Tier:                new("production"),
+		ClusterAgentID:      new(int64(1)),
+		KubernetesNamespace: new("flux-system"),
+		FluxResourcePath:    new("HelmRelease/flux-system"),
+		AutoStopSetting:     new("always"),
 	})
 	require.NoError(t, err)
 
@@ -281,14 +281,14 @@ func TestEditEnvironment(t *testing.T) {
 	})
 
 	envs, _, err := client.Environments.EditEnvironment(1, 1, &EditEnvironmentOptions{
-		Name:                Ptr("staging"),
-		Description:         Ptr("test"),
-		ExternalURL:         Ptr("https://staging.example.gitlab.com"),
-		Tier:                Ptr("staging"),
-		ClusterAgentID:      Ptr(int64(1)),
-		KubernetesNamespace: Ptr("flux-system"),
-		FluxResourcePath:    Ptr("HelmRelease/flux-system"),
-		AutoStopSetting:     Ptr("with_action"),
+		Name:                new("staging"),
+		Description:         new("test"),
+		ExternalURL:         new("https://staging.example.gitlab.com"),
+		Tier:                new("staging"),
+		ClusterAgentID:      new(int64(1)),
+		KubernetesNamespace: new("flux-system"),
+		FluxResourcePath:    new("HelmRelease/flux-system"),
+		AutoStopSetting:     new("with_action"),
 	})
 	require.NoError(t, err)
 

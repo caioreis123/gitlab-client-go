@@ -85,9 +85,9 @@ func TestCreateContainerRegistryTagProtectionRule(t *testing.T) {
 	}
 
 	rule, resp, err := client.ContainerRegistryTagProtectionRules.CreateContainerRegistryTagProtectionRule(7, &CreateContainerRegistryTagProtectionRuleOptions{
-		TagNamePattern:              Ptr("v*-release"),
-		MinimumAccessLevelForPush:   Ptr(ProtectionRuleAccessLevelMaintainer),
-		MinimumAccessLevelForDelete: Ptr(ProtectionRuleAccessLevelOwner),
+		TagNamePattern:              new("v*-release"),
+		MinimumAccessLevelForPush:   new(ProtectionRuleAccessLevelMaintainer),
+		MinimumAccessLevelForDelete: new(ProtectionRuleAccessLevelOwner),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -120,8 +120,8 @@ func TestUpdateContainerRegistryTagProtectionRule(t *testing.T) {
 	}
 
 	rule, resp, err := client.ContainerRegistryTagProtectionRules.UpdateContainerRegistryTagProtectionRule(7, 1, &UpdateContainerRegistryTagProtectionRuleOptions{
-		TagNamePattern:              Ptr("v*-stable"),
-		MinimumAccessLevelForDelete: Ptr(ProtectionRuleAccessLevelMaintainer),
+		TagNamePattern:              new("v*-stable"),
+		MinimumAccessLevelForDelete: new(ProtectionRuleAccessLevelMaintainer),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)

@@ -35,10 +35,10 @@ func TestCreateLabel(t *testing.T) {
 	})
 
 	l := &CreateLabelOptions{
-		Name:     Ptr("MyLabel"),
-		Color:    Ptr("#11FF22"),
+		Name:     new("MyLabel"),
+		Color:    new("#11FF22"),
 		Priority: NewNullableWithValue(int64(2)),
-		Archived: Ptr(true),
+		Archived: new(true),
 	}
 	label, _, err := client.Labels.CreateLabel("1", l)
 	require.NoError(t, err)
@@ -69,7 +69,7 @@ func TestDeleteLabelByName(t *testing.T) {
 
 	// Delete label
 	label := &DeleteLabelOptions{
-		Name: Ptr("MyLabel"),
+		Name: new("MyLabel"),
 	}
 
 	_, err := client.Labels.DeleteLabel("1", "MyLabel", label)
@@ -86,11 +86,11 @@ func TestUpdateLabel(t *testing.T) {
 	})
 
 	l := &UpdateLabelOptions{
-		NewName:     Ptr("New Label"),
-		Color:       Ptr("#11FF23"),
-		Description: Ptr("This is updated label"),
+		NewName:     new("New Label"),
+		Color:       new("#11FF23"),
+		Description: new("This is updated label"),
 		Priority:    NewNullableWithValue(int64(42)),
-		Archived:    Ptr(true),
+		Archived:    new(true),
 	}
 
 	label, resp, err := client.Labels.UpdateLabel("1", "MyLabel", l)
@@ -179,7 +179,7 @@ func TestDeleteLabelWithOptions(t *testing.T) {
 		testParam(t, r, "name", "MyLabel")
 	})
 
-	opt := &DeleteLabelOptions{Name: Ptr("MyLabel")}
+	opt := &DeleteLabelOptions{Name: new("MyLabel")}
 
 	// THEN the label should be deleted successfully
 	_, err := client.Labels.DeleteLabel("1", nil, opt)

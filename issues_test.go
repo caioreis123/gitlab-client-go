@@ -121,7 +121,7 @@ func TestMoveIssue(t *testing.T) {
 		mustWriteHTTPResponse(t, w, "testdata/issue_move.json")
 	})
 
-	issue, _, err := client.Issues.MoveIssue("1", 11, &MoveIssueOptions{ToProjectID: Ptr(int64(5))})
+	issue, _, err := client.Issues.MoveIssue("1", 11, &MoveIssueOptions{ToProjectID: new(int64(5))})
 	require.NoError(t, err)
 
 	want := &Issue{
@@ -189,7 +189,7 @@ func TestListIssues(t *testing.T) {
 	})
 
 	listProjectIssue := &ListIssuesOptions{
-		AuthorID:   Ptr(int64(0o1)),
+		AuthorID:   new(int64(0o1)),
 		AssigneeID: AssigneeID(0o2),
 	}
 
@@ -252,7 +252,7 @@ func TestListIssuesWithLabelDetails(t *testing.T) {
 	})
 
 	listProjectIssue := &ListIssuesOptions{
-		AuthorID:   Ptr(int64(0o1)),
+		AuthorID:   new(int64(0o1)),
 		AssigneeID: AssigneeID(0o2),
 	}
 
@@ -293,8 +293,8 @@ func TestListIssuesSearchInTitle(t *testing.T) {
 	})
 
 	listProjectIssue := &ListIssuesOptions{
-		Search: Ptr("Title"),
-		In:     Ptr("title"),
+		Search: new("Title"),
+		In:     new("title"),
 	}
 
 	issues, _, err := client.Issues.ListIssues(listProjectIssue)
@@ -328,8 +328,8 @@ func TestListIssuesSearchInDescription(t *testing.T) {
 	})
 
 	listProjectIssue := &ListIssuesOptions{
-		Search: Ptr("description"),
-		In:     Ptr("description"),
+		Search: new("description"),
+		In:     new("description"),
 	}
 
 	issues, _, err := client.Issues.ListIssues(listProjectIssue)
@@ -371,7 +371,7 @@ func TestListIssuesSearchByIterationID(t *testing.T) {
 	})
 
 	listProjectIssue := &ListIssuesOptions{
-		IterationID: Ptr(int64(90)),
+		IterationID: new(int64(90)),
 	}
 
 	issues, _, err := client.Issues.ListIssues(listProjectIssue)
@@ -405,7 +405,7 @@ func TestListProjectIssues(t *testing.T) {
 	})
 
 	listProjectIssue := &ListProjectIssuesOptions{
-		AuthorID:   Ptr(int64(0o1)),
+		AuthorID:   new(int64(0o1)),
 		AssigneeID: AssigneeID(0o2),
 	}
 	issues, _, err := client.Issues.ListProjectIssues("1", listProjectIssue)
@@ -448,7 +448,7 @@ func TestListProjectIssuesSearchByIterationID(t *testing.T) {
 	})
 
 	listProjectIssue := &ListProjectIssuesOptions{
-		IterationID: Ptr(int64(90)),
+		IterationID: new(int64(90)),
 	}
 
 	issues, _, err := client.Issues.ListProjectIssues(1, listProjectIssue)
@@ -482,10 +482,10 @@ func TestListGroupIssues(t *testing.T) {
 	})
 
 	listGroupIssue := &ListGroupIssuesOptions{
-		State:        Ptr("Open"),
-		AuthorID:     Ptr(int64(0o1)),
+		State:        new("Open"),
+		AuthorID:     new(int64(0o1)),
 		AssigneeID:   AssigneeID(0o2),
-		Confidential: Ptr(false),
+		Confidential: new(false),
 	}
 
 	issues, _, err := client.Issues.ListGroupIssues("1", listGroupIssue)
@@ -528,7 +528,7 @@ func TestListGroupIssuesSearchByIterationID(t *testing.T) {
 	})
 
 	listProjectIssue := &ListGroupIssuesOptions{
-		IterationID: Ptr(int64(90)),
+		IterationID: new(int64(90)),
 	}
 
 	issues, _, err := client.Issues.ListGroupIssues(1, listProjectIssue)
@@ -561,8 +561,8 @@ func TestCreateIssue(t *testing.T) {
 	})
 
 	createIssueOptions := &CreateIssueOptions{
-		Title:       Ptr("Title of issue"),
-		Description: Ptr("This is description of an issue"),
+		Title:       new("Title of issue"),
+		Description: new("This is description of an issue"),
 	}
 
 	issue, _, err := client.Issues.CreateIssue("1", createIssueOptions)
@@ -604,8 +604,8 @@ func TestUpdateIssue(t *testing.T) {
 	})
 
 	updateIssueOpt := &UpdateIssueOptions{
-		Title:       Ptr("Title of issue"),
-		Description: Ptr("This is description of an issue"),
+		Title:       new("Title of issue"),
+		Description: new("This is description of an issue"),
 	}
 	issue, _, err := client.Issues.UpdateIssue(1, 5, updateIssueOpt)
 	require.NoError(t, err)
@@ -631,7 +631,7 @@ func TestUpdateIssue_ResetFields(t *testing.T) {
 	}{
 		{
 			name:     "set due date",
-			opts:     UpdateIssueOptions{DueDate: Ptr(ISOTime(time.Date(2025, time.May, 12, 0, 0, 0, 0, time.UTC)))},
+			opts:     UpdateIssueOptions{DueDate: new(ISOTime(time.Date(2025, time.May, 12, 0, 0, 0, 0, time.UTC)))},
 			wantBody: map[string]any{"due_date": "2025-05-12"},
 		},
 		{
@@ -641,7 +641,7 @@ func TestUpdateIssue_ResetFields(t *testing.T) {
 		},
 		{
 			name:     "set epic",
-			opts:     UpdateIssueOptions{EpicID: Ptr(int64(42))},
+			opts:     UpdateIssueOptions{EpicID: new(int64(42))},
 			wantBody: map[string]any{"epic_id": float64(42)},
 		},
 		{
@@ -651,7 +651,7 @@ func TestUpdateIssue_ResetFields(t *testing.T) {
 		},
 		{
 			name:     "set milestone",
-			opts:     UpdateIssueOptions{MilestoneID: Ptr(int64(42))},
+			opts:     UpdateIssueOptions{MilestoneID: new(int64(42))},
 			wantBody: map[string]any{"milestone_id": float64(42)},
 		},
 		{
@@ -661,7 +661,7 @@ func TestUpdateIssue_ResetFields(t *testing.T) {
 		},
 		{
 			name:     "set weight",
-			opts:     UpdateIssueOptions{Weight: Ptr(int64(42))},
+			opts:     UpdateIssueOptions{Weight: new(int64(42))},
 			wantBody: map[string]any{"weight": float64(42)},
 		},
 		{
@@ -796,7 +796,7 @@ func TestSetTimeEstimate(t *testing.T) {
 	})
 
 	setTimeEstiOpt := &SetTimeEstimateOptions{
-		Duration: Ptr("3h 30m"),
+		Duration: new("3h 30m"),
 	}
 
 	timeState, _, err := client.Issues.SetTimeEstimate("1", 5, setTimeEstiOpt)
@@ -838,8 +838,8 @@ func TestAddSpentTime(t *testing.T) {
 		fmt.Fprint(w, `{"human_time_estimate": null, "human_total_time_spent": "1h", "time_estimate": 0, "total_time_spent": 3600}`)
 	})
 	addSpentTimeOpt := &AddSpentTimeOptions{
-		Duration: Ptr("1h"),
-		Summary:  Ptr("test"),
+		Duration: new("1h"),
+		Summary:  new("test"),
 	}
 
 	timeState, _, err := client.Issues.AddSpentTime("1", 5, addSpentTimeOpt)

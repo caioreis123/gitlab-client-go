@@ -72,8 +72,8 @@ func TestUpdateErrorTrackingSettings(t *testing.T) {
 	et, _, err := client.ErrorTracking.UpdateErrorTrackingSettings(
 		1,
 		&UpdateErrorTrackingSettingsOptions{
-			Active:     Ptr(false),
-			Integrated: Ptr(false),
+			Active:     new(false),
+			Integrated: new(false),
 		},
 	)
 	require.NoError(t, err)
@@ -107,8 +107,8 @@ func TestDisableErrorTracking(t *testing.T) {
 	et, _, err := client.ErrorTracking.EnableDisableErrorTracking(
 		1,
 		&EnableDisableErrorTrackingOptions{
-			Active:     Ptr(false),
-			Integrated: Ptr(false),
+			Active:     new(false),
+			Integrated: new(false),
 		},
 	)
 	require.NoError(t, err)
@@ -142,8 +142,8 @@ func TestCreateErrorTrackingSettings(t *testing.T) {
 	et, _, err := client.ErrorTracking.CreateErrorTrackingSettings(
 		1,
 		&CreateErrorTrackingSettingsOptions{
-			Active:     Ptr(true),
-			Integrated: Ptr(true),
+			Active:     new(true),
+			Integrated: new(true),
 		},
 	)
 	require.NoError(t, err)

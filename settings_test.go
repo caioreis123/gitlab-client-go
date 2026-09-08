@@ -52,7 +52,7 @@ func TestUpdateSettings(t *testing.T) {
 	})
 
 	options := &UpdateSettingsOptions{
-		DefaultProjectsLimit: Ptr(int64(100)),
+		DefaultProjectsLimit: new(int64(100)),
 	}
 	settings, _, err := client.Settings.UpdateSettings(options)
 	require.NoError(t, err)
@@ -97,7 +97,7 @@ func TestSettingsDefaultBranchProtectionDefaults(t *testing.T) {
 	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
 			AllowedToPush: []*GroupAccessLevel{
-				{AccessLevel: Ptr(DeveloperPermissions)},
+				{AccessLevel: new(DeveloperPermissions)},
 			},
 		},
 	})
@@ -143,7 +143,7 @@ func TestSettings_RequestBody(t *testing.T) {
 	})
 
 	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
-		EnforceCIInboundJobTokenScopeEnabled: Ptr(true),
+		EnforceCIInboundJobTokenScopeEnabled: new(true),
 	})
 	require.NoError(t, err)
 }
@@ -162,7 +162,7 @@ func TestUpdateSettings_AnonymousSearchesAllowed(t *testing.T) {
 	})
 
 	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
-		AnonymousSearchesAllowed: Ptr(true),
+		AnonymousSearchesAllowed: new(true),
 	})
 	require.NoError(t, err)
 }
@@ -210,7 +210,7 @@ func TestSettings_SentryEnabled(t *testing.T) {
 
 	// Update the setting
 	updated, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
-		SentryEnabled: Ptr(true),
+		SentryEnabled: new(true),
 	})
 	assert.NoError(t, err)
 	assert.True(t, updated.SentryEnabled)
@@ -231,7 +231,7 @@ func TestUpdateSettings_LockMembershipsToSAML(t *testing.T) {
 	})
 
 	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
-		LockMembershipsToSAML: Ptr(true),
+		LockMembershipsToSAML: new(true),
 	})
 	require.NoError(t, err)
 
@@ -275,7 +275,7 @@ func TestUpdateSettings_SecretPushProtectionAvailable(t *testing.T) {
 	})
 
 	_, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
-		SecretPushProtectionAvailable: Ptr(true),
+		SecretPushProtectionAvailable: new(true),
 	})
 	require.NoError(t, err)
 

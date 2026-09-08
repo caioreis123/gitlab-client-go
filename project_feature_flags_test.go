@@ -28,8 +28,8 @@ func TestListProjectFeatureFlags(t *testing.T) {
 			Description: "This feature is about merge train",
 			Active:      true,
 			Version:     "new_version_flag",
-			CreatedAt:   Ptr(time.Date(2019, time.November, 4, 8, 13, 51, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2019, time.November, 4, 8, 13, 11, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2019, time.November, 4, 8, 13, 51, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2019, time.November, 4, 8, 13, 11, 0, time.UTC)),
 			Scopes:      []*ProjectFeatureFlagScope{},
 			Strategies: []*ProjectFeatureFlagStrategy{
 				{
@@ -52,8 +52,8 @@ func TestListProjectFeatureFlags(t *testing.T) {
 			Description: "This is a new live trace feature",
 			Active:      true,
 			Version:     "new_version_flag",
-			CreatedAt:   Ptr(time.Date(2019, time.November, 4, 8, 13, 10, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2019, time.November, 4, 8, 13, 10, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2019, time.November, 4, 8, 13, 10, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2019, time.November, 4, 8, 13, 10, 0, time.UTC)),
 			Scopes:      []*ProjectFeatureFlagScope{},
 			Strategies: []*ProjectFeatureFlagStrategy{
 				{
@@ -92,8 +92,8 @@ func TestGetProjectFeatureFlag(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{
@@ -144,8 +144,8 @@ func TestCreateProjectFeatureFlag(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{
@@ -195,20 +195,20 @@ func TestCreateProjectFeatureFlag_Strategies(t *testing.T) {
 
 	// WHEN creating a feature flag with strategies
 	opt := &CreateProjectFeatureFlagOptions{
-		Name:    Ptr("awesome_feature"),
-		Version: Ptr("new_version_flag"),
+		Name:    new("awesome_feature"),
+		Version: new("new_version_flag"),
 		Strategies: &[]*CreateFeatureFlagStrategyOptions{
 			{
-				Name: Ptr("default"),
+				Name: new("default"),
 				Scopes: &[]*CreateProjectFeatureFlagScopeOptions{
 					{
-						EnvironmentScope: Ptr("production"),
+						EnvironmentScope: new("production"),
 					},
 				},
 			},
 			{
-				Name:       Ptr("gitlabUserList"),
-				UserListID: Ptr(int64(7)),
+				Name:       new("gitlabUserList"),
+				UserListID: new(int64(7)),
 			},
 		},
 	}
@@ -221,8 +221,8 @@ func TestCreateProjectFeatureFlag_Strategies(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 19, 56, 33, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{
@@ -258,8 +258,8 @@ func TestUpdateProjectFeatureFlag(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{
@@ -317,12 +317,12 @@ func TestUpdateProjectFeatureFlag_GitLabUserListAndDestroy(t *testing.T) {
 	opt := &UpdateProjectFeatureFlagOptions{
 		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
-				Name:       Ptr("gitlabUserList"),
-				UserListID: Ptr(int64(7)),
+				Name:       new("gitlabUserList"),
+				UserListID: new(int64(7)),
 			},
 			{
-				ID:      Ptr(int64(38)),
-				Destroy: Ptr(true),
+				ID:      new(int64(38)),
+				Destroy: new(true),
 			},
 		},
 	}
@@ -334,8 +334,8 @@ func TestUpdateProjectFeatureFlag_GitLabUserListAndDestroy(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{
@@ -381,11 +381,11 @@ func TestUpdateProjectFeatureFlag_ScopeDestroy(t *testing.T) {
 	opt := &UpdateProjectFeatureFlagOptions{
 		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
-				ID: Ptr(int64(36)),
+				ID: new(int64(36)),
 				Scopes: &[]*UpdateProjectFeatureFlagScopeOptions{
 					{
-						ID:      Ptr(int64(37)),
-						Destroy: Ptr(true),
+						ID:      new(int64(37)),
+						Destroy: new(true),
 					},
 				},
 			},
@@ -399,8 +399,8 @@ func TestUpdateProjectFeatureFlag_ScopeDestroy(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{
@@ -439,10 +439,10 @@ func TestUpdateProjectFeatureFlag_ScopeCreate(t *testing.T) {
 	opt := &UpdateProjectFeatureFlagOptions{
 		Strategies: &[]*UpdateFeatureFlagStrategyOptions{
 			{
-				ID: Ptr(int64(36)),
+				ID: new(int64(36)),
 				Scopes: &[]*UpdateProjectFeatureFlagScopeOptions{
 					{
-						EnvironmentScope: Ptr("staging"),
+						EnvironmentScope: new("staging"),
 					},
 				},
 			},
@@ -456,8 +456,8 @@ func TestUpdateProjectFeatureFlag_ScopeCreate(t *testing.T) {
 		Name:      "awesome_feature",
 		Active:    true,
 		Version:   "new_version_flag",
-		CreatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		CreatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2020, time.May, 13, 20, 10, 32, 0, time.UTC)),
 		Scopes:    []*ProjectFeatureFlagScope{},
 		Strategies: []*ProjectFeatureFlagStrategy{
 			{

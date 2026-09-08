@@ -173,7 +173,7 @@ func TestProjectVariablesService_CreateVariable(t *testing.T) {
 		Description:      "new variable",
 	}
 
-	pv, resp, err := client.ProjectVariables.CreateVariable(1, &CreateProjectVariableOptions{Description: Ptr("new variable")}, nil)
+	pv, resp, err := client.ProjectVariables.CreateVariable(1, &CreateProjectVariableOptions{Description: new("new variable")}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	require.Equal(t, want, pv)
@@ -224,7 +224,7 @@ func TestProjectVariablesService_CreateVariable_MaskedAndHidden(t *testing.T) {
 		Description:      "new variable",
 	}
 
-	pv, resp, err := client.ProjectVariables.CreateVariable(1, &CreateProjectVariableOptions{Description: Ptr("new variable")}, nil)
+	pv, resp, err := client.ProjectVariables.CreateVariable(1, &CreateProjectVariableOptions{Description: new("new variable")}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	require.Equal(t, want, pv)
@@ -279,7 +279,7 @@ func TestProjectVariablesService_UpdateVariable(t *testing.T) {
 
 	pv, resp, err := client.ProjectVariables.UpdateVariable(1, "NEW_VARIABLE", &UpdateProjectVariableOptions{
 		Filter:      &VariableFilter{EnvironmentScope: "prod"},
-		Description: Ptr("updated description"),
+		Description: new("updated description"),
 	}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
@@ -335,7 +335,7 @@ func TestProjectVariablesService_UpdateVariable_MaskedAndHidden(t *testing.T) {
 
 	pv, resp, err := client.ProjectVariables.UpdateVariable(1, "NEW_VARIABLE", &UpdateProjectVariableOptions{
 		Filter:      &VariableFilter{EnvironmentScope: "prod"},
-		Description: Ptr("updated description"),
+		Description: new("updated description"),
 	}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, resp)

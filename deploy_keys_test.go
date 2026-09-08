@@ -130,8 +130,8 @@ func TestAddInstanceDeployKey(t *testing.T) {
 	})
 
 	opt := &AddInstanceDeployKeyOptions{
-		Key:   Ptr("ssh-rsa AAAA..."),
-		Title: Ptr("My deploy key"),
+		Key:   new("ssh-rsa AAAA..."),
+		Title: new("My deploy key"),
 	}
 	deployKey, resp, err := client.DeployKeys.AddInstanceDeployKey(opt)
 	assert.NoError(t, err)
@@ -306,9 +306,9 @@ func TestAddDeployKey(t *testing.T) {
 	})
 
 	opt := &AddDeployKeyOptions{
-		Key:     Ptr("ssh-rsa AAAA..."),
-		Title:   Ptr("My deploy key"),
-		CanPush: Ptr(true),
+		Key:     new("ssh-rsa AAAA..."),
+		Title:   new("My deploy key"),
+		CanPush: new(true),
 	}
 	deployKey, resp, err := client.DeployKeys.AddDeployKey(5, opt)
 	assert.NoError(t, err)
@@ -341,9 +341,9 @@ func TestAddDeployKey_withExpiresAt(t *testing.T) {
 	})
 
 	opt := &AddDeployKeyOptions{
-		Key:       Ptr("ssh-rsa AAAA..."),
-		Title:     Ptr("My deploy key"),
-		CanPush:   Ptr(true),
+		Key:       new("ssh-rsa AAAA..."),
+		Title:     new("My deploy key"),
+		CanPush:   new(true),
 		ExpiresAt: mustParseTime("2999-03-01T00:00:00.000Z"),
 	}
 	deployKey, resp, err := client.DeployKeys.AddDeployKey(5, opt)
@@ -417,8 +417,8 @@ func TestUpdateDeployKey(t *testing.T) {
 	})
 
 	opt := &UpdateDeployKeyOptions{
-		Title:   Ptr("New deploy key"),
-		CanPush: Ptr(true),
+		Title:   new("New deploy key"),
+		CanPush: new(true),
 	}
 	deployKey, resp, err := client.DeployKeys.UpdateDeployKey(5, 11, opt)
 	assert.NoError(t, err)

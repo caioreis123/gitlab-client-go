@@ -194,7 +194,7 @@ func TestListGroups_Visibility(t *testing.T) {
 	})
 
 	opt := &ListGroupsOptions{
-		Visibility: Ptr(PublicVisibility),
+		Visibility: new(PublicVisibility),
 	}
 
 	groups, _, err := client.Groups.ListGroups(opt)
@@ -334,7 +334,7 @@ func TestListGroups_Statistics(t *testing.T) {
 		})
 
 	// WHEN ListGroups is called with statistics enabled
-	groups, _, err := client.Groups.ListGroups(&ListGroupsOptions{Statistics: Ptr(true)})
+	groups, _, err := client.Groups.ListGroups(&ListGroupsOptions{Statistics: new(true)})
 	require.NoError(t, err)
 
 	// THEN both statistics objects are unmarshaled onto the Group struct.
@@ -391,8 +391,8 @@ func TestCreateGroup(t *testing.T) {
 		})
 
 	opt := &CreateGroupOptions{
-		Name: Ptr("g"),
-		Path: Ptr("g"),
+		Name: new("g"),
+		Path: new("g"),
 	}
 
 	group, _, err := client.Groups.CreateGroup(opt, nil)
@@ -410,44 +410,44 @@ func TestCreateGroup_FullAttributes(t *testing.T) {
 	// Building once and reusing for both the request-body assertion and the
 	// actual call guarantees the test stays in sync with the struct.
 	opt := &CreateGroupOptions{
-		Name:                            Ptr("g"),
-		Path:                            Ptr("g"),
-		DefaultBranch:                   Ptr("main"),
-		Description:                     Ptr("a description"),
-		MembershipLock:                  Ptr(true),
-		Visibility:                      Ptr(PrivateVisibility),
-		ShareWithGroupLock:              Ptr(true),
-		RequireTwoFactorAuth:            Ptr(true),
-		TwoFactorGracePeriod:            Ptr(int64(48)),
-		ProjectCreationLevel:            Ptr(MaintainerProjectCreation),
-		AutoDevopsEnabled:               Ptr(true),
-		SubGroupCreationLevel:           Ptr(MaintainerSubGroupCreationLevelValue),
-		EmailsEnabled:                   Ptr(true),
-		MentionsDisabled:                Ptr(true),
-		LFSEnabled:                      Ptr(true),
-		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{CodeOwnerApprovalRequired: Ptr(true)},
-		RequestAccessEnabled:            Ptr(true),
-		ParentID:                        Ptr(int64(2)),
-		SharedRunnersMinutesLimit:       Ptr(int64(100)),
-		ExtraSharedRunnersMinutesLimit:  Ptr(int64(50)),
-		WikiAccessLevel:                 Ptr(EnabledAccessControl),
-		EnabledGitAccessProtocol:        Ptr(EnabledGitAccessProtocolAll),
-		OrganizationID:                  Ptr(int64(7)),
-		DuoAvailability:                 Ptr(DuoAvailabilityDefaultOn),
-		ExperimentFeaturesEnabled:       Ptr(true),
+		Name:                            new("g"),
+		Path:                            new("g"),
+		DefaultBranch:                   new("main"),
+		Description:                     new("a description"),
+		MembershipLock:                  new(true),
+		Visibility:                      new(PrivateVisibility),
+		ShareWithGroupLock:              new(true),
+		RequireTwoFactorAuth:            new(true),
+		TwoFactorGracePeriod:            new(int64(48)),
+		ProjectCreationLevel:            new(MaintainerProjectCreation),
+		AutoDevopsEnabled:               new(true),
+		SubGroupCreationLevel:           new(MaintainerSubGroupCreationLevelValue),
+		EmailsEnabled:                   new(true),
+		MentionsDisabled:                new(true),
+		LFSEnabled:                      new(true),
+		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{CodeOwnerApprovalRequired: new(true)},
+		RequestAccessEnabled:            new(true),
+		ParentID:                        new(int64(2)),
+		SharedRunnersMinutesLimit:       new(int64(100)),
+		ExtraSharedRunnersMinutesLimit:  new(int64(50)),
+		WikiAccessLevel:                 new(EnabledAccessControl),
+		EnabledGitAccessProtocol:        new(EnabledGitAccessProtocolAll),
+		OrganizationID:                  new(int64(7)),
+		DuoAvailability:                 new(DuoAvailabilityDefaultOn),
+		ExperimentFeaturesEnabled:       new(true),
 
-		UniqueProjectDownloadLimit:                  Ptr(int64(10)),
-		UniqueProjectDownloadLimitIntervalInSeconds: Ptr(int64(60)),
+		UniqueProjectDownloadLimit:                  new(int64(10)),
+		UniqueProjectDownloadLimitIntervalInSeconds: new(int64(60)),
 		UniqueProjectDownloadLimitAllowlist:         &[]string{"alice"},
 		UniqueProjectDownloadLimitAlertlist:         &[]int64{42},
-		AutoBanUserOnExcessiveProjectsDownload:      Ptr(true),
+		AutoBanUserOnExcessiveProjectsDownload:      new(true),
 
-		MathRenderingLimitsEnabled: Ptr(true),
+		MathRenderingLimitsEnabled: new(true),
 
-		CRMEnabled: Ptr(true),
+		CRMEnabled: new(true),
 
-		WebBasedCommitSigningEnabled: Ptr(true),
-		AllowPersonalSnippets:        Ptr(true),
+		WebBasedCommitSigningEnabled: new(true),
+		AllowPersonalSnippets:        new(true),
 	}
 
 	// AND a GitLab API stub that asserts the request body carries that full
@@ -479,9 +479,9 @@ func TestCreateGroupWithDefaultBranch(t *testing.T) {
 		})
 
 	opt := &CreateGroupOptions{
-		Name:          Ptr("g"),
-		Path:          Ptr("g"),
-		DefaultBranch: Ptr("branch"),
+		Name:          new("g"),
+		Path:          new("g"),
+		DefaultBranch: new("branch"),
 	}
 
 	group, _, err := client.Groups.CreateGroup(opt, nil)
@@ -499,20 +499,20 @@ func TestCreateGroupDefaultBranchSettings(t *testing.T) {
 		func(w http.ResponseWriter, r *http.Request) {
 			testMethod(t, r, http.MethodPost)
 			testBodyJSON(t, r, &CreateGroupOptions{
-				Name: Ptr("g"),
-				Path: Ptr("g"),
+				Name: new("g"),
+				Path: new("g"),
 				DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
 					AllowedToPush: []*GroupAccessLevel{
 						{
-							AccessLevel: Ptr(MaintainerPermissions),
+							AccessLevel: new(MaintainerPermissions),
 						},
 					},
 					AllowedToMerge: []*GroupAccessLevel{
 						{
-							AccessLevel: Ptr(MaintainerPermissions),
+							AccessLevel: new(MaintainerPermissions),
 						},
 					},
-					CodeOwnerApprovalRequired: Ptr(true),
+					CodeOwnerApprovalRequired: new(true),
 				},
 			})
 
@@ -540,20 +540,20 @@ func TestCreateGroupDefaultBranchSettings(t *testing.T) {
 		})
 
 	opt := &CreateGroupOptions{
-		Name: Ptr("g"),
-		Path: Ptr("g"),
+		Name: new("g"),
+		Path: new("g"),
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
 			AllowedToPush: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 			},
 			AllowedToMerge: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 			},
-			CodeOwnerApprovalRequired: Ptr(true),
+			CodeOwnerApprovalRequired: new(true),
 		},
 	}
 
@@ -568,12 +568,12 @@ func TestCreateGroupDefaultBranchSettings(t *testing.T) {
 		DefaultBranchProtectionDefaults: &BranchProtectionDefaults{
 			AllowedToMerge: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(MaintainerPermissions),
+					AccessLevel: new(MaintainerPermissions),
 				},
 			},
 			AllowedToPush: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(MaintainerPermissions),
+					AccessLevel: new(MaintainerPermissions),
 				},
 			},
 			CodeOwnerApprovalRequired: true,
@@ -660,7 +660,7 @@ func TestTransferSubGroup(t *testing.T) {
 		})
 
 	opt := &TransferSubGroupOptions{
-		GroupID: Ptr(int64(2)),
+		GroupID: new(int64(2)),
 	}
 
 	group, _, err := client.Groups.TransferSubGroup(1, opt)
@@ -700,8 +700,8 @@ func TestDeleteGroup_WithPermanentDelete(t *testing.T) {
 		})
 
 	resp, err := client.Groups.DeleteGroup(1, &DeleteGroupOptions{
-		PermanentlyRemove: Ptr(true),
-		FullPath:          Ptr("testPath"),
+		PermanentlyRemove: new(true),
+		FullPath:          new("testPath"),
 	})
 	require.NoError(t, err)
 
@@ -754,7 +754,7 @@ func TestUpdateGroupWithDefaultBranch(t *testing.T) {
 		})
 
 	opt := &UpdateGroupOptions{
-		DefaultBranch: Ptr("branch"),
+		DefaultBranch: new("branch"),
 	}
 
 	group, _, err := client.Groups.UpdateGroup(1, opt)
@@ -794,7 +794,7 @@ func TestListGroupProjectsWithActive(t *testing.T) {
 		})
 
 	projects, _, err := client.Groups.ListGroupProjects(22,
-		&ListGroupProjectsOptions{Active: Ptr(true)})
+		&ListGroupProjectsOptions{Active: new(true)})
 	require.NoError(t, err)
 
 	want := []*Project{{ID: 1}, {ID: 2}}
@@ -877,10 +877,10 @@ func TestAddGroupLDAPLink(t *testing.T) {
 		})
 
 	opt := &AddGroupLDAPLinkOptions{
-		CN:           Ptr("gitlab_group_example_30"),
-		GroupAccess:  Ptr(AccessLevelValue(30)),
-		Provider:     Ptr("example_ldap_provider"),
-		MemberRoleID: Ptr(int64(2)),
+		CN:           new("gitlab_group_example_30"),
+		GroupAccess:  new(AccessLevelValue(30)),
+		Provider:     new("example_ldap_provider"),
+		MemberRoleID: new(int64(2)),
 	}
 
 	link, resp, err := client.Groups.AddGroupLDAPLink(1, opt)
@@ -912,9 +912,9 @@ func TestAddGroupLDAPLinkFilter(t *testing.T) {
 		})
 
 	opt := &AddGroupLDAPLinkOptions{
-		Filter:      Ptr("(memberOf=example_group_dn)"),
-		GroupAccess: Ptr(AccessLevelValue(30)),
-		Provider:    Ptr("example_ldap_provider"),
+		Filter:      new("(memberOf=example_group_dn)"),
+		GroupAccess: new(AccessLevelValue(30)),
+		Provider:    new("example_ldap_provider"),
 	}
 
 	link, resp, err := client.Groups.AddGroupLDAPLink(1, opt)
@@ -949,8 +949,8 @@ func TestDeleteGroupLDAPLinkWithCNOrFilter(t *testing.T) {
 		w.WriteHeader(http.StatusAccepted)
 	})
 	opt := &DeleteGroupLDAPLinkWithCNOrFilterOptions{
-		CN:       Ptr("gitlab_group_example_30"),
-		Provider: Ptr("example_ldap_provider"),
+		CN:       new("gitlab_group_example_30"),
+		Provider: new("example_ldap_provider"),
 	}
 
 	resp, err := client.Groups.DeleteGroupLDAPLinkWithCNOrFilter(1, opt)
@@ -1087,8 +1087,8 @@ func TestAddGroupSAMLLink(t *testing.T) {
 		})
 
 	opt := &AddGroupSAMLLinkOptions{
-		SAMLGroupName: Ptr("gitlab_group_example_developer"),
-		AccessLevel:   Ptr(DeveloperPermissions),
+		SAMLGroupName: new("gitlab_group_example_developer"),
+		AccessLevel:   new(DeveloperPermissions),
 	}
 
 	link, _, err := client.Groups.AddGroupSAMLLink(1, opt)
@@ -1117,9 +1117,9 @@ func TestAddGroupSAMLLinkCustomRole(t *testing.T) {
 		})
 
 	opt := &AddGroupSAMLLinkOptions{
-		SAMLGroupName: Ptr("gitlab_group_example_developer"),
-		AccessLevel:   Ptr(DeveloperPermissions),
-		MemberRoleID:  Ptr(int64(123)),
+		SAMLGroupName: new("gitlab_group_example_developer"),
+		AccessLevel:   new(DeveloperPermissions),
+		MemberRoleID:  new(int64(123)),
 	}
 
 	link, _, err := client.Groups.AddGroupSAMLLink(1, opt)
@@ -1149,9 +1149,9 @@ func TestAddGroupSAMLLinkWithProvider(t *testing.T) {
 		})
 
 	opt := &AddGroupSAMLLinkOptions{
-		SAMLGroupName: Ptr("gitlab_group_example_developer"),
-		AccessLevel:   Ptr(DeveloperPermissions),
-		Provider:      Ptr("example_saml_provider"),
+		SAMLGroupName: new("gitlab_group_example_developer"),
+		AccessLevel:   new(DeveloperPermissions),
+		Provider:      new("example_saml_provider"),
 	}
 
 	link, _, err := client.Groups.AddGroupSAMLLink(1, opt)
@@ -1206,7 +1206,7 @@ func TestGroupsService_ListGroupSharedProjects(t *testing.T) {
 			NameWithNamespace: "Group / Foobar",
 			Path:              "foobar",
 			PathWithNamespace: "group/foobar",
-			CreatedAt:         Ptr(time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:         new(time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)),
 		},
 		{
 			ID:                2,
@@ -1215,7 +1215,7 @@ func TestGroupsService_ListGroupSharedProjects(t *testing.T) {
 			NameWithNamespace: "Group / Shared",
 			Path:              "shared",
 			PathWithNamespace: "group/shared",
-			CreatedAt:         Ptr(time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:         new(time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)),
 		},
 	}
 	assert.Equal(t, want, projects)
@@ -1254,9 +1254,9 @@ func TestShareGroupWithGroup(t *testing.T) {
 		})
 
 	group, _, err := client.Groups.ShareGroupWithGroup(1, &ShareGroupWithGroupOptions{
-		GroupID:      Ptr(int64(1)),
-		GroupAccess:  Ptr(DeveloperPermissions),
-		MemberRoleID: Ptr(int64(1)),
+		GroupID:      new(int64(1)),
+		GroupAccess:  new(DeveloperPermissions),
+		MemberRoleID: new(int64(1)),
 	})
 	require.NoError(t, err)
 
@@ -1295,7 +1295,7 @@ func TestUpdateGroupWithIPRestrictionRanges(t *testing.T) {
 		})
 
 	group, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{
-		IPRestrictionRanges: Ptr(ipRange),
+		IPRestrictionRanges: new(ipRange),
 	})
 	require.NoError(t, err)
 
@@ -1357,7 +1357,7 @@ func TestCreateGroupWithEmailsEnabled(t *testing.T) {
 			{}`)
 		})
 
-	_, _, err := client.Groups.CreateGroup(&CreateGroupOptions{EmailsEnabled: Ptr(true)})
+	_, _, err := client.Groups.CreateGroup(&CreateGroupOptions{EmailsEnabled: new(true)})
 	require.NoError(t, err)
 }
 
@@ -1374,7 +1374,7 @@ func TestUpdateGroupWithEmailsEnabled(t *testing.T) {
 			{}`)
 		})
 
-	_, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{EmailsEnabled: Ptr(true)})
+	_, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{EmailsEnabled: new(true)})
 	require.NoError(t, err)
 }
 
@@ -1450,19 +1450,19 @@ func TestAddGroupPushRules(t *testing.T) {
 	})
 
 	opt := &AddGroupPushRuleOptions{
-		CommitMessageRegex:         Ptr("Fixes \\d+\\..*"),
-		CommitMessageNegativeRegex: Ptr("ssh\\:\\/\\/"),
-		BranchNameRegex:            Ptr("(feat|fix)\\/*"),
-		DenyDeleteTag:              Ptr(false),
-		MemberCheck:                Ptr(false),
-		PreventSecrets:             Ptr(false),
-		AuthorEmailRegex:           Ptr("@company.com$"),
-		FileNameRegex:              Ptr("(jar|exe)$"),
-		MaxFileSize:                Ptr(int64(5)),
-		CommitCommitterCheck:       Ptr(false),
-		CommitCommitterNameCheck:   Ptr(false),
-		RejectUnsignedCommits:      Ptr(false),
-		RejectNonDCOCommits:        Ptr(false),
+		CommitMessageRegex:         new("Fixes \\d+\\..*"),
+		CommitMessageNegativeRegex: new("ssh\\:\\/\\/"),
+		BranchNameRegex:            new("(feat|fix)\\/*"),
+		DenyDeleteTag:              new(false),
+		MemberCheck:                new(false),
+		PreventSecrets:             new(false),
+		AuthorEmailRegex:           new("@company.com$"),
+		FileNameRegex:              new("(jar|exe)$"),
+		MaxFileSize:                new(int64(5)),
+		CommitCommitterCheck:       new(false),
+		CommitCommitterNameCheck:   new(false),
+		RejectUnsignedCommits:      new(false),
+		RejectNonDCOCommits:        new(false),
 	}
 
 	rule, _, err := client.Groups.AddGroupPushRule(1, opt)
@@ -1513,19 +1513,19 @@ func TestEditGroupPushRules(t *testing.T) {
 	})
 
 	opt := &EditGroupPushRuleOptions{
-		CommitMessageRegex:         Ptr("Fixes \\d+\\..*"),
-		CommitMessageNegativeRegex: Ptr("ssh\\:\\/\\/"),
-		BranchNameRegex:            Ptr("(feat|fix)\\/*"),
-		DenyDeleteTag:              Ptr(false),
-		MemberCheck:                Ptr(false),
-		PreventSecrets:             Ptr(false),
-		AuthorEmailRegex:           Ptr("@company.com$"),
-		FileNameRegex:              Ptr("(jar|exe)$"),
-		MaxFileSize:                Ptr(int64(5)),
-		CommitCommitterCheck:       Ptr(false),
-		CommitCommitterNameCheck:   Ptr(false),
-		RejectUnsignedCommits:      Ptr(false),
-		RejectNonDCOCommits:        Ptr(false),
+		CommitMessageRegex:         new("Fixes \\d+\\..*"),
+		CommitMessageNegativeRegex: new("ssh\\:\\/\\/"),
+		BranchNameRegex:            new("(feat|fix)\\/*"),
+		DenyDeleteTag:              new(false),
+		MemberCheck:                new(false),
+		PreventSecrets:             new(false),
+		AuthorEmailRegex:           new("@company.com$"),
+		FileNameRegex:              new("(jar|exe)$"),
+		MaxFileSize:                new(int64(5)),
+		CommitCommitterCheck:       new(false),
+		CommitCommitterNameCheck:   new(false),
+		RejectUnsignedCommits:      new(false),
+		RejectNonDCOCommits:        new(false),
 	}
 
 	rule, _, err := client.Groups.EditGroupPushRule(1, opt)
@@ -1565,7 +1565,7 @@ func TestUpdateGroupWithAllowedEmailDomainsList(t *testing.T) {
 		})
 
 	group, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{
-		AllowedEmailDomainsList: Ptr(domain),
+		AllowedEmailDomainsList: new(domain),
 	})
 	require.NoError(t, err)
 
@@ -1622,21 +1622,21 @@ func TestCreateGroupDefaultBranchSettingsWithAvatar(t *testing.T) {
 		Filename: "avatar.png",
 	}
 	opt := &CreateGroupOptions{
-		Name:   Ptr("g"),
-		Path:   Ptr("g"),
+		Name:   new("g"),
+		Path:   new("g"),
 		Avatar: groupAvatar,
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
 			AllowedToPush: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 			},
 			AllowedToMerge: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 			},
-			CodeOwnerApprovalRequired: Ptr(true),
+			CodeOwnerApprovalRequired: new(true),
 		},
 	}
 
@@ -1654,12 +1654,12 @@ func TestCreateGroupDefaultBranchSettingsWithAvatar(t *testing.T) {
 		DefaultBranchProtectionDefaults: &BranchProtectionDefaults{
 			AllowedToMerge: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(MaintainerPermissions),
+					AccessLevel: new(MaintainerPermissions),
 				},
 			},
 			AllowedToPush: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(MaintainerPermissions),
+					AccessLevel: new(MaintainerPermissions),
 				},
 			},
 			CodeOwnerApprovalRequired: true,
@@ -1681,24 +1681,24 @@ func TestCreateGroupMultipleDefaultBranchSettingsWithAvatarShouldError(t *testin
 		Filename: "avatar.png",
 	}
 	opt := &CreateGroupOptions{
-		Name:   Ptr("g"),
-		Path:   Ptr("g"),
+		Name:   new("g"),
+		Path:   new("g"),
 		Avatar: groupAvatar,
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
 			AllowedToPush: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 				{
-					AccessLevel: Ptr(AccessLevelValue(30)),
+					AccessLevel: new(AccessLevelValue(30)),
 				},
 			},
 			AllowedToMerge: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 				{
-					AccessLevel: Ptr(AccessLevelValue(30)),
+					AccessLevel: new(AccessLevelValue(30)),
 				},
 			},
 		},
@@ -1724,24 +1724,24 @@ func TestUpdateGroupMultipleDefaultBranchSettingsWithAvatarShouldError(t *testin
 		Filename: "avatar.png",
 	}
 	opt := &UpdateGroupOptions{
-		Name:   Ptr("g"),
-		Path:   Ptr("g"),
+		Name:   new("g"),
+		Path:   new("g"),
 		Avatar: groupAvatar,
 		DefaultBranchProtectionDefaults: &DefaultBranchProtectionDefaultsOptions{
 			AllowedToPush: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 				{
-					AccessLevel: Ptr(AccessLevelValue(30)),
+					AccessLevel: new(AccessLevelValue(30)),
 				},
 			},
 			AllowedToMerge: []*GroupAccessLevel{
 				{
-					AccessLevel: Ptr(AccessLevelValue(40)),
+					AccessLevel: new(AccessLevelValue(40)),
 				},
 				{
-					AccessLevel: Ptr(AccessLevelValue(30)),
+					AccessLevel: new(AccessLevelValue(30)),
 				},
 			},
 		},
@@ -1782,8 +1782,8 @@ func TestCreateGroupWithAvatar(t *testing.T) {
 		Filename: "avatar.png",
 	}
 	opt := &CreateGroupOptions{
-		Name:   Ptr("g"),
-		Path:   Ptr("g"),
+		Name:   new("g"),
+		Path:   new("g"),
 		Avatar: groupAvatar,
 	}
 
@@ -1856,9 +1856,9 @@ func TestGroup_MergeSettings(t *testing.T) {
 		})
 
 		opt := &UpdateGroupOptions{
-			OnlyAllowMergeIfPipelineSucceeds:          Ptr(false),
-			AllowMergeOnSkippedPipeline:               Ptr(true),
-			OnlyAllowMergeIfAllDiscussionsAreResolved: Ptr(false),
+			OnlyAllowMergeIfPipelineSucceeds:          new(false),
+			AllowMergeOnSkippedPipeline:               new(true),
+			OnlyAllowMergeIfAllDiscussionsAreResolved: new(false),
 		}
 
 		group, _, err := client.Groups.UpdateGroup(1, opt)
@@ -1912,8 +1912,8 @@ func TestListSAMLUsers(t *testing.T) {
 
 	// WHEN ListSAMLUsers is called with filters.
 	users, _, err := client.Groups.ListSAMLUsers(1, &ListSAMLUsersOptions{
-		Username: Ptr("alice"),
-		Active:   Ptr(true),
+		Username: new("alice"),
+		Active:   new(true),
 	})
 	require.NoError(t, err)
 
@@ -1937,7 +1937,7 @@ func TestListGroupsSharedWith(t *testing.T) {
 
 	// WHEN ListGroupsSharedWith is called.
 	groups, _, err := client.Groups.ListGroupsSharedWith(1, &ListGroupsSharedWithOptions{
-		Search: Ptr("foo"),
+		Search: new("foo"),
 	})
 	require.NoError(t, err)
 
@@ -1984,7 +1984,7 @@ func TestListTransferLocations(t *testing.T) {
 
 	// WHEN ListTransferLocations is called.
 	locations, _, err := client.Groups.ListTransferLocations(1, &ListTransferLocationsOptions{
-		Search: Ptr("parent"),
+		Search: new("parent"),
 	})
 	require.NoError(t, err)
 

@@ -253,11 +253,11 @@ func TestPipelineSchedules_CreatePipelineSchedule(t *testing.T) {
 	})
 
 	schedule, resp, err := client.PipelineSchedules.CreatePipelineSchedule(1, &CreatePipelineScheduleOptions{
-		Description:  Ptr("Test schedule pipeline"),
-		Ref:          Ptr("refs/heads/main"),
-		Cron:         Ptr("* * * * *"),
-		CronTimezone: Ptr("Asia/Tokyo"),
-		Active:       Ptr(true),
+		Description:  new("Test schedule pipeline"),
+		Ref:          new("refs/heads/main"),
+		Cron:         new("* * * * *"),
+		CronTimezone: new("Asia/Tokyo"),
+		Active:       new(true),
 		Inputs: []*PipelineInput{
 			{
 				Name:  "my_input_name",
@@ -325,9 +325,9 @@ func TestPipelineSchedules_CreatePipelineScheduleWithMultipleInputTypes(t *testi
 	})
 
 	_, resp, err := client.PipelineSchedules.CreatePipelineSchedule(1, &CreatePipelineScheduleOptions{
-		Description: Ptr("Test schedule with various input types"),
-		Ref:         Ptr("refs/heads/main"),
-		Cron:        Ptr("0 1 * * *"),
+		Description: new("Test schedule with various input types"),
+		Ref:         new("refs/heads/main"),
+		Cron:        new("0 1 * * *"),
 		Inputs: []*PipelineInput{
 			{Name: "string_input", Value: "production"},
 			{Name: "number_input", Value: float64(42)},
@@ -369,11 +369,11 @@ func TestPipelineSchedules_EditPipelineSchedule(t *testing.T) {
 	})
 
 	schedule, resp, err := client.PipelineSchedules.EditPipelineSchedule(1, 2, &EditPipelineScheduleOptions{
-		Description:  Ptr("Test schedule pipeline"),
-		Ref:          Ptr("refs/heads/main"),
-		Cron:         Ptr("* * * * *"),
-		CronTimezone: Ptr("Asia/Tokyo"),
-		Active:       Ptr(true),
+		Description:  new("Test schedule pipeline"),
+		Ref:          new("refs/heads/main"),
+		Cron:         new("* * * * *"),
+		CronTimezone: new("Asia/Tokyo"),
+		Active:       new(true),
 		Inputs: []*PipelineInput{
 			{
 				Name:  "my_input_name",
@@ -431,7 +431,7 @@ func TestPipelineSchedules_EditPipelineScheduleWithDestroyInput(t *testing.T) {
 			{
 				Name:    "my_input_name",
 				Value:   "my_ci_value",
-				Destroy: Ptr(true),
+				Destroy: new(true),
 			},
 		},
 	})
@@ -538,8 +538,8 @@ func TestPipelineSchedules_CreatePipelineScheduleVariable(t *testing.T) {
 	})
 
 	variable, resp, err := client.PipelineSchedules.CreatePipelineScheduleVariable(1, 2, &CreatePipelineScheduleVariableOptions{
-		Key:   Ptr("NEW_VARIABLE"),
-		Value: Ptr("new value"),
+		Key:   new("NEW_VARIABLE"),
+		Value: new("new value"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -569,7 +569,7 @@ func TestPipelineSchedules_EditPipelineScheduleVariable(t *testing.T) {
 	})
 
 	variable, resp, err := client.PipelineSchedules.EditPipelineScheduleVariable(1, 2, "NEW_VARIABLE.NAME", &EditPipelineScheduleVariableOptions{
-		Value: Ptr("new value"),
+		Value: new("new value"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)

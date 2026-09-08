@@ -357,7 +357,7 @@ func TestProjectMembersService_AddProjectMember(t *testing.T) {
 	}
 
 	pm, resp, err := client.ProjectMembers.AddProjectMember(1, &AddProjectMemberOptions{
-		Username: Ptr("venkatesh_thalluri"),
+		Username: new("venkatesh_thalluri"),
 	}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
@@ -606,7 +606,7 @@ func TestProjectMembersService_ListProjectMembersWithSeatInfo(t *testing.T) {
 	}}
 
 	pms, resp, err := client.ProjectMembers.ListProjectMembers(1, &ListProjectMembersOptions{
-		ShowSeatInfo: Ptr(true),
+		ShowSeatInfo: new(true),
 	}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, resp)

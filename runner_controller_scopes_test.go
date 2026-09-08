@@ -35,8 +35,8 @@ func TestListRunnerControllerScopes(t *testing.T) {
 	want := &RunnerControllerScopes{
 		InstanceLevelScopings: []*RunnerControllerInstanceLevelScoping{
 			{
-				CreatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-				UpdatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+				CreatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+				UpdatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
 			},
 		},
 		RunnerLevelScopings: []*RunnerControllerRunnerLevelScoping{},
@@ -90,8 +90,8 @@ func TestAddRunnerControllerInstanceScope(t *testing.T) {
 
 	// THEN the created instance-level scoping is returned
 	want := &RunnerControllerInstanceLevelScoping{
-		CreatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		CreatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, scoping)
 }
@@ -148,13 +148,13 @@ func TestListRunnerControllerScopes_WithRunnerLevelScopings(t *testing.T) {
 		RunnerLevelScopings: []*RunnerControllerRunnerLevelScoping{
 			{
 				RunnerID:  5,
-				CreatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-				UpdatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+				CreatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+				UpdatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
 			},
 			{
 				RunnerID:  10,
-				CreatedAt: Ptr(time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC)),
-				UpdatedAt: Ptr(time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC)),
+				CreatedAt: new(time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC)),
+				UpdatedAt: new(time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC)),
 			},
 		},
 	}
@@ -184,8 +184,8 @@ func TestAddRunnerControllerRunnerScope(t *testing.T) {
 	// THEN the created runner-level scoping is returned
 	want := &RunnerControllerRunnerLevelScoping{
 		RunnerID:  5,
-		CreatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		CreatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt: new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, scoping)
 }

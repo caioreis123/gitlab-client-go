@@ -186,7 +186,7 @@ func TestDownloadArtifactsFile(t *testing.T) {
 		fmt.Fprint(w, `This is the archive content`)
 	})
 
-	opt := &DownloadArtifactsFileOptions{Job: Ptr("publish")}
+	opt := &DownloadArtifactsFileOptions{Job: new("publish")}
 	reader, resp, err := client.Jobs.DownloadArtifactsFile(9, "abranch", opt)
 	assert.NoError(t, err)
 
@@ -207,7 +207,7 @@ func TestDownloadSingleArtifactsFileByTagOrBranch(t *testing.T) {
 		fmt.Fprint(w, `This is the file content`)
 	})
 
-	opt := &DownloadArtifactsFileOptions{Job: Ptr("publish")}
+	opt := &DownloadArtifactsFileOptions{Job: new("publish")}
 	reader, resp, err := client.Jobs.DownloadSingleArtifactsFileByTagOrBranch(9, "abranch", "foo/bar.pdf", opt)
 	assert.NoError(t, err)
 
@@ -253,7 +253,7 @@ func TestJobsService_CancelJobWithOptions(t *testing.T) {
 	})
 
 	// WHEN canceling a job with force flag set to true using the deprecated method
-	job, resp, err := client.Jobs.CancelJobWithOptions(1, 1, &CancelJobOptions{Force: Ptr(true)})
+	job, resp, err := client.Jobs.CancelJobWithOptions(1, 1, &CancelJobOptions{Force: new(true)})
 
 	// THEN the request should succeed
 	assert.NoError(t, err)
@@ -284,10 +284,10 @@ func TestJobsService_PlayJobWithJobVariablesAttributes(t *testing.T) {
 	})
 
 	job, resp, err := client.Jobs.PlayJob(1, 1, &PlayJobOptions{
-		JobVariablesAttributes: Ptr([]*JobVariableOptions{
+		JobVariablesAttributes: new([]*JobVariableOptions{
 			{
-				Key:   Ptr("ENVIRONMENT"),
-				Value: Ptr("staging"),
+				Key:   new("ENVIRONMENT"),
+				Value: new("staging"),
 			},
 		}),
 	})

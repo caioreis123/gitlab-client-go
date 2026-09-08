@@ -94,10 +94,10 @@ func TestValidateProjectNamespace(t *testing.T) {
 		{
 			description: "valid",
 			request: &ProjectNamespaceLintOptions{
-				Content:     Ptr("{'build': {'script': 'echo build'}}"),
-				DryRun:      Ptr(false),
-				IncludeJobs: Ptr(true),
-				Ref:         Ptr("foo"),
+				Content:     new("{'build': {'script': 'echo build'}}"),
+				DryRun:      new(false),
+				IncludeJobs: new(true),
+				Ref:         new("foo"),
 			},
 			response: `{
 				"valid": true,
@@ -143,8 +143,8 @@ func TestValidateProjectNamespace(t *testing.T) {
 		{
 			description: "invalid",
 			request: &ProjectNamespaceLintOptions{
-				Content: Ptr("{'build': {'script': 'echo build', 'bad_key': 'value'}}"),
-				DryRun:  Ptr(false),
+				Content: new("{'build': {'script': 'echo build', 'bad_key': 'value'}}"),
+				DryRun:  new(false),
 			},
 			response: `{
 				"valid": false,
@@ -191,9 +191,9 @@ func TestValidateProjectLint(t *testing.T) {
 		{
 			description: "valid",
 			request: &ProjectLintOptions{
-				DryRun:      Ptr(false),
-				IncludeJobs: Ptr(true),
-				ContentRef:  Ptr("foo"),
+				DryRun:      new(false),
+				IncludeJobs: new(true),
+				ContentRef:  new("foo"),
 			},
 			response: `{
 				"valid": true,

@@ -44,8 +44,8 @@ func TestAchievementsService_CreateAchievement(t *testing.T) {
 	})
 
 	opt := &CreateAchievementOptions{
-		Name:        Ptr("First Commit"),
-		Description: Ptr("Awarded for the first commit"),
+		Name:        new("First Commit"),
+		Description: new("Awarded for the first commit"),
 	}
 
 	// WHEN CreateAchievement is called
@@ -62,7 +62,7 @@ func TestAchievementsService_CreateAchievement(t *testing.T) {
 		NamespaceID: 10,
 		Name:        "First Commit",
 		AvatarURL:   nil,
-		Description: Ptr("Awarded for the first commit"),
+		Description: new("Awarded for the first commit"),
 		CreatedAt:   testTime,
 		UpdatedAt:   testTime,
 	}
@@ -103,7 +103,7 @@ func TestAchievementsService_CreateAchievement_errors(t *testing.T) {
 		`)
 	})
 
-	opt := &CreateAchievementOptions{Name: Ptr("First Commit")}
+	opt := &CreateAchievementOptions{Name: new("First Commit")}
 
 	// WHEN CreateAchievement is called
 	_, _, err := client.Achievements.CreateAchievement(10, opt)
@@ -124,7 +124,7 @@ func TestAchievementsService_CreateAchievement_notFound(t *testing.T) {
 		fmt.Fprint(w, `{"data": {"achievementsCreate": {"achievement": null, "errors": []}}}`)
 	})
 
-	opt := &CreateAchievementOptions{Name: Ptr("First Commit")}
+	opt := &CreateAchievementOptions{Name: new("First Commit")}
 
 	// WHEN CreateAchievement is called
 	_, _, err := client.Achievements.CreateAchievement(10, opt)
@@ -192,7 +192,7 @@ func TestAchievementsService_CreateAchievement_withAvatar(t *testing.T) {
 	require.NoError(t, err)
 
 	opt := &CreateAchievementOptions{
-		Name:   Ptr("First Commit"),
+		Name:   new("First Commit"),
 		Avatar: avatar,
 	}
 
@@ -236,7 +236,7 @@ func TestAchievementsService_UpdateAchievement(t *testing.T) {
 		`)
 	})
 
-	opt := &UpdateAchievementOptions{Name: Ptr("Renamed")}
+	opt := &UpdateAchievementOptions{Name: new("Renamed")}
 
 	// WHEN UpdateAchievement is called
 	achievement, _, err := client.Achievements.UpdateAchievement(1, opt)
@@ -341,7 +341,7 @@ func TestAchievementsService_UpdateAchievement_errors(t *testing.T) {
 	})
 
 	// WHEN UpdateAchievement is called
-	_, _, err := client.Achievements.UpdateAchievement(1, &UpdateAchievementOptions{Name: Ptr("")})
+	_, _, err := client.Achievements.UpdateAchievement(1, &UpdateAchievementOptions{Name: new("")})
 
 	// THEN it returns the mutation error
 	assert.ErrorContains(t, err, "Name is invalid")
@@ -482,7 +482,7 @@ func TestAchievementsService_AwardAchievement(t *testing.T) {
 		`)
 	})
 
-	opt := &AwardAchievementOptions{AwardMessage: Ptr("Congrats!")}
+	opt := &AwardAchievementOptions{AwardMessage: new("Congrats!")}
 
 	// WHEN AwardAchievement is called
 	userAchievement, _, err := client.Achievements.AwardAchievement(1, 2, opt)
@@ -504,7 +504,7 @@ func TestAchievementsService_AwardAchievement(t *testing.T) {
 		RevokedAt:       nil,
 		Priority:        nil,
 		ShowOnProfile:   true,
-		AwardMessage:    Ptr("Congrats!"),
+		AwardMessage:    new("Congrats!"),
 	}
 	assert.Equal(t, want, userAchievement)
 }
@@ -597,7 +597,7 @@ func TestAchievementsService_RevokeAchievement(t *testing.T) {
 	revokedAt, err := time.Parse(time.RFC3339, "2025-05-26T09:00:00Z")
 	require.NoError(t, err)
 
-	assert.Equal(t, Ptr(int64(4)), userAchievement.RevokedByUserID)
+	assert.Equal(t, new(int64(4)), userAchievement.RevokedByUserID)
 	assert.Equal(t, &revokedAt, userAchievement.RevokedAt)
 	assert.False(t, userAchievement.ShowOnProfile)
 }
@@ -680,7 +680,7 @@ func TestAchievementsService_UpdateUserAchievement(t *testing.T) {
 	})
 
 	// WHEN UpdateUserAchievement is called
-	userAchievement, _, err := client.Achievements.UpdateUserAchievement(1, &UpdateUserAchievementOptions{ShowOnProfile: Ptr(false)})
+	userAchievement, _, err := client.Achievements.UpdateUserAchievement(1, &UpdateUserAchievementOptions{ShowOnProfile: new(false)})
 
 	// THEN it returns the updated user achievement without error
 	require.NoError(t, err)
@@ -700,7 +700,7 @@ func TestAchievementsService_UpdateUserAchievement_errors(t *testing.T) {
 	})
 
 	// WHEN UpdateUserAchievement is called
-	_, _, err := client.Achievements.UpdateUserAchievement(999, &UpdateUserAchievementOptions{ShowOnProfile: Ptr(true)})
+	_, _, err := client.Achievements.UpdateUserAchievement(999, &UpdateUserAchievementOptions{ShowOnProfile: new(true)})
 
 	// THEN it returns the mutation error
 	assert.ErrorContains(t, err, "Record not found")
@@ -728,7 +728,7 @@ func TestAchievementsService_UpdateUserAchievement_topLevelErrors(t *testing.T) 
 	})
 
 	// WHEN UpdateUserAchievement is called
-	_, _, err := client.Achievements.UpdateUserAchievement(1, &UpdateUserAchievementOptions{ShowOnProfile: Ptr(false)})
+	_, _, err := client.Achievements.UpdateUserAchievement(1, &UpdateUserAchievementOptions{ShowOnProfile: new(false)})
 
 	// THEN it surfaces the top-level GraphQL error instead of ErrNotFound
 	assert.ErrorContains(t, err, "don't have permission")
@@ -748,7 +748,7 @@ func TestAchievementsService_UpdateUserAchievement_notFound(t *testing.T) {
 	})
 
 	// WHEN UpdateUserAchievement is called with a non-existent ID
-	_, _, err := client.Achievements.UpdateUserAchievement(999, &UpdateUserAchievementOptions{ShowOnProfile: Ptr(true)})
+	_, _, err := client.Achievements.UpdateUserAchievement(999, &UpdateUserAchievementOptions{ShowOnProfile: new(true)})
 
 	// THEN it returns ErrNotFound
 	assert.ErrorIs(t, err, ErrNotFound)
@@ -905,8 +905,8 @@ func TestAchievementsService_UpdateUserAchievementPriorities(t *testing.T) {
 	// THEN it returns the reordered user achievements without error
 	require.NoError(t, err)
 	require.Len(t, userAchievements, 2)
-	assert.Equal(t, Ptr(int64(1)), userAchievements[0].Priority)
-	assert.Equal(t, Ptr(int64(2)), userAchievements[1].Priority)
+	assert.Equal(t, new(int64(1)), userAchievements[0].Priority)
+	assert.Equal(t, new(int64(2)), userAchievements[1].Priority)
 }
 
 func TestAchievementsService_UpdateUserAchievementPriorities_empty(t *testing.T) {
@@ -1009,13 +1009,13 @@ func TestAchievementsService_ListUserAchievements(t *testing.T) {
 	})
 
 	// WHEN ListUserAchievements is called
-	userAchievements, resp, err := client.Achievements.ListUserAchievements("octocat", &ListUserAchievementsOptions{IncludeHidden: Ptr(true)})
+	userAchievements, resp, err := client.Achievements.ListUserAchievements("octocat", &ListUserAchievementsOptions{IncludeHidden: new(true)})
 
 	// THEN it returns the user's achievements with page info
 	require.NoError(t, err)
 	require.Len(t, userAchievements, 2)
-	assert.Equal(t, Ptr(int64(1)), userAchievements[0].Priority)
-	assert.Equal(t, Ptr(int64(2)), userAchievements[1].Priority)
+	assert.Equal(t, new(int64(1)), userAchievements[0].Priority)
+	assert.Equal(t, new(int64(2)), userAchievements[1].Priority)
 	assert.Equal(t, &PageInfo{
 		EndCursor:       "cursor123",
 		HasNextPage:     false,

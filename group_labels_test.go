@@ -35,9 +35,9 @@ func TestCreateGroupGroupLabel(t *testing.T) {
 	})
 
 	l := &CreateGroupLabelOptions{
-		Name:     Ptr("MyGroupLabel"),
-		Color:    Ptr("#11FF22"),
-		Archived: Ptr(true),
+		Name:     new("MyGroupLabel"),
+		Color:    new("#11FF22"),
+		Archived: new(true),
 	}
 	label, _, err := client.GroupLabels.CreateGroupLabel("1", l)
 	require.NoError(t, err)
@@ -80,7 +80,7 @@ func TestDeleteGroupLabelWithOptions(t *testing.T) {
 		testParam(t, r, "name", "MyGroupLabel")
 	})
 
-	opt := &DeleteGroupLabelOptions{Name: Ptr("MyGroupLabel")}
+	opt := &DeleteGroupLabelOptions{Name: new("MyGroupLabel")}
 
 	// THEN the label should be deleted successfully
 	_, err := client.GroupLabels.DeleteGroupLabel("1", nil, opt)
@@ -98,7 +98,7 @@ func TestDeleteGroupLabelWithOptionsAndURLEncodedPath(t *testing.T) {
 		testParam(t, r, "name", "MyGroupLabel")
 	})
 
-	opt := &DeleteGroupLabelOptions{Name: Ptr("MyGroupLabel")}
+	opt := &DeleteGroupLabelOptions{Name: new("MyGroupLabel")}
 
 	// THEN the label should be deleted successfully using URL-encoded group path
 	_, err := client.GroupLabels.DeleteGroupLabel("my-org/my-group", nil, opt)
@@ -115,10 +115,10 @@ func TestUpdateGroupLabel(t *testing.T) {
 	})
 
 	l := &UpdateGroupLabelOptions{
-		NewName:     Ptr("NewLabel"),
-		Color:       Ptr("#11FF23"),
-		Description: Ptr("This is updated label"),
-		Archived:    Ptr(true),
+		NewName:     new("NewLabel"),
+		Color:       new("#11FF23"),
+		Description: new("This is updated label"),
+		Archived:    new(true),
 	}
 
 	label, resp, err := client.GroupLabels.UpdateGroupLabel("1", "MyGroupLabel", l)
@@ -141,10 +141,10 @@ func TestUpdateGroupLabelWithNilID(t *testing.T) {
 	})
 
 	l := &UpdateGroupLabelOptions{
-		Name:        Ptr("MyGroupLabel"),
-		NewName:     Ptr("NewLabel"),
-		Color:       Ptr("#11FF23"),
-		Description: Ptr("This is updated label"),
+		Name:        new("MyGroupLabel"),
+		NewName:     new("NewLabel"),
+		Color:       new("#11FF23"),
+		Description: new("This is updated label"),
 	}
 
 	// THEN the label should be updated successfully

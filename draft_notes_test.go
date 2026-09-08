@@ -118,7 +118,7 @@ func TestCreateDraftNote(t *testing.T) {
 	})
 
 	note, _, err := client.DraftNotes.CreateDraftNote("1", 4329, &CreateDraftNoteOptions{
-		Note: Ptr("Some new draft note"),
+		Note: new("Some new draft note"),
 	})
 	require.NoError(t, err)
 
@@ -146,7 +146,7 @@ func TestUpdateDraftNote(t *testing.T) {
 	})
 
 	note, _, err := client.DraftNotes.UpdateDraftNote("1", 4329, 3, &UpdateDraftNoteOptions{
-		Note: Ptr("Some changed draft note"),
+		Note: new("Some changed draft note"),
 	})
 	require.NoError(t, err)
 

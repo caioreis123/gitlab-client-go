@@ -61,7 +61,7 @@ func TestCreateMergeRequestContextCommits(t *testing.T) {
 
 	// WHEN creating context commits for the merge request
 	opt := &CreateMergeRequestContextCommitsOptions{
-		Commits: Ptr([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
+		Commits: new([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
 	}
 	commits, resp, err := client.MergeRequestContextCommits.CreateMergeRequestContextCommits(15, 12, opt)
 
@@ -107,7 +107,7 @@ func TestDeleteMergeRequestContextCommits(t *testing.T) {
 
 	// WHEN deleting context commits from the merge request
 	opt := &DeleteMergeRequestContextCommitsOptions{
-		Commits: Ptr([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
+		Commits: new([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
 	}
 	resp, err := client.MergeRequestContextCommits.DeleteMergeRequestContextCommits(1, 1, opt)
 
@@ -148,7 +148,7 @@ func TestCreateMergeRequestContextCommits_WithStringProjectID(t *testing.T) {
 
 	// WHEN creating context commits using string project ID
 	opt := &CreateMergeRequestContextCommitsOptions{
-		Commits: Ptr([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
+		Commits: new([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
 	}
 	commits, resp, err := client.MergeRequestContextCommits.CreateMergeRequestContextCommits("namespace/project", 1, opt)
 
@@ -170,7 +170,7 @@ func TestDeleteMergeRequestContextCommits_WithStringProjectID(t *testing.T) {
 
 	// WHEN deleting context commits using string project ID
 	opt := &DeleteMergeRequestContextCommitsOptions{
-		Commits: Ptr([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
+		Commits: new([]string{"51856a574ac3302a95f82483d6c7396b1e0783cb"}),
 	}
 	resp, err := client.MergeRequestContextCommits.DeleteMergeRequestContextCommits("namespace/project", 1, opt)
 
