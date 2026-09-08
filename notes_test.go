@@ -254,7 +254,7 @@ func TestNotes_CreateIssueNote(t *testing.T) {
 		Internal:     false,
 	}
 
-	note, resp, err := client.Notes.CreateIssueNote(1, 2, &CreateIssueNoteOptions{Body: Ptr("closed"), Internal: Ptr(false), CreatedAt: &createdAt})
+	note, resp, err := client.Notes.CreateIssueNote(1, 2, &CreateIssueNoteOptions{Body: new("closed"), Internal: new(false), CreatedAt: &createdAt})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, note)
@@ -316,7 +316,7 @@ func TestNotes_UpdateIssueNote(t *testing.T) {
 		Internal:     false,
 	}
 
-	note, resp, err := client.Notes.UpdateIssueNote(1, 2, 3, &UpdateIssueNoteOptions{Body: Ptr("closed")})
+	note, resp, err := client.Notes.UpdateIssueNote(1, 2, 3, &UpdateIssueNoteOptions{Body: new("closed")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, note)
@@ -503,7 +503,7 @@ func TestNotes_CreateSnippetNote(t *testing.T) {
 		Internal:     false,
 	}
 
-	note, resp, err := client.Notes.CreateSnippetNote(1, 2, &CreateSnippetNoteOptions{Body: Ptr("closed"), CreatedAt: &createdAt})
+	note, resp, err := client.Notes.CreateSnippetNote(1, 2, &CreateSnippetNoteOptions{Body: new("closed"), CreatedAt: &createdAt})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, note)
@@ -565,7 +565,7 @@ func TestNotes_UpdateSnippetNote(t *testing.T) {
 		Internal:     false,
 	}
 
-	note, resp, err := client.Notes.UpdateSnippetNote(1, 2, 3, &UpdateSnippetNoteOptions{Body: Ptr("closed")})
+	note, resp, err := client.Notes.UpdateSnippetNote(1, 2, 3, &UpdateSnippetNoteOptions{Body: new("closed")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, note)
@@ -685,7 +685,7 @@ func TestNotes_CreateMergeRequestNote(t *testing.T) {
 		NoteableType: "Epic",
 	}
 
-	note, resp, err := client.Notes.CreateMergeRequestNote("1", 4329, &CreateMergeRequestNoteOptions{Body: Ptr("foo bar")})
+	note, resp, err := client.Notes.CreateMergeRequestNote("1", 4329, &CreateMergeRequestNoteOptions{Body: new("foo bar")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, note)
@@ -720,7 +720,7 @@ func TestNotes_UpdateMergeRequestNote(t *testing.T) {
 		NoteableType: "Epic",
 	}
 
-	note, resp, err := client.Notes.UpdateMergeRequestNote("1", 4329, 3, &UpdateMergeRequestNoteOptions{Body: Ptr("foo bar")})
+	note, resp, err := client.Notes.UpdateMergeRequestNote("1", 4329, 3, &UpdateMergeRequestNoteOptions{Body: new("foo bar")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, note)
@@ -788,7 +788,7 @@ func TestCreateNote(t *testing.T) {
 	})
 
 	createNoteOptions := &CreateIssueNoteOptions{
-		Body: Ptr("Body of note"),
+		Body: new("Body of note"),
 	}
 
 	note, _, err := client.Notes.CreateIssueNote("1", 1, createNoteOptions)
@@ -816,7 +816,7 @@ func TestCreateInternalNote(t *testing.T) {
 	})
 
 	createNoteOptions := &CreateIssueNoteOptions{
-		Body: Ptr("Body of internal note"),
+		Body: new("Body of internal note"),
 	}
 
 	note, _, err := client.Notes.CreateIssueNote("1", 1, createNoteOptions)
@@ -888,7 +888,7 @@ func TestListEpicNotes(t *testing.T) {
 		]`)
 	})
 
-	opt := &ListEpicNotesOptions{OrderBy: Ptr("created_at"), Sort: Ptr("asc")}
+	opt := &ListEpicNotesOptions{OrderBy: new("created_at"), Sort: new("asc")}
 
 	// THEN the epic notes should be returned
 	notes, _, err := client.Notes.ListEpicNotes(1, 2, opt)
@@ -919,7 +919,7 @@ func TestCreateEpicNote(t *testing.T) {
 		}`)
 	})
 
-	opt := &CreateEpicNoteOptions{Body: Ptr("New epic note")}
+	opt := &CreateEpicNoteOptions{Body: new("New epic note")}
 
 	// THEN the epic note should be created successfully
 	note, _, err := client.Notes.CreateEpicNote(1, 2, opt)
@@ -947,7 +947,7 @@ func TestUpdateEpicNote(t *testing.T) {
 		}`)
 	})
 
-	opt := &UpdateEpicNoteOptions{Body: Ptr("Updated epic note")}
+	opt := &UpdateEpicNoteOptions{Body: new("Updated epic note")}
 
 	// THEN the epic note should be updated successfully
 	note, _, err := client.Notes.UpdateEpicNote(1, 2, 3, opt)

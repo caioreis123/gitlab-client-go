@@ -48,7 +48,7 @@ func TestGetUser(t *testing.T) {
 		Name:         "John Smith",
 		State:        "active",
 		WebURL:       "http://localhost:3000/john_smith",
-		CreatedAt:    Ptr(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
+		CreatedAt:    new(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
 		Bio:          "Bio of John Smith",
 		Location:     "USA",
 		PublicEmail:  "john@example.com",
@@ -131,7 +131,7 @@ func TestGetUserAdmin(t *testing.T) {
 		Name:             "John Smith",
 		State:            "active",
 		WebURL:           "http://localhost:3000/john_smith",
-		CreatedAt:        Ptr(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
+		CreatedAt:        new(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
 		Bio:              "Bio of John Smith",
 		Location:         "USA",
 		PublicEmail:      "john@example.com",
@@ -150,11 +150,11 @@ func TestGetUserAdmin(t *testing.T) {
 		CanCreateGroup:   true,
 		CanCreateProject: true,
 		ProjectsLimit:    100,
-		CurrentSignInAt:  Ptr(time.Date(2012, time.June, 2, 6, 36, 55, 0, time.UTC)),
+		CurrentSignInAt:  new(time.Date(2012, time.June, 2, 6, 36, 55, 0, time.UTC)),
 		CurrentSignInIP:  &currentSignInIP,
-		LastSignInAt:     Ptr(time.Date(2012, time.June, 1, 11, 41, 1, 0, time.UTC)),
+		LastSignInAt:     new(time.Date(2012, time.June, 1, 11, 41, 1, 0, time.UTC)),
 		LastSignInIP:     &lastSignInIP,
-		ConfirmedAt:      Ptr(time.Date(2012, time.May, 23, 9, 5, 22, 0, time.UTC)),
+		ConfirmedAt:      new(time.Date(2012, time.May, 23, 9, 5, 22, 0, time.UTC)),
 		TwoFactorEnabled: true,
 		Note:             "DMCA Request: 2018-11-05 | DMCA Violation | Abuse | https://gitlab.zendesk.com/agent/tickets/123",
 		Identities:       []*UserIdentity{{Provider: "github", ExternUID: "2435223452345"}},
@@ -187,7 +187,7 @@ func TestCreatedBy(t *testing.T) {
 		Name:        "John Bot",
 		State:       "active",
 		WebURL:      "http://localhost:3000/project_1_bot_3cca1d029554e372cf8f39df76bf507d",
-		CreatedAt:   Ptr(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
 		Bot:         true,
 		PublicEmail: "john@example.com",
 		// Bio:          "Bio of John Smith",
@@ -203,7 +203,7 @@ func TestCreatedBy(t *testing.T) {
 		ColorSchemeID:  1,
 		IsAdmin:        false,
 		AvatarURL:      "http://localhost:3000/uploads/user/avatar/2/index.jpg",
-		ConfirmedAt:    Ptr(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
+		ConfirmedAt:    new(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
 		Identities:     []*UserIdentity{},
 		NamespaceID:    4,
 		Locked:         false,
@@ -763,8 +763,8 @@ func TestCreateUserRunner(t *testing.T) {
 	})
 
 	createRunnerOpts := &CreateUserRunnerOptions{
-		ProjectID:  Ptr(int64(1)),
-		RunnerType: Ptr("project_type"),
+		ProjectID:  new(int64(1)),
+		RunnerType: new("project_type"),
 	}
 
 	response, _, err := client.Users.CreateUserRunner(createRunnerOpts)
@@ -788,7 +788,7 @@ func TestCreatePersonalAccessTokenForCurrentUser(t *testing.T) {
 	scopes := []string{"k8s_proxy"}
 	expiresAt := ISOTime(time.Date(2020, time.October, 15, 0, 0, 0, 0, time.UTC))
 	user, _, err := client.Users.CreatePersonalAccessTokenForCurrentUser(&CreatePersonalAccessTokenForCurrentUserOptions{
-		Name:      Ptr("mytoken"),
+		Name:      new("mytoken"),
 		Scopes:    &scopes,
 		ExpiresAt: &expiresAt,
 	})
@@ -824,9 +824,9 @@ func TestCreateServiceAccountUser(t *testing.T) {
 	})
 
 	user, _, err := client.Users.CreateServiceAccountUser(&CreateServiceAccountUserOptions{
-		Name:     Ptr("Test Service Account"),
-		Username: Ptr("serviceaccount"),
-		Email:    Ptr("serviceaccount@test.com"),
+		Name:     new("Test Service Account"),
+		Username: new("serviceaccount"),
+		Email:    new("serviceaccount@test.com"),
 	})
 	assert.NoError(t, err)
 
@@ -863,9 +863,9 @@ func TestCreateUser(t *testing.T) {
 	})
 
 	user, _, err := client.Users.CreateUser(&CreateUserOptions{
-		Email:    Ptr("user999@example.com"),
-		Name:     Ptr("Firstname Lastname"),
-		Username: Ptr("user"),
+		Email:    new("user999@example.com"),
+		Name:     new("Firstname Lastname"),
+		Username: new("user"),
 	})
 	assert.NoError(t, err)
 
@@ -905,9 +905,9 @@ func TestCreateUserAvatar(t *testing.T) {
 	}
 	user, _, err := client.Users.CreateUser(&CreateUserOptions{
 		Avatar:   userAvatar,
-		Email:    Ptr("user999@example.com"),
-		Name:     Ptr("Firstname Lastname"),
-		Username: Ptr("user"),
+		Email:    new("user999@example.com"),
+		Name:     new("Firstname Lastname"),
+		Username: new("user"),
 	})
 	assert.NoError(t, err)
 
@@ -1021,8 +1021,8 @@ func TestUpdateInstanceServiceAccount(t *testing.T) {
 	})
 
 	serviceAccount, _, err := client.Users.UpdateInstanceServiceAccount(57, &UpdateServiceAccountOptions{
-		Name:  Ptr("Updated Service Account"),
-		Email: Ptr("custom_email@example.com"),
+		Name:  new("Updated Service Account"),
+		Email: new("custom_email@example.com"),
 	})
 	assert.NoError(t, err)
 
@@ -1103,7 +1103,7 @@ func TestGetUserStatus(t *testing.T) {
 				Message:       "Duly swamped",
 				Availability:  "busy",
 				MessageHTML:   "Duly swamped",
-				ClearStatusAt: Ptr(time.Date(2025, time.April, 24, 16, 56, 35, 0, time.UTC)),
+				ClearStatusAt: new(time.Date(2025, time.April, 24, 16, 56, 35, 0, time.UTC)),
 			}
 			assert.Equal(t, want, got)
 		})
@@ -1116,10 +1116,10 @@ func TestSetUserStatus(t *testing.T) {
 	mux, client := setup(t)
 
 	opts := UserStatusOptions{
-		Emoji:            Ptr("red_circle"),
-		Message:          Ptr("Duly swamped"),
-		Availability:     Ptr(Busy),
-		ClearStatusAfter: Ptr(ClearStatusAfter30Minutes),
+		Emoji:            new("red_circle"),
+		Message:          new("Duly swamped"),
+		Availability:     new(Busy),
+		ClearStatusAfter: new(ClearStatusAfter30Minutes),
 	}
 
 	mux.HandleFunc("/api/v4/user/status", func(w http.ResponseWriter, r *http.Request) {
@@ -1148,7 +1148,7 @@ func TestSetUserStatus(t *testing.T) {
 		Emoji:         "red_circle",
 		Message:       "Duly swamped",
 		Availability:  "busy",
-		ClearStatusAt: Ptr(time.Date(2025, time.April, 24, 15, 2, 2, 0, time.UTC)),
+		ClearStatusAt: new(time.Date(2025, time.April, 24, 15, 2, 2, 0, time.UTC)),
 	}
 	assert.Equal(t, 0, want.ClearStatusAt.Nanosecond())
 	assert.Equal(t, want, got)
@@ -1169,7 +1169,7 @@ func TestListUsersWithPublicEmail(t *testing.T) {
 	})
 
 	opts := &ListUsersOptions{
-		PublicEmail: Ptr("longcat@example.com"),
+		PublicEmail: new("longcat@example.com"),
 	}
 	users, _, err := client.Users.ListUsers(opts)
 	assert.NoError(t, err)
@@ -1214,7 +1214,7 @@ func TestListUsers_CustomAttributesFiltering(t *testing.T) {
 	})
 
 	opt := &ListUsersOptions{
-		WithCustomAttributes: Ptr(true),
+		WithCustomAttributes: new(true),
 		CustomAttributes: CustomAttributesFilter{
 			"location": "Antarctica",
 			"role":     "Developer",
@@ -1295,10 +1295,10 @@ func TestCreateUserWithViewDiffsFileByFile(t *testing.T) {
 	})
 
 	user, _, err := client.Users.CreateUser(&CreateUserOptions{
-		Email:               Ptr("user999@example.com"),
-		Name:                Ptr("Firstname Lastname"),
-		Username:            Ptr("user"),
-		ViewDiffsFileByFile: Ptr(true),
+		Email:               new("user999@example.com"),
+		Name:                new("Firstname Lastname"),
+		Username:            new("user"),
+		ViewDiffsFileByFile: new(true),
 	})
 	assert.NoError(t, err)
 
@@ -1336,7 +1336,7 @@ func TestModifyUserWithViewDiffsFileByFile(t *testing.T) {
 	})
 
 	user, _, err := client.Users.ModifyUser(1, &ModifyUserOptions{
-		ViewDiffsFileByFile: Ptr(false),
+		ViewDiffsFileByFile: new(false),
 	})
 	assert.NoError(t, err)
 
@@ -1374,7 +1374,7 @@ func TestModifyUserWithAuditor(t *testing.T) {
 	})
 
 	user, _, err := client.Users.ModifyUser(1, &ModifyUserOptions{
-		Auditor: Ptr(true),
+		Auditor: new(true),
 	})
 	assert.NoError(t, err)
 
@@ -1424,18 +1424,18 @@ func TestCreateUserWithNewFields(t *testing.T) {
 	})
 
 	user, _, err := client.Users.CreateUser(&CreateUserOptions{
-		Email:                          Ptr("user999@example.com"),
-		Name:                           Ptr("Firstname Lastname"),
-		Username:                       Ptr("user"),
-		Auditor:                        Ptr(true),
-		ColorSchemeID:                  Ptr(2),
-		CommitEmail:                    Ptr("commit@example.com"),
-		Discord:                        Ptr("discorduser"),
-		ExtraSharedRunnersMinutesLimit: Ptr(100),
-		Github:                         Ptr("githubuser"),
-		GroupIDForSAML:                 Ptr(1),
-		Pronouns:                       Ptr("they/them"),
-		SharedRunnersMinutesLimit:      Ptr(200),
+		Email:                          new("user999@example.com"),
+		Name:                           new("Firstname Lastname"),
+		Username:                       new("user"),
+		Auditor:                        new(true),
+		ColorSchemeID:                  new(2),
+		CommitEmail:                    new("commit@example.com"),
+		Discord:                        new("discorduser"),
+		ExtraSharedRunnersMinutesLimit: new(100),
+		Github:                         new("githubuser"),
+		GroupIDForSAML:                 new(1),
+		Pronouns:                       new("they/them"),
+		SharedRunnersMinutesLimit:      new(200),
 	})
 	assert.NoError(t, err)
 

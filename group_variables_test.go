@@ -100,11 +100,11 @@ func TestCreateGroupVariable(t *testing.T) {
 		})
 
 	opt := &CreateGroupVariableOptions{
-		Key:             Ptr("TEST_VARIABLE_1"),
-		Value:           Ptr("test1"),
-		Protected:       Ptr(false),
-		Masked:          Ptr(true),
-		MaskedAndHidden: Ptr(false),
+		Key:             new("TEST_VARIABLE_1"),
+		Value:           new("test1"),
+		Protected:       new(false),
+		Masked:          new(true),
+		MaskedAndHidden: new(false),
 	}
 
 	variable, resp, err := client.GroupVariables.CreateVariable(1, opt, nil)
@@ -131,11 +131,11 @@ func TestCreateGroupVariable_MaskedAndHidden(t *testing.T) {
 		})
 
 	opt := &CreateGroupVariableOptions{
-		Key:             Ptr("TEST_VARIABLE_1"),
-		Value:           Ptr("test1"),
-		Protected:       Ptr(false),
-		Masked:          Ptr(true),
-		MaskedAndHidden: Ptr(true),
+		Key:             new("TEST_VARIABLE_1"),
+		Value:           new("test1"),
+		Protected:       new(false),
+		Masked:          new(true),
+		MaskedAndHidden: new(true),
 	}
 
 	variable, resp, err := client.GroupVariables.CreateVariable(1, opt, nil)

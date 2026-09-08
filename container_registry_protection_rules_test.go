@@ -81,9 +81,9 @@ func TestCreateContainerRegistryProtectionRule(t *testing.T) {
 	}
 
 	rule, resp, err := client.ContainerRegistryProtectionRules.CreateContainerRegistryProtectionRule(7, &CreateContainerRegistryProtectionRuleOptions{
-		RepositoryPathPattern:       Ptr("flightjs/flight0"),
-		MinimumAccessLevelForPush:   Ptr(ProtectionRuleAccessLevelMaintainer),
-		MinimumAccessLevelForDelete: Ptr(ProtectionRuleAccessLevelAdmin),
+		RepositoryPathPattern:       new("flightjs/flight0"),
+		MinimumAccessLevelForPush:   new(ProtectionRuleAccessLevelMaintainer),
+		MinimumAccessLevelForDelete: new(ProtectionRuleAccessLevelAdmin),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -117,9 +117,9 @@ func TestUpdateContainerRegistryProtectionRule(t *testing.T) {
 	}
 
 	rule, resp, err := client.ContainerRegistryProtectionRules.UpdateContainerRegistryProtectionRule(7, 1, &UpdateContainerRegistryProtectionRuleOptions{
-		RepositoryPathPattern:       Ptr("flightjs/flight0"),
-		MinimumAccessLevelForPush:   Ptr(ProtectionRuleAccessLevelMaintainer),
-		MinimumAccessLevelForDelete: Ptr(ProtectionRuleAccessLevelOwner),
+		RepositoryPathPattern:       new("flightjs/flight0"),
+		MinimumAccessLevelForPush:   new(ProtectionRuleAccessLevelMaintainer),
+		MinimumAccessLevelForDelete: new(ProtectionRuleAccessLevelOwner),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)

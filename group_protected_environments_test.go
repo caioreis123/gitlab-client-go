@@ -258,16 +258,16 @@ func TestGroupProtectEnvironments(t *testing.T) {
 	}
 
 	opt := &ProtectGroupEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*GroupEnvironmentAccessOptions{
-			{AccessLevel: Ptr(AccessLevelValue(30))},
+			{AccessLevel: new(AccessLevelValue(30))},
 		},
-		RequiredApprovalCount: Ptr(int64(2)),
+		RequiredApprovalCount: new(int64(2)),
 		ApprovalRules: &[]*GroupEnvironmentApprovalRuleOptions{
 			{
-				GroupID:                Ptr(int64(10)),
-				AccessLevel:            Ptr(AccessLevelValue(0)),
-				AccessLevelDescription: Ptr("devops"),
+				GroupID:                new(int64(10)),
+				AccessLevel:            new(AccessLevelValue(0)),
+				AccessLevelDescription: new("devops"),
 			},
 		},
 	}
@@ -303,9 +303,9 @@ func TestGroupProtectEnvironments(t *testing.T) {
 	}
 
 	opt = &ProtectGroupEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*GroupEnvironmentAccessOptions{
-			{AccessLevel: Ptr(AccessLevelValue(30))},
+			{AccessLevel: new(AccessLevelValue(30))},
 		},
 	}
 	environment, _, err = client.GroupProtectedEnvironments.ProtectGroupEnvironment(2, opt)
@@ -369,19 +369,19 @@ func TestGroupUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt := &UpdateGroupProtectedEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*UpdateGroupEnvironmentAccessOptions{
 			{
-				AccessLevel:          Ptr(AccessLevelValue(30)),
-				GroupInheritanceType: Ptr(int64(1)),
+				AccessLevel:          new(AccessLevelValue(30)),
+				GroupInheritanceType: new(int64(1)),
 			},
 		},
-		RequiredApprovalCount: Ptr(int64(2)),
+		RequiredApprovalCount: new(int64(2)),
 		ApprovalRules: &[]*UpdateGroupEnvironmentApprovalRuleOptions{
 			{
-				GroupID:                Ptr(int64(10)),
-				AccessLevel:            Ptr(AccessLevelValue(5)),
-				AccessLevelDescription: Ptr("devops"),
+				GroupID:                new(int64(10)),
+				AccessLevel:            new(AccessLevelValue(5)),
+				AccessLevelDescription: new("devops"),
 			},
 		},
 	}
@@ -417,9 +417,9 @@ func TestGroupUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateGroupProtectedEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*UpdateGroupEnvironmentAccessOptions{
-			{AccessLevel: Ptr(AccessLevelValue(30))},
+			{AccessLevel: new(AccessLevelValue(30))},
 		},
 	}
 	environment, _, err = client.GroupProtectedEnvironments.UpdateGroupProtectedEnvironment(2, environmentName, opt)
@@ -457,12 +457,12 @@ func TestGroupUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateGroupProtectedEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*UpdateGroupEnvironmentAccessOptions{
 			{
-				ID:                   Ptr(int64(42)),
-				AccessLevel:          Ptr(AccessLevelValue(30)),
-				GroupInheritanceType: Ptr(int64(0)),
+				ID:                   new(int64(42)),
+				AccessLevel:          new(AccessLevelValue(30)),
+				GroupInheritanceType: new(int64(0)),
 			},
 		},
 	}
@@ -518,13 +518,13 @@ func TestGroupUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateGroupProtectedEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		ApprovalRules: &[]*UpdateGroupEnvironmentApprovalRuleOptions{
 			{
-				ID:                     Ptr(int64(1)),
-				GroupID:                Ptr(int64(10)),
-				AccessLevel:            Ptr(AccessLevelValue(5)),
-				AccessLevelDescription: Ptr("devops"),
+				ID:                     new(int64(1)),
+				GroupID:                new(int64(10)),
+				AccessLevel:            new(AccessLevelValue(5)),
+				AccessLevelDescription: new("devops"),
 			},
 		},
 	}
@@ -564,14 +564,14 @@ func TestGroupUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateGroupProtectedEnvironmentOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		ApprovalRules: &[]*UpdateGroupEnvironmentApprovalRuleOptions{
 			{
-				ID:      Ptr(int64(1)),
-				Destroy: Ptr(true),
+				ID:      new(int64(1)),
+				Destroy: new(true),
 			},
 		},
-		RequiredApprovalCount: Ptr(int64(0)),
+		RequiredApprovalCount: new(int64(0)),
 	}
 
 	environment, _, err = client.GroupProtectedEnvironments.UpdateGroupProtectedEnvironment(5, environmentName, opt)

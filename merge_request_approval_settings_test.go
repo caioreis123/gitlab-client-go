@@ -184,11 +184,11 @@ func TestUpdateGroupMergeRequestApprovalSettings(t *testing.T) {
 		}
 
 		settings, resp, err := client.MergeRequestApprovalSettings.UpdateGroupMergeRequestApprovalSettings(1, &UpdateGroupMergeRequestApprovalSettingsOptions{
-			AllowAuthorApproval:                         Ptr(false),
-			AllowCommitterApproval:                      Ptr(false),
-			AllowOverridesToApproverListPerMergeRequest: Ptr(false),
-			RetainApprovalsOnPush:                       Ptr(true),
-			RequireReauthenticationToApprove:            Ptr(true),
+			AllowAuthorApproval:                         new(false),
+			AllowCommitterApproval:                      new(false),
+			AllowOverridesToApproverListPerMergeRequest: new(false),
+			RetainApprovalsOnPush:                       new(true),
+			RequireReauthenticationToApprove:            new(true),
 		})
 		assert.NoError(t, err)
 		assert.NotNil(t, resp)
@@ -372,12 +372,12 @@ func TestUpdateProjectMergeRequestApprovalSettings(t *testing.T) {
 		}
 
 		settings, resp, err := client.MergeRequestApprovalSettings.UpdateProjectMergeRequestApprovalSettings(1, &UpdateProjectMergeRequestApprovalSettingsOptions{
-			AllowAuthorApproval:                         Ptr(false),
-			AllowCommitterApproval:                      Ptr(false),
-			AllowOverridesToApproverListPerMergeRequest: Ptr(false),
-			RetainApprovalsOnPush:                       Ptr(true),
-			SelectiveCodeOwnerRemovals:                  Ptr(true),
-			RequireReauthenticationToApprove:            Ptr(true),
+			AllowAuthorApproval:                         new(false),
+			AllowCommitterApproval:                      new(false),
+			AllowOverridesToApproverListPerMergeRequest: new(false),
+			RetainApprovalsOnPush:                       new(true),
+			SelectiveCodeOwnerRemovals:                  new(true),
+			RequireReauthenticationToApprove:            new(true),
 		})
 		assert.NoError(t, err)
 		assert.NotNil(t, resp)

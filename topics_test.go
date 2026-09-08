@@ -58,7 +58,7 @@ func TestTopicsService_ListTopics(t *testing.T) {
     ]`)
 	})
 
-	opt := &ListTopicsOptions{Search: Ptr("git")}
+	opt := &ListTopicsOptions{Search: new("git")}
 	topics, _, err := client.Topics.ListTopics(opt)
 	assert.NoError(t, err)
 
@@ -131,7 +131,7 @@ func TestTopicsService_CreateTopic(t *testing.T) {
     }`)
 	})
 
-	opt := &CreateTopicOptions{Name: Ptr("topic1"), Title: Ptr("Topic 1"), Description: Ptr("description")}
+	opt := &CreateTopicOptions{Name: new("topic1"), Title: new("Topic 1"), Description: new("description")}
 	release, _, err := client.Topics.CreateTopic(opt)
 	assert.NoError(t, err)
 
@@ -155,7 +155,7 @@ func TestTopicsService_UpdateTopic(t *testing.T) {
     }`)
 	})
 
-	opt := &UpdateTopicOptions{Name: Ptr("topic1"), Title: Ptr("Topic 1"), Description: Ptr("description")}
+	opt := &UpdateTopicOptions{Name: new("topic1"), Title: new("Topic 1"), Description: new("description")}
 	release, _, err := client.Topics.UpdateTopic(1, opt)
 	assert.NoError(t, err)
 

@@ -32,11 +32,11 @@ func Test_ProjectPullMirror_Integration(t *testing.T) {
 
 	// When you create a pull mirror for the project
 	mirror, _, err := client.Projects.ConfigureProjectPullMirror(project.ID, &gitlab.ConfigureProjectPullMirrorOptions{
-		Enabled:                          gitlab.Ptr(true),
+		Enabled:                          new(true),
 		URL:                              &projectToMirror.HTTPURLToRepo,
-		MirrorTriggerBuilds:              gitlab.Ptr(true),
-		OnlyMirrorProtectedBranches:      gitlab.Ptr(true),
-		MirrorOverwritesDivergedBranches: gitlab.Ptr(true),
+		MirrorTriggerBuilds:              new(true),
+		OnlyMirrorProtectedBranches:      new(true),
+		MirrorOverwritesDivergedBranches: new(true),
 	})
 	require.NoError(t, err)
 
@@ -96,8 +96,8 @@ func Test_ProjectAddProjectHook(t *testing.T) {
 		URL:                  &hookURL,
 		Name:                 &name,
 		Description:          &description,
-		VulnerabilityEvents:  gitlab.Ptr(true),
-		BranchFilterStrategy: gitlab.Ptr("all_branches"),
+		VulnerabilityEvents:  new(true),
+		BranchFilterStrategy: new("all_branches"),
 	})
 	require.NoError(t, err, "Failed to add project hook")
 
@@ -126,8 +126,8 @@ func Test_ProjectEditProjectHook(t *testing.T) {
 		URL:                  &hookURL,
 		Name:                 &name,
 		Description:          &description,
-		VulnerabilityEvents:  gitlab.Ptr(true),
-		BranchFilterStrategy: gitlab.Ptr("all_branches"),
+		VulnerabilityEvents:  new(true),
+		BranchFilterStrategy: new("all_branches"),
 	})
 	require.NoError(t, err, "Failed to edit project hook")
 
@@ -146,7 +146,7 @@ func Test_ProjectsMaxArtifactsSize_Integration(t *testing.T) {
 
 	// WHEN editing the project to set MaxArtifactsSize to 150 MB
 	updatedProject, _, err := client.Projects.EditProject(project.ID, &gitlab.EditProjectOptions{
-		MaxArtifactsSize: gitlab.Ptr(int64(150)), // 150 MB
+		MaxArtifactsSize: new(int64(150)), // 150 MB
 	})
 	require.NoError(t, err, "Failed to update project MaxArtifactsSize")
 
@@ -174,9 +174,9 @@ func TestCreateProjectWithMergeRequestTitleRegex_Integration(t *testing.T) {
 
 	// WHEN creating the project
 	project, _, err := client.Projects.CreateProject(&gitlab.CreateProjectOptions{
-		Name:                              gitlab.Ptr(projectName),
-		MergeRequestTitleRegex:            gitlab.Ptr(mergeTitle),
-		MergeRequestTitleRegexDescription: gitlab.Ptr(mergeTitleDescription),
+		Name:                              new(projectName),
+		MergeRequestTitleRegex:            new(mergeTitle),
+		MergeRequestTitleRegexDescription: new(mergeTitleDescription),
 	})
 	require.NoError(t, err, "Failed to create project")
 
@@ -205,8 +205,8 @@ func TestEditMergeRequestTitleRegex_Integration(t *testing.T) {
 
 	// WHEN editing the project
 	editProj, _, err := client.Projects.EditProject(project.ID, &gitlab.EditProjectOptions{
-		MergeRequestTitleRegex:            gitlab.Ptr(mergeTitle),
-		MergeRequestTitleRegexDescription: gitlab.Ptr(mergeTitleDescription),
+		MergeRequestTitleRegex:            new(mergeTitle),
+		MergeRequestTitleRegexDescription: new(mergeTitleDescription),
 	})
 	require.NoError(t, err, "Failed to edit MergeRequestTitleRegex")
 
@@ -233,7 +233,7 @@ func TestEditMRDefaultTitleTemplate_Integration(t *testing.T) {
 
 	// WHEN editing the project to set the MR default title template
 	editProj, _, err := client.Projects.EditProject(project.ID, &gitlab.EditProjectOptions{
-		MRDefaultTitleTemplate: gitlab.Ptr(titleTemplate),
+		MRDefaultTitleTemplate: new(titleTemplate),
 	})
 	require.NoError(t, err, "Failed to edit MRDefaultTitleTemplate")
 
@@ -269,7 +269,7 @@ func Test_ProjectsListProjects_CustomAttributesFiltering_Integration(t *testing.
 
 	// WHEN listing projects filtered by both custom attributes
 	projects, _, err := client.Projects.ListProjects(&gitlab.ListProjectsOptions{
-		WithCustomAttributes: gitlab.Ptr(true),
+		WithCustomAttributes: new(true),
 		CustomAttributes: gitlab.CustomAttributesFilter{
 			"location": location,
 			"role":     "developer",

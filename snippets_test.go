@@ -57,11 +57,11 @@ func TestSnippetsService_CreateSnippet(t *testing.T) {
 	})
 
 	opt := &CreateSnippetOptions{
-		Title:       Ptr("test"),
-		FileName:    Ptr("file"),
-		Description: Ptr("description"),
-		Content:     Ptr("content"),
-		Visibility:  Ptr(PublicVisibility),
+		Title:       new("test"),
+		FileName:    new("file"),
+		Description: new("description"),
+		Content:     new("content"),
+		Visibility:  new(PublicVisibility),
 	}
 
 	s, _, err := client.Snippets.CreateSnippet(opt)
@@ -81,11 +81,11 @@ func TestSnippetsService_UpdateSnippet(t *testing.T) {
 	})
 
 	opt := &UpdateSnippetOptions{
-		Title:       Ptr("test"),
-		FileName:    Ptr("file"),
-		Description: Ptr("description"),
-		Content:     Ptr("content"),
-		Visibility:  Ptr(PublicVisibility),
+		Title:       new("test"),
+		FileName:    new("file"),
+		Description: new("description"),
+		Content:     new("content"),
+		Visibility:  new(PublicVisibility),
 	}
 
 	s, _, err := client.Snippets.UpdateSnippet(1, opt)

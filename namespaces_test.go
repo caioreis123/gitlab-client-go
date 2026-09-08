@@ -97,8 +97,8 @@ func TestListNamespaces(t *testing.T) {
 		ownedOnly *bool
 	}{
 		{"with_nothing", nil, nil},
-		{"with_search", Ptr("foobar"), nil},
-		{"with_owned_only", nil, Ptr(false)},
+		{"with_search", new("foobar"), nil},
+		{"with_owned_only", nil, new(false)},
 	}
 
 	for _, tc := range testCases {
@@ -115,7 +115,7 @@ func TestListNamespaces(t *testing.T) {
 					Path:                 "user1",
 					Kind:                 "user",
 					FullPath:             "user1",
-					AvatarURL:            Ptr("https://secure.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon"),
+					AvatarURL:            new("https://secure.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon"),
 					WebURL:               "https://gitlab.example.com/user1",
 					Plan:                 "default",
 					BillableMembersCount: 1,
@@ -157,7 +157,7 @@ func TestListNamespaces(t *testing.T) {
 					Path:                 "group2",
 					Kind:                 "group",
 					FullPath:             "group2",
-					AvatarURL:            Ptr("https://gitlab.example.com/groups/group2"),
+					AvatarURL:            new("https://gitlab.example.com/groups/group2"),
 					WebURL:               "https://gitlab.example.com/group2",
 					Plan:                 "default",
 					BillableMembersCount: 1,
@@ -208,8 +208,8 @@ func TestGetNamespace(t *testing.T) {
 		WebURL:                      "https://gitlab.example.com/groups/group1",
 		MembersCountWithDescendants: 2,
 		BillableMembersCount:        2,
-		MaxSeatsUsed:                Ptr(int64(0)),
-		SeatsInUse:                  Ptr(int64(0)),
+		MaxSeatsUsed:                new(int64(0)),
+		SeatsInUse:                  new(int64(0)),
 		Plan:                        "default",
 		TrialEndsOn:                 nil,
 		Trial:                       false,
@@ -233,7 +233,7 @@ func TestNamespaceExists(t *testing.T) {
 	})
 
 	opt := &NamespaceExistsOptions{
-		ParentID: Ptr(int64(1)),
+		ParentID: new(int64(1)),
 	}
 	exists, _, err := client.Namespaces.NamespaceExists("my-group", opt)
 	assert.NoError(t, err)
@@ -285,8 +285,8 @@ func TestSearchNamespace(t *testing.T) {
 			WebURL:                      "https://gitlab.example.com/groups/twitter",
 			MembersCountWithDescendants: 2,
 			BillableMembersCount:        2,
-			MaxSeatsUsed:                Ptr(int64(0)),
-			SeatsInUse:                  Ptr(int64(0)),
+			MaxSeatsUsed:                new(int64(0)),
+			SeatsInUse:                  new(int64(0)),
 			Plan:                        "default",
 			TrialEndsOn:                 nil,
 			Trial:                       false,

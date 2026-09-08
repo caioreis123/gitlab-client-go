@@ -160,7 +160,7 @@ func TestBranchesService_ListBranchesWithSearch(t *testing.T) {
 	})
 
 	opts := &ListBranchesOptions{
-		Search: Ptr("feature"),
+		Search: new("feature"),
 	}
 
 	b, resp, err := client.Branches.ListBranches(5, opts)
@@ -233,7 +233,7 @@ func TestBranchesService_ListBranchesWithRegex(t *testing.T) {
 	})
 
 	opts := &ListBranchesOptions{
-		Regex: Ptr("^feature-.*"),
+		Regex: new("^feature-.*"),
 	}
 
 	b, resp, err := client.Branches.ListBranches(5, opts)

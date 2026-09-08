@@ -86,9 +86,9 @@ func TestSetCustomIssueTrackerService(t *testing.T) {
 	})
 
 	opt := &SetCustomIssueTrackerServiceOptions{
-		NewIssueURL: Ptr("1"),
-		IssuesURL:   Ptr("2"),
-		ProjectURL:  Ptr("3"),
+		NewIssueURL: new("1"),
+		IssuesURL:   new("2"),
+		ProjectURL:  new("3"),
 	}
 
 	_, resp, err := client.Services.SetCustomIssueTrackerService(1, opt)
@@ -156,13 +156,13 @@ func TestSetDataDogService(t *testing.T) {
 	})
 
 	opt := &SetDataDogServiceOptions{
-		APIKey:             Ptr("secret"),
-		APIURL:             Ptr("https://some-api.com"),
-		DataDogEnv:         Ptr("sandbox"),
-		DataDogService:     Ptr("source-code"),
-		DataDogSite:        Ptr("datadoghq.eu"),
-		DataDogTags:        Ptr("country=france"),
-		ArchiveTraceEvents: Ptr(false),
+		APIKey:             new("secret"),
+		APIURL:             new("https://some-api.com"),
+		DataDogEnv:         new("sandbox"),
+		DataDogService:     new("source-code"),
+		DataDogSite:        new("datadoghq.eu"),
+		DataDogTags:        new("country=france"),
+		ArchiveTraceEvents: new(false),
 	}
 
 	_, resp, err := client.Services.SetDataDogService(1, opt)
@@ -209,7 +209,7 @@ func TestSetDiscordService(t *testing.T) {
 	})
 
 	opt := &SetDiscordServiceOptions{
-		WebHook: Ptr("webhook_uri"),
+		WebHook: new("webhook_uri"),
 	}
 
 	_, resp, err := client.Services.SetDiscordService(1, opt)
@@ -255,7 +255,7 @@ func TestSetDroneCIService(t *testing.T) {
 		fmt.Fprint(w, `{"id":1, "properties": {}}`)
 	})
 
-	opt := &SetDroneCIServiceOptions{Ptr("token"), Ptr("drone-url"), Ptr(true), nil, nil, nil}
+	opt := &SetDroneCIServiceOptions{new("token"), new("drone-url"), new(true), nil, nil, nil}
 
 	_, resp, err := client.Services.SetDroneCIService(1, opt)
 	assert.NoError(t, err)
@@ -300,7 +300,7 @@ func TestSetEmailsOnPushService(t *testing.T) {
 		fmt.Fprint(w, `{"id":1, "properties": {}}`)
 	})
 
-	opt := &SetEmailsOnPushServiceOptions{Ptr("t"), Ptr(true), Ptr(true), Ptr(true), Ptr(true), Ptr("t")}
+	opt := &SetEmailsOnPushServiceOptions{new("t"), new(true), new(true), new(true), new(true), new("t")}
 
 	_, resp, err := client.Services.SetEmailsOnPushService(1, opt)
 	assert.NoError(t, err)
@@ -346,11 +346,11 @@ func TestSetHarborService(t *testing.T) {
 	})
 
 	opt := &SetHarborServiceOptions{
-		URL:                  Ptr("url"),
-		ProjectName:          Ptr("project"),
-		Username:             Ptr("user"),
-		Password:             Ptr("pass"),
-		UseInheritedSettings: Ptr(false),
+		URL:                  new("url"),
+		ProjectName:          new("project"),
+		Username:             new("user"),
+		Password:             new("pass"),
+		UseInheritedSettings: new(false),
 	}
 
 	_, resp, err := client.Services.SetHarborService(1, opt)
@@ -396,7 +396,7 @@ func TestSetSlackApplication(t *testing.T) {
 		fmt.Fprint(w, `{"id":1, "properties": {}}`)
 	})
 
-	opt := &SetSlackApplicationOptions{Channel: Ptr("#channel1"), NoteEvents: Ptr(true), AlertEvents: Ptr(true)}
+	opt := &SetSlackApplicationOptions{Channel: new("#channel1"), NoteEvents: new(true), AlertEvents: new(true)}
 
 	_, resp, err := client.Services.SetSlackApplication(1, opt)
 	assert.NoError(t, err)
@@ -494,20 +494,20 @@ func TestSetJiraService(t *testing.T) {
 	})
 
 	opt := &SetJiraServiceOptions{
-		URL:                          Ptr("asd"),
-		APIURL:                       Ptr("asd"),
-		Username:                     Ptr("aas"),
-		Password:                     Ptr("asd"),
-		Active:                       Ptr(true),
-		JiraIssuePrefix:              Ptr("ASD"),
-		JiraIssueRegex:               Ptr("ASD"),
-		JiraIssueTransitionAutomatic: Ptr(true),
-		JiraIssueTransitionID:        Ptr("2,3"),
-		CommitEvents:                 Ptr(true),
-		MergeRequestsEvents:          Ptr(true),
-		CommentOnEventEnabled:        Ptr(true),
-		IssuesEnabled:                Ptr(true),
-		UseInheritedSettings:         Ptr(true),
+		URL:                          new("asd"),
+		APIURL:                       new("asd"),
+		Username:                     new("aas"),
+		Password:                     new("asd"),
+		Active:                       new(true),
+		JiraIssuePrefix:              new("ASD"),
+		JiraIssueRegex:               new("ASD"),
+		JiraIssueTransitionAutomatic: new(true),
+		JiraIssueTransitionID:        new("2,3"),
+		CommitEvents:                 new(true),
+		MergeRequestsEvents:          new(true),
+		CommentOnEventEnabled:        new(true),
+		IssuesEnabled:                new(true),
+		UseInheritedSettings:         new(true),
 	}
 
 	_, resp, err := client.Services.SetJiraService(1, opt)
@@ -550,30 +550,30 @@ func TestSetJiraServiceProjectKeys(t *testing.T) {
 	})
 
 	opt := &SetJiraServiceOptions{
-		URL:                          Ptr("asd"),
-		APIURL:                       Ptr("asd"),
-		Username:                     Ptr("aas"),
-		Password:                     Ptr("asd"),
-		Active:                       Ptr(true),
-		JiraIssuePrefix:              Ptr("ASD"),
-		JiraIssueRegex:               Ptr("ASD"),
-		JiraIssueTransitionAutomatic: Ptr(true),
-		JiraIssueTransitionID:        Ptr("2,3"),
-		CommitEvents:                 Ptr(true),
-		MergeRequestsEvents:          Ptr(true),
-		CommentOnEventEnabled:        Ptr(true),
-		IssuesEnabled:                Ptr(true),
-		ProjectKeys:                  Ptr([]string{"as"}),
-		UseInheritedSettings:         Ptr(true),
-		VulnerabilitiesEnabled:       Ptr(true),
-		VulnerabilitiesIssueType:     Ptr(int64(123)),
-		ProjectKey:                   Ptr("as"),
-		CustomizeJiraIssueEnabled:    Ptr(true),
-		JiraCheckEnabled:             Ptr(true),
-		JiraExistsCheckEnabled:       Ptr(true),
-		JiraAssigneeCheckEnabled:     Ptr(true),
-		JiraStatusCheckEnabled:       Ptr(true),
-		JiraAllowedStatusesAsString:  Ptr("done"),
+		URL:                          new("asd"),
+		APIURL:                       new("asd"),
+		Username:                     new("aas"),
+		Password:                     new("asd"),
+		Active:                       new(true),
+		JiraIssuePrefix:              new("ASD"),
+		JiraIssueRegex:               new("ASD"),
+		JiraIssueTransitionAutomatic: new(true),
+		JiraIssueTransitionID:        new("2,3"),
+		CommitEvents:                 new(true),
+		MergeRequestsEvents:          new(true),
+		CommentOnEventEnabled:        new(true),
+		IssuesEnabled:                new(true),
+		ProjectKeys:                  new([]string{"as"}),
+		UseInheritedSettings:         new(true),
+		VulnerabilitiesEnabled:       new(true),
+		VulnerabilitiesIssueType:     new(int64(123)),
+		ProjectKey:                   new("as"),
+		CustomizeJiraIssueEnabled:    new(true),
+		JiraCheckEnabled:             new(true),
+		JiraExistsCheckEnabled:       new(true),
+		JiraAssigneeCheckEnabled:     new(true),
+		JiraStatusCheckEnabled:       new(true),
+		JiraAllowedStatusesAsString:  new("done"),
 	}
 
 	jira, resp, err := client.Services.SetJiraService(1, opt)
@@ -621,10 +621,10 @@ func TestSetJiraServiceAuthTypeBasicAuth(t *testing.T) {
 	})
 
 	opt := &SetJiraServiceOptions{
-		URL:          Ptr("asd"),
-		Username:     Ptr("aas"),
-		Password:     Ptr("asd"),
-		JiraAuthType: Ptr(int64(0)),
+		URL:          new("asd"),
+		Username:     new("aas"),
+		Password:     new("asd"),
+		JiraAuthType: new(int64(0)),
 	}
 
 	_, resp, err := client.Services.SetJiraService(1, opt)
@@ -642,9 +642,9 @@ func TestSetJiraServiceAuthTypeTokenAuth(t *testing.T) {
 	})
 
 	opt := &SetJiraServiceOptions{
-		URL:          Ptr("asd"),
-		Password:     Ptr("asd"),
-		JiraAuthType: Ptr(int64(1)),
+		URL:          new("asd"),
+		Password:     new("asd"),
+		JiraAuthType: new(int64(1)),
 	}
 
 	_, resp, err := client.Services.SetJiraService(1, opt)
@@ -698,10 +698,10 @@ func TestSetMatrixService(t *testing.T) {
 	})
 
 	opt := &SetMatrixServiceOptions{
-		Hostname:             Ptr("https://matrix.example.com"),
-		Room:                 Ptr("!roomid:matrix.example.com"),
-		Token:                Ptr("mxp_test_token"),
-		UseInheritedSettings: Ptr(false),
+		Hostname:             new("https://matrix.example.com"),
+		Room:                 new("!roomid:matrix.example.com"),
+		Token:                new("mxp_test_token"),
+		UseInheritedSettings: new(false),
 	}
 
 	_, resp, err := client.Services.SetMatrixService(1, opt)
@@ -748,9 +748,9 @@ func TestSetMattermostService(t *testing.T) {
 	})
 
 	opt := &SetMattermostServiceOptions{
-		WebHook:  Ptr("webhook_uri"),
-		Username: Ptr("username"),
-		Channel:  Ptr("#development"),
+		WebHook:  new("webhook_uri"),
+		Username: new("username"),
+		Channel:  new("#development"),
 	}
 
 	_, resp, err := client.Services.SetMattermostService(1, opt)
@@ -797,8 +797,8 @@ func TestSetMattermostSlashCommandsService(t *testing.T) {
 	})
 
 	opt := &SetMattermostSlashCommandsServiceOptions{
-		Token:    Ptr("token"),
-		Username: Ptr("username"),
+		Token:    new("token"),
+		Username: new("username"),
 	}
 
 	_, resp, err := client.Services.SetMattermostSlashCommandsService(1, opt)
@@ -845,9 +845,9 @@ func TestSetPipelinesEmailService(t *testing.T) {
 	})
 
 	opt := &SetPipelinesEmailServiceOptions{
-		Recipients:                Ptr("test@email.com"),
-		NotifyOnlyBrokenPipelines: Ptr(true),
-		NotifyOnlyDefaultBranch:   Ptr(false),
+		Recipients:                new("test@email.com"),
+		NotifyOnlyBrokenPipelines: new(true),
+		NotifyOnlyDefaultBranch:   new(false),
 		AddPusher:                 nil,
 		BranchesToBeNotified:      nil,
 		PipelineEvents:            nil,
@@ -896,7 +896,7 @@ func TestSetRedmineService(t *testing.T) {
 		fmt.Fprint(w, `{"id":1, "properties": {}}`)
 	})
 
-	opt := &SetRedmineServiceOptions{Ptr("t"), Ptr("u"), Ptr("a"), Ptr(false)}
+	opt := &SetRedmineServiceOptions{new("t"), new("u"), new("a"), new(false)}
 
 	_, resp, err := client.Services.SetRedmineService(1, opt)
 	assert.NoError(t, err)
@@ -942,9 +942,9 @@ func TestSetSlackService(t *testing.T) {
 	})
 
 	opt := &SetSlackServiceOptions{
-		WebHook:  Ptr("webhook_uri"),
-		Username: Ptr("username"),
-		Channel:  Ptr("#development"),
+		WebHook:  new("webhook_uri"),
+		Username: new("username"),
+		Channel:  new("#development"),
 	}
 
 	_, resp, err := client.Services.SetSlackService(1, opt)
@@ -991,7 +991,7 @@ func TestSetSlackSlashCommandsService(t *testing.T) {
 	})
 
 	opt := &SetSlackSlashCommandsServiceOptions{
-		Token: Ptr("token"),
+		Token: new("token"),
 	}
 
 	_, resp, err := client.Services.SetSlackSlashCommandsService(1, opt)
@@ -1098,19 +1098,19 @@ func TestSetTelegramService(t *testing.T) {
 	})
 
 	opt := &SetTelegramServiceOptions{
-		Token:                     Ptr("token"),
-		Room:                      Ptr("-1000"),
-		NotifyOnlyBrokenPipelines: Ptr(true),
-		BranchesToBeNotified:      Ptr("all"),
-		PushEvents:                Ptr(true),
-		IssuesEvents:              Ptr(true),
-		ConfidentialIssuesEvents:  Ptr(true),
-		MergeRequestsEvents:       Ptr(true),
-		TagPushEvents:             Ptr(true),
-		NoteEvents:                Ptr(true),
-		ConfidentialNoteEvents:    Ptr(true),
-		PipelineEvents:            Ptr(true),
-		WikiPageEvents:            Ptr(true),
+		Token:                     new("token"),
+		Room:                      new("-1000"),
+		NotifyOnlyBrokenPipelines: new(true),
+		BranchesToBeNotified:      new("all"),
+		PushEvents:                new(true),
+		IssuesEvents:              new(true),
+		ConfidentialIssuesEvents:  new(true),
+		MergeRequestsEvents:       new(true),
+		TagPushEvents:             new(true),
+		NoteEvents:                new(true),
+		ConfidentialNoteEvents:    new(true),
+		PipelineEvents:            new(true),
+		WikiPageEvents:            new(true),
 	}
 
 	_, resp, err := client.Services.SetTelegramService(1, opt)
@@ -1157,10 +1157,10 @@ func TestSetYouTrackService(t *testing.T) {
 	})
 
 	opt := &SetYouTrackServiceOptions{
-		IssuesURL:   Ptr("https://example.org/youtrack/issue/:id"),
-		ProjectURL:  Ptr("https://example.org/youtrack/projects/1"),
-		Description: Ptr("description"),
-		PushEvents:  Ptr(true),
+		IssuesURL:   new("https://example.org/youtrack/issue/:id"),
+		ProjectURL:  new("https://example.org/youtrack/projects/1"),
+		Description: new("description"),
+		PushEvents:  new(true),
 	}
 
 	_, resp, err := client.Services.SetYouTrackService(1, opt)
@@ -1227,7 +1227,7 @@ func TestSetExternalWikiService(t *testing.T) {
 	})
 
 	opt := &SetExternalWikiServiceOptions{
-		ExternalWikiURL: Ptr("https://wiki.example.com"),
+		ExternalWikiURL: new("https://wiki.example.com"),
 	}
 
 	// THEN the External Wiki service should be set successfully
@@ -1303,8 +1303,8 @@ func TestSetGithubService(t *testing.T) {
 	})
 
 	opt := &SetGithubServiceOptions{
-		RepositoryURL: Ptr("https://github.com/user/repo"),
-		StaticContext: Ptr(true),
+		RepositoryURL: new("https://github.com/user/repo"),
+		StaticContext: new(true),
 	}
 
 	// THEN the GitHub service should be set successfully
@@ -1380,8 +1380,8 @@ func TestSetJenkinsCIService(t *testing.T) {
 	})
 
 	opt := &SetJenkinsCIServiceOptions{
-		URL:         Ptr("https://jenkins.example.com"),
-		ProjectName: Ptr("my-project"),
+		URL:         new("https://jenkins.example.com"),
+		ProjectName: new("my-project"),
 	}
 
 	// THEN the Jenkins CI service should be set successfully
@@ -1455,7 +1455,7 @@ func TestSetMicrosoftTeamsService(t *testing.T) {
 	})
 
 	opt := &SetMicrosoftTeamsServiceOptions{
-		WebHook: Ptr("https://outlook.office.com/webhook/..."),
+		WebHook: new("https://outlook.office.com/webhook/..."),
 	}
 
 	// THEN the Microsoft Teams service should be set successfully

@@ -36,8 +36,8 @@ func TestGetIssuesStatistics(t *testing.T) {
 	})
 
 	opt := &GetIssuesStatisticsOptions{
-		AssigneeID: Ptr(int64(1)),
-		AuthorID:   Ptr(int64(1)),
+		AssigneeID: new(int64(1)),
+		AuthorID:   new(int64(1)),
 	}
 
 	issue, _, err := client.IssuesStatistics.GetIssuesStatistics(opt)
@@ -65,8 +65,8 @@ func TestGetGroupIssuesStatistics(t *testing.T) {
 	})
 
 	opt := &GetGroupIssuesStatisticsOptions{
-		AssigneeID: Ptr(int64(1)),
-		AuthorID:   Ptr(int64(1)),
+		AssigneeID: new(int64(1)),
+		AuthorID:   new(int64(1)),
 	}
 
 	issue, _, err := client.IssuesStatistics.GetGroupIssuesStatistics(1, opt)
@@ -94,8 +94,8 @@ func TestGetProjectIssuesStatistics(t *testing.T) {
 	})
 
 	opt := &GetProjectIssuesStatisticsOptions{
-		AssigneeID: Ptr(int64(1)),
-		AuthorID:   Ptr(int64(1)),
+		AssigneeID: new(int64(1)),
+		AuthorID:   new(int64(1)),
 	}
 
 	issue, _, err := client.IssuesStatistics.GetProjectIssuesStatistics(1, opt)

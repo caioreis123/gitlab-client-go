@@ -162,7 +162,7 @@ func TestRepositoriesService_Archive(t *testing.T) {
 		)
 	})
 
-	opt := &ArchiveOptions{Format: Ptr("gz")}
+	opt := &ArchiveOptions{Format: new("gz")}
 	want := []byte("{" +
 		"size: 100" +
 		"content: content" +
@@ -198,7 +198,7 @@ func TestRepositoriesService_StreamArchive(t *testing.T) {
 	})
 
 	var w http.ResponseWriter
-	opt := &ArchiveOptions{Format: Ptr("gz")}
+	opt := &ArchiveOptions{Format: new("gz")}
 
 	resp, err := client.Repositories.StreamArchive(1, w, opt, nil)
 	require.NoError(t, err)
@@ -260,9 +260,9 @@ func TestRepositoriesService_Compare(t *testing.T) {
 	})
 
 	opt := &CompareOptions{
-		From:          Ptr("master"),
-		To:            Ptr("feature"),
-		FromProjectID: Ptr(int64(42)),
+		From:          new("master"),
+		To:            new("feature"),
+		FromProjectID: new(int64(42)),
 	}
 	want := &Compare{
 		Commit: &Commit{
@@ -428,7 +428,7 @@ func TestAddChangelogData(t *testing.T) {
 	resp, err := client.Repositories.AddChangelog(
 		1,
 		&AddChangelogOptions{
-			Version: Ptr("1.0.0"),
+			Version: new("1.0.0"),
 		})
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
@@ -451,7 +451,7 @@ func TestGenerateChangelogData(t *testing.T) {
 	notes, _, err := client.Repositories.GenerateChangelogData(
 		1,
 		GenerateChangelogDataOptions{
-			Version: Ptr("1.0.0"),
+			Version: new("1.0.0"),
 		},
 	)
 	require.NoError(t, err)

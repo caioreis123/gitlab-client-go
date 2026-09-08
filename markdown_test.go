@@ -22,7 +22,7 @@ func TestRender(t *testing.T) {
 		{
 			name: "Basic Markdown",
 			options: &RenderOptions{
-				Text: Ptr("# Testing"),
+				Text: new("# Testing"),
 			},
 			wantBody: map[string]any{
 				"text": "# Testing",
@@ -33,9 +33,9 @@ func TestRender(t *testing.T) {
 		{
 			name: "With GFM and project",
 			options: &RenderOptions{
-				Text:                    Ptr("**bold**"),
-				GitlabFlavouredMarkdown: Ptr(true),
-				Project:                 Ptr("group/project"),
+				Text:                    new("**bold**"),
+				GitlabFlavouredMarkdown: new(true),
+				Project:                 new("group/project"),
 			},
 			wantBody: map[string]any{
 				"text":    "**bold**",

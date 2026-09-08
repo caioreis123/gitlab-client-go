@@ -16,9 +16,9 @@ func Example_fileUpload() {
 
 	// Create a new file in the repository
 	opts := &gitlab.CreateFileOptions{
-		Branch:        gitlab.Ptr("main"),
-		Content:       gitlab.Ptr("# My Project\n\nDocumentation for this project."),
-		CommitMessage: gitlab.Ptr("Add README"),
+		Branch:        new("main"),
+		Content:       new("# My Project\n\nDocumentation for this project."),
+		CommitMessage: new("Add README"),
 	}
 
 	file, _, _ := client.RepositoryFiles.CreateFile(

@@ -80,12 +80,12 @@ func TestListProjects(t *testing.T) {
 
 			opt := &ListProjectsOptions{
 				ListOptions: ListOptions{Page: 2, PerPage: 3},
-				Archived:    Ptr(true),
-				OrderBy:     Ptr("name"),
-				Sort:        Ptr("asc"),
-				Search:      Ptr("query"),
-				Simple:      Ptr(true),
-				Visibility:  Ptr(PublicVisibility),
+				Archived:    new(true),
+				OrderBy:     new("name"),
+				Sort:        new("asc"),
+				Search:      new("query"),
+				Simple:      new(true),
+				Visibility:  new(PublicVisibility),
 			}
 
 			projects, resp, err := client.Projects.ListProjects(opt)
@@ -188,12 +188,12 @@ func TestListUserProjects(t *testing.T) {
 
 	opt := &ListProjectsOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Archived:    Ptr(true),
-		OrderBy:     Ptr("name"),
-		Sort:        Ptr("asc"),
-		Search:      Ptr("query"),
-		Simple:      Ptr(true),
-		Visibility:  Ptr(PublicVisibility),
+		Archived:    new(true),
+		OrderBy:     new("name"),
+		Sort:        new("asc"),
+		Search:      new("query"),
+		Simple:      new(true),
+		Visibility:  new(PublicVisibility),
 	}
 
 	projects, resp, err := client.Projects.ListUserProjects(1, opt)
@@ -215,12 +215,12 @@ func TestListUserContributedProjects(t *testing.T) {
 
 	opt := &ListProjectsOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Archived:    Ptr(true),
-		OrderBy:     Ptr("name"),
-		Sort:        Ptr("asc"),
-		Search:      Ptr("query"),
-		Simple:      Ptr(true),
-		Visibility:  Ptr(PublicVisibility),
+		Archived:    new(true),
+		OrderBy:     new("name"),
+		Sort:        new("asc"),
+		Search:      new("query"),
+		Simple:      new(true),
+		Visibility:  new(PublicVisibility),
 	}
 
 	projects, resp, err := client.Projects.ListUserContributedProjects(1, opt)
@@ -242,12 +242,12 @@ func TestListUserStarredProjects(t *testing.T) {
 
 	opt := &ListProjectsOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Archived:    Ptr(true),
-		OrderBy:     Ptr("name"),
-		Sort:        Ptr("asc"),
-		Search:      Ptr("query"),
-		Simple:      Ptr(true),
-		Visibility:  Ptr(PublicVisibility),
+		Archived:    new(true),
+		OrderBy:     new("name"),
+		Sort:        new("asc"),
+		Search:      new("query"),
+		Simple:      new(true),
+		Visibility:  new(PublicVisibility),
 	}
 
 	projects, resp, err := client.Projects.ListUserStarredProjects(1, opt)
@@ -270,7 +270,7 @@ func TestListProjectsUsersByID(t *testing.T) {
 
 	opt := &ListProjectUserOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Search:      Ptr("query"),
+		Search:      new("query"),
 	}
 
 	projects, resp, err := client.Projects.ListProjectsUsers(1, opt)
@@ -293,7 +293,7 @@ func TestListProjectsUsersByName(t *testing.T) {
 
 	opt := &ListProjectUserOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Search:      Ptr("query"),
+		Search:      new("query"),
 	}
 
 	projects, resp, err := client.Projects.ListProjectsUsers("namespace/name", opt)
@@ -316,7 +316,7 @@ func TestListProjectsGroupsByID(t *testing.T) {
 
 	opt := &ListProjectGroupOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Search:      Ptr("query"),
+		Search:      new("query"),
 	}
 
 	groups, resp, err := client.Projects.ListProjectsGroups(1, opt)
@@ -339,7 +339,7 @@ func TestListProjectsGroupsByName(t *testing.T) {
 
 	opt := &ListProjectGroupOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Search:      Ptr("query"),
+		Search:      new("query"),
 	}
 
 	groups, resp, err := client.Projects.ListProjectsGroups("namespace/name", opt)
@@ -361,13 +361,13 @@ func TestListOwnedProjects(t *testing.T) {
 
 	opt := &ListProjectsOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Archived:    Ptr(true),
-		OrderBy:     Ptr("name"),
-		Sort:        Ptr("asc"),
-		Search:      Ptr("query"),
-		Simple:      Ptr(true),
-		Owned:       Ptr(true),
-		Visibility:  Ptr(PublicVisibility),
+		Archived:    new(true),
+		OrderBy:     new("name"),
+		Sort:        new("asc"),
+		Search:      new("query"),
+		Simple:      new(true),
+		Owned:       new(true),
+		Visibility:  new(PublicVisibility),
 	}
 
 	projects, resp, err := client.Projects.ListProjects(opt)
@@ -401,14 +401,14 @@ func TestListProjectsActiveFlag(t *testing.T) {
 
 	opt := &ListProjectsOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Archived:    Ptr(true),
-		OrderBy:     Ptr("name"),
-		Sort:        Ptr("asc"),
-		Search:      Ptr("query"),
-		Simple:      Ptr(true),
-		Owned:       Ptr(true),
-		Visibility:  Ptr(PublicVisibility),
-		Active:      Ptr(true),
+		Archived:    new(true),
+		OrderBy:     new("name"),
+		Sort:        new("asc"),
+		Search:      new("query"),
+		Simple:      new(true),
+		Owned:       new(true),
+		Visibility:  new(PublicVisibility),
+		Active:      new(true),
 	}
 
 	projects, resp, err := client.Projects.ListProjects(opt)
@@ -426,11 +426,11 @@ func TestEditProject(t *testing.T) {
 	var developerRole AccessControlValue = "developer"
 	developerPipelineVariablesRole := CIPipelineVariablesDeveloperRole
 	opt := &EditProjectOptions{
-		MaxArtifactsSize:                       Ptr(int64(100)),
-		CIRestrictPipelineCancellationRole:     Ptr(developerRole),
-		CIPipelineVariablesMinimumOverrideRole: Ptr(developerPipelineVariablesRole),
-		MRDefaultTitleTemplate:                 Ptr("Default MR title"),
-		CICDCatalogEnabled:                     Ptr(true),
+		MaxArtifactsSize:                       new(int64(100)),
+		CIRestrictPipelineCancellationRole:     new(developerRole),
+		CIPipelineVariablesMinimumOverrideRole: new(developerPipelineVariablesRole),
+		MRDefaultTitleTemplate:                 new("Default MR title"),
+		CICDCatalogEnabled:                     new(true),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -479,7 +479,7 @@ func TestEditProjectWithReviewerAssignmentStrategy(t *testing.T) {
 	mux, client := setup(t)
 
 	opt := &EditProjectOptions{
-		ReviewerAssignmentStrategy: Ptr(CodeOwnersReviewerAssignmentStrategy),
+		ReviewerAssignmentStrategy: new(CodeOwnersReviewerAssignmentStrategy),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -511,13 +511,13 @@ func TestListStarredProjects(t *testing.T) {
 
 	opt := &ListProjectsOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Archived:    Ptr(true),
-		OrderBy:     Ptr("name"),
-		Sort:        Ptr("asc"),
-		Search:      Ptr("query"),
-		Simple:      Ptr(true),
-		Starred:     Ptr(true),
-		Visibility:  Ptr(PublicVisibility),
+		Archived:    new(true),
+		OrderBy:     new("name"),
+		Sort:        new("asc"),
+		Search:      new("query"),
+		Simple:      new(true),
+		Starred:     new(true),
+		Visibility:  new(PublicVisibility),
 	}
 
 	projects, resp, err := client.Projects.ListProjects(opt)
@@ -640,7 +640,7 @@ func TestGetProjectWithOptions(t *testing.T) {
 		ContainerRegistrySize: 284453,
 	}}
 
-	project, resp, err := client.Projects.GetProject(1, &GetProjectOptions{Statistics: Ptr(true)})
+	project, resp, err := client.Projects.GetProject(1, &GetProjectOptions{Statistics: new(true)})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, project)
@@ -662,10 +662,10 @@ func TestCreateProject(t *testing.T) {
 	})
 
 	opt := &CreateProjectOptions{
-		Name:                   Ptr("n"),
-		MergeMethod:            Ptr(RebaseMerge),
-		MRDefaultTitleTemplate: Ptr("Default MR title"),
-		CICDCatalogEnabled:     Ptr(true),
+		Name:                   new("n"),
+		MergeMethod:            new(RebaseMerge),
+		MRDefaultTitleTemplate: new("Default MR title"),
+		CICDCatalogEnabled:     new(true),
 	}
 
 	project, resp, err := client.Projects.CreateProject(opt)
@@ -749,12 +749,12 @@ func TestListProjectForks(t *testing.T) {
 
 	opt := &ListProjectsOptions{}
 	opt.ListOptions = ListOptions{Page: 2, PerPage: 3}
-	opt.Archived = Ptr(true)
-	opt.OrderBy = Ptr("name")
-	opt.Sort = Ptr("asc")
-	opt.Search = Ptr("query")
-	opt.Simple = Ptr(true)
-	opt.Visibility = Ptr(PublicVisibility)
+	opt.Archived = new(true)
+	opt.OrderBy = new("name")
+	opt.Sort = new("asc")
+	opt.Search = new("query")
+	opt.Simple = new(true)
+	opt.Visibility = new(PublicVisibility)
 
 	projects, resp, err := client.Projects.ListProjectForks("namespace/name", opt)
 	assert.NoError(t, err)
@@ -773,8 +773,8 @@ func TestDeleteProject(t *testing.T) {
 	})
 
 	opt := &DeleteProjectOptions{
-		FullPath:          Ptr("group/project"),
-		PermanentlyRemove: Ptr(true),
+		FullPath:          new("group/project"),
+		PermanentlyRemove: new(true),
 	}
 
 	resp, err := client.Projects.DeleteProject(1, opt)
@@ -791,8 +791,8 @@ func TestShareProjectWithGroup(t *testing.T) {
 	})
 
 	opt := &ShareWithGroupOptions{
-		GroupID:     Ptr(int64(1)),
-		GroupAccess: Ptr(AccessLevelValue(50)),
+		GroupID:     new(int64(1)),
+		GroupAccess: new(AccessLevelValue(50)),
 	}
 
 	resp, err := client.Projects.ShareProjectWithGroup(1, opt)
@@ -871,7 +871,7 @@ func TestChangeApprovalConfiguration(t *testing.T) {
 	})
 
 	opt := &ChangeApprovalConfigurationOptions{
-		ApprovalsBeforeMerge: Ptr(int64(3)),
+		ApprovalsBeforeMerge: new(int64(3)),
 	}
 
 	approvals, resp, err := client.Projects.ChangeApprovalConfiguration(1, opt)
@@ -912,10 +912,10 @@ func TestForkProject(t *testing.T) {
 	})
 
 	project, resp, err := client.Projects.ForkProject(1, &ForkProjectOptions{
-		Branches:    Ptr("main"),
-		NamespaceID: Ptr(namespaceID),
-		Name:        Ptr(name),
-		Path:        Ptr(path),
+		Branches:    new("main"),
+		NamespaceID: new(namespaceID),
+		Name:        new(name),
+		Path:        new(path),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -1369,11 +1369,11 @@ func TestCreateProjectApprovalRule(t *testing.T) {
 	})
 
 	opt := &CreateProjectLevelRuleOptions{
-		Name:              Ptr("security"),
-		ApprovalsRequired: Ptr(int64(3)),
+		Name:              new("security"),
+		ApprovalsRequired: new(int64(3)),
 		UserIDs:           &[]int64{5, 50},
 		GroupIDs:          &[]int64{5},
-		ReportType:        Ptr("code_coverage"),
+		ReportType:        new("code_coverage"),
 		Usernames:         &([]string{"some-cool-user"}),
 	}
 
@@ -1546,14 +1546,14 @@ func TestConfigureProjectPullMirror(t *testing.T) {
 	})
 
 	options := &ConfigureProjectPullMirrorOptions{
-		Enabled:                          Ptr(true),
-		URL:                              Ptr("https://gitlab.com/gitlab-org/security/gitlab.git"),
-		AuthUser:                         Ptr("username"),
-		AuthPassword:                     Ptr("secret"),
-		MirrorTriggerBuilds:              Ptr(false),
-		OnlyMirrorProtectedBranches:      Ptr(false),
-		MirrorOverwritesDivergedBranches: Ptr(true),
-		MirrorBranchRegex:                Ptr("releases/*"),
+		Enabled:                          new(true),
+		URL:                              new("https://gitlab.com/gitlab-org/security/gitlab.git"),
+		AuthUser:                         new("username"),
+		AuthPassword:                     new("secret"),
+		MirrorTriggerBuilds:              new(false),
+		OnlyMirrorProtectedBranches:      new(false),
+		MirrorOverwritesDivergedBranches: new(true),
+		MirrorBranchRegex:                new("releases/*"),
 	}
 
 	pullMirror, resp, err := client.Projects.ConfigureProjectPullMirror(1, options)
@@ -1614,8 +1614,8 @@ func TestCreateProjectApprovalRuleEligibleApprovers(t *testing.T) {
 	})
 
 	opt := &CreateProjectLevelRuleOptions{
-		Name:              Ptr("Any name"),
-		ApprovalsRequired: Ptr(int64(1)),
+		Name:              new("Any name"),
+		ApprovalsRequired: new(int64(1)),
 	}
 
 	rule, resp, err := client.Projects.CreateProjectApprovalRule(1, opt)
@@ -1640,14 +1640,14 @@ func TestProjectModelsOptionalMergeAttribute(t *testing.T) {
 	t.Parallel()
 	// Create a `CreateProjectOptions` struct, ensure that merge attribute doesn't serialize
 	jsonString, err := json.Marshal(&CreateProjectOptions{
-		Name: Ptr("testProject"),
+		Name: new("testProject"),
 	})
 	assert.NoError(t, err)
 	assert.NotContains(t, string(jsonString), "only_allow_merge_if_all_status_checks_passed")
 
 	// Test the same thing but for `EditProjectOptions` struct
 	jsonString, err = json.Marshal(&EditProjectOptions{
-		Name: Ptr("testProject"),
+		Name: new("testProject"),
 	})
 	assert.NoError(t, err)
 	assert.NotContains(t, string(jsonString), "only_allow_merge_if_all_status_checks_passed")
@@ -1726,19 +1726,19 @@ func TestAddProjectPushRules(t *testing.T) {
 	})
 
 	opt := &AddProjectPushRuleOptions{
-		CommitMessageRegex:         Ptr("Fixes \\d+\\..*"),
-		CommitMessageNegativeRegex: Ptr("ssh\\:\\/\\/"),
-		BranchNameRegex:            Ptr("(feat|fix)\\/*"),
-		DenyDeleteTag:              Ptr(false),
-		MemberCheck:                Ptr(false),
-		PreventSecrets:             Ptr(false),
-		AuthorEmailRegex:           Ptr("@company.com$"),
-		FileNameRegex:              Ptr("(jar|exe)$"),
-		MaxFileSize:                Ptr(int64(5)),
-		CommitCommitterCheck:       Ptr(false),
-		CommitCommitterNameCheck:   Ptr(false),
-		RejectUnsignedCommits:      Ptr(false),
-		RejectNonDCOCommits:        Ptr(false),
+		CommitMessageRegex:         new("Fixes \\d+\\..*"),
+		CommitMessageNegativeRegex: new("ssh\\:\\/\\/"),
+		BranchNameRegex:            new("(feat|fix)\\/*"),
+		DenyDeleteTag:              new(false),
+		MemberCheck:                new(false),
+		PreventSecrets:             new(false),
+		AuthorEmailRegex:           new("@company.com$"),
+		FileNameRegex:              new("(jar|exe)$"),
+		MaxFileSize:                new(int64(5)),
+		CommitCommitterCheck:       new(false),
+		CommitCommitterNameCheck:   new(false),
+		RejectUnsignedCommits:      new(false),
+		RejectNonDCOCommits:        new(false),
 	}
 
 	rule, resp, err := client.Projects.AddProjectPushRule(1, opt)
@@ -1790,19 +1790,19 @@ func TestEditProjectPushRules(t *testing.T) {
 	})
 
 	opt := &EditProjectPushRuleOptions{
-		CommitMessageRegex:         Ptr("Fixes \\d+\\..*"),
-		CommitMessageNegativeRegex: Ptr("ssh\\:\\/\\/"),
-		BranchNameRegex:            Ptr("(feat|fix)\\/*"),
-		DenyDeleteTag:              Ptr(false),
-		MemberCheck:                Ptr(false),
-		PreventSecrets:             Ptr(false),
-		AuthorEmailRegex:           Ptr("@company.com$"),
-		FileNameRegex:              Ptr("(jar|exe)$"),
-		MaxFileSize:                Ptr(int64(5)),
-		CommitCommitterCheck:       Ptr(false),
-		CommitCommitterNameCheck:   Ptr(false),
-		RejectUnsignedCommits:      Ptr(false),
-		RejectNonDCOCommits:        Ptr(false),
+		CommitMessageRegex:         new("Fixes \\d+\\..*"),
+		CommitMessageNegativeRegex: new("ssh\\:\\/\\/"),
+		BranchNameRegex:            new("(feat|fix)\\/*"),
+		DenyDeleteTag:              new(false),
+		MemberCheck:                new(false),
+		PreventSecrets:             new(false),
+		AuthorEmailRegex:           new("@company.com$"),
+		FileNameRegex:              new("(jar|exe)$"),
+		MaxFileSize:                new(int64(5)),
+		CommitCommitterCheck:       new(false),
+		CommitCommitterNameCheck:   new(false),
+		RejectUnsignedCommits:      new(false),
+		RejectNonDCOCommits:        new(false),
 	}
 
 	rule, resp, err := client.Projects.EditProjectPushRule(1, opt)
@@ -1875,7 +1875,7 @@ func TestTransferProject(t *testing.T) {
 		fmt.Fprint(w, `{"id":1}`)
 	})
 
-	opt := &TransferProjectOptions{Namespace: Ptr("new-namespace")}
+	opt := &TransferProjectOptions{Namespace: new("new-namespace")}
 	project, _, err := client.Projects.TransferProject(1, opt)
 	assert.NoError(t, err)
 	assert.Equal(t, int64(1), project.ID)
@@ -1978,7 +1978,7 @@ func TestEditProject_DuoReviewEnabledSetting(t *testing.T) {
 	mux, client := setup(t)
 
 	opt := &EditProjectOptions{
-		AutoDuoCodeReviewEnabled: Ptr(true),
+		AutoDuoCodeReviewEnabled: new(true),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -2015,7 +2015,7 @@ func TestEditProject_ResourceGroupDefaultProcessModeSetting(t *testing.T) {
 	mux, client := setup(t)
 
 	opt := &EditProjectOptions{
-		ResourceGroupDefaultProcessMode: Ptr(OldestFirst),
+		ResourceGroupDefaultProcessMode: new(OldestFirst),
 	}
 
 	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
@@ -2071,7 +2071,7 @@ func TestListProjectStarrers(t *testing.T) {
 
 	opts := &ListProjectStarrersOptions{
 		ListOptions: ListOptions{Page: 2, PerPage: 3},
-		Search:      Ptr("jane_smith"),
+		Search:      new("jane_smith"),
 	}
 
 	starrers, resp, err := client.Projects.ListProjectStarrers(123, opts)
@@ -2112,9 +2112,9 @@ func TestCreateMergeRequestTitleRegex(t *testing.T) {
 	})
 
 	opt := &CreateProjectOptions{
-		Name:                              Ptr("n"),
-		MergeRequestTitleRegex:            Ptr("^ABC-.*"),
-		MergeRequestTitleRegexDescription: Ptr("Title must start with ABC-"),
+		Name:                              new("n"),
+		MergeRequestTitleRegex:            new("^ABC-.*"),
+		MergeRequestTitleRegexDescription: new("Title must start with ABC-"),
 	}
 
 	project, resp, err := client.Projects.CreateProject(opt)
@@ -2142,8 +2142,8 @@ func TestEditMergeRequestTitleRegex(t *testing.T) {
 	})
 
 	opt := &EditProjectOptions{
-		MergeRequestTitleRegex:            Ptr("^ABC-.*"),
-		MergeRequestTitleRegexDescription: Ptr("Title must start with ABC-"),
+		MergeRequestTitleRegex:            new("^ABC-.*"),
+		MergeRequestTitleRegexDescription: new("Title must start with ABC-"),
 	}
 
 	project, resp, err := client.Projects.EditProject(1, opt)

@@ -25,8 +25,8 @@ func TestAchievementLifeCycle(t *testing.T) {
 	// STEP 1: Create an achievement
 	// WHEN creating a new achievement in the group's namespace
 	createOpt := gitlab.CreateAchievementOptions{
-		Name:        gitlab.Ptr("Integration Test Achievement"),
-		Description: gitlab.Ptr("Initial description"),
+		Name:        new("Integration Test Achievement"),
+		Description: new("Initial description"),
 	}
 
 	achievement, _, err := client.Achievements.CreateAchievement(group.ID, &createOpt)
@@ -49,8 +49,8 @@ func TestAchievementLifeCycle(t *testing.T) {
 	// STEP 2: Update the achievement
 	// WHEN updating the achievement with new values
 	updateOpt := gitlab.UpdateAchievementOptions{
-		Name:        gitlab.Ptr("Updated Achievement Title"),
-		Description: gitlab.Ptr("Updated description"),
+		Name:        new("Updated Achievement Title"),
+		Description: new("Updated description"),
 	}
 
 	updatedAchievement, _, err := client.Achievements.UpdateAchievement(achievement.ID, &updateOpt)
@@ -64,7 +64,7 @@ func TestAchievementLifeCycle(t *testing.T) {
 	// STEP 3: Award the achievement to the test user
 	// WHEN awarding the achievement to a user
 	awardOpt := gitlab.AwardAchievementOptions{
-		AwardMessage: gitlab.Ptr("Congrats!"),
+		AwardMessage: new("Congrats!"),
 	}
 
 	userAchievement, _, err := client.Achievements.AwardAchievement(achievement.ID, user.ID, &awardOpt)
@@ -92,7 +92,7 @@ func TestAchievementLifeCycle(t *testing.T) {
 	// enabled; IncludeHidden is required here since we're listing as the
 	// group owner/awarder rather than the recipient)
 	userAchievements, _, err := client.Achievements.ListUserAchievements(user.Username, &gitlab.ListUserAchievementsOptions{
-		IncludeHidden: gitlab.Ptr(true),
+		IncludeHidden: new(true),
 	})
 	require.NoError(t, err, "ListUserAchievements failed")
 
@@ -138,7 +138,7 @@ func TestAchievementLifeCycle(t *testing.T) {
 	// (only the recipient themselves may update this field, not the awarding admin)
 	asRecipient := ImpersonateTestUser(t, client, user.ID)
 	updatedUserAchievement, _, err := asRecipient.Achievements.UpdateUserAchievement(userAchievement.ID, &gitlab.UpdateUserAchievementOptions{
-		ShowOnProfile: gitlab.Ptr(false),
+		ShowOnProfile: new(false),
 	})
 	require.NoError(t, err, "UpdateUserAchievement failed")
 	require.NotNil(t, updatedUserAchievement)
@@ -177,6 +177,6 @@ func TestAchievementLifeCycle(t *testing.T) {
 	require.NotNil(t, deletedAchievement)
 
 	// THEN the achievement should no longer be usable (further mutations fail)
-	_, _, err = client.Achievements.UpdateAchievement(achievement.ID, &gitlab.UpdateAchievementOptions{Name: gitlab.Ptr("noop")})
+	_, _, err = client.Achievements.UpdateAchievement(achievement.ID, &gitlab.UpdateAchievementOptions{Name: new("noop")})
 	assert.Error(t, err, "expected UpdateAchievement to fail on a deleted achievement")
 }

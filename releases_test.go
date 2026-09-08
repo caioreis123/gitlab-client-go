@@ -73,9 +73,9 @@ func TestReleasesService_CreateRelease(t *testing.T) {
 		})
 
 	opts := &CreateReleaseOptions{
-		Name:        Ptr("name"),
-		TagName:     Ptr(exampleTagName),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		TagName:     new(exampleTagName),
+		Description: new("Description"),
 	}
 
 	release, _, err := client.Releases.CreateRelease(1, opts)
@@ -110,17 +110,17 @@ func TestReleasesService_CreateReleaseWithAsset(t *testing.T) {
 		})
 
 	opts := &CreateReleaseOptions{
-		Name:        Ptr("name"),
-		TagName:     Ptr(exampleTagName),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		TagName:     new(exampleTagName),
+		Description: new("Description"),
 		Assets: &ReleaseAssetsOptions{
 			Links: []*ReleaseAssetLinkOptions{
 				{
-					Name:            Ptr("sldkf"),
-					URL:             Ptr("sldkfj"),
-					FilePath:        Ptr("sldkfh"),
-					DirectAssetPath: Ptr("direct-asset-path"),
-					LinkType:        Ptr(OtherLinkType),
+					Name:            new("sldkf"),
+					URL:             new("sldkfj"),
+					FilePath:        new("sldkfh"),
+					DirectAssetPath: new("direct-asset-path"),
+					LinkType:        new(OtherLinkType),
 				},
 			},
 		},
@@ -158,17 +158,17 @@ func TestReleasesService_CreateReleaseWithAssetAndNameMetadata(t *testing.T) {
 		})
 
 	opts := &CreateReleaseOptions{
-		Name:        Ptr("name"),
-		TagName:     Ptr(exampleTagNameWithMetadata),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		TagName:     new(exampleTagNameWithMetadata),
+		Description: new("Description"),
 		Assets: &ReleaseAssetsOptions{
 			Links: []*ReleaseAssetLinkOptions{
 				{
-					Name:            Ptr("sldkf"),
-					URL:             Ptr("sldkfj"),
-					FilePath:        Ptr("sldkfh"),
-					DirectAssetPath: Ptr("direct-asset-path"),
-					LinkType:        Ptr(OtherLinkType),
+					Name:            new("sldkf"),
+					URL:             new("sldkfj"),
+					FilePath:        new("sldkfh"),
+					DirectAssetPath: new("direct-asset-path"),
+					LinkType:        new(OtherLinkType),
 				},
 			},
 		},
@@ -196,9 +196,9 @@ func TestReleasesService_CreateReleaseWithMilestones(t *testing.T) {
 		})
 
 	opts := &CreateReleaseOptions{
-		Name:        Ptr("name"),
-		TagName:     Ptr(exampleTagName),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		TagName:     new(exampleTagName),
+		Description: new("Description"),
 		Milestones:  &[]string{exampleTagName, "v0.1.0"},
 	}
 
@@ -224,9 +224,9 @@ func TestReleasesService_CreateReleaseWithReleasedAt(t *testing.T) {
 		})
 
 	opts := &CreateReleaseOptions{
-		Name:        Ptr("name"),
-		TagName:     Ptr(exampleTagName),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		TagName:     new(exampleTagName),
+		Description: new("Description"),
 		ReleasedAt:  &time.Time{},
 	}
 
@@ -250,8 +250,8 @@ func TestReleasesService_UpdateRelease(t *testing.T) {
 		})
 
 	opts := &UpdateReleaseOptions{
-		Name:        Ptr("name"),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		Description: new("Description"),
 	}
 
 	release, _, err := client.Releases.UpdateRelease(1, exampleTagName, opts)
@@ -275,8 +275,8 @@ func TestReleasesService_UpdateReleaseWithMilestones(t *testing.T) {
 		})
 
 	opts := &UpdateReleaseOptions{
-		Name:        Ptr("name"),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		Description: new("Description"),
 		Milestones:  &[]string{exampleTagName, "v0.1.0"},
 	}
 
@@ -301,8 +301,8 @@ func TestReleasesService_UpdateReleaseWithReleasedAt(t *testing.T) {
 		})
 
 	opts := &UpdateReleaseOptions{
-		Name:        Ptr("name"),
-		Description: Ptr("Description"),
+		Name:        new("name"),
+		Description: new("Description"),
 		ReleasedAt:  &time.Time{},
 	}
 

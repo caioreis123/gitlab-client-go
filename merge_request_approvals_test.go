@@ -363,8 +363,8 @@ func TestCreateApprovalRules(t *testing.T) {
 	})
 
 	opt := &CreateMergeRequestApprovalRuleOptions{
-		Name:              Ptr("security"),
-		ApprovalsRequired: Ptr(int64(3)),
+		Name:              new("security"),
+		ApprovalsRequired: new(int64(3)),
 		UserIDs:           &[]int64{5, 50},
 		GroupIDs:          &[]int64{5},
 	}
@@ -451,7 +451,7 @@ func TestApproveMergeRequest(t *testing.T) {
 		}`)
 	})
 
-	opt := &ApproveMergeRequestOptions{SHA: Ptr("abc123")}
+	opt := &ApproveMergeRequestOptions{SHA: new("abc123")}
 
 	// THEN the merge request should be approved successfully
 	approvals, resp, err := client.MergeRequestApprovals.ApproveMergeRequest(1, 1, opt)
@@ -541,7 +541,7 @@ func TestMergeRequestApprovals_ChangeApprovalConfiguration(t *testing.T) {
 		}`)
 	})
 
-	opt := &ChangeMergeRequestApprovalConfigurationOptions{ApprovalsRequired: Ptr(int64(3))}
+	opt := &ChangeMergeRequestApprovalConfigurationOptions{ApprovalsRequired: new(int64(3))}
 
 	// THEN the approval configuration should be updated successfully
 	mr, resp, err := client.MergeRequestApprovals.ChangeApprovalConfiguration(1, 1, opt)
@@ -568,8 +568,8 @@ func TestUpdateApprovalRule(t *testing.T) {
 	})
 
 	opt := &UpdateMergeRequestApprovalRuleOptions{
-		Name:              Ptr("Updated Security Team"),
-		ApprovalsRequired: Ptr(int64(3)),
+		Name:              new("Updated Security Team"),
+		ApprovalsRequired: new(int64(3)),
 	}
 
 	// THEN the approval rule should be updated successfully

@@ -71,7 +71,7 @@ func HasPremiumOrUltimateLicense(t *testing.T, client *gitlab.Client) (bool, err
 	license, _, err := client.License.GetLicense()
 	if err != nil {
 		// If we can't get the license (e.g., no license installed), treat as unlicensed
-		isLicensed = gitlab.Ptr(false)
+		isLicensed = new(false)
 		return false, nil
 	}
 
@@ -102,12 +102,12 @@ func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
 		Name:     &name,
 		// Required field - must be fairly random or GitLab won't allow it
 		// nosemgrep - testing password
-		Password:         gitlab.Ptr("f0hYXux#yy2CFypKq!aV"),
-		SkipConfirmation: gitlab.Ptr(true), // Skip email confirmation
+		Password:         new("f0hYXux#yy2CFypKq!aV"),
+		SkipConfirmation: new(true), // Skip email confirmation
 		// Explicitly public: some instances default new users to a private
 		// profile (application setting "make_profile_private"), which hides
 		// profile-scoped data such as achievements from other users.
-		PrivateProfile: gitlab.Ptr(false),
+		PrivateProfile: new(false),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create user: %w", err)
@@ -146,9 +146,9 @@ func ImpersonateTestUser(t *testing.T, client *gitlab.Client, userID int64) *git
 	t.Helper()
 
 	token, _, err := client.Users.CreateImpersonationToken(userID, &gitlab.CreateImpersonationTokenOptions{
-		Name:      gitlab.Ptr(fmt.Sprintf("integration-test-impersonation-%d", time.Now().UnixNano())),
+		Name:      new(fmt.Sprintf("integration-test-impersonation-%d", time.Now().UnixNano())),
 		Scopes:    &[]string{"api"},
-		ExpiresAt: gitlab.Ptr(time.Now().Add(24 * time.Hour)),
+		ExpiresAt: new(time.Now().Add(24 * time.Hour)),
 	})
 	require.NoError(t, err, "failed to create impersonation token")
 
@@ -174,8 +174,8 @@ func CreateTestProject(t *testing.T, client *gitlab.Client) *gitlab.Project {
 
 	suffix := time.Now().UnixNano()
 	return CreateTestProjectWithOptions(t, client, &gitlab.CreateProjectOptions{
-		Name:       gitlab.Ptr(fmt.Sprintf("project%d", suffix)),
-		Visibility: gitlab.Ptr(gitlab.PublicVisibility),
+		Name:       new(fmt.Sprintf("project%d", suffix)),
+		Visibility: new(gitlab.PublicVisibility),
 	})
 }
 
@@ -227,7 +227,7 @@ func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) (*gitla
 	// Create the project hook
 	hook, _, err := client.Projects.AddProjectHook(pid, &gitlab.AddProjectHookOptions{
 		URL:        &url,
-		PushEvents: gitlab.Ptr(true),
+		PushEvents: new(true),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create project hook: %w", err)
@@ -258,7 +258,7 @@ func CreateTestGroupHook(t *testing.T, gid any, client *gitlab.Client) (*gitlab.
 	// Create the group hook
 	hook, _, err := client.Groups.AddGroupHook(gid, &gitlab.AddGroupHookOptions{
 		URL:        &url,
-		PushEvents: gitlab.Ptr(true),
+		PushEvents: new(true),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create group hook: %w", err)
@@ -284,9 +284,9 @@ func CreateTestGroup(t *testing.T, client *gitlab.Client) *gitlab.Group {
 
 	suffix := time.Now().UnixNano()
 	return CreateTestGroupWithOptions(t, client, &gitlab.CreateGroupOptions{
-		Name:       gitlab.Ptr(fmt.Sprintf("testgroup%d", suffix)),
-		Path:       gitlab.Ptr(fmt.Sprintf("testgroup%d", suffix)),
-		Visibility: gitlab.Ptr(gitlab.PublicVisibility),
+		Name:       new(fmt.Sprintf("testgroup%d", suffix)),
+		Path:       new(fmt.Sprintf("testgroup%d", suffix)),
+		Visibility: new(gitlab.PublicVisibility),
 	})
 }
 
@@ -315,10 +315,10 @@ func CreateTestSubGroup(t *testing.T, client *gitlab.Client, parentID int64) *gi
 
 	suffix := time.Now().UnixNano()
 	return CreateTestGroupWithOptions(t, client, &gitlab.CreateGroupOptions{
-		Name:       gitlab.Ptr(fmt.Sprintf("testsubgroup%d", suffix)),
-		Path:       gitlab.Ptr(fmt.Sprintf("testsubgroup%d", suffix)),
-		Visibility: gitlab.Ptr(gitlab.PublicVisibility),
-		ParentID:   gitlab.Ptr(parentID),
+		Name:       new(fmt.Sprintf("testsubgroup%d", suffix)),
+		Path:       new(fmt.Sprintf("testsubgroup%d", suffix)),
+		Visibility: new(gitlab.PublicVisibility),
+		ParentID:   new(parentID),
 	})
 }
 
@@ -346,8 +346,8 @@ func CreateTestEpic(t *testing.T, client *gitlab.Client, gid any) (*gitlab.Epic,
 
 	suffix := time.Now().UnixNano()
 	return CreateTestEpicWithOptions(t, client, gid, &gitlab.CreateEpicOptions{
-		Title:       gitlab.Ptr(fmt.Sprintf("Test Epic %d", suffix)),
-		Description: gitlab.Ptr(fmt.Sprintf("Test epic created at %d", suffix)),
+		Title:       new(fmt.Sprintf("Test Epic %d", suffix)),
+		Description: new(fmt.Sprintf("Test epic created at %d", suffix)),
 	})
 }
 

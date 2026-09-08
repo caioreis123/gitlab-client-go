@@ -166,7 +166,7 @@ func TestTagsService_CreateTag(t *testing.T) {
 	})
 
 	opt := &CreateTagOptions{
-		TagName: Ptr("v1.0.0"),
+		TagName: new("v1.0.0"),
 	}
 
 	tag, resp, err := client.Tags.CreateTag(1, opt)

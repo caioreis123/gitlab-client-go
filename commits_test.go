@@ -51,15 +51,15 @@ func TestGetCommit(t *testing.T) {
 		Message:        "Sanitize for network graph",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
 		Stats:          &CommitStats{Additions: 15, Deletions: 10, Total: 25},
-		Status:         Ptr(Running),
+		Status:         new(Running),
 		LastPipeline: &PipelineInfo{
 			ID:        8,
 			Ref:       DefaultBranch,
 			SHA:       "2dc6aa325a317eda67812f05600bdf0fcdc70ab0",
 			Status:    "created",
 			WebURL:    "https://gitlab.com/gitlab-org/gitlab-ce/pipelines/54268416",
-			UpdatedAt: Ptr(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
-			CreatedAt: Ptr(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
+			UpdatedAt: new(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
+			CreatedAt: new(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
 		},
 		ProjectID: 13083,
 	}
@@ -87,11 +87,11 @@ func TestGetCommitStatuses_WithOptions(t *testing.T) {
 	t.Parallel()
 
 	opt := &GetCommitStatusesOptions{
-		Ref:        Ptr("master"),
-		Stage:      Ptr("test"),
-		Name:       Ptr("ci"),
-		PipelineID: Ptr(int64(1)),
-		All:        Ptr(true),
+		Ref:        new("master"),
+		Stage:      new("test"),
+		Name:       new("ci"),
+		PipelineID: new(int64(1)),
+		All:        new(true),
 	}
 
 	mux, client := setup(t)
@@ -136,12 +136,12 @@ func TestSetCommitStatus(t *testing.T) {
 
 	opt := &SetCommitStatusOptions{
 		State:       Running,
-		Ref:         Ptr("master"),
-		Name:        Ptr("ci/jenkins"),
-		Context:     Ptr(""),
-		TargetURL:   Ptr("http://abc"),
-		Description: Ptr("build"),
-		Coverage:    Ptr(99.0),
+		Ref:         new("master"),
+		Name:        new("ci/jenkins"),
+		Context:     new(""),
+		TargetURL:   new("http://abc"),
+		Description: new("build"),
+		Coverage:    new(99.0),
 	}
 	status, _, err := client.Commits.SetCommitStatus("1", "b0b3a907f41409829b307a28b82fdbd552ee5a27", opt)
 	require.NoError(t, err)
@@ -174,15 +174,15 @@ func TestRevertCommit_NoOptions(t *testing.T) {
 		Message:        "Sanitize for network graph",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
 		Stats:          &CommitStats{Additions: 15, Deletions: 10, Total: 25},
-		Status:         Ptr(Running),
+		Status:         new(Running),
 		LastPipeline: &PipelineInfo{
 			ID:        8,
 			Ref:       "master",
 			SHA:       "2dc6aa325a317eda67812f05600bdf0fcdc70ab0",
 			Status:    "created",
 			WebURL:    "https://gitlab.com/gitlab-org/gitlab-ce/pipelines/54268416",
-			UpdatedAt: Ptr(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
-			CreatedAt: Ptr(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
+			UpdatedAt: new(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
+			CreatedAt: new(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
 		},
 		ProjectID: 13083,
 	}
@@ -203,7 +203,7 @@ func TestRevertCommit_WithOptions(t *testing.T) {
 	})
 
 	commit, resp, err := client.Commits.RevertCommit("1", "b0b3a907f41409829b307a28b82fdbd552ee5a27", &RevertCommitOptions{
-		Branch: Ptr("release"),
+		Branch: new("release"),
 	})
 	require.NoError(t, err)
 	require.NotNil(t, resp)
@@ -219,15 +219,15 @@ func TestRevertCommit_WithOptions(t *testing.T) {
 		Message:        "Sanitize for network graph",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
 		Stats:          &CommitStats{Additions: 15, Deletions: 10, Total: 25},
-		Status:         Ptr(Running),
+		Status:         new(Running),
 		LastPipeline: &PipelineInfo{
 			ID:        8,
 			Ref:       "master",
 			SHA:       "2dc6aa325a317eda67812f05600bdf0fcdc70ab0",
 			Status:    "created",
 			WebURL:    "https://gitlab.com/gitlab-org/gitlab-ce/pipelines/54268416",
-			UpdatedAt: Ptr(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
-			CreatedAt: Ptr(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
+			UpdatedAt: new(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
+			CreatedAt: new(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
 		},
 		ProjectID: 13083,
 	}
@@ -312,15 +312,15 @@ func TestCommitsService_ListCommits(t *testing.T) {
 		Message:        "Sanitize for network graph",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
 		Stats:          &CommitStats{Additions: 15, Deletions: 10, Total: 25},
-		Status:         Ptr(Running),
+		Status:         new(Running),
 		LastPipeline: &PipelineInfo{
 			ID:        8,
 			Ref:       "master",
 			SHA:       "2dc6aa325a317eda67812f05600bdf0fcdc70ab0",
 			Status:    "created",
 			WebURL:    "https://gitlab.com/gitlab-org/gitlab-ce/pipelines/54268416",
-			UpdatedAt: Ptr(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
-			CreatedAt: Ptr(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
+			UpdatedAt: new(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
+			CreatedAt: new(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
 		},
 		ProjectID: 13083,
 	}}
@@ -452,15 +452,15 @@ func TestCommitsService_CreateCommit(t *testing.T) {
 		Message:        "Sanitize for network graph",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
 		Stats:          &CommitStats{Additions: 15, Deletions: 10, Total: 25},
-		Status:         Ptr(Running),
+		Status:         new(Running),
 		LastPipeline: &PipelineInfo{
 			ID:        8,
 			Ref:       DefaultBranch,
 			SHA:       "2dc6aa325a317eda67812f05600bdf0fcdc70ab0",
 			Status:    "created",
 			WebURL:    "https://gitlab.com/gitlab-org/gitlab-ce/pipelines/54268416",
-			UpdatedAt: Ptr(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
-			CreatedAt: Ptr(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
+			UpdatedAt: new(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
+			CreatedAt: new(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
 		},
 		ProjectID: 13083,
 	}
@@ -899,15 +899,15 @@ func TestCommitsService_CherryPickCommit(t *testing.T) {
 		Message:        "Sanitize for network graph",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
 		Stats:          &CommitStats{Additions: 15, Deletions: 10, Total: 25},
-		Status:         Ptr(Running),
+		Status:         new(Running),
 		LastPipeline: &PipelineInfo{
 			ID:        8,
 			Ref:       DefaultBranch,
 			SHA:       "2dc6aa325a317eda67812f05600bdf0fcdc70ab0",
 			Status:    "created",
 			WebURL:    "https://gitlab.com/gitlab-org/gitlab-ce/pipelines/54268416",
-			UpdatedAt: Ptr(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
-			CreatedAt: Ptr(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
+			UpdatedAt: new(time.Date(2019, time.November, 4, 15, 39, 3, 935000000, time.UTC)),
+			CreatedAt: new(time.Date(2019, time.November, 4, 15, 38, 53, 154000000, time.UTC)),
 		},
 		ProjectID: 13083,
 	}

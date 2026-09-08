@@ -39,7 +39,7 @@ func TestGetAvatar(t *testing.T) {
 		_, _ = w.Write(resp)
 	})
 
-	opt := &GetAvatarOptions{Email: Ptr("sander@vanharmelen.nnl")}
+	opt := &GetAvatarOptions{Email: new("sander@vanharmelen.nnl")}
 	avatar, resp, err := client.Avatar.GetAvatar(opt)
 
 	require.NoError(t, err, "Avatar.GetAvatar should not return an error")

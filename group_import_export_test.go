@@ -64,10 +64,10 @@ func TestGroupImport(t *testing.T) {
 		})
 
 	opt := &GroupImportFileOptions{
-		Name:     Ptr("test"),
-		Path:     Ptr("path"),
-		File:     Ptr(tmpfile),
-		ParentID: Ptr(int64(1)),
+		Name:     new("test"),
+		Path:     new("path"),
+		File:     new(tmpfile),
+		ParentID: new(int64(1)),
 	}
 
 	resp, err := client.GroupImportExport.ImportFile(opt)

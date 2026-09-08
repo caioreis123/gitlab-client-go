@@ -255,16 +255,16 @@ func TestProtectRepositoryEnvironments(t *testing.T) {
 	}
 
 	opt := &ProtectRepositoryEnvironmentsOptions{
-		Name: Ptr("my-awesome-environment"),
+		Name: new("my-awesome-environment"),
 		DeployAccessLevels: &[]*EnvironmentAccessOptions{
-			{AccessLevel: Ptr(AccessLevelValue(30))},
+			{AccessLevel: new(AccessLevelValue(30))},
 		},
-		RequiredApprovalCount: Ptr(int64(2)),
+		RequiredApprovalCount: new(int64(2)),
 		ApprovalRules: &[]*EnvironmentApprovalRuleOptions{
 			{
-				GroupID:                Ptr(int64(10)),
-				AccessLevel:            Ptr(AccessLevelValue(0)),
-				AccessLevelDescription: Ptr("devops"),
+				GroupID:                new(int64(10)),
+				AccessLevel:            new(AccessLevelValue(0)),
+				AccessLevelDescription: new("devops"),
 			},
 		},
 	}
@@ -298,9 +298,9 @@ func TestProtectRepositoryEnvironments(t *testing.T) {
 	}
 
 	opt = &ProtectRepositoryEnvironmentsOptions{
-		Name: Ptr("my-awesome-environment2"),
+		Name: new("my-awesome-environment2"),
 		DeployAccessLevels: &[]*EnvironmentAccessOptions{
-			{AccessLevel: Ptr(AccessLevelValue(30))},
+			{AccessLevel: new(AccessLevelValue(30))},
 		},
 	}
 	environment, _, err = client.ProtectedEnvironments.ProtectRepositoryEnvironments(2, opt)
@@ -364,19 +364,19 @@ func TestUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt := &UpdateProtectedEnvironmentsOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*UpdateEnvironmentAccessOptions{
 			{
-				AccessLevel:          Ptr(AccessLevelValue(30)),
-				GroupInheritanceType: Ptr(int64(1)),
+				AccessLevel:          new(AccessLevelValue(30)),
+				GroupInheritanceType: new(int64(1)),
 			},
 		},
-		RequiredApprovalCount: Ptr(int64(2)),
+		RequiredApprovalCount: new(int64(2)),
 		ApprovalRules: &[]*UpdateEnvironmentApprovalRuleOptions{
 			{
-				GroupID:                Ptr(int64(10)),
-				AccessLevel:            Ptr(AccessLevelValue(0)),
-				AccessLevelDescription: Ptr("devops"),
+				GroupID:                new(int64(10)),
+				AccessLevel:            new(AccessLevelValue(0)),
+				AccessLevelDescription: new("devops"),
 			},
 		},
 	}
@@ -414,9 +414,9 @@ func TestUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateProtectedEnvironmentsOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*UpdateEnvironmentAccessOptions{
-			{AccessLevel: Ptr(AccessLevelValue(30))},
+			{AccessLevel: new(AccessLevelValue(30))},
 		},
 	}
 	environment, _, err = client.ProtectedEnvironments.UpdateProtectedEnvironments(2, environmentName, opt)
@@ -453,11 +453,11 @@ func TestUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateProtectedEnvironmentsOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		DeployAccessLevels: &[]*UpdateEnvironmentAccessOptions{
 			{
-				ID:          Ptr(int64(42)),
-				AccessLevel: Ptr(AccessLevelValue(30)),
+				ID:          new(int64(42)),
+				AccessLevel: new(AccessLevelValue(30)),
 			},
 		},
 	}
@@ -513,13 +513,13 @@ func TestUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateProtectedEnvironmentsOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		ApprovalRules: &[]*UpdateEnvironmentApprovalRuleOptions{
 			{
-				ID:                     Ptr(int64(1)),
-				GroupID:                Ptr(int64(10)),
-				AccessLevel:            Ptr(AccessLevelValue(0)),
-				AccessLevelDescription: Ptr("devops"),
+				ID:                     new(int64(1)),
+				GroupID:                new(int64(10)),
+				AccessLevel:            new(AccessLevelValue(0)),
+				AccessLevelDescription: new("devops"),
 			},
 		},
 	}
@@ -559,14 +559,14 @@ func TestUpdateProtectedEnvironments(t *testing.T) {
 	}
 
 	opt = &UpdateProtectedEnvironmentsOptions{
-		Name: Ptr(environmentName),
+		Name: new(environmentName),
 		ApprovalRules: &[]*UpdateEnvironmentApprovalRuleOptions{
 			{
-				ID:      Ptr(int64(1)),
-				Destroy: Ptr(true),
+				ID:      new(int64(1)),
+				Destroy: new(true),
 			},
 		},
-		RequiredApprovalCount: Ptr(int64(0)),
+		RequiredApprovalCount: new(int64(0)),
 	}
 
 	environment, _, err = client.ProtectedEnvironments.UpdateProtectedEnvironments(5, environmentName, opt)

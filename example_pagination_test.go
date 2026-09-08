@@ -21,7 +21,7 @@ func Example_pagination() {
 			PerPage: 10,
 			Page:    1,
 		},
-		Owned: gitlab.Ptr(true),
+		Owned: new(true),
 	}
 
 	// Scan2 automatically handles pagination
@@ -55,7 +55,7 @@ func Example_keysetPagination() {
 			PerPage:    5,
 			Sort:       "asc",
 		},
-		Owned: gitlab.Ptr(true),
+		Owned: new(true),
 	}
 
 	// Scan2 works with both pagination types

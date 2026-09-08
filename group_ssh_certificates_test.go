@@ -27,7 +27,7 @@ func TestListGroupSSHCertificates(t *testing.T) {
 			ID:        1876,
 			Title:     "SSH Certificate",
 			Key:       "ssh-rsa FAKE-KEY example@gitlab.com",
-			CreatedAt: Ptr(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
+			CreatedAt: new(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
 		},
 	}
 
@@ -46,8 +46,8 @@ func TestCreateGroupSSHCertificate(t *testing.T) {
 	})
 
 	cert, _, err := client.GroupSSHCertificates.CreateGroupSSHCertificate(84, &CreateGroupSSHCertificateOptions{
-		Key:   Ptr("ssh-rsa FAKE-KEY example@gitlab.com"),
-		Title: Ptr("SSH Certificate"),
+		Key:   new("ssh-rsa FAKE-KEY example@gitlab.com"),
+		Title: new("SSH Certificate"),
 	})
 	require.NoError(t, err)
 
@@ -55,7 +55,7 @@ func TestCreateGroupSSHCertificate(t *testing.T) {
 		ID:        1876,
 		Title:     "SSH Certificate",
 		Key:       "ssh-rsa FAKE-KEY example@gitlab.com",
-		CreatedAt: Ptr(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
+		CreatedAt: new(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
 	}
 
 	require.Equal(t, want, cert)

@@ -171,7 +171,7 @@ func TestSecureFiles_CreateSecureFile(t *testing.T) {
 	}
 
 	b := strings.NewReader("dummy")
-	file, resp, err := client.SecureFiles.CreateSecureFile(1, b, &CreateSecureFileOptions{Name: Ptr("test.jks")})
+	file, resp, err := client.SecureFiles.CreateSecureFile(1, b, &CreateSecureFileOptions{Name: new("test.jks")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, file)

@@ -29,7 +29,7 @@ func TestCreateDependencyListExport(t *testing.T) {
 	})
 
 	d := &CreateDependencyListExportOptions{
-		ExportType: Ptr("sbom"),
+		ExportType: new("sbom"),
 	}
 
 	export, _, err := client.DependencyListExport.CreateDependencyListExport(1234, d)

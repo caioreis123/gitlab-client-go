@@ -23,8 +23,8 @@ func TestDeploymentMergeRequestsService_ListDeploymentMergeRequests(t *testing.T
 
 	opts := ListMergeRequestsOptions{
 		AssigneeID:             AssigneeID(UserIDAny),
-		WithLabelsDetails:      Ptr(true),
-		WithMergeStatusRecheck: Ptr(true),
+		WithLabelsDetails:      new(true),
+		WithMergeStatusRecheck: new(true),
 	}
 
 	mergeRequests, _, err := client.DeploymentMergeRequests.ListDeploymentMergeRequests(278964, 2, &opts)

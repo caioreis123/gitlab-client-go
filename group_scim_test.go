@@ -68,7 +68,7 @@ func TestGroupSCIM_UpdateSCIMIdentity(t *testing.T) {
 		testMethod(t, r, http.MethodPatch)
 	})
 
-	resp, err := client.GroupSCIM.UpdateSCIMIdentity(1, "be20d8dcc028677c931e04f387", &UpdateSCIMIdentityOptions{ExternUID: Ptr("fa299f2409f25863347")})
+	resp, err := client.GroupSCIM.UpdateSCIMIdentity(1, "be20d8dcc028677c931e04f387", &UpdateSCIMIdentityOptions{ExternUID: new("fa299f2409f25863347")})
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 }

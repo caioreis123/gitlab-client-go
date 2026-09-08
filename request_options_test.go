@@ -423,11 +423,11 @@ func ExampleWithRequestRetry_createMergeRequestAndSetAutoMerge() {
 
 	// Create a new Merge Request
 	mr, _, err := git.MergeRequests.CreateMergeRequest(projectName, &CreateMergeRequestOptions{
-		SourceBranch:       Ptr("my-topic-branch"),
-		TargetBranch:       Ptr("main"),
-		Title:              Ptr("New MergeRequest"),
-		Description:        Ptr("New MergeRequest"),
-		RemoveSourceBranch: Ptr(true),
+		SourceBranch:       new("my-topic-branch"),
+		TargetBranch:       new("main"),
+		Title:              new("New MergeRequest"),
+		Description:        new("New MergeRequest"),
+		RemoveSourceBranch: new(true),
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -436,7 +436,7 @@ func ExampleWithRequestRetry_createMergeRequestAndSetAutoMerge() {
 	// Set auto-merge to created Merge Request
 	// c.f. https://docs.gitlab.com/user/project/merge_requests/auto_merge/
 	_, _, err = git.MergeRequests.AcceptMergeRequest(
-		projectName, mr.IID, &AcceptMergeRequestOptions{MergeWhenPipelineSucceeds: Ptr(true)},
+		projectName, mr.IID, &AcceptMergeRequestOptions{MergeWhenPipelineSucceeds: new(true)},
 
 		// client-go provides retries on rate limit (429) and server (>= 500) errors by default.
 		//
@@ -475,7 +475,7 @@ func ExampleWithNext() {
 	var (
 		projectName = "example/example"
 		opts        = ListProjectMergeRequestsOptions{
-			AuthorUsername: Ptr("me"),
+			AuthorUsername: new("me"),
 		}
 		page RequestOptionFunc
 	)

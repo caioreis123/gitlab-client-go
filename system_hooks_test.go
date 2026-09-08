@@ -111,9 +111,9 @@ func TestSystemHooksService_AddHook(t *testing.T) {
 	})
 
 	opt := &AddHookOptions{
-		URL:         Ptr("https://gitlab.example.com/hook"),
-		Name:        Ptr("Test Hook"),
-		Description: Ptr("A test hook"),
+		URL:         new("https://gitlab.example.com/hook"),
+		Name:        new("Test Hook"),
+		Description: new("A test hook"),
 	}
 
 	hook, _, err := client.SystemHooks.AddHook(opt)
@@ -147,11 +147,11 @@ func TestSystemHooksService_EditHook(t *testing.T) {
 	})
 
 	opt := &EditHookOptions{
-		URL:          Ptr("https://gitlab.example.com/hook"),
-		Name:         Ptr("Test Hook"),
-		Description:  Ptr("An updated test hook"),
-		Token:        Ptr("supersecret"),
-		SigningToken: Ptr("whsec_abc"),
+		URL:          new("https://gitlab.example.com/hook"),
+		Name:         new("Test Hook"),
+		Description:  new("An updated test hook"),
+		Token:        new("supersecret"),
+		SigningToken: new("whsec_abc"),
 	}
 
 	hook, _, err := client.SystemHooks.EditHook(1, opt)
@@ -215,7 +215,7 @@ func TestSystemHooksService_SetHookURLVariable(t *testing.T) {
 	})
 
 	_, err := client.SystemHooks.SetHookURLVariable(1, "abc", &SetHookURLVariableOptions{
-		Value: Ptr("def"),
+		Value: new("def"),
 	})
 	require.NoError(t, err)
 }

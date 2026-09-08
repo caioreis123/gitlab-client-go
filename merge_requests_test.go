@@ -92,8 +92,8 @@ func TestGetMergeRequest(t *testing.T) {
 		Ref:       "delete-designs-v2",
 		Status:    "success",
 		WebURL:    "https://gitlab.com/gitlab-org/gitlab-ee/pipelines/77056819",
-		CreatedAt: Ptr(time.Date(2019, time.August, 19, 9, 50, 58, 157000000, time.UTC)),
-		UpdatedAt: Ptr(time.Date(2019, time.August, 19, 19, 22, 29, 647000000, time.UTC)),
+		CreatedAt: new(time.Date(2019, time.August, 19, 9, 50, 58, 157000000, time.UTC)),
+		UpdatedAt: new(time.Date(2019, time.August, 19, 19, 22, 29, 647000000, time.UTC)),
 	}
 	require.Equal(t, &pipelineBasic, mergeRequest.Pipeline)
 	pipelineDetailed := Pipeline{
@@ -112,10 +112,10 @@ func TestGetMergeRequest(t *testing.T) {
 			AvatarURL: "https://assets.gitlab-static.net/uploads/-/system/user/avatar/3614858/avatar.png",
 			WebURL:    "https://gitlab.com/alexkalderimis",
 		},
-		CreatedAt:  Ptr(time.Date(2019, time.August, 19, 9, 50, 58, 157000000, time.UTC)),
-		UpdatedAt:  Ptr(time.Date(2019, time.August, 19, 19, 22, 29, 647000000, time.UTC)),
-		StartedAt:  Ptr(time.Date(2019, time.August, 19, 9, 51, 6, 545000000, time.UTC)),
-		FinishedAt: Ptr(time.Date(2019, time.August, 19, 19, 22, 29, 632000000, time.UTC)),
+		CreatedAt:  new(time.Date(2019, time.August, 19, 9, 50, 58, 157000000, time.UTC)),
+		UpdatedAt:  new(time.Date(2019, time.August, 19, 19, 22, 29, 647000000, time.UTC)),
+		StartedAt:  new(time.Date(2019, time.August, 19, 9, 51, 6, 545000000, time.UTC)),
+		FinishedAt: new(time.Date(2019, time.August, 19, 19, 22, 29, 632000000, time.UTC)),
 		Duration:   4916,
 		Coverage:   "82.68",
 		DetailedStatus: &DetailedStatus{
@@ -198,8 +198,8 @@ func TestListProjectMergeRequests(t *testing.T) {
 
 	opts := ListProjectMergeRequestsOptions{
 		AssigneeID:             AssigneeID(UserIDAny),
-		WithLabelsDetails:      Ptr(true),
-		WithMergeStatusRecheck: Ptr(true),
+		WithLabelsDetails:      new(true),
+		WithMergeStatusRecheck: new(true),
 	}
 
 	mergeRequests, _, err := client.MergeRequests.ListProjectMergeRequests(278964, &opts)
@@ -254,9 +254,9 @@ func TestListProjectMergeRequestsAuthorUsername(t *testing.T) {
 
 	opts := ListProjectMergeRequestsOptions{
 		AssigneeID:             AssigneeID(UserIDAny),
-		AuthorUsername:         Ptr("hfyngvason"),
-		WithLabelsDetails:      Ptr(true),
-		WithMergeStatusRecheck: Ptr(true),
+		AuthorUsername:         new("hfyngvason"),
+		WithLabelsDetails:      new(true),
+		WithMergeStatusRecheck: new(true),
 	}
 
 	mergeRequests, _, err := client.MergeRequests.ListProjectMergeRequests(278964, &opts)
@@ -311,9 +311,9 @@ func TestListProjectMergeRequestsNotAuthorUsername(t *testing.T) {
 
 	opts := ListProjectMergeRequestsOptions{
 		AssigneeID:             AssigneeID(UserIDAny),
-		NotAuthorUsername:      Ptr("hfyngvason"),
-		WithLabelsDetails:      Ptr(true),
-		WithMergeStatusRecheck: Ptr(true),
+		NotAuthorUsername:      new("hfyngvason"),
+		WithLabelsDetails:      new(true),
+		WithMergeStatusRecheck: new(true),
 	}
 
 	mergeRequests, _, err := client.MergeRequests.ListProjectMergeRequests(278964, &opts)
@@ -613,7 +613,7 @@ func TestCreateMergeRequestDependency(t *testing.T) {
 	})
 
 	opts := CreateMergeRequestDependencyOptions{
-		BlockingMergeRequestID: Ptr(int64(2)),
+		BlockingMergeRequestID: new(int64(2)),
 	}
 	dependencies, resp, err := client.MergeRequests.CreateMergeRequestDependency(project, mergeRequest, opts, nil)
 	require.NoError(t, err)
@@ -680,9 +680,9 @@ func TestAcceptMergeRequest(t *testing.T) {
 	})
 
 	opts := &AcceptMergeRequestOptions{
-		MergeCommitMessage: Ptr("Custom merge message"),
-		Squash:             Ptr(true),
-		AutoMerge:          Ptr(true),
+		MergeCommitMessage: new("Custom merge message"),
+		Squash:             new(true),
+		AutoMerge:          new(true),
 	}
 
 	mr, resp, err := client.MergeRequests.AcceptMergeRequest(project, mergeRequest, opts)
@@ -719,10 +719,10 @@ func TestListGroupMergeRequests(t *testing.T) {
 	})
 
 	opts := ListGroupMergeRequestsOptions{
-		Scope:             Ptr("all"),
-		TargetBranch:      Ptr("main"),
-		State:             Ptr("merged"),
-		WithLabelsDetails: Ptr(true),
+		Scope:             new("all"),
+		TargetBranch:      new("main"),
+		State:             new("merged"),
+		WithLabelsDetails: new(true),
 	}
 
 	mrs, resp, err := client.MergeRequests.ListGroupMergeRequests(groupID, &opts)
@@ -792,10 +792,10 @@ func TestListGroupMergeRequests_search(t *testing.T) {
 	})
 
 	opts := ListGroupMergeRequestsOptions{
-		Search:            Ptr("Renovate"),
-		In:                Ptr("title,description"),
-		State:             Ptr("merged"),
-		WithLabelsDetails: Ptr(true),
+		Search:            new("Renovate"),
+		In:                new("title,description"),
+		State:             new("merged"),
+		WithLabelsDetails: new(true),
 	}
 
 	mrs, resp, err := client.MergeRequests.ListGroupMergeRequests(groupID, &opts)

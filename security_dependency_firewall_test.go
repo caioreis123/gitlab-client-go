@@ -38,7 +38,7 @@ func TestSecurityDependencyFirewallService_EvaluatePackage(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	require.NotNil(t, eval)
 	assert.Equal(t, DependencyFirewallOutcomeBlocked, eval.Outcome)
-	assert.Equal(t, Ptr("Package 'left-pad' violates 'deny-mit' policy"), eval.Reason)
+	assert.Equal(t, new("Package 'left-pad' violates 'deny-mit' policy"), eval.Reason)
 }
 
 func TestSecurityDependencyFirewallService_EvaluatePackage_warned(t *testing.T) {
@@ -70,7 +70,7 @@ func TestSecurityDependencyFirewallService_EvaluatePackage_warned(t *testing.T) 
 	require.NoError(t, err)
 	require.NotNil(t, eval)
 	assert.Equal(t, DependencyFirewallOutcomeWarned, eval.Outcome)
-	assert.Equal(t, Ptr("Package 'com.example:trivial-lib' violates 'warn-gpl' policy"), eval.Reason)
+	assert.Equal(t, new("Package 'com.example:trivial-lib' violates 'warn-gpl' policy"), eval.Reason)
 }
 
 func TestSecurityDependencyFirewallService_EvaluatePackage_ecosystems(t *testing.T) {

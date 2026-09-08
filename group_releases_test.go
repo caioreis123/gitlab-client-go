@@ -73,7 +73,7 @@ func TestGroupReleases_ListGroupReleases(t *testing.T) {
 		TagPath:         "/testgroup/test/-/tags/testtag",
 	}}
 
-	releases, resp, err := client.GroupReleases.ListGroupReleases(1, &ListGroupReleasesOptions{Simple: Ptr(true)})
+	releases, resp, err := client.GroupReleases.ListGroupReleases(1, &ListGroupReleasesOptions{Simple: new(true)})
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	require.Equal(t, want, releases)

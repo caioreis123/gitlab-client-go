@@ -44,9 +44,9 @@ func TestImportService_ImportRepositoryFromGitHub(t *testing.T) {
 	}
 
 	opt := &ImportRepositoryFromGitHubOptions{
-		PersonalAccessToken: Ptr("token"),
-		RepoID:              Ptr(int64(34)),
-		TargetNamespace:     Ptr("root"),
+		PersonalAccessToken: new("token"),
+		RepoID:              new(int64(34)),
+		TargetNamespace:     new("root"),
 	}
 
 	gi, resp, err := client.Import.ImportRepositoryFromGitHub(opt)
@@ -92,7 +92,7 @@ func TestImportService_CancelGitHubProjectImport(t *testing.T) {
 	}
 
 	opt := &CancelGitHubProjectImportOptions{
-		ProjectID: Ptr(int64(27)),
+		ProjectID: new(int64(27)),
 	}
 
 	cgi, resp, err := client.Import.CancelGitHubProjectImport(opt)
@@ -114,7 +114,7 @@ func TestImportService_ImportGitHubGistsIntoGitLabSnippets(t *testing.T) {
 		testMethod(t, r, http.MethodPost)
 	})
 
-	opt := &ImportGitHubGistsIntoGitLabSnippetsOptions{PersonalAccessToken: Ptr("token")}
+	opt := &ImportGitHubGistsIntoGitLabSnippetsOptions{PersonalAccessToken: new("token")}
 
 	resp, err := client.Import.ImportGitHubGistsIntoGitLabSnippets(opt)
 	require.NoError(t, err)
@@ -151,14 +151,14 @@ func TestImportService_ImportRepositoryFromBitbucketServer(t *testing.T) {
 	}
 
 	opt := &ImportRepositoryFromBitbucketServerOptions{
-		BitbucketServerURL:      Ptr("https://bitbucket.example.com"),
-		BitbucketServerUsername: Ptr("username"),
-		PersonalAccessToken:     Ptr("token"),
-		BitbucketServerProject:  Ptr("root"),
-		BitbucketServerRepo:     Ptr("my-repo"),
-		NewName:                 Ptr("my-repo"),
-		NewNamespace:            Ptr("root"),
-		TimeoutStrategy:         Ptr("pessimistic"),
+		BitbucketServerURL:      new("https://bitbucket.example.com"),
+		BitbucketServerUsername: new("username"),
+		PersonalAccessToken:     new("token"),
+		BitbucketServerProject:  new("root"),
+		BitbucketServerRepo:     new("my-repo"),
+		NewName:                 new("my-repo"),
+		NewNamespace:            new("root"),
+		TimeoutStrategy:         new("pessimistic"),
 	}
 
 	bsi, resp, err := client.Import.ImportRepositoryFromBitbucketServer(opt)
@@ -208,11 +208,11 @@ func TestImportService_ImportRepositoryFromBitbucketCloud(t *testing.T) {
 	}
 
 	opt := &ImportRepositoryFromBitbucketCloudOptions{
-		BitbucketAPIToken: Ptr("token"),
-		BitbucketEmail:    Ptr("email"),
-		RepoPath:          Ptr("/root/my-repo"),
-		TargetNamespace:   Ptr("/root/"),
-		NewName:           Ptr("my-repo"),
+		BitbucketAPIToken: new("token"),
+		BitbucketEmail:    new("email"),
+		RepoPath:          new("/root/my-repo"),
+		TargetNamespace:   new("/root/"),
+		NewName:           new("my-repo"),
 	}
 
 	bci, resp, err := client.Import.ImportRepositoryFromBitbucketCloud(opt)

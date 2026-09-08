@@ -39,8 +39,8 @@ func TestAlertManagement_UploadMetricImage(t *testing.T) {
 	}
 
 	metricImage, resp, err := client.AlertManagement.UploadMetricImage(1, 2, strings.NewReader("image"), "sample_2054", &UploadMetricImageOptions{
-		URL:     Ptr("https://example.com/metric"),
-		URLText: Ptr("An example metric"),
+		URL:     new("https://example.com/metric"),
+		URLText: new("An example metric"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -130,8 +130,8 @@ func TestAlertManagement_UpdateMetricImage(t *testing.T) {
 	}
 
 	metricImage, resp, err := client.AlertManagement.UpdateMetricImage(1, 2, 17, &UpdateMetricImageOptions{
-		URL:     Ptr("https://example.com/metric"),
-		URLText: Ptr("An example metric"),
+		URL:     new("https://example.com/metric"),
+		URLText: new("An example metric"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)

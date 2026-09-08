@@ -35,7 +35,7 @@ func TestProjectAliasesService_CreateProjectAlias(t *testing.T) {
 
 	s := client.ProjectAliases
 	opt := &CreateProjectAliasOptions{
-		Name:      Ptr("my-alias"),
+		Name:      new("my-alias"),
 		ProjectID: int64(1),
 	}
 	alias, resp, err := s.CreateProjectAlias(opt)

@@ -71,8 +71,8 @@ func TestProtectedPackagesService_CreatePackageProtectionRules(t *testing.T) {
 	}
 
 	opts := &CreatePackageProtectionRulesOptions{
-		PackageNamePattern:          Ptr("@my-scope/my-package-*"),
-		PackageType:                 Ptr("npm"),
+		PackageNamePattern:          new("@my-scope/my-package-*"),
+		PackageType:                 new("npm"),
 		MinimumAccessLevelForDelete: NewNullableWithValue(ProtectionRuleAccessLevelMaintainer),
 		MinimumAccessLevelForPush:   NewNullableWithValue(ProtectionRuleAccessLevelOwner),
 	}
@@ -111,7 +111,7 @@ func TestProtectedPackagesService_UpdatePackageProtectionRules(t *testing.T) {
 	}
 
 	opts := &UpdatePackageProtectionRulesOptions{
-		PackageNamePattern:        Ptr("@my-scope/my-package-updated"),
+		PackageNamePattern:        new("@my-scope/my-package-updated"),
 		MinimumAccessLevelForPush: NewNullableWithValue(ProtectionRuleAccessLevelOwner),
 	}
 
@@ -156,8 +156,8 @@ func TestProtectedPackagesService_UpdatePackageProtectionRulesWithNullValues(t *
 	}
 
 	opts := &UpdatePackageProtectionRulesOptions{
-		PackageNamePattern:          Ptr("@my-scope/my-package-updated"),
-		PackageType:                 Ptr("npm"),
+		PackageNamePattern:          new("@my-scope/my-package-updated"),
+		PackageType:                 new("npm"),
 		MinimumAccessLevelForPush:   NewNullNullable[ProtectionRuleAccessLevel](),
 		MinimumAccessLevelForDelete: NewNullNullable[ProtectionRuleAccessLevel](),
 	}

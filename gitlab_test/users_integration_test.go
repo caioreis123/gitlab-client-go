@@ -247,8 +247,8 @@ func Test_UsersDeleteUser_Integration(t *testing.T) {
 		Username:         &username,
 		Email:            &email,
 		Name:             &name,
-		Password:         gitlab.Ptr("f0hYXux#yy2CFypKq!aV"),
-		SkipConfirmation: gitlab.Ptr(true),
+		Password:         new("f0hYXux#yy2CFypKq!aV"),
+		SkipConfirmation: new(true),
 	})
 	require.NoError(t, err, "Failed to create test user")
 
@@ -349,8 +349,8 @@ func Test_UsersSetUserStatus_Integration(t *testing.T) {
 
 	// Clean up by clearing the status
 	_, _, err = client.Users.SetUserStatus(&gitlab.UserStatusOptions{
-		Emoji:   gitlab.Ptr(""),
-		Message: gitlab.Ptr(""),
+		Emoji:   new(""),
+		Message: new(""),
 	})
 	assert.NoError(t, err)
 }
@@ -627,7 +627,7 @@ func Test_UsersListUsers_CustomAttributesFiltering_Integration(t *testing.T) {
 
 	// WHEN listing users filtered by both custom attributes
 	users, _, err := client.Users.ListUsers(&gitlab.ListUsersOptions{
-		WithCustomAttributes: gitlab.Ptr(true),
+		WithCustomAttributes: new(true),
 		CustomAttributes: gitlab.CustomAttributesFilter{
 			"location": location,
 			"role":     "developer",

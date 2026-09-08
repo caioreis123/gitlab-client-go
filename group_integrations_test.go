@@ -137,8 +137,8 @@ func TestSetGroupMattermostIntegration(t *testing.T) {
 	})
 
 	opt := &GroupMattermostIntegrationOptions{
-		WebHook: Ptr("http://mattermost.example.com/hooks/xxx"),
-		Channel: Ptr("#alerts"),
+		WebHook: new("http://mattermost.example.com/hooks/xxx"),
+		Channel: new("#alerts"),
 	}
 
 	gmi, resp, err := client.Integrations.SetGroupMattermostIntegration(1, opt)
@@ -234,7 +234,7 @@ func TestSetGroupMattermostSlashCommandsIntegration(t *testing.T) {
 	})
 
 	opt := &GroupMattermostSlashCommandsIntegrationOptions{
-		Token: Ptr("new-token"),
+		Token: new("new-token"),
 	}
 
 	integration, resp, err := client.Integrations.SetGroupMattermostSlashCommandsIntegration(1, opt)
@@ -361,11 +361,11 @@ func TestSetGroupDatadogIntegration(t *testing.T) {
 	})
 
 	opt := &GroupDatadogIntegrationOptions{
-		APIKey:              Ptr("secret-api-key"),
-		APIURL:              Ptr("https://api.datadoghq.com"),
-		DatadogSite:         Ptr("datadoghq.com"),
-		DatadogCIVisibility: Ptr(true),
-		ArchiveTraceEvents:  Ptr(true),
+		APIKey:              new("secret-api-key"),
+		APIURL:              new("https://api.datadoghq.com"),
+		DatadogSite:         new("datadoghq.com"),
+		DatadogCIVisibility: new(true),
+		ArchiveTraceEvents:  new(true),
 	}
 
 	// WHEN SetGroupDatadogIntegration is called

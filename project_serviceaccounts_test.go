@@ -72,9 +72,9 @@ func TestCreateProjectServiceAccount(t *testing.T) {
 	})
 
 	sa, resp, err := client.Projects.CreateProjectServiceAccount(1, &CreateProjectServiceAccountOptions{
-		Name:     Ptr("Service account user"),
-		Username: Ptr("service_account_project_345_6018816a18e515214e0c34c2b33523fc"),
-		Email:    Ptr("custom_email@example.com"),
+		Name:     new("Service account user"),
+		Username: new("service_account_project_345_6018816a18e515214e0c34c2b33523fc"),
+		Email:    new("custom_email@example.com"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -104,8 +104,8 @@ func TestUpdateProjectServiceAccount(t *testing.T) {
 	})
 
 	sa, resp, err := client.Projects.UpdateProjectServiceAccount(1, 57, &UpdateProjectServiceAccountOptions{
-		Name:  Ptr("Updated Service Account"),
-		Email: Ptr("custom_email@example.com"),
+		Name:  new("Updated Service Account"),
+		Email: new("custom_email@example.com"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -128,7 +128,7 @@ func TestDeleteProjectServiceAccount(t *testing.T) {
 		testMethod(t, r, http.MethodDelete)
 	})
 
-	resp, err := client.Projects.DeleteProjectServiceAccount(1, 57, &DeleteProjectServiceAccountOptions{HardDelete: Ptr(true)})
+	resp, err := client.Projects.DeleteProjectServiceAccount(1, 57, &DeleteProjectServiceAccountOptions{HardDelete: new(true)})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 }
@@ -155,7 +155,7 @@ func TestListProjectServiceAccountPersonalAccessTokens(t *testing.T) {
 	})
 
 	pats, resp, err := client.Projects.ListProjectServiceAccountPersonalAccessTokens(1, 57, &ListProjectServiceAccountPersonalAccessTokensOptions{
-		State: Ptr("active"),
+		State: new("active"),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -203,9 +203,9 @@ func TestCreateProjectServiceAccountPersonalAccessToken(t *testing.T) {
 	require.NoError(t, err)
 
 	pat, resp, err := client.Projects.CreateProjectServiceAccountPersonalAccessToken(1, 57, &CreateProjectServiceAccountPersonalAccessTokenOptions{
-		Scopes:    Ptr([]string{"api"}),
-		Name:      Ptr("service_account_token"),
-		ExpiresAt: Ptr(expireTime),
+		Scopes:    new([]string{"api"}),
+		Name:      new("service_account_token"),
+		ExpiresAt: new(expireTime),
 	})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)

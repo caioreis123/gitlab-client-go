@@ -224,7 +224,7 @@ func TestSnippetRepositoryStorageMove_ScheduleAllStorageMoves(t *testing.T) {
 
 	_, err := client.SnippetRepositoryStorageMove.ScheduleAllStorageMoves(
 		ScheduleAllSnippetStorageMovesOptions{
-			SourceStorageName: Ptr("default"),
+			SourceStorageName: new("default"),
 		},
 	)
 	require.NoError(t, err)

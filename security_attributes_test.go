@@ -47,8 +47,8 @@ func TestSecurityAttributesService_CreateSecurityAttributes(t *testing.T) {
 	})
 
 	opt := &CreateSecurityAttributesOptions{
-		Attributes: Ptr([]SecurityAttributeInput{
-			{Name: Ptr("Internal"), Description: Ptr("Internal exposure"), Color: Ptr("#ff0000")},
+		Attributes: new([]SecurityAttributeInput{
+			{Name: new("Internal"), Description: new("Internal exposure"), Color: new("#ff0000")},
 		}),
 	}
 
@@ -113,8 +113,8 @@ func TestSecurityAttributesService_CreateSecurityAttributes_errors(t *testing.T)
 
 	// WHEN CreateSecurityAttributes is called
 	opt := &CreateSecurityAttributesOptions{
-		Attributes: Ptr([]SecurityAttributeInput{
-			{Name: Ptr("Internal"), Description: Ptr("desc"), Color: Ptr("#ff0000")},
+		Attributes: new([]SecurityAttributeInput{
+			{Name: new("Internal"), Description: new("desc"), Color: new("#ff0000")},
 		}),
 	}
 	_, _, err := client.SecurityAttributes.CreateSecurityAttributes(1, 1, opt)
@@ -290,8 +290,8 @@ func TestSecurityAttributesService_ProjectUpdateSecurityAttribute(t *testing.T) 
 	})
 
 	opt := &ProjectUpdateSecurityAttributeOptions{
-		AddAttributeIDs:    Ptr([]int64{1, 2}),
-		RemoveAttributeIDs: Ptr([]int64{3}),
+		AddAttributeIDs:    new([]int64{1, 2}),
+		RemoveAttributeIDs: new([]int64{3}),
 	}
 
 	// WHEN ProjectUpdateSecurityAttribute is called
@@ -342,7 +342,7 @@ func TestSecurityAttributesService_ProjectUpdateSecurityAttribute_errors(t *test
 	})
 
 	// WHEN ProjectUpdateSecurityAttribute is called with a non-existent project
-	opt := &ProjectUpdateSecurityAttributeOptions{AddAttributeIDs: Ptr([]int64{1})}
+	opt := &ProjectUpdateSecurityAttributeOptions{AddAttributeIDs: new([]int64{1})}
 	_, _, err := client.SecurityAttributes.ProjectUpdateSecurityAttribute(999, opt)
 
 	// THEN it returns the mutation error
@@ -362,10 +362,10 @@ func TestSecurityAttributesService_BulkUpdateSecurityAttributes(t *testing.T) {
 	})
 
 	opt := &BulkUpdateSecurityAttributesOptions{
-		GroupIDs:     Ptr([]int64{1}),
-		ProjectIDs:   Ptr([]int64{2, 3}),
-		AttributeIDs: Ptr([]int64{10}),
-		Mode:         Ptr(SecurityAttributeBulkUpdateModeAdd),
+		GroupIDs:     new([]int64{1}),
+		ProjectIDs:   new([]int64{2, 3}),
+		AttributeIDs: new([]int64{10}),
+		Mode:         new(SecurityAttributeBulkUpdateModeAdd),
 	}
 
 	// WHEN BulkUpdateSecurityAttributes is called
@@ -402,8 +402,8 @@ func TestSecurityAttributesService_BulkUpdateSecurityAttributes_errors(t *testin
 
 	// WHEN BulkUpdateSecurityAttributes is called
 	opt := &BulkUpdateSecurityAttributesOptions{
-		AttributeIDs: Ptr([]int64{1}),
-		Mode:         Ptr(SecurityAttributeBulkUpdateModeRemove),
+		AttributeIDs: new([]int64{1}),
+		Mode:         new(SecurityAttributeBulkUpdateModeRemove),
 	}
 	_, err := client.SecurityAttributes.BulkUpdateSecurityAttributes(opt)
 

@@ -656,7 +656,7 @@ func TestSearchService_BlobsByGroup(t *testing.T) {
 	})
 
 	opts := &SearchOptions{
-		SearchType: Ptr(BasicSearch),
+		SearchType: new(BasicSearch),
 	}
 
 	// THEN matching blobs in the group should be returned

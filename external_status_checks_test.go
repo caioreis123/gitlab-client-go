@@ -99,9 +99,9 @@ func TestCreateProjectExternalStatusChecks(t *testing.T) {
 	})
 
 	projectStatusCheck, _, err := client.ExternalStatusChecks.CreateProjectExternalStatusCheck(6, &CreateProjectExternalStatusCheckOptions{
-		Name:         Ptr("Compliance Check"),
-		ExternalURL:  Ptr("https://gitlab.com/example/test.json"),
-		SharedSecret: Ptr("HMAC"),
+		Name:         new("Compliance Check"),
+		ExternalURL:  new("https://gitlab.com/example/test.json"),
+		SharedSecret: new("HMAC"),
 	})
 	require.NoError(t, err)
 
@@ -136,9 +136,9 @@ func TestUpdateProjectExternalStatusChecks(t *testing.T) {
 	})
 
 	projectStatusCheck, _, err := client.ExternalStatusChecks.UpdateProjectExternalStatusCheck(6, 1, &UpdateProjectExternalStatusCheckOptions{
-		Name:         Ptr("Compliance Check"),
-		ExternalURL:  Ptr("https://gitlab.com/example/test.json"),
-		SharedSecret: Ptr("HMAC"),
+		Name:         new("Compliance Check"),
+		ExternalURL:  new("https://gitlab.com/example/test.json"),
+		SharedSecret: new("HMAC"),
 	})
 	require.NoError(t, err)
 
@@ -255,9 +255,9 @@ func TestSetExternalStatusCheckStatus(t *testing.T) {
 	})
 
 	opt := &SetExternalStatusCheckStatusOptions{
-		SHA:                   Ptr("abc123"),
-		ExternalStatusCheckID: Ptr(int64(5)),
-		Status:                Ptr("passed"),
+		SHA:                   new("abc123"),
+		ExternalStatusCheckID: new(int64(5)),
+		Status:                new("passed"),
 	}
 
 	// THEN the status should be set successfully
@@ -279,8 +279,8 @@ func TestCreateExternalStatusCheck(t *testing.T) {
 	})
 
 	opt := &CreateExternalStatusCheckOptions{
-		Name:               Ptr("Security Check"),
-		ExternalURL:        Ptr("https://example.com/check"),
+		Name:               new("Security Check"),
+		ExternalURL:        new("https://example.com/check"),
 		ProtectedBranchIDs: &[]int64{1, 2},
 	}
 
@@ -321,8 +321,8 @@ func TestUpdateExternalStatusCheck(t *testing.T) {
 	})
 
 	opt := &UpdateExternalStatusCheckOptions{
-		Name:               Ptr("Updated Security Check"),
-		ExternalURL:        Ptr("https://example.com/updated-check"),
+		Name:               new("Updated Security Check"),
+		ExternalURL:        new("https://example.com/updated-check"),
 		ProtectedBranchIDs: &[]int64{1, 2, 3},
 	}
 
@@ -363,9 +363,9 @@ func TestSetProjectMergeRequestExternalStatusCheckStatus(t *testing.T) {
 	})
 
 	opt := &SetProjectMergeRequestExternalStatusCheckStatusOptions{
-		SHA:                   Ptr("abc123"),
-		ExternalStatusCheckID: Ptr(int64(5)),
-		Status:                Ptr("passed"),
+		SHA:                   new("abc123"),
+		ExternalStatusCheckID: new(int64(5)),
+		Status:                new("passed"),
 	}
 
 	// THEN the status should be set successfully

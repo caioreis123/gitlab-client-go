@@ -219,7 +219,7 @@ func TestAddMergeRequestToMergeTrain(t *testing.T) {
 		mustWriteHTTPResponse(t, w, "testdata/add_merge_request_in_merge_train.json")
 	})
 
-	opt := &AddMergeRequestToMergeTrainOptions{WhenPipelineSucceeds: Ptr(true), Squash: Ptr(true)}
+	opt := &AddMergeRequestToMergeTrainOptions{WhenPipelineSucceeds: new(true), Squash: new(true)}
 
 	mergeTrains, _, err := client.MergeTrains.AddMergeRequestToMergeTrain(597, 1, opt)
 	require.NoError(t, err)

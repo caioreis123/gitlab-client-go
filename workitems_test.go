@@ -105,18 +105,18 @@ func TestGetWorkItem_SuccessfulResponse(t *testing.T) {
 		IID:         756,
 		Type:        "Task",
 		State:       "OPEN",
-		Status:      Ptr("New"),
+		Status:      new("New"),
 		Title:       "Update Helm charts to use Argo Rollouts for progressive deployments",
 		Description: "## Overview\n\nUpdate Runway Helm charts to generate Argo Rollout resources ...",
-		CreatedAt:   Ptr(time.Date(2026, time.January, 6, 15, 9, 24, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2026, time.January, 6, 15, 9, 24, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
 		WebURL:      "https://gitlab.com/gitlab-com/gl-infra/platform/runway/team/-/work_items/756",
 		Author: &BasicUser{
 			ID:        5532616,
 			Username:  "swainaina",
 			Name:      "Silvester Wainaina",
 			State:     "active",
-			CreatedAt: Ptr(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
+			CreatedAt: new(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
 			AvatarURL: "/uploads/-/system/user/avatar/5532616/avatar.png",
 			WebURL:    "https://gitlab.com/swainaina",
 		},
@@ -126,14 +126,14 @@ func TestGetWorkItem_SuccessfulResponse(t *testing.T) {
 				Username:  "swainaina",
 				Name:      "Silvester Wainaina",
 				State:     "active",
-				CreatedAt: Ptr(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
+				CreatedAt: new(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
 				AvatarURL: "/uploads/-/system/user/avatar/5532616/avatar.png",
 				WebURL:    "https://gitlab.com/swainaina",
 			},
 		},
-		DueDate:      Ptr(ISOTime(time.Date(2026, time.July, 31, 0, 0, 0, 0, time.UTC))),
-		HealthStatus: Ptr("onTrack"),
-		IterationID:  Ptr(int64(2748074)),
+		DueDate:      new(ISOTime(time.Date(2026, time.July, 31, 0, 0, 0, 0, time.UTC))),
+		HealthStatus: new("onTrack"),
+		IterationID:  new(int64(2748074)),
 		Labels: []LabelDetails{
 			{
 				ID:              32754251,
@@ -169,7 +169,7 @@ func TestGetWorkItem_SuccessfulResponse(t *testing.T) {
 				LinkType: "relates_to",
 			},
 		},
-		MilestoneID: Ptr(int64(6161376)),
+		MilestoneID: new(int64(6161376)),
 		Parent: &WorkItemIID{
 			NamespacePath: "gitlab-com/gl-infra/platform/runway/team",
 			IID:           673,
@@ -180,8 +180,8 @@ func TestGetWorkItem_SuccessfulResponse(t *testing.T) {
 				IID:           34,
 			},
 		},
-		StartDate: Ptr(ISOTime(time.Date(2025, time.August, 1, 0, 0, 0, 0, time.UTC))),
-		Weight:    Ptr(int64(8)),
+		StartDate: new(ISOTime(time.Date(2025, time.August, 1, 0, 0, 0, 0, time.UTC))),
+		Weight:    new(int64(8)),
 	}, got)
 }
 
@@ -258,7 +258,7 @@ func TestListWorkItems_SuccessfulQueryWithAuthorUsername(t *testing.T) {
 	// WHEN ListWorkItems is called
 	got, resp, err := client.WorkItems.ListWorkItems(
 		"gitlab-com/gl-infra/platform/runway/team",
-		&ListWorkItemsOptions{AuthorUsername: Ptr("fforster")},
+		&ListWorkItemsOptions{AuthorUsername: new("fforster")},
 	)
 
 	// THEN the work items and page info are returned without error
@@ -314,8 +314,8 @@ func TestListWorkItems_SuccessfulResponseWithSingleWorkItem(t *testing.T) {
 	got, _, err := client.WorkItems.ListWorkItems(
 		"gitlab-com/gl-infra/platform/runway/team",
 		&ListWorkItemsOptions{
-			State:          Ptr("opened"),
-			AuthorUsername: Ptr("fforster"),
+			State:          new("opened"),
+			AuthorUsername: new("fforster"),
 		},
 	)
 
@@ -354,8 +354,8 @@ func TestListWorkItems_EmptyResponseIsNotAnError(t *testing.T) {
 	got, _, err := client.WorkItems.ListWorkItems(
 		"gitlab-com/gl-infra/platform/runway/team",
 		&ListWorkItemsOptions{
-			State:          Ptr("opened"),
-			AuthorUsername: Ptr("fforster"),
+			State:          new("opened"),
+			AuthorUsername: new("fforster"),
 		},
 	)
 
@@ -387,50 +387,50 @@ func TestListWorkItems_AllOptionsFieldsIncludedInQuery(t *testing.T) {
 	opt := &ListWorkItemsOptions{
 		// Main filters
 		AssigneeUsernames:    []string{"user1", "user2"},
-		AssigneeWildcardID:   Ptr("NONE"),
-		AuthorUsername:       Ptr("fforster"),
-		Confidential:         Ptr(true),
-		CRMContactID:         Ptr("contact123"),
-		CRMOrganizationID:    Ptr("org456"),
-		HealthStatusFilter:   Ptr("onTrack"),
+		AssigneeWildcardID:   new("NONE"),
+		AuthorUsername:       new("fforster"),
+		Confidential:         new(true),
+		CRMContactID:         new("contact123"),
+		CRMOrganizationID:    new("org456"),
+		HealthStatusFilter:   new("onTrack"),
 		IDs:                  []string{"gid://gitlab/WorkItem/1", "gid://gitlab/WorkItem/2"},
 		IIDs:                 []string{"1", "2", "3"},
-		IncludeAncestors:     Ptr(true),
-		IncludeDescendants:   Ptr(false),
+		IncludeAncestors:     new(true),
+		IncludeDescendants:   new(false),
 		IterationCadenceID:   []string{"cadence1"},
 		IterationID:          []string{"iter1", "iter2"},
-		IterationWildcardID:  Ptr("CURRENT"),
+		IterationWildcardID:  new("CURRENT"),
 		LabelName:            []string{"bug", "urgent"},
 		MilestoneTitle:       []string{"v1.0", "v2.0"},
-		MilestoneWildcardID:  Ptr("STARTED"),
-		MyReactionEmoji:      Ptr("thumbsup"),
+		MilestoneWildcardID:  new("STARTED"),
+		MyReactionEmoji:      new("thumbsup"),
 		ParentIDs:            []string{"gid://gitlab/WorkItem/100"},
 		ReleaseTag:           []string{"v1.0.0"},
-		ReleaseTagWildcardID: Ptr("ANY"),
-		State:                Ptr("opened"),
-		Subscribed:           Ptr("EXPLICITLY_SUBSCRIBED"),
+		ReleaseTagWildcardID: new("ANY"),
+		State:                new("opened"),
+		Subscribed:           new("EXPLICITLY_SUBSCRIBED"),
 		Types:                []string{"ISSUE", "TASK"},
-		Weight:               Ptr("5"),
-		WeightWildcardID:     Ptr("NONE"),
+		Weight:               new("5"),
+		WeightWildcardID:     new("NONE"),
 		// Time filters
-		ClosedAfter:   Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		ClosedBefore:  Ptr(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
-		CreatedAfter:  Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		CreatedBefore: Ptr(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
-		DueAfter:      Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		DueBefore:     Ptr(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
-		UpdatedAfter:  Ptr(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		UpdatedBefore: Ptr(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
+		ClosedAfter:   new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		ClosedBefore:  new(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
+		CreatedAfter:  new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		CreatedBefore: new(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
+		DueAfter:      new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		DueBefore:     new(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
+		UpdatedAfter:  new(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)),
+		UpdatedBefore: new(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC)),
 		// Sorting
-		Sort: Ptr("CREATED_DESC"),
+		Sort: new("CREATED_DESC"),
 		// Search
-		Search: Ptr("bug"),
+		Search: new("bug"),
 		In:     []string{"TITLE", "DESCRIPTION"},
 		// Pagination
-		After:  Ptr("cursor123"),
-		Before: Ptr("cursor456"),
-		First:  Ptr(int64(10)),
-		Last:   Ptr(int64(5)),
+		After:  new("cursor123"),
+		Before: new("cursor456"),
+		First:  new(int64(10)),
+		Last:   new(int64(5)),
 	}
 
 	// WHEN ListWorkItems is called with all options
@@ -570,9 +570,9 @@ func TestListWorkItems_Pagination(t *testing.T) {
 	})
 
 	opt := ListWorkItemsOptions{
-		State:          Ptr("opened"),
-		AuthorUsername: Ptr("fforster"),
-		First:          Ptr(int64(2)),
+		State:          new("opened"),
+		AuthorUsername: new("fforster"),
+		First:          new(int64(2)),
 	}
 
 	// WHEN ScanAndCollect is used to paginate through all work items
@@ -693,18 +693,18 @@ func TestCreateWorkItem_SuccessfulCreationWithTitleOnly(t *testing.T) {
 		IID:         40,
 		Type:        "Task",
 		State:       "OPEN",
-		Status:      Ptr("New"),
+		Status:      new("New"),
 		Title:       "New Task",
 		Description: "",
-		CreatedAt:   Ptr(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
 		WebURL:      "https://gitlab.com/gitlab-com/gl-infra/platform/runway/team/-/work_items/40",
 		Author: &BasicUser{
 			ID:        5532616,
 			Username:  "fforster",
 			Name:      "Florian Forster",
 			State:     "active",
-			CreatedAt: Ptr(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
+			CreatedAt: new(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
 			AvatarURL: "/uploads/-/system/user/avatar/5532616/avatar.png",
 			WebURL:    "https://gitlab.com/fforster",
 		},
@@ -825,26 +825,26 @@ func TestCreateWorkItem_SuccessfulCreationWithAllOptions(t *testing.T) {
 		// Required
 		Title: "New Issue",
 		// Optional
-		Description:   Ptr("This is a detailed description"),
-		Confidential:  Ptr(true),
+		Description:   new("This is a detailed description"),
+		Confidential:  new(true),
 		AssigneeIDs:   []int64{123, 456},
-		MilestoneID:   Ptr(int64(234)),
-		CreateSource:  Ptr("api"),
-		CreatedAt:     Ptr(time.Date(2026, time.February, 5, 10, 0, 0, 0, time.UTC)),
+		MilestoneID:   new(int64(234)),
+		CreateSource:  new("api"),
+		CreatedAt:     new(time.Date(2026, time.February, 5, 10, 0, 0, 0, time.UTC)),
 		CRMContactIDs: []int64{1001, 1002},
-		ParentID:      Ptr(int64(100)),
+		ParentID:      new(int64(100)),
 		LabelIDs:      []int64{789, 790},
 		LinkedItems: &CreateWorkItemOptionsLinkedItems{
-			LinkType:    Ptr("RELATED"),
+			LinkType:    new("RELATED"),
 			WorkItemIDs: []int64{1101},
 		},
-		StartDate:    Ptr(ISOTime(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC))),
-		DueDate:      Ptr(ISOTime(time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC))),
-		Weight:       Ptr(int64(5)),
-		HealthStatus: Ptr("onTrack"),
-		IterationID:  Ptr(int64(567)),
-		Color:        Ptr("#FF0000"),
-		Status:       Ptr(WorkItemStatusInProgress),
+		StartDate:    new(ISOTime(time.Date(2026, time.February, 1, 0, 0, 0, 0, time.UTC))),
+		DueDate:      new(ISOTime(time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC))),
+		Weight:       new(int64(5)),
+		HealthStatus: new("onTrack"),
+		IterationID:  new(int64(567)),
+		Color:        new("#FF0000"),
+		Status:       new(WorkItemStatusInProgress),
 	}
 
 	// WHEN CreateWorkItem is called with all options
@@ -861,18 +861,18 @@ func TestCreateWorkItem_SuccessfulCreationWithAllOptions(t *testing.T) {
 		IID:         41,
 		Type:        "Issue",
 		State:       "OPEN",
-		Status:      Ptr("In Progress"),
+		Status:      new("In Progress"),
 		Title:       "New Issue",
 		Description: "This is a detailed description",
-		CreatedAt:   Ptr(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2026, time.February, 6, 10, 0, 0, 0, time.UTC)),
 		WebURL:      "https://gitlab.com/gitlab-com/gl-infra/platform/runway/team/-/work_items/41",
 		Author: &BasicUser{
 			ID:        5532616,
 			Username:  "fforster",
 			Name:      "Florian Forster",
 			State:     "active",
-			CreatedAt: Ptr(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
+			CreatedAt: new(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
 			AvatarURL: "/uploads/-/system/user/avatar/5532616/avatar.png",
 			WebURL:    "https://gitlab.com/fforster",
 		},
@@ -1007,7 +1007,7 @@ func TestUpdateWorkItem_SuccessfulUpdateWithTitleOnly(t *testing.T) {
 	got, _, err := client.WorkItems.UpdateWorkItem(
 		"testing/unittest",
 		117869168,
-		&UpdateWorkItemOptions{Title: Ptr("test title")},
+		&UpdateWorkItemOptions{Title: new("test title")},
 	)
 
 	// THEN the updated work item is returned without error
@@ -1024,7 +1024,7 @@ func TestUpdateWorkItem_SuccessfulUpdateWithTitleOnly(t *testing.T) {
 			Username:  "swainaina",
 			Name:      "Silvester Wainaina",
 			State:     "active",
-			CreatedAt: Ptr(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
+			CreatedAt: new(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
 			AvatarURL: "/uploads/-/system/user/avatar/5532616/avatar.png",
 			WebURL:    "https://gitlab.com/swainaina",
 		},
@@ -1166,22 +1166,22 @@ func TestUpdateWorkItem_SuccessfulUpdateWithAllOptions(t *testing.T) {
 	})
 
 	opt := &UpdateWorkItemOptions{
-		Title:          Ptr("Updated Title"),
-		StateEvent:     Ptr(WorkItemStateEventClose),
-		Description:    Ptr("Updated description"),
+		Title:          new("Updated Title"),
+		StateEvent:     new(WorkItemStateEventClose),
+		Description:    new("Updated description"),
 		AssigneeIDs:    []int64{123, 456},
-		MilestoneID:    Ptr(int64(789)),
+		MilestoneID:    new(int64(789)),
 		CRMContactIDs:  []int64{1001, 1002},
-		ParentID:       Ptr(int64(100)),
+		ParentID:       new(int64(100)),
 		AddLabelIDs:    []int64{201, 202},
 		RemoveLabelIDs: []int64{203, 204},
-		StartDate:      Ptr(ISOTime(time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC))),
-		DueDate:        Ptr(ISOTime(time.Date(2026, time.April, 1, 0, 0, 0, 0, time.UTC))),
-		Weight:         Ptr(int64(8)),
-		HealthStatus:   Ptr("needsAttention"),
-		IterationID:    Ptr(int64(567)),
-		Color:          Ptr("#00FF00"),
-		Status:         Ptr(WorkItemStatusInProgress),
+		StartDate:      new(ISOTime(time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC))),
+		DueDate:        new(ISOTime(time.Date(2026, time.April, 1, 0, 0, 0, 0, time.UTC))),
+		Weight:         new(int64(8)),
+		HealthStatus:   new("needsAttention"),
+		IterationID:    new(int64(567)),
+		Color:          new("#00FF00"),
+		Status:         new(WorkItemStatusInProgress),
 	}
 
 	// WHEN UpdateWorkItem is called with all options
@@ -1198,19 +1198,19 @@ func TestUpdateWorkItem_SuccessfulUpdateWithAllOptions(t *testing.T) {
 		IID:         756,
 		Type:        "Task",
 		State:       "CLOSED",
-		Status:      Ptr("In Progress"),
+		Status:      new("In Progress"),
 		Title:       "Updated Title",
 		Description: "Updated description",
-		CreatedAt:   Ptr(time.Date(2026, time.January, 6, 15, 9, 24, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
-		ClosedAt:    Ptr(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2026, time.January, 6, 15, 9, 24, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
+		ClosedAt:    new(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
 		WebURL:      "https://gitlab.com/gitlab-com/gl-infra/platform/runway/team/-/work_items/756",
 		Author: &BasicUser{
 			ID:        5532616,
 			Username:  "swainaina",
 			Name:      "Silvester Wainaina",
 			State:     "active",
-			CreatedAt: Ptr(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
+			CreatedAt: new(time.Date(2020, time.March, 2, 6, 29, 14, 0, time.UTC)),
 			AvatarURL: "/uploads/-/system/user/avatar/5532616/avatar.png",
 			WebURL:    "https://gitlab.com/swainaina",
 		},
@@ -1220,7 +1220,7 @@ func TestUpdateWorkItem_SuccessfulUpdateWithAllOptions(t *testing.T) {
 				Username:  "user1",
 				Name:      "User One",
 				State:     "active",
-				CreatedAt: Ptr(time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)),
+				CreatedAt: new(time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)),
 				AvatarURL: "/avatar1.png",
 				WebURL:    "https://gitlab.com/user1",
 			},
@@ -1229,7 +1229,7 @@ func TestUpdateWorkItem_SuccessfulUpdateWithAllOptions(t *testing.T) {
 				Username:  "user2",
 				Name:      "User Two",
 				State:     "active",
-				CreatedAt: Ptr(time.Date(2020, time.January, 2, 0, 0, 0, 0, time.UTC)),
+				CreatedAt: new(time.Date(2020, time.January, 2, 0, 0, 0, 0, time.UTC)),
 				AvatarURL: "/avatar2.png",
 				WebURL:    "https://gitlab.com/user2",
 			},
@@ -1601,7 +1601,7 @@ func TestListWorkItemTypes_FilterByName(t *testing.T) {
 	// WHEN ListWorkItemTypes is called with a name filter
 	got, _, err := client.WorkItems.ListWorkItemTypes(
 		"gitlab-org/gitlab",
-		&ListWorkItemTypesOptions{Name: Ptr("ISSUE")},
+		&ListWorkItemTypesOptions{Name: new("ISSUE")},
 	)
 
 	// THEN only the matching type is returned
@@ -1679,31 +1679,31 @@ func TestBuildListWorkItemsQuery_AllFields(t *testing.T) {
 	// GIVEN a ListWorkItemsOptions with every field populated
 	opt := &ListWorkItemsOptions{
 		AssigneeUsernames:    []string{"user1"},
-		AssigneeWildcardID:   Ptr("NONE"),
-		AuthorUsername:       Ptr("fforster"),
-		Confidential:         Ptr(true),
-		CRMContactID:         Ptr("contact123"),
-		CRMOrganizationID:    Ptr("org456"),
-		HealthStatusFilter:   Ptr("onTrack"),
+		AssigneeWildcardID:   new("NONE"),
+		AuthorUsername:       new("fforster"),
+		Confidential:         new(true),
+		CRMContactID:         new("contact123"),
+		CRMOrganizationID:    new("org456"),
+		HealthStatusFilter:   new("onTrack"),
 		IDs:                  []string{"gid://gitlab/WorkItem/1"},
 		IIDs:                 []string{"1"},
-		IncludeAncestors:     Ptr(true),
-		IncludeDescendants:   Ptr(false),
+		IncludeAncestors:     new(true),
+		IncludeDescendants:   new(false),
 		IterationCadenceID:   []string{"cadence1"},
 		IterationID:          []string{"iter1"},
-		IterationWildcardID:  Ptr("CURRENT"),
+		IterationWildcardID:  new("CURRENT"),
 		LabelName:            []string{"bug"},
 		MilestoneTitle:       []string{"v1.0"},
-		MilestoneWildcardID:  Ptr("STARTED"),
-		MyReactionEmoji:      Ptr("thumbsup"),
+		MilestoneWildcardID:  new("STARTED"),
+		MyReactionEmoji:      new("thumbsup"),
 		ParentIDs:            []string{"gid://gitlab/WorkItem/100"},
 		ReleaseTag:           []string{"v1.0.0"},
-		ReleaseTagWildcardID: Ptr("ANY"),
-		State:                Ptr("opened"),
-		Subscribed:           Ptr("EXPLICITLY_SUBSCRIBED"),
+		ReleaseTagWildcardID: new("ANY"),
+		State:                new("opened"),
+		Subscribed:           new("EXPLICITLY_SUBSCRIBED"),
 		Types:                []string{"ISSUE"},
-		Weight:               Ptr("5"),
-		WeightWildcardID:     Ptr("NONE"),
+		Weight:               new("5"),
+		WeightWildcardID:     new("NONE"),
 		ClosedAfter:          &now,
 		ClosedBefore:         &now,
 		CreatedAfter:         &now,
@@ -1712,13 +1712,13 @@ func TestBuildListWorkItemsQuery_AllFields(t *testing.T) {
 		DueBefore:            &now,
 		UpdatedAfter:         &now,
 		UpdatedBefore:        &now,
-		Sort:                 Ptr("CREATED_DESC"),
-		Search:               Ptr("bug"),
+		Sort:                 new("CREATED_DESC"),
+		Search:               new("bug"),
 		In:                   []string{"TITLE"},
-		After:                Ptr("cursor123"),
-		Before:               Ptr("cursor456"),
-		First:                Ptr(int64(10)),
-		Last:                 Ptr(int64(5)),
+		After:                new("cursor123"),
+		Before:               new("cursor456"),
+		First:                new(int64(10)),
+		Last:                 new(int64(5)),
 	}
 
 	// WHEN buildListWorkItemsQuery is called
@@ -1769,8 +1769,8 @@ func TestBuildListWorkItemsQuery_PartialFields(t *testing.T) {
 
 	// GIVEN a ListWorkItemsOptions with only state and first set
 	opt := &ListWorkItemsOptions{
-		State: Ptr("opened"),
-		First: Ptr(int64(10)),
+		State: new("opened"),
+		First: new(int64(10)),
 	}
 
 	// WHEN buildListWorkItemsQuery is called

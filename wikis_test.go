@@ -52,7 +52,7 @@ func TestListWikis(t *testing.T) {
 		  ]`)
 	})
 
-	wikis, resp, err := client.Wikis.ListWikis(1, &ListWikisOptions{WithContent: Ptr(true)})
+	wikis, resp, err := client.Wikis.ListWikis(1, &ListWikisOptions{WithContent: new(true)})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 
@@ -125,9 +125,9 @@ func TestCreateWikiPage(t *testing.T) {
 	})
 
 	opt := &CreateWikiPageOptions{
-		Content: Ptr("Hello world"),
-		Title:   Ptr("Hello"),
-		Format:  Ptr(WikiFormatMarkdown),
+		Content: new("Hello world"),
+		Title:   new("Hello"),
+		Format:  new(WikiFormatMarkdown),
 	}
 	wiki, resp, err := client.Wikis.CreateWikiPage(1, opt)
 	assert.NoError(t, err)
@@ -158,9 +158,9 @@ func TestEditWikiPage(t *testing.T) {
 	})
 
 	opt := &EditWikiPageOptions{
-		Content: Ptr("documentation"),
-		Format:  Ptr(WikiFormatMarkdown),
-		Title:   Ptr("Docs"),
+		Content: new("documentation"),
+		Format:  new(WikiFormatMarkdown),
+		Title:   new("Docs"),
 	}
 	wiki, resp, err := client.Wikis.EditWikiPage(1, "foo", opt)
 	assert.NoError(t, err)
@@ -219,7 +219,7 @@ func TestUploadWikiAttachment(t *testing.T) {
 	}
 
 	b := strings.NewReader("dummy")
-	attachment, resp, err := client.Wikis.UploadWikiAttachment(1, b, "dk.png", &UploadWikiAttachmentOptions{Branch: Ptr("main")})
+	attachment, resp, err := client.Wikis.UploadWikiAttachment(1, b, "dk.png", &UploadWikiAttachmentOptions{Branch: new("main")})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, attachment)
@@ -243,7 +243,7 @@ func TestListWikis_WithStringProjectID(t *testing.T) {
 	})
 
 	// WHEN: Listing wikis with a string project ID
-	wikis, _, err := client.Wikis.ListWikis("namespace/project", &ListWikisOptions{WithContent: Ptr(true)})
+	wikis, _, err := client.Wikis.ListWikis("namespace/project", &ListWikisOptions{WithContent: new(true)})
 
 	// THEN: The request should succeed
 	assert.NoError(t, err)
@@ -292,9 +292,9 @@ func TestCreateWikiPage_WithStringProjectID(t *testing.T) {
 
 	// WHEN: Creating a wiki page with a string project ID
 	wiki, _, err := client.Wikis.CreateWikiPage("namespace/project", &CreateWikiPageOptions{
-		Content: Ptr("Hello world"),
-		Title:   Ptr("Hello"),
-		Format:  Ptr(WikiFormatMarkdown),
+		Content: new("Hello world"),
+		Title:   new("Hello"),
+		Format:  new(WikiFormatMarkdown),
 	})
 
 	// THEN: The request should succeed
@@ -319,9 +319,9 @@ func TestEditWikiPage_WithStringProjectID(t *testing.T) {
 
 	// WHEN: Editing a wiki page with a string project ID
 	wiki, _, err := client.Wikis.EditWikiPage("namespace/project", "foo", &EditWikiPageOptions{
-		Content: Ptr("documentation"),
-		Format:  Ptr(WikiFormatMarkdown),
-		Title:   Ptr("Docs"),
+		Content: new("documentation"),
+		Format:  new(WikiFormatMarkdown),
+		Title:   new("Docs"),
 	})
 
 	// THEN: The request should succeed

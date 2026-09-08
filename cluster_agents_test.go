@@ -83,9 +83,9 @@ func TestListClusterAgents(t *testing.T) {
 				NameWithNamespace: "Administrator / test",
 				Path:              "test",
 				PathWithNamespace: "root/test",
-				CreatedAt:         Ptr(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
+				CreatedAt:         new(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
 			},
-			CreatedAt:       Ptr(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
+			CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 			CreatedByUserID: 42,
 		},
 		{
@@ -98,9 +98,9 @@ func TestListClusterAgents(t *testing.T) {
 				NameWithNamespace: "Administrator / test",
 				Path:              "test",
 				PathWithNamespace: "root/test",
-				CreatedAt:         Ptr(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
+				CreatedAt:         new(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
 			},
-			CreatedAt:       Ptr(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
+			CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 			CreatedByUserID: 42,
 		},
 	}
@@ -147,9 +147,9 @@ func TestGetClusterAgent(t *testing.T) {
 			NameWithNamespace: "Administrator / test",
 			Path:              "test",
 			PathWithNamespace: "root/test",
-			CreatedAt:         Ptr(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
+			CreatedAt:         new(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
 		},
-		CreatedAt:       Ptr(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
+		CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 		CreatedByUserID: 42,
 	}
 	assert.Equal(t, want, clusterAgent)
@@ -181,7 +181,7 @@ func TestRegisterClusterAgent(t *testing.T) {
     	`)
 	})
 
-	opt := &RegisterAgentOptions{Name: Ptr("agent-1")}
+	opt := &RegisterAgentOptions{Name: new("agent-1")}
 	clusterAgent, _, err := client.ClusterAgents.RegisterAgent(20, opt)
 	assert.NoError(t, err)
 
@@ -195,9 +195,9 @@ func TestRegisterClusterAgent(t *testing.T) {
 			NameWithNamespace: "Administrator / test",
 			Path:              "test",
 			PathWithNamespace: "root/test",
-			CreatedAt:         Ptr(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
+			CreatedAt:         new(time.Date(2022, time.March, 20, 20, 42, 40, 221000000, time.UTC)),
 		},
-		CreatedAt:       Ptr(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
+		CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 		CreatedByUserID: 42,
 	}
 	assert.Equal(t, want, clusterAgent)
@@ -245,7 +245,7 @@ func TestListAgentTokens(t *testing.T) {
 			Description:     "Some token",
 			AgentID:         5,
 			Status:          "active",
-			CreatedAt:       Ptr(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
+			CreatedAt:       new(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
 			CreatedByUserID: 1,
 		},
 		{
@@ -254,7 +254,7 @@ func TestListAgentTokens(t *testing.T) {
 			Description:     "",
 			AgentID:         5,
 			Status:          "active",
-			CreatedAt:       Ptr(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
+			CreatedAt:       new(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
 			CreatedByUserID: 1,
 		},
 	}
@@ -292,7 +292,7 @@ func TestGetAgentToken(t *testing.T) {
 		Description:     "Some token",
 		AgentID:         5,
 		Status:          "active",
-		CreatedAt:       Ptr(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
+		CreatedAt:       new(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
 		CreatedByUserID: 1,
 		LastUsedAt:      nil,
 	}
@@ -321,7 +321,7 @@ func TestRegisterAgentToken(t *testing.T) {
     	`)
 	})
 
-	opt := &CreateAgentTokenOptions{Name: Ptr("abcd"), Description: Ptr("Some token")}
+	opt := &CreateAgentTokenOptions{Name: new("abcd"), Description: new("Some token")}
 	clusterAgentToken, _, err := client.ClusterAgents.CreateAgentToken(20, 5, opt)
 	assert.NoError(t, err)
 
@@ -331,7 +331,7 @@ func TestRegisterAgentToken(t *testing.T) {
 		Description:     "Some token",
 		AgentID:         5,
 		Status:          "active",
-		CreatedAt:       Ptr(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
+		CreatedAt:       new(time.Date(2022, time.March, 25, 14, 12, 11, 497000000, time.UTC)),
 		CreatedByUserID: 1,
 		LastUsedAt:      nil,
 		Token:           "qeY8UVRisx9y3Loxo1scLxFuRxYcgeX3sxsdrpP_fR3Loq4xyg",

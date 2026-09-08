@@ -38,7 +38,7 @@ func TestListTodos(t *testing.T) {
 		{
 			name: "with action",
 			opts: &ListTodosOptions{
-				Action: Ptr(TodoMentioned),
+				Action: new(TodoMentioned),
 			},
 			handler: func(t *testing.T, w http.ResponseWriter, r *http.Request) {
 				testMethod(t, r, http.MethodGet)
@@ -49,7 +49,7 @@ func TestListTodos(t *testing.T) {
 		{
 			name: "with author_id",
 			opts: &ListTodosOptions{
-				AuthorID: Ptr(int64(1)),
+				AuthorID: new(int64(1)),
 			},
 			handler: func(t *testing.T, w http.ResponseWriter, r *http.Request) {
 				testMethod(t, r, http.MethodGet)
@@ -60,7 +60,7 @@ func TestListTodos(t *testing.T) {
 		{
 			name: "with project_id",
 			opts: &ListTodosOptions{
-				ProjectID: Ptr(int64(1)),
+				ProjectID: new(int64(1)),
 			},
 			handler: func(t *testing.T, w http.ResponseWriter, r *http.Request) {
 				testMethod(t, r, http.MethodGet)
@@ -71,7 +71,7 @@ func TestListTodos(t *testing.T) {
 		{
 			name: "with group_id",
 			opts: &ListTodosOptions{
-				GroupID: Ptr(int64(1)),
+				GroupID: new(int64(1)),
 			},
 			handler: func(t *testing.T, w http.ResponseWriter, r *http.Request) {
 				testMethod(t, r, http.MethodGet)
@@ -82,7 +82,7 @@ func TestListTodos(t *testing.T) {
 		{
 			name: "with state",
 			opts: &ListTodosOptions{
-				State: Ptr("pending"),
+				State: new("pending"),
 			},
 			handler: func(t *testing.T, w http.ResponseWriter, r *http.Request) {
 				testMethod(t, r, http.MethodGet)
@@ -93,7 +93,7 @@ func TestListTodos(t *testing.T) {
 		{
 			name: "with type",
 			opts: &ListTodosOptions{
-				Type: Ptr("Issue"),
+				Type: new("Issue"),
 			},
 			handler: func(t *testing.T, w http.ResponseWriter, r *http.Request) {
 				testMethod(t, r, http.MethodGet)

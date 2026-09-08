@@ -88,7 +88,7 @@ func (s *DependencyListExportService) CreateDependencyListExport(pipelineID int6
 		opt = &CreateDependencyListExportOptions{}
 	}
 	if opt.ExportType == nil {
-		opt.ExportType = Ptr(defaultExportType)
+		opt.ExportType = new(defaultExportType)
 	}
 
 	return do[*DependencyListExport](s.client,

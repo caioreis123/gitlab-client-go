@@ -117,7 +117,7 @@ func TestOrbitService_GetStatus_LLMFormat(t *testing.T) {
 
 	// WHEN GetStatus is called with response_format=llm
 	status, _, err := client.Orbit.GetStatus(&GetOrbitStatusOptions{
-		ResponseFormat: Ptr(OrbitResponseFormatLLM),
+		ResponseFormat: new(OrbitResponseFormatLLM),
 	})
 
 	// THEN the response_format parameter is forwarded and FormattedText is populated
@@ -221,7 +221,7 @@ func TestOrbitService_GetStatus_NewNestedLLM(t *testing.T) {
 
 	// WHEN GetStatus is called with response_format=llm
 	status, _, err := client.Orbit.GetStatus(&GetOrbitStatusOptions{
-		ResponseFormat: Ptr(OrbitResponseFormatLLM),
+		ResponseFormat: new(OrbitResponseFormatLLM),
 	})
 
 	// THEN the nested System.FormattedText is populated
@@ -328,7 +328,7 @@ func TestOrbitService_GetSchema_WithExpand(t *testing.T) {
 	expand := []string{"User", "Project", "MergeRequest"}
 	_, _, err := client.Orbit.GetSchema(&GetOrbitSchemaOptions{
 		Expand: &expand,
-		Format: Ptr(OrbitResponseFormatLLM),
+		Format: new(OrbitResponseFormatLLM),
 	})
 
 	// THEN expand is comma-joined per API convention and format is set
@@ -408,7 +408,7 @@ func TestOrbitService_GetDsl_LLMFormat(t *testing.T) {
 	})
 
 	// WHEN GetDsl is called with format=llm
-	dsl, _, err := client.Orbit.GetDsl(&GetOrbitDslOptions{ResponseFormat: Ptr(OrbitResponseFormatLLM)})
+	dsl, _, err := client.Orbit.GetDsl(&GetOrbitDslOptions{ResponseFormat: new(OrbitResponseFormatLLM)})
 
 	// THEN the body is returned verbatim
 	require.NoError(t, err)
@@ -457,7 +457,7 @@ func TestOrbitService_Query(t *testing.T) {
 	}`)
 	result, resp, err := client.Orbit.Query(&OrbitQueryRequest{
 		Query:          queryDSL,
-		ResponseFormat: Ptr(OrbitResponseFormatRaw),
+		ResponseFormat: new(OrbitResponseFormatRaw),
 	})
 
 	// THEN the result envelope decodes and `result` stays as raw JSON
@@ -490,7 +490,7 @@ func TestOrbitService_Query_LLMFormat(t *testing.T) {
 	// WHEN Query is called with response_format=llm
 	result, _, err := client.Orbit.Query(&OrbitQueryRequest{
 		Query:          json.RawMessage(`{"query_type": "traversal"}`),
-		ResponseFormat: Ptr(OrbitResponseFormatLLM),
+		ResponseFormat: new(OrbitResponseFormatLLM),
 	})
 
 	// THEN the JSON-encoded string is preserved verbatim in Result
@@ -543,7 +543,7 @@ func TestOrbitService_QueryRaw_LLMFormat(t *testing.T) {
 	var buf bytes.Buffer
 	resp, err := client.Orbit.QueryRaw(&OrbitQueryRequest{
 		Query:          json.RawMessage(`{"query_type":"traversal"}`),
-		ResponseFormat: Ptr(OrbitResponseFormatLLM),
+		ResponseFormat: new(OrbitResponseFormatLLM),
 	}, &buf)
 
 	// THEN the GOON bytes are forwarded verbatim — no JSON decode is attempted
@@ -570,7 +570,7 @@ func TestOrbitService_QueryRaw_RawFormat(t *testing.T) {
 	var buf bytes.Buffer
 	resp, err := client.Orbit.QueryRaw(&OrbitQueryRequest{
 		Query:          json.RawMessage(`{"query_type":"traversal"}`),
-		ResponseFormat: Ptr(OrbitResponseFormatRaw),
+		ResponseFormat: new(OrbitResponseFormatRaw),
 	}, &buf)
 
 	// THEN the server's bytes are forwarded byte-for-byte, with no re-marshaling.
@@ -741,7 +741,7 @@ func TestOrbitService_GetGraphStatus_LLMFormat(t *testing.T) {
 	namespaceID := int64(7)
 	status, _, err := client.Orbit.GetGraphStatus(&GetGraphStatusOptions{
 		NamespaceID:    &namespaceID,
-		ResponseFormat: Ptr(OrbitResponseFormatLLM),
+		ResponseFormat: new(OrbitResponseFormatLLM),
 	})
 
 	// THEN the response_format parameter is forwarded and FormattedText is populated

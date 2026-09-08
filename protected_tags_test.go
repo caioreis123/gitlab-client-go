@@ -185,11 +185,11 @@ func TestProtectRepositoryTags(t *testing.T) {
 	}
 
 	opt := &ProtectRepositoryTagsOptions{
-		Name:              Ptr("my-awesome-tag"),
-		CreateAccessLevel: Ptr(AccessLevelValue(30)),
+		Name:              new("my-awesome-tag"),
+		CreateAccessLevel: new(AccessLevelValue(30)),
 		AllowedToCreate: &[]*TagsPermissionOptions{
 			{
-				GroupID: Ptr(int64(300)),
+				GroupID: new(int64(300)),
 			},
 		},
 	}
@@ -227,14 +227,14 @@ func TestProtectRepositoryTagsWithDeployKey(t *testing.T) {
 	}
 
 	opt := &ProtectRepositoryTagsOptions{
-		Name:              Ptr("*-stable"),
-		CreateAccessLevel: Ptr(AccessLevelValue(30)),
+		Name:              new("*-stable"),
+		CreateAccessLevel: new(AccessLevelValue(30)),
 		AllowedToCreate: &[]*TagsPermissionOptions{
 			{
-				UserID: Ptr(int64(10)),
+				UserID: new(int64(10)),
 			},
 			{
-				DeployKeyID: Ptr(int64(20)),
+				DeployKeyID: new(int64(20)),
 			},
 		},
 	}

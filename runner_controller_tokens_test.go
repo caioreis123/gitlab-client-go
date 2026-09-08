@@ -40,16 +40,16 @@ func TestListRunnerControllerTokens(t *testing.T) {
 		{
 			ID:          1,
 			Description: "Token 1",
-			LastUsedAt:  Ptr(time.Date(2020, time.February, 16, 0, 0, 0, 0, time.UTC)),
-			CreatedAt:   Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
+			LastUsedAt:  new(time.Date(2020, time.February, 16, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
 		},
 		{
 			ID:          2,
 			Description: "Token 2",
-			LastUsedAt:  Ptr(time.Date(2020, time.March, 17, 0, 0, 0, 0, time.UTC)),
-			CreatedAt:   Ptr(time.Date(2020, time.March, 15, 0, 0, 0, 0, time.UTC)),
-			UpdatedAt:   Ptr(time.Date(2020, time.March, 16, 0, 0, 0, 0, time.UTC)),
+			LastUsedAt:  new(time.Date(2020, time.March, 17, 0, 0, 0, 0, time.UTC)),
+			CreatedAt:   new(time.Date(2020, time.March, 15, 0, 0, 0, 0, time.UTC)),
+			UpdatedAt:   new(time.Date(2020, time.March, 16, 0, 0, 0, 0, time.UTC)),
 		},
 	}
 	assert.Equal(t, want, tokens)
@@ -76,9 +76,9 @@ func TestGetRunnerControllerToken(t *testing.T) {
 	want := &RunnerControllerToken{
 		ID:          1,
 		Description: "Test Token",
-		LastUsedAt:  Ptr(time.Date(2020, time.February, 16, 0, 0, 0, 0, time.UTC)),
-		CreatedAt:   Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
+		LastUsedAt:  new(time.Date(2020, time.February, 16, 0, 0, 0, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2020, time.February, 15, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, token)
 }
@@ -103,7 +103,7 @@ func TestCreateRunnerControllerToken(t *testing.T) {
 	})
 
 	opt := &CreateRunnerControllerTokenOptions{
-		Description: Ptr("New Token"),
+		Description: new("New Token"),
 	}
 	token, _, err := client.RunnerControllerTokens.CreateRunnerControllerToken(1, opt)
 	assert.NoError(t, err)
@@ -112,8 +112,8 @@ func TestCreateRunnerControllerToken(t *testing.T) {
 		ID:          3,
 		Description: "New Token",
 		Token:       "glrct-abc123def456",
-		CreatedAt:   Ptr(time.Date(2020, time.April, 16, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt:   Ptr(time.Date(2020, time.April, 16, 0, 0, 0, 0, time.UTC)),
+		CreatedAt:   new(time.Date(2020, time.April, 16, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt:   new(time.Date(2020, time.April, 16, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, token)
 }
@@ -145,10 +145,10 @@ func TestRotateRunnerControllerToken(t *testing.T) {
 		ID:                 1,
 		RunnerControllerID: 1,
 		Description:        "Rotated Token",
-		LastUsedAt:         Ptr(time.Date(2020, time.May, 19, 0, 0, 0, 0, time.UTC)),
+		LastUsedAt:         new(time.Date(2020, time.May, 19, 0, 0, 0, 0, time.UTC)),
 		Token:              "glrct-rotated123",
-		CreatedAt:          Ptr(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
-		UpdatedAt:          Ptr(time.Date(2020, time.May, 20, 0, 0, 0, 0, time.UTC)),
+		CreatedAt:          new(time.Date(2020, time.February, 14, 0, 0, 0, 0, time.UTC)),
+		UpdatedAt:          new(time.Date(2020, time.May, 20, 0, 0, 0, 0, time.UTC)),
 	}
 	assert.Equal(t, want, token)
 }

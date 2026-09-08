@@ -70,8 +70,8 @@ func TestListGroupEpics(t *testing.T) {
 	})
 
 	listGroupEpics := &ListGroupEpicsOptions{
-		AuthorID: Ptr(int64(26)),
-		State:    Ptr("opened"),
+		AuthorID: new(int64(26)),
+		State:    new("opened"),
 	}
 
 	epics, _, err := client.Epics.ListGroupEpics("7", listGroupEpics)
@@ -97,8 +97,8 @@ func TestCreateEpic(t *testing.T) {
 	})
 
 	createEpicOptions := &CreateEpicOptions{
-		Title:       Ptr("Incredible idea"),
-		Description: Ptr("This is a test epic"),
+		Title:       new("Incredible idea"),
+		Description: new("This is a test epic"),
 	}
 
 	epic, _, err := client.Epics.CreateEpic("7", createEpicOptions)
@@ -124,8 +124,8 @@ func TestUpdateEpic(t *testing.T) {
 	})
 
 	updateEpicOptions := &UpdateEpicOptions{
-		Title:       Ptr("Incredible idea"),
-		Description: Ptr("This is a test epic"),
+		Title:       new("Incredible idea"),
+		Description: new("This is a test epic"),
 	}
 
 	epic, _, err := client.Epics.UpdateEpic("7", 8, updateEpicOptions)
@@ -259,8 +259,8 @@ func TestCreateEpic_WithIntGroupID(t *testing.T) {
 
 	// WHEN: Creating an epic with an integer group ID
 	epic, _, err := client.Epics.CreateEpic(123, &CreateEpicOptions{
-		Title:       Ptr("Incredible idea"),
-		Description: Ptr("This is a test epic"),
+		Title:       new("Incredible idea"),
+		Description: new("This is a test epic"),
 	})
 
 	// THEN: The request should succeed
@@ -280,8 +280,8 @@ func TestUpdateEpic_WithIntGroupID(t *testing.T) {
 
 	// WHEN: Updating an epic with an integer group ID
 	epic, _, err := client.Epics.UpdateEpic(123, 8, &UpdateEpicOptions{
-		Title:       Ptr("Incredible idea"),
-		Description: Ptr("This is a test epic"),
+		Title:       new("Incredible idea"),
+		Description: new("This is a test epic"),
 	})
 
 	// THEN: The request should succeed

@@ -53,9 +53,9 @@ func TestListPipelineTriggers(t *testing.T) {
 		{
 			ID:          10,
 			Description: "my trigger",
-			CreatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+			CreatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 			Token:       "6d056f63e50fe6f8c5f8f4aa10edb7",
-			UpdatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+			UpdatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 		},
 	}
 	assert.Equal(t, want, pipelines)
@@ -85,9 +85,9 @@ func TestGetPipelineTrigger(t *testing.T) {
 	want := &PipelineTrigger{
 		ID:          10,
 		Description: "my trigger",
-		CreatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+		CreatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 		Token:       "6d056f63e50fe6f8c5f8f4aa10edb7",
-		UpdatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+		UpdatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 	}
 	assert.Equal(t, want, pipeline)
 }
@@ -109,7 +109,7 @@ func TestAddPipelineTrigger(t *testing.T) {
 		}`)
 	})
 
-	opt := &AddPipelineTriggerOptions{Description: Ptr("my trigger")}
+	opt := &AddPipelineTriggerOptions{Description: new("my trigger")}
 	pipeline, resp, err := client.PipelineTriggers.AddPipelineTrigger(1, opt)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -117,9 +117,9 @@ func TestAddPipelineTrigger(t *testing.T) {
 	want := &PipelineTrigger{
 		ID:          10,
 		Description: "my trigger",
-		CreatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+		CreatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 		Token:       "6d056f63e50fe6f8c5f8f4aa10edb7",
-		UpdatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+		UpdatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 	}
 	assert.Equal(t, want, pipeline)
 }
@@ -141,7 +141,7 @@ func TestEditPipelineTrigger(t *testing.T) {
 		}`)
 	})
 
-	opt := &EditPipelineTriggerOptions{Description: Ptr("my trigger")}
+	opt := &EditPipelineTriggerOptions{Description: new("my trigger")}
 	pipeline, resp, err := client.PipelineTriggers.EditPipelineTrigger(1, 10, opt)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
@@ -149,9 +149,9 @@ func TestEditPipelineTrigger(t *testing.T) {
 	want := &PipelineTrigger{
 		ID:          10,
 		Description: "my trigger",
-		CreatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+		CreatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 		Token:       "6d056f63e50fe6f8c5f8f4aa10edb7",
-		UpdatedAt:   Ptr(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
+		UpdatedAt:   new(time.Date(2016, time.January, 7, 9, 53, 58, 235000000, time.UTC)),
 	}
 	assert.Equal(t, want, pipeline)
 }
@@ -180,8 +180,8 @@ func TestRunPipelineTrigger(t *testing.T) {
 		{
 			name: "base",
 			opt: &RunPipelineTriggerOptions{
-				Ref:   Ptr("main"),
-				Token: Ptr("test-token"),
+				Ref:   new("main"),
+				Token: new("test-token"),
 			},
 			want: map[string]any{
 				"ref":   "main",
@@ -191,8 +191,8 @@ func TestRunPipelineTrigger(t *testing.T) {
 		{
 			name: "with variables",
 			opt: &RunPipelineTriggerOptions{
-				Ref:   Ptr("main"),
-				Token: Ptr("test-token"),
+				Ref:   new("main"),
+				Token: new("test-token"),
 				Variables: map[string]string{
 					"UPLOAD_TO_S3": "true",
 					"TEST":         "test variable",
@@ -210,8 +210,8 @@ func TestRunPipelineTrigger(t *testing.T) {
 		{
 			name: "with inputs",
 			opt: &RunPipelineTriggerOptions{
-				Ref:   Ptr("main"),
-				Token: Ptr("test-token"),
+				Ref:   new("main"),
+				Token: new("test-token"),
 				Inputs: map[string]PipelineInputValueInterface{
 					"string_option":  NewPipelineInputValue("foo"),
 					"integer_option": NewPipelineInputValue(42),

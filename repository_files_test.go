@@ -483,7 +483,7 @@ func TestRepositoryFilesService_CreateFile_WithExecuteFilemode(t *testing.T) {
 		Branch:   "master",
 	}
 
-	fi, resp, err := client.RepositoryFiles.CreateFile(13083, "app/project.rb", &CreateFileOptions{ExecuteFilemode: Ptr(true)})
+	fi, resp, err := client.RepositoryFiles.CreateFile(13083, "app/project.rb", &CreateFileOptions{ExecuteFilemode: new(true)})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, fi)
@@ -567,7 +567,7 @@ func TestRepositoryFilesService_UpdateFile_WithExecuteFilemode(t *testing.T) {
 		Branch:   "master",
 	}
 
-	fi, resp, err := client.RepositoryFiles.UpdateFile(13083, "app/project.rb", &UpdateFileOptions{ExecuteFilemode: Ptr(true)})
+	fi, resp, err := client.RepositoryFiles.UpdateFile(13083, "app/project.rb", &UpdateFileOptions{ExecuteFilemode: new(true)})
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, want, fi)
