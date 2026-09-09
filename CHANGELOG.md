@@ -1,3 +1,22 @@
+## 3.1.0
+
+### 🚀 Features
+
+- feat(broadcast_messages): add the Color field to BroadcastMessage ([!3042](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3042)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- Remove usage of `Ptr` internal to the library, leave the Ptr function until 4.0 ([!3030](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3030)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [3.1.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.0.0...v3.1.0) (2026-09-09)
+
+
+### Features
+
+* **broadcast_messages:** add the Color field to BroadcastMessage ([f347bf1](https://gitlab.com/gitlab-org/api/client-go/commit/f347bf1c1cf667736fbff3e2156e35e6a99f3168))
+
 ## 3.0.0
 
 ### 💥 Breaking Changes
