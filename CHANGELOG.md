@@ -1,3 +1,27 @@
+## 3.2.0
+
+### 🚀 Features
+
+- feat(appearance): add SiteName to Appearance and ChangeAppearanceOptions ([!3040](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3040)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🐛 Bug Fixes
+
+- fix(group_scim): correct the GroupSCIMIdentity json tag to extern_uid ([!3046](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3046)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.2.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.1.0...v3.2.0) (2026-09-09)
+
+
+### Bug Fixes
+
+* **group_scim:** correct the GroupSCIMIdentity json tag to extern_uid ([9f7877d](https://gitlab.com/gitlab-org/api/client-go/commit/9f7877d00e5f10a341bb0a76bccea87f7e13bb5b))
+
+
+### Features
+
+* **appearance:** add SiteName to Appearance and ChangeAppearanceOptions ([1cce5a5](https://gitlab.com/gitlab-org/api/client-go/commit/1cce5a587375b3d53c1bdc3a5aee1c6be01dadba))
+
 ## 3.1.0
 
 ### 🚀 Features
