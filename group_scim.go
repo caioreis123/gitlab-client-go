@@ -45,7 +45,7 @@ type (
 // GitLab API docs:
 // https://docs.gitlab.com/api/scim/
 type GroupSCIMIdentity struct {
-	ExternalUID string `json:"external_uid"`
+	ExternalUID string `json:"extern_uid"`
 	UserID      int64  `json:"user_id"`
 	Active      bool   `json:"active"`
 }
