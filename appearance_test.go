@@ -48,7 +48,8 @@ func TestGetAppearance(t *testing.T) {
  		 	"footer_message": "",
  		 	"message_background_color": "#e75e40",
  		 	"message_font_color": "#ffffff",
- 		 	"email_header_and_footer_enabled": false
+ 		 	"email_header_and_footer_enabled": false,
+ 		 	"site_name": "Production"
  		}`)
 	})
 
@@ -73,6 +74,7 @@ func TestGetAppearance(t *testing.T) {
 		MessageBackgroundColor:      "#e75e40",
 		MessageFontColor:            "#ffffff",
 		EmailHeaderAndFooterEnabled: false,
+		SiteName:                    "Production",
 	}
 
 	assert.Equal(t, want, appearance)
@@ -101,7 +103,8 @@ func TestChangeAppearance(t *testing.T) {
  		 	"footer_message": "",
  		 	"message_background_color": "#e75e40",
  		 	"message_font_color": "#ffffff",
- 		 	"email_header_and_footer_enabled": false
+ 		 	"email_header_and_footer_enabled": false,
+ 		 	"site_name": "Production"
  		}`)
 	})
 
@@ -123,6 +126,7 @@ func TestChangeAppearance(t *testing.T) {
 		MessageBackgroundColor:      new("#e75e40"),
 		MessageFontColor:            new("#ffffff"),
 		EmailHeaderAndFooterEnabled: new(false),
+		SiteName:                    new("Production"),
 	}
 
 	appearance, _, err := client.Appearance.ChangeAppearance(opt)
@@ -146,6 +150,7 @@ func TestChangeAppearance(t *testing.T) {
 		MessageBackgroundColor:      "#e75e40",
 		MessageFontColor:            "#ffffff",
 		EmailHeaderAndFooterEnabled: false,
+		SiteName:                    "Production",
 	}
 
 	assert.Equal(t, want, appearance)

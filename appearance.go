@@ -66,6 +66,7 @@ type Appearance struct {
 	MessageBackgroundColor      string `json:"message_background_color"`
 	MessageFontColor            string `json:"message_font_color"`
 	EmailHeaderAndFooterEnabled bool   `json:"email_header_and_footer_enabled"`
+	SiteName                    string `json:"site_name"`
 }
 
 func (s *AppearanceService) GetAppearance(options ...RequestOptionFunc) (*Appearance, *Response, error) {
@@ -98,6 +99,7 @@ type ChangeAppearanceOptions struct {
 	MessageBackgroundColor      *string `url:"message_background_color,omitempty" json:"message_background_color,omitempty"`
 	MessageFontColor            *string `url:"message_font_color,omitempty" json:"message_font_color,omitempty"`
 	EmailHeaderAndFooterEnabled *bool   `url:"email_header_and_footer_enabled,omitempty" json:"email_header_and_footer_enabled,omitempty"`
+	SiteName                    *string `url:"site_name,omitempty" json:"site_name,omitempty"`
 	URL                         *string `url:"url,omitempty" json:"url,omitempty"`
 }
 
