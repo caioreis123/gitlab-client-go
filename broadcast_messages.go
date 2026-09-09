@@ -78,6 +78,7 @@ type BroadcastMessage struct {
 	Message            string             `json:"message"`
 	StartsAt           *time.Time         `json:"starts_at"`
 	EndsAt             *time.Time         `json:"ends_at"`
+	Color              string             `json:"color"`
 	Font               string             `json:"font"`
 	ID                 int64              `json:"id"`
 	Active             bool               `json:"active"`
@@ -123,6 +124,7 @@ type CreateBroadcastMessageOptions struct {
 	Message            *string            `url:"message" json:"message"`
 	StartsAt           *time.Time         `url:"starts_at,omitempty" json:"starts_at,omitempty"`
 	EndsAt             *time.Time         `url:"ends_at,omitempty" json:"ends_at,omitempty"`
+	Color              *string            `url:"color,omitempty" json:"color,omitempty"`
 	Font               *string            `url:"font,omitempty" json:"font,omitempty"`
 	TargetAccessLevels []AccessLevelValue `url:"target_access_levels,omitempty" json:"target_access_levels,omitempty"`
 	TargetPath         *string            `url:"target_path,omitempty" json:"target_path,omitempty"`
@@ -149,6 +151,7 @@ type UpdateBroadcastMessageOptions struct {
 	Message            *string            `url:"message,omitempty" json:"message,omitempty"`
 	StartsAt           *time.Time         `url:"starts_at,omitempty" json:"starts_at,omitempty"`
 	EndsAt             *time.Time         `url:"ends_at,omitempty" json:"ends_at,omitempty"`
+	Color              *string            `url:"color,omitempty" json:"color,omitempty"`
 	Font               *string            `url:"font,omitempty" json:"font,omitempty"`
 	TargetAccessLevels []AccessLevelValue `url:"target_access_levels,omitempty" json:"target_access_levels,omitempty"`
 	TargetPath         *string            `url:"target_path,omitempty" json:"target_path,omitempty"`
