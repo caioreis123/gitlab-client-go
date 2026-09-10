@@ -34,10 +34,12 @@ var (
 // GitLab API docs:
 // https://docs.gitlab.com/api/service_accounts/#create-a-group-service-account
 type GroupServiceAccount struct {
-	ID       int64  `json:"id"`
-	Name     string `json:"name"`
-	UserName string `json:"username"`
-	Email    string `json:"email"`
+	ID               int64  `json:"id"`
+	Name             string `json:"name"`
+	UserName         string `json:"username"`
+	PublicEmail      string `json:"public_email"`
+	Email            string `json:"email"`
+	UnconfirmedEmail string `json:"unconfirmed_email,omitempty"`
 }
 
 // ListServiceAccountsOptions represents the available ListServiceAccounts() options.
