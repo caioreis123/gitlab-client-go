@@ -65,6 +65,7 @@ type SecureFile struct {
 	CreatedAt         *time.Time          `json:"created_at"`
 	ExpiresAt         *time.Time          `json:"expires_at"`
 	Metadata          *SecureFileMetadata `json:"metadata"`
+	FileExtension     string              `json:"file_extension"`
 }
 
 // SecureFileMetadata represents the metadata for a secure file.
