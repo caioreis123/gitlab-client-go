@@ -1,3 +1,18 @@
+## 3.4.0
+
+### 🚀 Features
+
+- feat(group_serviceaccounts): add PublicEmail and UnconfirmedEmail to GroupServiceAccount ([!3047](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3047)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.4.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.3.0...v3.4.0) (2026-09-10)
+
+
+### Features
+
+* **group_serviceaccounts:** add PublicEmail and UnconfirmedEmail to GroupServiceAccount ([7d348fc](https://gitlab.com/gitlab-org/api/client-go/commit/7d348fcb23fa67278e86d7c9a653dadcf5c468bc))
+
 ## 3.3.0
 
 ### 🚀 Features
