@@ -47,7 +47,8 @@ func TestListClusterAgents(t *testing.T) {
 				"created_at": "2022-03-20T20:42:40.221Z"
 			  },
 			  "created_at": "2022-04-20T20:42:40.221Z",
-			  "created_by_user_id": 42
+			  "created_by_user_id": 42,
+			  "is_receptive": true
 			},
 			{
 			  "id": 2,
@@ -62,7 +63,8 @@ func TestListClusterAgents(t *testing.T) {
 				"created_at": "2022-03-20T20:42:40.221Z"
 			  },
 			  "created_at": "2022-04-20T20:42:40.221Z",
-			  "created_by_user_id": 42
+			  "created_by_user_id": 42,
+			  "is_receptive": false
 			}
 		  ]
 		`)
@@ -87,6 +89,7 @@ func TestListClusterAgents(t *testing.T) {
 			},
 			CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 			CreatedByUserID: 42,
+			IsReceptive:     true,
 		},
 		{
 			ID:   2,
@@ -102,6 +105,7 @@ func TestListClusterAgents(t *testing.T) {
 			},
 			CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 			CreatedByUserID: 42,
+			IsReceptive:     false,
 		},
 	}
 
@@ -129,7 +133,8 @@ func TestGetClusterAgent(t *testing.T) {
 				"created_at": "2022-03-20T20:42:40.221Z"
 				},
 				"created_at": "2022-04-20T20:42:40.221Z",
-				"created_by_user_id": 42
+				"created_by_user_id": 42,
+				"is_receptive": true
 			}
     	`)
 	})
@@ -151,6 +156,7 @@ func TestGetClusterAgent(t *testing.T) {
 		},
 		CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 		CreatedByUserID: 42,
+		IsReceptive:     true,
 	}
 	assert.Equal(t, want, clusterAgent)
 }
@@ -176,7 +182,8 @@ func TestRegisterClusterAgent(t *testing.T) {
 				  "created_at": "2022-03-20T20:42:40.221Z"
 				},
 				"created_at": "2022-04-20T20:42:40.221Z",
-				"created_by_user_id": 42
+				"created_by_user_id": 42,
+				"is_receptive": true
 			  }
     	`)
 	})
@@ -199,6 +206,7 @@ func TestRegisterClusterAgent(t *testing.T) {
 		},
 		CreatedAt:       new(time.Date(2022, time.April, 20, 20, 42, 40, 221000000, time.UTC)),
 		CreatedByUserID: 42,
+		IsReceptive:     true,
 	}
 	assert.Equal(t, want, clusterAgent)
 }

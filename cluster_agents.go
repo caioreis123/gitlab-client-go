@@ -103,6 +103,7 @@ type Agent struct {
 	CreatedAt       *time.Time    `json:"created_at"`
 	CreatedByUserID int64         `json:"created_by_user_id"`
 	ConfigProject   ConfigProject `json:"config_project"`
+	IsReceptive     bool          `json:"is_receptive"`
 }
 
 type ConfigProject struct {
