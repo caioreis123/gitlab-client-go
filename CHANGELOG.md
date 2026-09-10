@@ -1,3 +1,20 @@
+## 3.3.0
+
+### 🚀 Features
+
+- feat(cluster_agents): add IsReceptive to the Agent struct ([!3043](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3043)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+- feat(secure_files): add FileExtension to SecureFile ([!3045](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3045)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.3.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.2.0...v3.3.0) (2026-09-10)
+
+
+### Features
+
+* **cluster_agents:** add IsReceptive to the Agent struct ([a05137c](https://gitlab.com/gitlab-org/api/client-go/commit/a05137c75ceeb1316fdd29dd7ea21efdbe101c35))
+* **secure_files:** add FileExtension to SecureFile ([9f72546](https://gitlab.com/gitlab-org/api/client-go/commit/9f725464b7f75f21a18817bee4769526338d37ea))
+
 ## 3.2.0
 
 ### 🚀 Features
