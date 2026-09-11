@@ -125,7 +125,9 @@ type InstanceDeployKey struct {
 	Title                      string              `json:"title"`
 	CreatedAt                  *time.Time          `json:"created_at"`
 	ExpiresAt                  *time.Time          `json:"expires_at"`
+	LastUsedAt                 *time.Time          `json:"last_used_at"`
 	Key                        string              `json:"key"`
+	UsageType                  string              `json:"usage_type"`
 	Fingerprint                string              `json:"fingerprint"`
 	FingerprintSHA256          string              `json:"fingerprint_sha256"`
 	ProjectsWithWriteAccess    []*DeployKeyProject `json:"projects_with_write_access"`
@@ -156,11 +158,13 @@ type ProjectDeployKey struct {
 	ID                int64      `json:"id"`
 	Title             string     `json:"title"`
 	Key               string     `json:"key"`
+	UsageType         string     `json:"usage_type"`
 	Fingerprint       string     `json:"fingerprint"`
 	FingerprintSHA256 string     `json:"fingerprint_sha256"`
 	CreatedAt         *time.Time `json:"created_at"`
 	CanPush           bool       `json:"can_push"`
 	ExpiresAt         *time.Time `json:"expires_at"`
+	LastUsedAt        *time.Time `json:"last_used_at"`
 }
 
 func (k ProjectDeployKey) String() string {
