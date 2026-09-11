@@ -1,3 +1,18 @@
+## 3.6.0
+
+### 🚀 Features
+
+- feat(deploy_keys): add LastUsedAt and UsageType to both deploy key structs ([!3049](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3049)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.6.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.5.0...v3.6.0) (2026-09-11)
+
+
+### Features
+
+* **deploy_keys:** add LastUsedAt and UsageType to both deploy key structs ([8f84df2](https://gitlab.com/gitlab-org/api/client-go/commit/8f84df2e951fad4d647dde39f157451fc873f159))
+
 ## 3.5.0
 
 ### 🚀 Features
