@@ -37,13 +37,27 @@ func TestSnippetsService_GetSnippet(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/snippets/1", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		fmt.Fprint(w, `{"id":1, "title":"test"}`)
+		fmt.Fprint(w, `{
+			"id":1,
+			"title":"test",
+			"ssh_url_to_repo":"ssh://git@gitlab.example.com/snippets/1.git",
+			"http_url_to_repo":"https://gitlab.example.com/snippets/1.git",
+			"imported":false,
+			"imported_from":"none"
+		}`)
 	})
 
 	s, _, err := client.Snippets.GetSnippet(1)
 	require.NoError(t, err)
 
-	want := &Snippet{ID: 1, Title: "test"}
+	want := &Snippet{
+		ID:            1,
+		Title:         "test",
+		SSHURLToRepo:  "ssh://git@gitlab.example.com/snippets/1.git",
+		HTTPURLToRepo: "https://gitlab.example.com/snippets/1.git",
+		Imported:      false,
+		ImportedFrom:  "none",
+	}
 	require.Equal(t, want, s)
 }
 

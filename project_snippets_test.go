@@ -95,7 +95,11 @@ func TestProjectSnippetsService_GetSnippet(t *testing.T) {
 			  },
 			  "project_id": 1,
 			  "web_url": "http://example.com/example/example/snippets/1",
-			  "raw_url": "http://example.com/example/example/snippets/1/raw"
+			  "raw_url": "http://example.com/example/example/snippets/1/raw",
+			  "ssh_url_to_repo": "ssh://git@gitlab.example.com/example/example/snippets/1.git",
+			  "http_url_to_repo": "https://gitlab.example.com/example/example/snippets/1.git",
+			  "imported": true,
+			  "imported_from": "github"
 			}
 		`)
 	})
@@ -112,9 +116,13 @@ func TestProjectSnippetsService_GetSnippet(t *testing.T) {
 			Name:     "Venkatesh Thalluri",
 			State:    "active",
 		},
-		ProjectID: 1,
-		WebURL:    "http://example.com/example/example/snippets/1",
-		RawURL:    "http://example.com/example/example/snippets/1/raw",
+		ProjectID:     1,
+		WebURL:        "http://example.com/example/example/snippets/1",
+		RawURL:        "http://example.com/example/example/snippets/1/raw",
+		SSHURLToRepo:  "ssh://git@gitlab.example.com/example/example/snippets/1.git",
+		HTTPURLToRepo: "https://gitlab.example.com/example/example/snippets/1.git",
+		Imported:      true,
+		ImportedFrom:  "github",
 	}
 
 	s, resp, err := client.ProjectSnippets.GetSnippet(1, 1, nil, nil)
