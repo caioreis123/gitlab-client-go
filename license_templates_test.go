@@ -23,6 +23,7 @@ func TestLicenseTemplatesService_ListLicenseTemplates(t *testing.T) {
 					"featured": true,
 					"html_url": "http://choosealicense.com/licenses/apache-2.0/",
 					"source_url": "http://www.apache.org/licenses/LICENSE-2.0.html",
+					"popular": true,
 					"description": "A permissive license that also provides an express grant of patent rights from contributors to users.",
 					"conditions": [
 						"include-copyright",
@@ -52,6 +53,7 @@ func TestLicenseTemplatesService_ListLicenseTemplates(t *testing.T) {
 		Featured:    true,
 		HTMLURL:     "http://choosealicense.com/licenses/apache-2.0/",
 		SourceURL:   "http://www.apache.org/licenses/LICENSE-2.0.html",
+		Popular:     true,
 		Description: "A permissive license that also provides an express grant of patent rights from contributors to users.",
 		Conditions:  []string{"include-copyright", "document-changes"},
 		Permissions: []string{"commercial-use", "modifications", "distribution", "patent-use", "private-use"},
@@ -100,6 +102,7 @@ func TestLicenseTemplatesService_GetLicenseTemplate(t *testing.T) {
 				"featured": true,
 				"html_url": "http://choosealicense.com/licenses/apache-2.0/",
 				"source_url": "http://www.apache.org/licenses/LICENSE-2.0.html",
+				"popular": true,
 				"description": "A permissive license that also provides an express grant of patent rights from contributors to users.",
 				"conditions": [
 					"include-copyright",
@@ -128,6 +131,7 @@ func TestLicenseTemplatesService_GetLicenseTemplate(t *testing.T) {
 		Featured:    true,
 		HTMLURL:     "http://choosealicense.com/licenses/apache-2.0/",
 		SourceURL:   "http://www.apache.org/licenses/LICENSE-2.0.html",
+		Popular:     true,
 		Description: "A permissive license that also provides an express grant of patent rights from contributors to users.",
 		Conditions:  []string{"include-copyright", "document-changes"},
 		Permissions: []string{"commercial-use", "modifications", "distribution", "patent-use", "private-use"},
