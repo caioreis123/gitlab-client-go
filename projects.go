@@ -475,6 +475,7 @@ type Project struct {
 	AutocloseReferencedIssues                 bool                                        `json:"autoclose_referenced_issues"`
 	SuggestionCommitMessage                   string                                      `json:"suggestion_commit_message"`
 	SquashOption                              SquashOptionValue                           `json:"squash_option"`
+	AutomaticRebaseEnabled                    bool                                        `json:"automatic_rebase_enabled"`
 	EnforceAuthChecksOnUploads                bool                                        `json:"enforce_auth_checks_on_uploads,omitempty"`
 	SharedWithGroups                          []ProjectSharedWithGroup                    `json:"shared_with_groups"`
 	Statistics                                *Statistics                                 `json:"statistics"`
@@ -1104,6 +1105,7 @@ type EditProjectOptions struct {
 	AutoDevopsEnabled                         *bool                                        `url:"auto_devops_enabled,omitempty" json:"auto_devops_enabled,omitempty"`
 	AutoDuoCodeReviewEnabled                  *bool                                        `url:"auto_duo_code_review_enabled,omitempty" json:"auto_duo_code_review_enabled,omitempty"`
 	AutocloseReferencedIssues                 *bool                                        `url:"autoclose_referenced_issues,omitempty" json:"autoclose_referenced_issues,omitempty"`
+	AutomaticRebaseEnabled                    *bool                                        `url:"automatic_rebase_enabled,omitempty" json:"automatic_rebase_enabled,omitempty"`
 	Avatar                                    *ProjectAvatar                               `url:"-" json:"avatar,omitempty"`
 	BuildCoverageRegex                        *string                                      `url:"build_coverage_regex,omitempty" json:"build_coverage_regex,omitempty"`
 	BuildGitStrategy                          *string                                      `url:"build_git_strategy,omitempty" json:"build_git_strategy,omitempty"`

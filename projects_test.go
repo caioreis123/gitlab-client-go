@@ -65,6 +65,22 @@ func TestListProjects(t *testing.T) {
 			`[{"id":1, "protect_merge_request_pipelines": false},{"id":2}]`,
 			[]*Project{{ID: 1, ProtectMergeRequestPipelines: false}, {ID: 2}},
 		},
+		{
+			// GIVEN a project response with automatic_rebase_enabled set to true
+			// WHEN the response is deserialized
+			// THEN the field should be true
+			"with automatic_rebase_enabled true",
+			`[{"id":1, "automatic_rebase_enabled": true},{"id":2}]`,
+			[]*Project{{ID: 1, AutomaticRebaseEnabled: true}, {ID: 2}},
+		},
+		{
+			// GIVEN a project response with automatic_rebase_enabled set to false
+			// WHEN the response is deserialized
+			// THEN the field should be false
+			"with automatic_rebase_enabled false",
+			`[{"id":1, "automatic_rebase_enabled": false},{"id":2}]`,
+			[]*Project{{ID: 1, AutomaticRebaseEnabled: false}, {ID: 2}},
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -498,6 +514,32 @@ func TestEditProjectWithReviewerAssignmentStrategy(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	assert.Equal(t, CodeOwnersReviewerAssignmentStrategy, project.ReviewerAssignmentStrategy)
+}
+
+func TestEditProjectWithAutomaticRebaseEnabled(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	opt := &EditProjectOptions{
+		AutomaticRebaseEnabled: new(true),
+	}
+
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"automatic_rebase_enabled": true,
+		})
+
+		fmt.Fprint(w, `{
+			"id": 1,
+			"automatic_rebase_enabled": true
+		}`)
+	})
+
+	project, resp, err := client.Projects.EditProject(1, opt)
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.True(t, project.AutomaticRebaseEnabled)
 }
 
 func TestListStarredProjects(t *testing.T) {
