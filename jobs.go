@@ -75,8 +75,15 @@ type (
 		// GetJobArtifacts gets jobs artifacts of a project
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/job_artifacts/#get-job-artifacts
+		// https://docs.gitlab.com/api/job_artifacts/#download-job-artifacts-by-job-id
 		GetJobArtifacts(pid any, jobID int64, options ...RequestOptionFunc) (*bytes.Reader, *Response, error)
+		// GetJobArtifactsWithOptions gets jobs artifacts of a project with options.
+		//
+		// Deprecated: GetJobArtifactsWithOptions will be removed in version 4.0, and the `GetJobArtifactsOptions` will be moved into the normal `GetJobArtifacts`.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/job_artifacts/#download-job-artifacts-by-job-id
+		GetJobArtifactsWithOptions(pid any, jobID int64, opt *GetJobArtifactsOptions, options ...RequestOptionFunc) (*bytes.Reader, *Response, error)
 		// DownloadArtifactsFile downloads the artifacts file from the given
 		// reference name and job provided the job finished successfully.
 		//
@@ -319,9 +326,23 @@ func (s *JobsService) GetJob(pid any, jobID int64, options ...RequestOptionFunc)
 	)
 }
 
+// GetJobArtifactsOptions represents the available GetJobArtifacts() options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/job_artifacts/#get-job-artifacts
+type GetJobArtifactsOptions struct {
+	FileType *ArtifactFileTypeValue `url:"file_type,omitempty" json:"file_type,omitempty"`
+}
+
 func (s *JobsService) GetJobArtifacts(pid any, jobID int64, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
+	return s.GetJobArtifactsWithOptions(pid, jobID, nil, options...)
+}
+
+// Deprecated: use GetJobArtifacts instead unless you need "opt", which will be merged into GetJobArtifacts in version 4.0.
+func (s *JobsService) GetJobArtifactsWithOptions(pid any, jobID int64, opt *GetJobArtifactsOptions, options ...RequestOptionFunc) (*bytes.Reader, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
 		withPath(routeProjectsIDJobsIDArtifacts, ProjectID{pid}, jobID),
+		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
 

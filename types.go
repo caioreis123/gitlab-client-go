@@ -306,6 +306,40 @@ const (
 	Scheduled          BuildStateValue = "scheduled"
 )
 
+// ArtifactFileTypeValue represents a job artifact type.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/job_artifacts/#get-job-artifacts
+type ArtifactFileTypeValue string
+
+// List of downloadable artifact file types.
+const (
+	ArtifactFileTypeAccessibility        ArtifactFileTypeValue = "accessibility"
+	ArtifactFileTypeAPIFuzzing           ArtifactFileTypeValue = "api_fuzzing"
+	ArtifactFileTypeArchive              ArtifactFileTypeValue = "archive"
+	ArtifactFileTypeBrowserPerformance   ArtifactFileTypeValue = "browser_performance"
+	ArtifactFileTypeClusterImageScanning ArtifactFileTypeValue = "cluster_image_scanning"
+	ArtifactFileTypeCobertura            ArtifactFileTypeValue = "cobertura"
+	ArtifactFileTypeCodequality          ArtifactFileTypeValue = "codequality"
+	ArtifactFileTypeContainerScanning    ArtifactFileTypeValue = "container_scanning"
+	ArtifactFileTypeCycloneDX            ArtifactFileTypeValue = "cyclonedx"
+	ArtifactFileTypeDAST                 ArtifactFileTypeValue = "dast"
+	ArtifactFileTypeDependencyScanning   ArtifactFileTypeValue = "dependency_scanning"
+	ArtifactFileTypeDotenv               ArtifactFileTypeValue = "dotenv"
+	ArtifactFileTypeJacoco               ArtifactFileTypeValue = "jacoco"
+	ArtifactFileTypeJUnit                ArtifactFileTypeValue = "junit"
+	ArtifactFileTypeLicenseScanning      ArtifactFileTypeValue = "license_scanning"
+	ArtifactFileTypeLoadPerformance      ArtifactFileTypeValue = "load_performance"
+	ArtifactFileTypeLSIF                 ArtifactFileTypeValue = "lsif"
+	ArtifactFileTypeMetrics              ArtifactFileTypeValue = "metrics"
+	ArtifactFileTypePerformance          ArtifactFileTypeValue = "performance"
+	ArtifactFileTypeRequirements         ArtifactFileTypeValue = "requirements"
+	ArtifactFileTypeRequirementsV2       ArtifactFileTypeValue = "requirements_v2"
+	ArtifactFileTypeSARIF                ArtifactFileTypeValue = "sarif"
+	ArtifactFileTypeSAST                 ArtifactFileTypeValue = "sast"
+	ArtifactFileTypeSecretDetection      ArtifactFileTypeValue = "secret_detection"
+)
+
 // BranchFilterStrategy represents the strategy used to filter branches for
 // push event hooks.
 //
