@@ -1,3 +1,20 @@
+## 3.7.0
+
+### 🚀 Features
+
+- feat(license_templates): add Popular to LicenseTemplate ([!3044](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3044)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+- feat: add automatic_rebase_enabled to project structs ([!3025](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3025)) by [Anton Kuligin](https://gitlab.com/anton.kuligin)
+
+
+
+# [3.7.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.6.0...v3.7.0) (2026-09-12)
+
+
+### Features
+
+* add automatic_rebase_enabled to project structs ([f2e3e04](https://gitlab.com/gitlab-org/api/client-go/commit/f2e3e04e257e59948461a803ee2e57c64beadbf7))
+* **license_templates:** add Popular to LicenseTemplate ([fd10709](https://gitlab.com/gitlab-org/api/client-go/commit/fd1070964ffe1f7f88bf0c4cb248cfe48e24469e))
+
 ## 3.6.0
 
 ### 🚀 Features
