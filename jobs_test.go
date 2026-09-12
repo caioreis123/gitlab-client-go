@@ -174,6 +174,85 @@ func TestJobsService_ListProjectJobs(t *testing.T) {
 	assert.Equal(t, want, jobs)
 }
 
+func TestGetJobArtifacts(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	wantContent := []byte("This is the artifacts archive")
+
+	// GIVEN a job artifacts endpoint
+	mux.HandleFunc("/api/v4/projects/1/jobs/2/artifacts", func(w http.ResponseWriter, r *http.Request) {
+		// WHEN the artifacts are requested without options
+		testMethod(t, r, http.MethodGet)
+		// THEN no file_type parameter is sent, so the server default applies
+		assert.False(t, r.URL.Query().Has("file_type"))
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, `This is the artifacts archive`)
+	})
+
+	reader, resp, err := client.Jobs.GetJobArtifacts(1, 2)
+	assert.NoError(t, err)
+
+	// THEN the archive content is returned
+	content, err := io.ReadAll(reader)
+	assert.NoError(t, err)
+	assert.Equal(t, wantContent, content)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
+func TestGetJobArtifactsWithOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	wantContent := []byte(`<testsuites/>`)
+
+	// GIVEN a job artifacts endpoint serving a single report file
+	mux.HandleFunc("/api/v4/projects/1/jobs/2/artifacts", func(w http.ResponseWriter, r *http.Request) {
+		// WHEN the artifacts are requested with a file type
+		testMethod(t, r, http.MethodGet)
+		// THEN the file_type parameter is sent
+		testParam(t, r, "file_type", "junit")
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, `<testsuites/>`)
+	})
+
+	opt := &GetJobArtifactsOptions{FileType: new(ArtifactFileTypeJUnit)}
+	reader, resp, err := client.Jobs.GetJobArtifactsWithOptions(1, 2, opt)
+	assert.NoError(t, err)
+
+	// THEN the report content is returned
+	content, err := io.ReadAll(reader)
+	assert.NoError(t, err)
+	assert.Equal(t, wantContent, content)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
+func TestGetJobArtifactsWithOptions_NilOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	wantContent := []byte("This is the artifacts archive")
+
+	// GIVEN a job artifacts endpoint
+	mux.HandleFunc("/api/v4/projects/1/jobs/2/artifacts", func(w http.ResponseWriter, r *http.Request) {
+		// WHEN the artifacts are requested with nil options
+		testMethod(t, r, http.MethodGet)
+		// THEN no file_type parameter is sent
+		assert.False(t, r.URL.Query().Has("file_type"))
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, `This is the artifacts archive`)
+	})
+
+	reader, resp, err := client.Jobs.GetJobArtifactsWithOptions(1, 2, nil)
+	assert.NoError(t, err)
+
+	// THEN the archive content is returned
+	content, err := io.ReadAll(reader)
+	assert.NoError(t, err)
+	assert.Equal(t, wantContent, content)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
 func TestDownloadArtifactsFile(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

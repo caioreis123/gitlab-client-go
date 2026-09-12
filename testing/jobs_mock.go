@@ -488,6 +488,51 @@ func (c *MockJobsServiceInterfaceGetJobArtifactsCall) DoAndReturn(f func(any, in
 	return c
 }
 
+// GetJobArtifactsWithOptions mocks base method.
+func (m *MockJobsServiceInterface) GetJobArtifactsWithOptions(pid any, jobID int64, opt *gitlab.GetJobArtifactsOptions, options ...gitlab.RequestOptionFunc) (*bytes.Reader, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, jobID, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetJobArtifactsWithOptions", varargs...)
+	ret0, _ := ret[0].(*bytes.Reader)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetJobArtifactsWithOptions indicates an expected call of GetJobArtifactsWithOptions.
+func (mr *MockJobsServiceInterfaceMockRecorder) GetJobArtifactsWithOptions(pid, jobID, opt any, options ...any) *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, jobID, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetJobArtifactsWithOptions", reflect.TypeOf((*MockJobsServiceInterface)(nil).GetJobArtifactsWithOptions), varargs...)
+	return &MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall{Call: call}
+}
+
+// MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall wrap *gomock.Call
+type MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall) Return(arg0 *bytes.Reader, arg1 *gitlab.Response, arg2 error) *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall) Do(f func(any, int64, *gitlab.GetJobArtifactsOptions, ...gitlab.RequestOptionFunc) (*bytes.Reader, *gitlab.Response, error)) *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall) DoAndReturn(f func(any, int64, *gitlab.GetJobArtifactsOptions, ...gitlab.RequestOptionFunc) (*bytes.Reader, *gitlab.Response, error)) *MockJobsServiceInterfaceGetJobArtifactsWithOptionsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetJobTokensJob mocks base method.
 func (m *MockJobsServiceInterface) GetJobTokensJob(opts *gitlab.GetJobTokensJobOptions, options ...gitlab.RequestOptionFunc) (*gitlab.Job, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
