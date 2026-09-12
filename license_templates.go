@@ -32,6 +32,7 @@ type LicenseTemplate struct {
 	Featured    bool     `json:"featured"`
 	HTMLURL     string   `json:"html_url"`
 	SourceURL   string   `json:"source_url"`
+	Popular     bool     `json:"popular"`
 	Description string   `json:"description"`
 	Conditions  []string `json:"conditions"`
 	Permissions []string `json:"permissions"`
