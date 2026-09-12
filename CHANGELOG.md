@@ -1,3 +1,18 @@
+## 3.8.0
+
+### 🚀 Features
+
+- feat(jobs): Support job artifacts file_type attribute ([!3031](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3031)) by [Andreas Kunze](https://gitlab.com/and2345)
+
+
+
+# [3.8.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.7.0...v3.8.0) (2026-09-12)
+
+
+### Features
+
+* **jobs:** Support job artifacts file_type attribute ([f086cdb](https://gitlab.com/gitlab-org/api/client-go/commit/f086cdb46989df4d72af5ccd197947715c675d21))
+
 ## 3.7.0
 
 ### 🚀 Features
