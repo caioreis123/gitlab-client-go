@@ -79,6 +79,8 @@ type Topic struct {
 	Description        string `json:"description"`
 	TotalProjectsCount uint64 `json:"total_projects_count"`
 	AvatarURL          string `json:"avatar_url"`
+	// Experimental field - may change outside of major releases
+	OrganizationID int64 `json:"organization_id"`
 }
 
 func (t Topic) String() string {
