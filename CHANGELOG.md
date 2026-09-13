@@ -1,3 +1,18 @@
+## 3.9.0
+
+### 🚀 Features
+
+- feat(topics): add OrganizationID to the Topic struct ([!3041](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3041)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.9.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.8.0...v3.9.0) (2026-09-13)
+
+
+### Features
+
+* **topics:** add OrganizationID to the Topic struct ([bf66436](https://gitlab.com/gitlab-org/api/client-go/commit/bf6643619e193e84f66899775fb4f0620041ed04))
+
 ## 3.8.0
 
 ### 🚀 Features
