@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -186,8 +187,16 @@ func TestGetNamespace(t *testing.T) {
 			"avatar_url": null,
 			"web_url": "https://gitlab.example.com/groups/group1",
 			"members_count_with_descendants": 2,
+			"root_repository_size": 100,
+			"projects_count": 3,
+			"shared_runners_minutes_limit": 133,
+			"extra_shared_runners_minutes_limit": 50,
+			"additional_purchased_storage_size": 1000,
+			"additional_purchased_storage_ends_on": "2022-06-18",
 			"billable_members_count": 2,
 			"max_seats_used": 0,
+			"max_seats_used_changed_at": "2025-05-15T12:00:02.000Z",
+			"end_date": "2026-06-18",
 			"seats_in_use": 0,
 			"plan": "default",
 			"trial_ends_on": null,
@@ -198,21 +207,31 @@ func TestGetNamespace(t *testing.T) {
 	namespace, _, err := client.Namespaces.GetNamespace(2)
 	assert.NoError(t, err)
 
+	storageEndsOn := ISOTime(time.Date(2022, time.June, 18, 0, 0, 0, 0, time.UTC))
+	endDate := ISOTime(time.Date(2026, time.June, 18, 0, 0, 0, 0, time.UTC))
 	want := &Namespace{
-		ID:                          2,
-		Name:                        "group1",
-		Path:                        "group1",
-		Kind:                        "group",
-		FullPath:                    "group1",
-		AvatarURL:                   nil,
-		WebURL:                      "https://gitlab.example.com/groups/group1",
-		MembersCountWithDescendants: 2,
-		BillableMembersCount:        2,
-		MaxSeatsUsed:                new(int64(0)),
-		SeatsInUse:                  new(int64(0)),
-		Plan:                        "default",
-		TrialEndsOn:                 nil,
-		Trial:                       false,
+		ID:                               2,
+		Name:                             "group1",
+		Path:                             "group1",
+		Kind:                             "group",
+		FullPath:                         "group1",
+		AvatarURL:                        nil,
+		WebURL:                           "https://gitlab.example.com/groups/group1",
+		MembersCountWithDescendants:      2,
+		RootRepositorySize:               100,
+		ProjectsCount:                    3,
+		SharedRunnersMinutesLimit:        133,
+		ExtraSharedRunnersMinutesLimit:   50,
+		AdditionalPurchasedStorageSize:   1000,
+		AdditionalPurchasedStorageEndsOn: &storageEndsOn,
+		BillableMembersCount:             2,
+		MaxSeatsUsed:                     new(int64(0)),
+		MaxSeatsUsedChangedAt:            mustParseTime("2025-05-15T12:00:02.000Z"),
+		EndDate:                          &endDate,
+		SeatsInUse:                       new(int64(0)),
+		Plan:                             "default",
+		TrialEndsOn:                      nil,
+		Trial:                            false,
 	}
 
 	assert.Equal(t, want, namespace)
