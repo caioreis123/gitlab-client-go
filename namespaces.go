@@ -16,6 +16,10 @@
 
 package gitlab
 
+import (
+	"time"
+)
+
 var (
 	routeNamespaces         = route("namespaces")
 	routeNamespacesID       = route("namespaces/%s")
@@ -45,21 +49,29 @@ var _ NamespacesServiceInterface = (*NamespacesService)(nil)
 //
 // GitLab API docs: https://docs.gitlab.com/api/namespaces/
 type Namespace struct {
-	ID                          int64    `json:"id"`
-	Name                        string   `json:"name"`
-	Path                        string   `json:"path"`
-	Kind                        string   `json:"kind"`
-	FullPath                    string   `json:"full_path"`
-	ParentID                    int64    `json:"parent_id"`
-	AvatarURL                   *string  `json:"avatar_url"`
-	WebURL                      string   `json:"web_url"`
-	MembersCountWithDescendants int64    `json:"members_count_with_descendants"`
-	BillableMembersCount        int64    `json:"billable_members_count"`
-	Plan                        string   `json:"plan"`
-	TrialEndsOn                 *ISOTime `json:"trial_ends_on"`
-	Trial                       bool     `json:"trial"`
-	MaxSeatsUsed                *int64   `json:"max_seats_used"`
-	SeatsInUse                  *int64   `json:"seats_in_use"`
+	ID                               int64      `json:"id"`
+	Name                             string     `json:"name"`
+	Path                             string     `json:"path"`
+	Kind                             string     `json:"kind"`
+	FullPath                         string     `json:"full_path"`
+	ParentID                         int64      `json:"parent_id"`
+	AvatarURL                        *string    `json:"avatar_url"`
+	WebURL                           string     `json:"web_url"`
+	MembersCountWithDescendants      int64      `json:"members_count_with_descendants"`
+	RootRepositorySize               int64      `json:"root_repository_size"`
+	ProjectsCount                    int64      `json:"projects_count"`
+	SharedRunnersMinutesLimit        int64      `json:"shared_runners_minutes_limit"`
+	ExtraSharedRunnersMinutesLimit   int64      `json:"extra_shared_runners_minutes_limit"`
+	AdditionalPurchasedStorageSize   int64      `json:"additional_purchased_storage_size"`
+	AdditionalPurchasedStorageEndsOn *ISOTime   `json:"additional_purchased_storage_ends_on"`
+	BillableMembersCount             int64      `json:"billable_members_count"`
+	Plan                             string     `json:"plan"`
+	TrialEndsOn                      *ISOTime   `json:"trial_ends_on"`
+	Trial                            bool       `json:"trial"`
+	MaxSeatsUsed                     *int64     `json:"max_seats_used"`
+	MaxSeatsUsedChangedAt            *time.Time `json:"max_seats_used_changed_at"`
+	EndDate                          *ISOTime   `json:"end_date"`
+	SeatsInUse                       *int64     `json:"seats_in_use"`
 }
 
 func (n Namespace) String() string {
