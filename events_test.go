@@ -33,32 +33,81 @@ func TestUsersService_ListUserContributionEvents(t *testing.T) {
 				  "avatar_url": "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
 				  "web_url": "http://localhost:3000/venky333"
 				},
+				"imported": true,
+				"imported_from": "github",
+				"author_username": "venky333"
+			  },
+			  {
+				"id": 4,
+				"project_id": 15,
+				"action_name": "created",
+				"target_id": 123,
+				"target_type": "WikiPage::Meta",
+				"author_id": 1,
+				"target_title": "Deploy",
+				"author": {
+				  "name": "Venkatesh Thalluri",
+				  "username": "venky333",
+				  "id": 1,
+				  "state": "active",
+				  "avatar_url": "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
+				  "web_url": "http://localhost:3000/venky333"
+				},
+				"wiki_page": {
+				  "format": "markdown",
+				  "slug": "deploy",
+				  "title": "Deploy",
+				  "wiki_page_meta_id": 123
+				},
+				"imported": false,
+				"imported_from": "none",
 				"author_username": "venky333"
 			  }
 			]
 		`)
 	})
 
+	author := BasicUser{
+		Name:      "Venkatesh Thalluri",
+		Username:  "venky333",
+		ID:        1,
+		State:     "active",
+		AvatarURL: "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
+		WebURL:    "http://localhost:3000/venky333",
+	}
 	want := []*ContributionEvent{
 		{
-			ID:          3,
-			Title:       "",
+			ID:             3,
+			Title:          "",
+			ProjectID:      15,
+			ActionName:     "closed",
+			TargetID:       830,
+			TargetIID:      0,
+			TargetType:     "Issue",
+			AuthorID:       1,
+			TargetTitle:    "Public project search field",
+			Note:           nil,
+			Author:         author,
+			Imported:       true,
+			ImportedFrom:   "github",
+			AuthorUsername: "venky333",
+		},
+		{
+			ID:          4,
 			ProjectID:   15,
-			ActionName:  "closed",
-			TargetID:    830,
-			TargetIID:   0,
-			TargetType:  "Issue",
+			ActionName:  "created",
+			TargetID:    123,
+			TargetType:  "WikiPage::Meta",
 			AuthorID:    1,
-			TargetTitle: "Public project search field",
-			Note:        nil,
-			Author: BasicUser{
-				Name:      "Venkatesh Thalluri",
-				Username:  "venky333",
-				ID:        1,
-				State:     "active",
-				AvatarURL: "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
-				WebURL:    "http://localhost:3000/venky333",
+			TargetTitle: "Deploy",
+			Author:      author,
+			WikiPage: &EventWikiPage{
+				Format:         "markdown",
+				Slug:           "deploy",
+				Title:          "Deploy",
+				WikiPageMetaID: 123,
 			},
+			ImportedFrom:   "none",
 			AuthorUsername: "venky333",
 		},
 	}
@@ -219,6 +268,32 @@ func TestEventsService_ListProjectVisibleEvents(t *testing.T) {
 				"commit_title": "Add simple search to projects in public area"
 				},
 				"target_title": null
+			  },
+			  {
+				"id": 5,
+				"project_id": 15,
+				"action_name": "created",
+				"target_id": 123,
+				"target_type": "WikiPage::Meta",
+				"author_id": 1,
+				"target_title": "Deploy",
+				"author": {
+				  "name": "Venkatesh Thalluri",
+				  "username": "venky333",
+				  "id": 1,
+				  "state": "active",
+				  "avatar_url": "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
+				  "web_url": "http://localhost:3000/venky333"
+				},
+				"wiki_page": {
+				  "format": "markdown",
+				  "slug": "deploy",
+				  "title": "Deploy",
+				  "wiki_page_meta_id": 123
+				},
+				"imported": true,
+				"imported_from": "github",
+				"author_username": "venky333"
 			  }
 			]
 		`)
@@ -275,6 +350,32 @@ func TestEventsService_ListProjectVisibleEvents(t *testing.T) {
 				Ref:         "master",
 				CommitTitle: "Add simple search to projects in public area",
 			},
+		},
+		{
+			ID:          5,
+			ProjectID:   15,
+			ActionName:  "created",
+			TargetID:    123,
+			TargetType:  "WikiPage::Meta",
+			AuthorID:    1,
+			TargetTitle: "Deploy",
+			Author: BasicUser{
+				Name:      "Venkatesh Thalluri",
+				Username:  "venky333",
+				ID:        1,
+				State:     "active",
+				AvatarURL: "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
+				WebURL:    "http://localhost:3000/venky333",
+			},
+			WikiPage: &EventWikiPage{
+				Format:         "markdown",
+				Slug:           "deploy",
+				Title:          "Deploy",
+				WikiPageMetaID: 123,
+			},
+			Imported:       true,
+			ImportedFrom:   "github",
+			AuthorUsername: "venky333",
 		},
 	}
 

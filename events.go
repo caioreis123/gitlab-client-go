@@ -59,20 +59,42 @@ var _ EventsServiceInterface = (*EventsService)(nil)
 // GitLab API docs:
 // https://docs.gitlab.com/api/events/#get-user-contribution-events
 type ContributionEvent struct {
-	ID             int64                     `json:"id"`
-	Title          string                    `json:"title"`
-	ProjectID      int64                     `json:"project_id"`
-	ActionName     string                    `json:"action_name"`
-	TargetID       int64                     `json:"target_id"`
-	TargetIID      int64                     `json:"target_iid"`
-	TargetType     string                    `json:"target_type"`
-	AuthorID       int64                     `json:"author_id"`
-	TargetTitle    string                    `json:"target_title"`
-	CreatedAt      *time.Time                `json:"created_at"`
-	PushData       ContributionEventPushData `json:"push_data"`
-	Note           *Note                     `json:"note"`
-	Author         BasicUser                 `json:"author"`
-	AuthorUsername string                    `json:"author_username"`
+	ID          int64                     `json:"id"`
+	Title       string                    `json:"title"`
+	ProjectID   int64                     `json:"project_id"`
+	ActionName  string                    `json:"action_name"`
+	TargetID    int64                     `json:"target_id"`
+	TargetIID   int64                     `json:"target_iid"`
+	TargetType  string                    `json:"target_type"`
+	AuthorID    int64                     `json:"author_id"`
+	TargetTitle string                    `json:"target_title"`
+	CreatedAt   *time.Time                `json:"created_at"`
+	PushData    ContributionEventPushData `json:"push_data"`
+	Note        *Note                     `json:"note"`
+	Author      BasicUser                 `json:"author"`
+	WikiPage    *EventWikiPage            `json:"wiki_page"`
+	Imported    bool                      `json:"imported"`
+	// ImportedFrom is the literal string "none" when the event was not
+	// imported, never the empty string, so a caller must compare against
+	// "none" rather than test for emptiness.
+	ImportedFrom   string `json:"imported_from"`
+	AuthorUsername string `json:"author_username"`
+}
+
+// EventWikiPage represents the wiki page an event happened to. It is sent
+// only on an event whose target is a wiki page.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/events/#get-user-contribution-events
+type EventWikiPage struct {
+	Format         string `json:"format"`
+	Slug           string `json:"slug"`
+	Title          string `json:"title"`
+	WikiPageMetaID int64  `json:"wiki_page_meta_id"`
+}
+
+func (w EventWikiPage) String() string {
+	return Stringify(w)
 }
 
 // ContributionEventPushData represents a user's contribution push data.
@@ -129,17 +151,23 @@ func (s *EventsService) ListCurrentUserContributionEvents(opt *ListContributionE
 // GitLab API docs:
 // https://docs.gitlab.com/api/events/#list-all-visible-events-for-a-project
 type ProjectEvent struct {
-	ID             int64                `json:"id"`
-	Title          string               `json:"title"`
-	ProjectID      int64                `json:"project_id"`
-	ActionName     string               `json:"action_name"`
-	TargetID       int64                `json:"target_id"`
-	TargetIID      int64                `json:"target_iid"`
-	TargetType     string               `json:"target_type"`
-	AuthorID       int64                `json:"author_id"`
-	TargetTitle    string               `json:"target_title"`
-	CreatedAt      string               `json:"created_at"`
-	Author         BasicUser            `json:"author"`
+	ID          int64          `json:"id"`
+	Title       string         `json:"title"`
+	ProjectID   int64          `json:"project_id"`
+	ActionName  string         `json:"action_name"`
+	TargetID    int64          `json:"target_id"`
+	TargetIID   int64          `json:"target_iid"`
+	TargetType  string         `json:"target_type"`
+	AuthorID    int64          `json:"author_id"`
+	TargetTitle string         `json:"target_title"`
+	CreatedAt   string         `json:"created_at"`
+	Author      BasicUser      `json:"author"`
+	WikiPage    *EventWikiPage `json:"wiki_page"`
+	Imported    bool           `json:"imported"`
+	// ImportedFrom is the literal string "none" when the event was not
+	// imported, never the empty string, so a caller must compare against
+	// "none" rather than test for emptiness.
+	ImportedFrom   string               `json:"imported_from"`
 	AuthorUsername string               `json:"author_username"`
 	Data           ProjectEventData     `json:"data"`
 	Note           ProjectEventNote     `json:"note"`
