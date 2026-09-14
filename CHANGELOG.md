@@ -1,3 +1,18 @@
+## 3.10.0
+
+### 🚀 Features
+
+- feat(events): add Imported, ImportedFrom and WikiPage to both event structs ([!3050](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3050)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.10.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.9.0...v3.10.0) (2026-09-14)
+
+
+### Features
+
+* **events:** add Imported, ImportedFrom and WikiPage to both event structs ([1a76e00](https://gitlab.com/gitlab-org/api/client-go/commit/1a76e002f8c58e7148157f1b1f39d2d0773242c8))
+
 ## 3.9.0
 
 ### 🚀 Features
