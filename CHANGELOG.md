@@ -1,3 +1,22 @@
+## 3.11.0
+
+### 🚀 Features
+
+- feat(namespaces): add the eight fields the namespace entity sends to Namespace ([!3051](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3051)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.8.1 ([!3058](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3058)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.11.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.10.0...v3.11.0) (2026-09-16)
+
+
+### Features
+
+* **namespaces:** add the eight fields the namespace entity sends to Namespace ([04cc849](https://gitlab.com/gitlab-org/api/client-go/commit/04cc849116a465a578228a7e4aa7b822e5d25f97))
+
 ## 3.10.0
 
 ### 🚀 Features
