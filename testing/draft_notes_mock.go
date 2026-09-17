@@ -262,6 +262,50 @@ func (c *MockDraftNotesServiceInterfacePublishAllDraftNotesCall) DoAndReturn(f f
 	return c
 }
 
+// PublishAllDraftNotesWithOptions mocks base method.
+func (m *MockDraftNotesServiceInterface) PublishAllDraftNotesWithOptions(pid any, mergeRequest int64, opt *gitlab.PublishAllDraftNotesOptions, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, mergeRequest, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "PublishAllDraftNotesWithOptions", varargs...)
+	ret0, _ := ret[0].(*gitlab.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// PublishAllDraftNotesWithOptions indicates an expected call of PublishAllDraftNotesWithOptions.
+func (mr *MockDraftNotesServiceInterfaceMockRecorder) PublishAllDraftNotesWithOptions(pid, mergeRequest, opt any, options ...any) *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, mergeRequest, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PublishAllDraftNotesWithOptions", reflect.TypeOf((*MockDraftNotesServiceInterface)(nil).PublishAllDraftNotesWithOptions), varargs...)
+	return &MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall{Call: call}
+}
+
+// MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall wrap *gomock.Call
+type MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall) Return(arg0 *gitlab.Response, arg1 error) *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall) Do(f func(any, int64, *gitlab.PublishAllDraftNotesOptions, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall) DoAndReturn(f func(any, int64, *gitlab.PublishAllDraftNotesOptions, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockDraftNotesServiceInterfacePublishAllDraftNotesWithOptionsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // PublishDraftNote mocks base method.
 func (m *MockDraftNotesServiceInterface) PublishDraftNote(pid any, mergeRequest, note int64, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
 	m.ctrl.T.Helper()

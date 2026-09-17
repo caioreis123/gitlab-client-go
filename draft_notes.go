@@ -69,8 +69,19 @@ type (
 		// PublishAllDraftNotes publishes all draft notes for a merge request that belong to the user.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/draft_notes/#publish-a-draft-note
+		// https://docs.gitlab.com/api/draft_notes/#publish-all-pending-draft-notes
 		PublishAllDraftNotes(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Response, error)
+
+		// PublishAllDraftNotesWithOptions publishes all draft notes for a merge
+		// request that belong to the user, with options.
+		//
+		// Deprecated: PublishAllDraftNotesWithOptions will be removed in version
+		// 4.0, and the `PublishAllDraftNotesOptions` will be moved into the
+		// normal `PublishAllDraftNotes`.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/draft_notes/#publish-all-pending-draft-notes
+		PublishAllDraftNotesWithOptions(pid any, mergeRequest int64, opt *PublishAllDraftNotesOptions, options ...RequestOptionFunc) (*Response, error)
 	}
 
 	// DraftNotesService handles communication with the draft notes related methods
@@ -184,10 +195,28 @@ func (s *DraftNotesService) PublishDraftNote(pid any, mergeRequest int64, note i
 	return resp, err
 }
 
+// PublishAllDraftNotesOptions represents the available
+// PublishAllDraftNotes() options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/draft_notes/#publish-all-pending-draft-notes
+type PublishAllDraftNotesOptions struct {
+	Note          *string `url:"note,omitempty" json:"note,omitempty"`
+	Internal      *bool   `url:"internal,omitempty" json:"internal,omitempty"`
+	ReviewerState *string `url:"reviewer_state,omitempty" json:"reviewer_state,omitempty"`
+}
+
 func (s *DraftNotesService) PublishAllDraftNotes(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Response, error) {
+	return s.PublishAllDraftNotesWithOptions(pid, mergeRequest, nil, options...)
+}
+
+// Deprecated: use PublishAllDraftNotes instead unless you need "opt", which
+// will be merged into PublishAllDraftNotes in 4.0 when this is removed.
+func (s *DraftNotesService) PublishAllDraftNotesWithOptions(pid any, mergeRequest int64, opt *PublishAllDraftNotesOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
 		withPath(routeProjectsIDMergeRequestsIDDraftNotesBulkPublish, ProjectID{pid}, mergeRequest),
+		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
 	return resp, err
