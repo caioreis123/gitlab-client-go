@@ -57,6 +57,34 @@ func TestListProjectServiceAccounts(t *testing.T) {
 	assert.Equal(t, want, serviceAccounts)
 }
 
+func TestGetProjectServiceAccount(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/service_accounts/42", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `
+      {
+	      "id": 42,
+          "username": "service_account_project_345_6018816a18e515214e0c34c2b33523fc",
+	      "name": "Service account user",
+		  "email": "service_account_project_345_6018816a18e515214e0c34c2b33523fc@noreply.gitlab.com"
+      }`)
+	})
+
+	sa, resp, err := client.Projects.GetProjectServiceAccount(1, 42)
+	assert.NoError(t, err)
+	assert.NotNil(t, resp)
+
+	want := &ProjectServiceAccount{
+		ID:       42,
+		Username: "service_account_project_345_6018816a18e515214e0c34c2b33523fc",
+		Name:     "Service account user",
+		Email:    "service_account_project_345_6018816a18e515214e0c34c2b33523fc@noreply.gitlab.com",
+	}
+	assert.Equal(t, want, sa)
+}
+
 func TestCreateProjectServiceAccount(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
