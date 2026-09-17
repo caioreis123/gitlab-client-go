@@ -64,6 +64,17 @@ func (s *GroupsService) ListServiceAccounts(gid any, opt *ListServiceAccountsOpt
 	)
 }
 
+// GetServiceAccount retrieves a single service account in a specified group.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/service_accounts/#retrieve-a-group-service-account
+func (s *GroupsService) GetServiceAccount(gid any, serviceAccount int64, options ...RequestOptionFunc) (*GroupServiceAccount, *Response, error) {
+	return do[*GroupServiceAccount](s.client,
+		withPath(routeGroupsIDServiceAccountsID, GroupID{gid}, serviceAccount),
+		withRequestOpts(options...),
+	)
+}
+
 // CreateServiceAccountOptions represents the available CreateServiceAccount() options.
 //
 // GitLab API docs:

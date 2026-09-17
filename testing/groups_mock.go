@@ -1155,6 +1155,51 @@ func (c *MockGroupsServiceInterfaceGetGroupSAMLLinkCall) DoAndReturn(f func(any,
 	return c
 }
 
+// GetServiceAccount mocks base method.
+func (m *MockGroupsServiceInterface) GetServiceAccount(gid any, serviceAccount int64, options ...gitlab.RequestOptionFunc) (*gitlab.GroupServiceAccount, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{gid, serviceAccount}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetServiceAccount", varargs...)
+	ret0, _ := ret[0].(*gitlab.GroupServiceAccount)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetServiceAccount indicates an expected call of GetServiceAccount.
+func (mr *MockGroupsServiceInterfaceMockRecorder) GetServiceAccount(gid, serviceAccount any, options ...any) *MockGroupsServiceInterfaceGetServiceAccountCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{gid, serviceAccount}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetServiceAccount", reflect.TypeOf((*MockGroupsServiceInterface)(nil).GetServiceAccount), varargs...)
+	return &MockGroupsServiceInterfaceGetServiceAccountCall{Call: call}
+}
+
+// MockGroupsServiceInterfaceGetServiceAccountCall wrap *gomock.Call
+type MockGroupsServiceInterfaceGetServiceAccountCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockGroupsServiceInterfaceGetServiceAccountCall) Return(arg0 *gitlab.GroupServiceAccount, arg1 *gitlab.Response, arg2 error) *MockGroupsServiceInterfaceGetServiceAccountCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockGroupsServiceInterfaceGetServiceAccountCall) Do(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.GroupServiceAccount, *gitlab.Response, error)) *MockGroupsServiceInterfaceGetServiceAccountCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockGroupsServiceInterfaceGetServiceAccountCall) DoAndReturn(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.GroupServiceAccount, *gitlab.Response, error)) *MockGroupsServiceInterfaceGetServiceAccountCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // ListAllGroupMembers mocks base method.
 func (m *MockGroupsServiceInterface) ListAllGroupMembers(gid any, opt *gitlab.ListGroupMembersOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.GroupMember, *gitlab.Response, error) {
 	m.ctrl.T.Helper()

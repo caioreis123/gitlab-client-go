@@ -65,6 +65,36 @@ func TestListGroupServiceAccounts(t *testing.T) {
 	assert.Equal(t, want, serviceAccounts)
 }
 
+func TestGetGroupServiceAccount(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1/service_accounts/57", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `
+      {
+	      "id": 57,
+	      "username": "service_account_group_345_6018816a18e515214e0c34c2b33523fc",
+		  "public_email": null,
+	      "name": "Service account user",
+		  "email": "service_account_group_345_6018816a18e515214e0c34c2b33523fc@noreply.gitlab.com"
+      }`)
+	})
+
+	sa, resp, err := client.Groups.GetServiceAccount(1, 57)
+	assert.NoError(t, err)
+	assert.NotNil(t, resp)
+
+	want := &GroupServiceAccount{
+		ID:          57,
+		UserName:    "service_account_group_345_6018816a18e515214e0c34c2b33523fc",
+		PublicEmail: "",
+		Name:        "Service account user",
+		Email:       "service_account_group_345_6018816a18e515214e0c34c2b33523fc@noreply.gitlab.com",
+	}
+	assert.Equal(t, want, sa)
+}
+
 func TestCreateServiceAccount(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

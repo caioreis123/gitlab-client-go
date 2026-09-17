@@ -137,6 +137,18 @@ func (s *ProjectsService) ListProjectServiceAccounts(pid any, opt *ListProjectSe
 	)
 }
 
+// GetProjectServiceAccount retrieves a single service account
+// in a specified project.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/service_accounts/#retrieve-a-project-service-account
+func (s *ProjectsService) GetProjectServiceAccount(pid any, serviceAccount int64, options ...RequestOptionFunc) (*ProjectServiceAccount, *Response, error) {
+	return do[*ProjectServiceAccount](s.client,
+		withPath(routeProjectsIDServiceAccountsID, ProjectID{pid}, serviceAccount),
+		withRequestOpts(options...),
+	)
+}
+
 // CreateProjectServiceAccount creates a project service account user.
 //
 // GitLab API docs:

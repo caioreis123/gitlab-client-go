@@ -1606,6 +1606,51 @@ func (c *MockProjectsServiceInterfaceGetProjectPushRulesCall) DoAndReturn(f func
 	return c
 }
 
+// GetProjectServiceAccount mocks base method.
+func (m *MockProjectsServiceInterface) GetProjectServiceAccount(pid any, serviceAccount int64, options ...gitlab.RequestOptionFunc) (*gitlab.ProjectServiceAccount, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, serviceAccount}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetProjectServiceAccount", varargs...)
+	ret0, _ := ret[0].(*gitlab.ProjectServiceAccount)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetProjectServiceAccount indicates an expected call of GetProjectServiceAccount.
+func (mr *MockProjectsServiceInterfaceMockRecorder) GetProjectServiceAccount(pid, serviceAccount any, options ...any) *MockProjectsServiceInterfaceGetProjectServiceAccountCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, serviceAccount}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProjectServiceAccount", reflect.TypeOf((*MockProjectsServiceInterface)(nil).GetProjectServiceAccount), varargs...)
+	return &MockProjectsServiceInterfaceGetProjectServiceAccountCall{Call: call}
+}
+
+// MockProjectsServiceInterfaceGetProjectServiceAccountCall wrap *gomock.Call
+type MockProjectsServiceInterfaceGetProjectServiceAccountCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockProjectsServiceInterfaceGetProjectServiceAccountCall) Return(arg0 *gitlab.ProjectServiceAccount, arg1 *gitlab.Response, arg2 error) *MockProjectsServiceInterfaceGetProjectServiceAccountCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockProjectsServiceInterfaceGetProjectServiceAccountCall) Do(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.ProjectServiceAccount, *gitlab.Response, error)) *MockProjectsServiceInterfaceGetProjectServiceAccountCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockProjectsServiceInterfaceGetProjectServiceAccountCall) DoAndReturn(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.ProjectServiceAccount, *gitlab.Response, error)) *MockProjectsServiceInterfaceGetProjectServiceAccountCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetRepositoryStorage mocks base method.
 func (m *MockProjectsServiceInterface) GetRepositoryStorage(pid any, options ...gitlab.RequestOptionFunc) (*gitlab.ProjectRepositoryStorage, *gitlab.Response, error) {
 	m.ctrl.T.Helper()

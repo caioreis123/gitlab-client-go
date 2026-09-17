@@ -239,6 +239,7 @@ type (
 
 		// project_serviceaccounts.go
 		ListProjectServiceAccounts(pid any, opt *ListProjectServiceAccountsOptions, options ...RequestOptionFunc) ([]*ProjectServiceAccount, *Response, error)
+		GetProjectServiceAccount(pid any, serviceAccount int64, options ...RequestOptionFunc) (*ProjectServiceAccount, *Response, error)
 		CreateProjectServiceAccount(pid any, opt *CreateProjectServiceAccountOptions, options ...RequestOptionFunc) (*ProjectServiceAccount, *Response, error)
 		UpdateProjectServiceAccount(pid any, serviceAccount int64, opt *UpdateProjectServiceAccountOptions, options ...RequestOptionFunc) (*ProjectServiceAccount, *Response, error)
 		DeleteProjectServiceAccount(pid any, serviceAccount int64, opt *DeleteProjectServiceAccountOptions, options ...RequestOptionFunc) (*Response, error)
