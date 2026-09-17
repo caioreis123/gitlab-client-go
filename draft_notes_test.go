@@ -192,8 +192,31 @@ func TestPublishAllDraftNotes(t *testing.T) {
 	mux, client := setup(t)
 	mux.HandleFunc("/api/v4/projects/1/merge_requests/4329/draft_notes/bulk_publish", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPost)
+		// Pin the wire shape of the nil-opt delegation through PublishAllDraftNotesWithOptions:
+		// a literal JSON null body, which decodes to a nil map (an empty body would error, {} yields a non-nil map).
+		testBodyJSON(t, r, map[string]any(nil))
 	})
 
 	_, err := client.DraftNotes.PublishAllDraftNotes("1", 4329)
+	require.NoError(t, err)
+}
+
+func TestPublishAllDraftNotesWithOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/4329/draft_notes/bulk_publish", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"note":           "Overall looks good.",
+			"internal":       true,
+			"reviewer_state": "requested_changes",
+		})
+	})
+
+	_, err := client.DraftNotes.PublishAllDraftNotesWithOptions("1", 4329, &PublishAllDraftNotesOptions{
+		Note:          new("Overall looks good."),
+		Internal:      new(true),
+		ReviewerState: new("requested_changes"),
+	})
 	require.NoError(t, err)
 }
