@@ -1,3 +1,24 @@
+## 3.12.0
+
+### 🚀 Features
+
+- feat(draft_notes): add PublishAllDraftNotesWithOptions ([!3057](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3057)) by [Andrei Zubov](https://gitlab.com/andrei.zubov)
+- feat: Get single group and project service accounts ([!3056](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3056)) by [Andreas Kunze](https://gitlab.com/and2345)
+
+### 🔄 Other Changes
+
+- chore: update Danger roulette project key to client-go ([!3059](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3059)) by [Chaoyue Zhao](https://gitlab.com/ms.mondrian)
+
+
+
+# [3.12.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.11.0...v3.12.0) (2026-09-17)
+
+
+### Features
+
+* **draft_notes:** add PublishAllDraftNotesWithOptions ([efd56d6](https://gitlab.com/gitlab-org/api/client-go/commit/efd56d648c07556cd6fff40baeb1f9fcabb8e65d))
+* Get single group and project service accounts ([b7ba2a6](https://gitlab.com/gitlab-org/api/client-go/commit/b7ba2a6530a1f35d276f57c4166c2f610ca941e9))
+
 ## 3.11.0
 
 ### 🚀 Features
