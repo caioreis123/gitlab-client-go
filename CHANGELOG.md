@@ -1,3 +1,18 @@
+## 3.13.0
+
+### 🚀 Features
+
+- feat: add StatusCode helper to extract HTTP status code from errors ([!3055](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3055)) by [Timo Furrer](https://gitlab.com/timofurrer)
+
+
+
+# [3.13.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.12.0...v3.13.0) (2026-09-21)
+
+
+### Features
+
+* add StatusCode helper to extract HTTP status code from errors ([c093289](https://gitlab.com/gitlab-org/api/client-go/commit/c093289e550973a9d24bfe52b6da510bf5e1001a))
+
 ## 3.12.0
 
 ### 🚀 Features
