@@ -1490,6 +1490,17 @@ func HasStatusCode(err error, statusCode int) bool {
 	return errResponse.HasStatusCode(statusCode)
 }
 
+// StatusCode returns the HTTP status code of the first *ErrorResponse
+// in err's chain, or 0 if err does not wrap an *ErrorResponse.
+func StatusCode(err error) int {
+	errResponse, ok := errors.AsType[*ErrorResponse](err)
+	if !ok {
+		return 0
+	}
+
+	return errResponse.StatusCode
+}
+
 // newRetryableHTTPClientWithRetryCheck returns a `retryablehttp.Client` clone of itself with the given CheckRetry function
 func (c *Client) newRetryableHTTPClientWithRetryCheck(cr retryablehttp.CheckRetry) *retryablehttp.Client {
 	return &retryablehttp.Client{

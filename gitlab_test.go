@@ -881,6 +881,55 @@ func TestHasStatusCode(t *testing.T) {
 	}
 }
 
+func TestStatusCode(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN
+	tests := []struct {
+		name   string
+		err    error
+		expect int
+	}{
+		{
+			name:   "error is nil",
+			err:    nil,
+			expect: 0,
+		},
+		{
+			name:   "error is not a ErrorResponse",
+			err:    errors.New("dummy"),
+			expect: 0,
+		},
+		{
+			name:   "error is a ErrorResponse without status code",
+			err:    &ErrorResponse{},
+			expect: 0,
+		},
+		{
+			name:   "error is a ErrorResponse with status code",
+			err:    &ErrorResponse{StatusCode: http.StatusServiceUnavailable, Response: &http.Response{StatusCode: http.StatusServiceUnavailable}},
+			expect: http.StatusServiceUnavailable,
+		},
+		{
+			name:   "error wraps a ErrorResponse",
+			err:    fmt.Errorf("wrapped: %w", &ErrorResponse{StatusCode: http.StatusNotFound, Response: &http.Response{StatusCode: http.StatusNotFound}}),
+			expect: http.StatusNotFound,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// WHEN
+			actual := StatusCode(tt.err)
+
+			// THEN
+			assert.Equal(t, tt.expect, actual)
+		})
+	}
+}
+
 func TestNewRequestToURL_disallowedURL(t *testing.T) {
 	t.Parallel()
 
