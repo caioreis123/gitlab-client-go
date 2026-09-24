@@ -24,6 +24,7 @@ func TestPackagesService_ListProjectPackages(t *testing.T) {
 				"version": "0.1",
 				"package_type": "conan",
 				"last_downloaded_at": "2023-01-04T20:00:00.000Z",
+				"creator_id": 57,
 				"_links": {
 				  "web_path": "/foo/bar/-/packages/3",
 				  "delete_api_path": "https://gitlab.example.com/api/v4/projects/1/packages/3"
@@ -73,9 +74,11 @@ func TestPackagesService_ListProjectPackages(t *testing.T) {
 	want := []*Package{{
 		ID:               3,
 		Name:             "Hello/0.1@mycompany/stable",
+		ConanPackageName: "Hello",
 		Version:          "0.1",
 		PackageType:      "conan",
 		LastDownloadedAt: &timestamp,
+		CreatorID:        57,
 		Links: &PackageLinks{
 			WebPath:       "/foo/bar/-/packages/3",
 			DeleteAPIPath: "https://gitlab.example.com/api/v4/projects/1/packages/3",
@@ -136,6 +139,106 @@ func TestPackagesService_ListProjectPackages(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, ps)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestPackagesService_GetProjectPackage(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/3/packages/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprintf(w, `
+			{
+			  "id": 1,
+			  "name": "com/mycompany/my-app",
+			  "version": "1.0-SNAPSHOT",
+			  "package_type": "maven",
+			  "status": "default",
+			  "created_at": "2023-01-04T20:00:00.000Z",
+			  "creator_id": 57,
+			  "versions": [
+				{
+				  "id": 2,
+				  "version": "2.0-SNAPSHOT",
+				  "created_at": "2023-01-04T20:00:00.000Z",
+				  "tags": [
+					{
+					  "id": 1,
+					  "package_id": 2,
+					  "name": "Some Label",
+					  "created_at": "2023-01-04T20:00:00.000Z",
+					  "updated_at": "2023-01-04T20:00:00.000Z"
+					}
+				  ],
+				  "pipeline": {
+					"id": 234,
+					"status": "pending",
+					"ref": "new-pipeline",
+					"sha": "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+					"web_url": "https://example.com/foo/bar/pipelines/58",
+					"created_at": "2023-01-04T20:00:00.000Z",
+					"updated_at": "2023-01-04T20:00:00.000Z",
+					"user": {
+					  "name": "Administrator",
+					  "avatar_url": "https://www.gravatar.com/avatar/admin"
+					}
+				  }
+				}
+			  ]
+			}
+		`)
+	})
+
+	timestamp := time.Date(2023, time.January, 4, 20, 0, 0, 0, time.UTC)
+	want := &Package{
+		ID:          1,
+		Name:        "com/mycompany/my-app",
+		Version:     "1.0-SNAPSHOT",
+		PackageType: "maven",
+		Status:      "default",
+		CreatedAt:   &timestamp,
+		CreatorID:   57,
+		Versions: []*PackageVersion{{
+			ID:        2,
+			Version:   "2.0-SNAPSHOT",
+			CreatedAt: &timestamp,
+			Tags: []PackageTag{{
+				ID:        1,
+				PackageID: 2,
+				Name:      "Some Label",
+				CreatedAt: &timestamp,
+				UpdatedAt: &timestamp,
+			}},
+			Pipeline: &PackagePipeline{
+				ID:        234,
+				Status:    "pending",
+				Ref:       "new-pipeline",
+				SHA:       "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+				WebURL:    "https://example.com/foo/bar/pipelines/58",
+				CreatedAt: &timestamp,
+				UpdatedAt: &timestamp,
+				User: &BasicUser{
+					Name:      "Administrator",
+					AvatarURL: "https://www.gravatar.com/avatar/admin",
+				},
+			},
+		}},
+	}
+
+	p, resp, err := client.Packages.GetProjectPackage(3, 1)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, want, p)
+
+	p, resp, err = client.Packages.GetProjectPackage(3.01, 1)
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	require.Nil(t, resp)
+	require.Nil(t, p)
+
+	p, resp, err = client.Packages.GetProjectPackage(3, 1, errorOption)
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	require.Nil(t, resp)
+	require.Nil(t, p)
 }
 
 func TestPackagesService_ListPackageFiles(t *testing.T) {

@@ -33,6 +33,12 @@ type (
 	PackagesServiceInterface interface {
 		ListProjectPackages(pid any, opt *ListProjectPackagesOptions, options ...RequestOptionFunc) ([]*Package, *Response, error)
 		ListGroupPackages(gid any, opt *ListGroupPackagesOptions, options ...RequestOptionFunc) ([]*GroupPackage, *Response, error)
+		// GetProjectPackage gets a single package in a project. It is the only
+		// endpoint that sends the package's other versions.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/packages/#retrieve-a-project-package
+		GetProjectPackage(pid any, pkg int64, options ...RequestOptionFunc) (*Package, *Response, error)
 		ListPackageFiles(pid any, pkg int64, opt *ListPackageFilesOptions, options ...RequestOptionFunc) ([]*PackageFile, *Response, error)
 		DeleteProjectPackage(pid any, pkg int64, options ...RequestOptionFunc) (*Response, error)
 		DeletePackageFile(pid any, pkg, file int64, options ...RequestOptionFunc) (*Response, error)
@@ -55,6 +61,7 @@ var _ PackagesServiceInterface = (*PackagesService)(nil)
 type Package struct {
 	ID               int64              `json:"id"`
 	Name             string             `json:"name"`
+	ConanPackageName string             `json:"conan_package_name"`
 	Version          string             `json:"version"`
 	PackageType      string             `json:"package_type"`
 	Status           string             `json:"status"`
@@ -63,10 +70,29 @@ type Package struct {
 	Pipelines        []*PackagePipeline `json:"pipelines"`
 	CreatedAt        *time.Time         `json:"created_at"`
 	LastDownloadedAt *time.Time         `json:"last_downloaded_at"`
+	CreatorID        int64              `json:"creator_id"`
 	Tags             []PackageTag       `json:"tags"`
+	Versions         []*PackageVersion  `json:"versions"`
 }
 
 func (s Package) String() string {
+	return Stringify(s)
+}
+
+// PackageVersion represents one other version of the same package. GitLab
+// sends it when a single package is requested and leaves it out of a list.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/packages/#retrieve-a-project-package
+type PackageVersion struct {
+	ID        int64            `json:"id"`
+	Version   string           `json:"version"`
+	CreatedAt *time.Time       `json:"created_at"`
+	Tags      []PackageTag     `json:"tags"`
+	Pipeline  *PackagePipeline `json:"pipeline"`
+}
+
+func (s PackageVersion) String() string {
 	return Stringify(s)
 }
 
@@ -195,6 +221,18 @@ func (s *PackagesService) ListGroupPackages(gid any, opt *ListGroupPackagesOptio
 	return do[[]*GroupPackage](s.client,
 		withPath(routeGroupsIDPackages, GroupID{gid}),
 		withAPIOpts(opt),
+		withRequestOpts(options...),
+	)
+}
+
+// GetProjectPackage gets a single package in a project. It is the only
+// endpoint that sends the package's other versions.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/packages/#retrieve-a-project-package
+func (s *PackagesService) GetProjectPackage(pid any, pkg int64, options ...RequestOptionFunc) (*Package, *Response, error) {
+	return do[*Package](s.client,
+		withPath(routeProjectsIDPackagesID, ProjectID{pid}, pkg),
 		withRequestOpts(options...),
 	)
 }
