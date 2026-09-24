@@ -1,3 +1,18 @@
+## 3.13.1
+
+### 🐛 Bug Fixes
+
+- fix(config): return a client-go/v3 client from config.NewClient() ([!3062](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3062)) by [Jimmy Spagnola](https://gitlab.com/jspagnola)
+
+
+
+## [3.13.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.13.0...v3.13.1) (2026-09-24)
+
+
+### Bug Fixes
+
+* **config:** return a client-go/v3 client from config.NewClient() ([95aa849](https://gitlab.com/gitlab-org/api/client-go/commit/95aa8491a9c8d3b3f6a101fb342563e37a320ef0))
+
 ## 3.13.0
 
 ### 🚀 Features
