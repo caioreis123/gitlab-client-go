@@ -1,3 +1,18 @@
+## 3.14.0
+
+### 🚀 Features
+
+- feat(packages): add ConanPackageName, CreatorID and Versions to Package ([!3052](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3052)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.14.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.13.1...v3.14.0) (2026-09-24)
+
+
+### Features
+
+* **packages:** add ConanPackageName, CreatorID and Versions to Package ([9cf2d9c](https://gitlab.com/gitlab-org/api/client-go/commit/9cf2d9c3f6616848ee3d5070d191561b712520f6))
+
 ## 3.13.1
 
 ### 🐛 Bug Fixes
