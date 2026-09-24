@@ -127,6 +127,51 @@ func (c *MockPackagesServiceInterfaceDeleteProjectPackageCall) DoAndReturn(f fun
 	return c
 }
 
+// GetProjectPackage mocks base method.
+func (m *MockPackagesServiceInterface) GetProjectPackage(pid any, pkg int64, options ...gitlab.RequestOptionFunc) (*gitlab.Package, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, pkg}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetProjectPackage", varargs...)
+	ret0, _ := ret[0].(*gitlab.Package)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetProjectPackage indicates an expected call of GetProjectPackage.
+func (mr *MockPackagesServiceInterfaceMockRecorder) GetProjectPackage(pid, pkg any, options ...any) *MockPackagesServiceInterfaceGetProjectPackageCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, pkg}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProjectPackage", reflect.TypeOf((*MockPackagesServiceInterface)(nil).GetProjectPackage), varargs...)
+	return &MockPackagesServiceInterfaceGetProjectPackageCall{Call: call}
+}
+
+// MockPackagesServiceInterfaceGetProjectPackageCall wrap *gomock.Call
+type MockPackagesServiceInterfaceGetProjectPackageCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockPackagesServiceInterfaceGetProjectPackageCall) Return(arg0 *gitlab.Package, arg1 *gitlab.Response, arg2 error) *MockPackagesServiceInterfaceGetProjectPackageCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockPackagesServiceInterfaceGetProjectPackageCall) Do(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.Package, *gitlab.Response, error)) *MockPackagesServiceInterfaceGetProjectPackageCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockPackagesServiceInterfaceGetProjectPackageCall) DoAndReturn(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.Package, *gitlab.Response, error)) *MockPackagesServiceInterfaceGetProjectPackageCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // ListGroupPackages mocks base method.
 func (m *MockPackagesServiceInterface) ListGroupPackages(gid any, opt *gitlab.ListGroupPackagesOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.GroupPackage, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
