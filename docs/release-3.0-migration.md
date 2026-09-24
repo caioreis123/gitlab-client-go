@@ -18,14 +18,16 @@ Starting in client-go 4.0, the Ptr function will be removed.
 
 In v2, the `config` package was part of the main module. In v3, it has been extracted into its own Go module at `gitlab.com/gitlab-org/api/client-go/config/v2`, with its own `go.mod` and independent dependency graph. This removes a significant number of heavy dependencies from the main module that were not required for using the module to make API calls.
 
-> `config/v2` and `client-go/v3` were released at the same time, and the major release versions will be released in parallel. This is why there is no released v1 tag for the `config` package.
+> `config/v2` and `client-go/v3` were released at the same time. This is why there is no released v1 tag for the `config` package.
+
+> **Note:** Due to a bug, `config.NewClient()` and `config.NewClientForContext()` returned a `client-go/v2` client for a while after this extraction — the `config` module's own dependency on `client-go` was never bumped to `v3` at the time. This has since been fixed; make sure you're on the latest `config/v2.x` release to get a `client-go/v3` client back from these functions.
 
 **Why this matters:** If you were importing `config` or `config/v1beta1` from the main module path, those import paths no longer exist. You must update your `go.mod` to add the new module and update all import paths.
 
 **Step 1 – Add the new module to your `go.mod`:**
 
 ```sh
-go get gitlab.com/gitlab-org/api/client-go/config/v3@latest
+go get gitlab.com/gitlab-org/api/client-go/config/v2@latest
 ```
 
 **Step 2 – Update import paths:**
@@ -35,7 +37,7 @@ go get gitlab.com/gitlab-org/api/client-go/config/v3@latest
 import "gitlab.com/gitlab-org/api/client-go/v2/config"
 
 // After (v3.0)
-import "gitlab.com/gitlab-org/api/client-go/config/v3"
+import "gitlab.com/gitlab-org/api/client-go/config/v2"
 ```
 
 ```go
@@ -43,7 +45,7 @@ import "gitlab.com/gitlab-org/api/client-go/config/v3"
 import "gitlab.com/gitlab-org/api/client-go/v2/config/v1beta1"
 
 // After (v3.0)
-import "gitlab.com/gitlab-org/api/client-go/config/v3/v1beta1"
+import "gitlab.com/gitlab-org/api/client-go/config/v2/v1beta1"
 ```
 
 The `config` package API itself is unchanged — only the module path and import paths differ. Usage of `config.New()`, `config.NewFromString()`, `config.Empty()`, `config.WithOAuth2Settings()`, and all other exported symbols remains the same:
@@ -51,7 +53,7 @@ The `config` package API itself is unchanged — only the module path and import
 ```go
 // After (v3.0) — usage is identical, only the import path changes
 import (
-    "gitlab.com/gitlab-org/api/client-go/config/v3"
+    "gitlab.com/gitlab-org/api/client-go/config/v2"
     gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 

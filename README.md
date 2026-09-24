@@ -7,18 +7,18 @@ A GitLab API client enabling Go programs to interact with GitLab in a simple and
 
 [[_TOC_]]
 
-## `client-go` 2.0 Has Been Released!
+## `client-go` 3.0 Has Been Released!
 
-We're pleased to announce that version 2.0 has been released for the `client-go` library, which continues our
+We're pleased to announce that version 3.0 has been released for the `client-go` library, which continues our
 backwards compatibility guarantee introduced in the 1.0 release by ensuring all breaking changes are included
-in a major release version to follow SemVar. For the release 2.0 migration guide, please see the
+in a major release version to follow SemVar. For the release 3.0 migration guide, please see the
 [Migration Guides](#migration-guides) section below!
 
 
 ## Usage
 
 ```go
-import "gitlab.com/gitlab-org/api/client-go/v2"
+import "gitlab.com/gitlab-org/api/client-go/v3"
 ```
 
 Construct a new GitLab client, then use the various services on the client to
@@ -65,7 +65,7 @@ package main
 import (
 	"log"
 
-	"gitlab.com/gitlab-org/api/client-go/v2"
+	"gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 func main() {
@@ -103,7 +103,7 @@ func main() {
 
 #### Use OAuth2 helper package
 
-The following example demonstrates how to use the `gitlab.com/gitlab-org/api/client-go/v2/oauth2` package:
+The following example demonstrates how to use the `gitlab.com/gitlab-org/api/client-go/v3/oauth2` package:
 
 ```go
 package main
@@ -113,8 +113,8 @@ import (
 	"fmt"
 	"os/exec"
 
-	gitlab "gitlab.com/gitlab-org/api/client-go/v2"
-	"gitlab.com/gitlab-org/api/client-go/v2/gitlaboauth2"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
+	"gitlab.com/gitlab-org/api/client-go/v3/gitlaboauth2"
 )
 
 func main() {
@@ -194,7 +194,7 @@ import (
 	"log"
 
 	"gitlab.com/gitlab-org/api/client-go/config/v2"
-	"gitlab.com/gitlab-org/api/client-go/v2"
+	"gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 func main() {
@@ -241,12 +241,12 @@ For complete usage of `client-go`, see the full [package docs](https://pkg.go.de
 To install the library, use the following command:
 
 ```go
-go get gitlab.com/gitlab-org/api/client-go/v2
+go get gitlab.com/gitlab-org/api/client-go/v3
 ```
 
 ## Testing
 
-The `client-go` project comes with a `testing` package at `gitlab.com/gitlab-org/api/client-go/v2/testing`
+The `client-go` project comes with a `testing` package at `gitlab.com/gitlab-org/api/client-go/v3/testing`
 which contains a `TestClient` with [gomock](https://github.com/uber-go/mock) mocks for the individual services.
 
 You can use them like this:
@@ -309,6 +309,7 @@ major release will publish a migration guide to help users migrate from the prev
 
 - [Migration Guide for 0.X -> 1.X](docs/release-1.0-migration.md)
 - [Migration Guide for 1.X -> 2.X](docs/release-2.0-migration.md)
+- [Migration Guide for 2.X -> 3.X](docs/release-3.0-migration.md)
 
 ## Contributing
 
