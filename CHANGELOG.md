@@ -1,3 +1,18 @@
+## 3.15.0
+
+### 🚀 Features
+
+- feat(system_hooks): add seven fields GitLab sends to the Hook struct ([!3048](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3048)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.15.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.14.0...v3.15.0) (2026-09-28)
+
+
+### Features
+
+* **system_hooks:** add seven fields GitLab sends to the Hook struct ([91cb5f3](https://gitlab.com/gitlab-org/api/client-go/commit/91cb5f32800038622525fe211128eb738779ec61))
+
 ## 3.14.0
 
 ### 🚀 Features
