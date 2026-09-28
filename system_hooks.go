@@ -88,19 +88,26 @@ var _ SystemHooksServiceInterface = (*SystemHooksService)(nil)
 //
 // GitLab API docs: https://docs.gitlab.com/api/system_hooks/
 type Hook struct {
-	ID                     int64             `json:"id"`
-	URL                    string            `json:"url"`
-	Name                   string            `json:"name"`
-	Description            string            `json:"description"`
-	CreatedAt              *time.Time        `json:"created_at"`
-	PushEvents             bool              `json:"push_events"`
-	TagPushEvents          bool              `json:"tag_push_events"`
-	MergeRequestsEvents    bool              `json:"merge_requests_events"`
-	RepositoryUpdateEvents bool              `json:"repository_update_events"`
-	EnableSSLVerification  bool              `json:"enable_ssl_verification"`
-	URLVariables           []HookURLVariable `json:"url_variables"`
-	TokenPresent           bool              `json:"token_present"`
-	SigningTokenPresent    bool              `json:"signing_token_present"`
+	ID                     int64              `json:"id"`
+	URL                    string             `json:"url"`
+	Name                   string             `json:"name"`
+	Description            string             `json:"description"`
+	CreatedAt              *time.Time         `json:"created_at"`
+	PushEvents             bool               `json:"push_events"`
+	TagPushEvents          bool               `json:"tag_push_events"`
+	MergeRequestsEvents    bool               `json:"merge_requests_events"`
+	RepositoryUpdateEvents bool               `json:"repository_update_events"`
+	EnableSSLVerification  bool               `json:"enable_ssl_verification"`
+	OrganizationID         int64              `json:"organization_id"`
+	AlertStatus            string             `json:"alert_status"`
+	DisabledUntil          *time.Time         `json:"disabled_until"`
+	URLVariables           []HookURLVariable  `json:"url_variables"`
+	PushEventsBranchFilter string             `json:"push_events_branch_filter"`
+	BranchFilterStrategy   string             `json:"branch_filter_strategy"`
+	CustomWebhookTemplate  string             `json:"custom_webhook_template"`
+	CustomHeaders          []HookCustomHeader `json:"custom_headers"`
+	TokenPresent           bool               `json:"token_present"`
+	SigningTokenPresent    bool               `json:"signing_token_present"`
 }
 
 func (h Hook) String() string {
@@ -132,6 +139,7 @@ type AddHookOptions struct {
 	PushEvents             *bool                 `url:"push_events,omitempty" json:"push_events,omitempty"`
 	PushEventsBranchFilter *string               `url:"push_events_branch_filter,omitempty" json:"push_events_branch_filter,omitempty"`
 	BranchFilterStrategy   *BranchFilterStrategy `url:"branch_filter_strategy,omitempty" json:"branch_filter_strategy,omitempty"`
+	CustomWebhookTemplate  *string               `url:"custom_webhook_template,omitempty" json:"custom_webhook_template,omitempty"`
 	TagPushEvents          *bool                 `url:"tag_push_events,omitempty" json:"tag_push_events,omitempty"`
 	MergeRequestsEvents    *bool                 `url:"merge_requests_events,omitempty" json:"merge_requests_events,omitempty"`
 	RepositoryUpdateEvents *bool                 `url:"repository_update_events,omitempty" json:"repository_update_events,omitempty"`
@@ -161,6 +169,7 @@ type EditHookOptions struct {
 	PushEvents             *bool                 `url:"push_events,omitempty" json:"push_events,omitempty"`
 	PushEventsBranchFilter *string               `url:"push_events_branch_filter,omitempty" json:"push_events_branch_filter,omitempty"`
 	BranchFilterStrategy   *BranchFilterStrategy `url:"branch_filter_strategy,omitempty" json:"branch_filter_strategy,omitempty"`
+	CustomWebhookTemplate  *string               `url:"custom_webhook_template,omitempty" json:"custom_webhook_template,omitempty"`
 	TagPushEvents          *bool                 `url:"tag_push_events,omitempty" json:"tag_push_events,omitempty"`
 	MergeRequestsEvents    *bool                 `url:"merge_requests_events,omitempty" json:"merge_requests_events,omitempty"`
 	RepositoryUpdateEvents *bool                 `url:"repository_update_events,omitempty" json:"repository_update_events,omitempty"`

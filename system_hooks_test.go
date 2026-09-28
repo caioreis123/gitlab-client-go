@@ -71,7 +71,14 @@ func TestSystemHooksService_GetHook(t *testing.T) {
 			"merge_requests_events": true,
 			"repository_update_events": true,
 			"enable_ssl_verification":true,
-			"url_variables":[{"key":"abc","value":"def"}]
+			"organization_id":1,
+			"alert_status":"executable",
+			"disabled_until":"2016-11-30T12:32:15.192Z",
+			"url_variables":[{"key":"abc","value":"def"}],
+			"push_events_branch_filter":"my-branch-*",
+			"branch_filter_strategy":"wildcard",
+			"custom_webhook_template":"{\"event\":\"{{object_kind}}\"}",
+			"custom_headers":[{"key":"X-Custom-Header"}]
 		}`)
 	})
 
@@ -79,6 +86,7 @@ func TestSystemHooksService_GetHook(t *testing.T) {
 	require.NoError(t, err)
 
 	createdAt := time.Date(2016, time.October, 31, 12, 32, 15, 192000000, time.UTC)
+	disabledUntil := time.Date(2016, time.November, 30, 12, 32, 15, 192000000, time.UTC)
 	want := &Hook{
 		ID:                     1,
 		URL:                    "https://gitlab.example.com/hook",
@@ -90,7 +98,16 @@ func TestSystemHooksService_GetHook(t *testing.T) {
 		MergeRequestsEvents:    true,
 		RepositoryUpdateEvents: true,
 		EnableSSLVerification:  true,
+		OrganizationID:         1,
+		AlertStatus:            "executable",
+		DisabledUntil:          &disabledUntil,
 		URLVariables:           []HookURLVariable{{Key: "abc", Value: "def"}},
+		PushEventsBranchFilter: "my-branch-*",
+		BranchFilterStrategy:   "wildcard",
+		CustomWebhookTemplate:  `{"event":"{{object_kind}}"}`,
+		// GitLab renders custom headers through masked_custom_headers, which
+		// sends the key alone and no value, so Value stays empty here.
+		CustomHeaders: []HookCustomHeader{{Key: "X-Custom-Header"}},
 	}
 	require.Equal(t, want, hooks)
 }
@@ -101,30 +118,39 @@ func TestSystemHooksService_AddHook(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/hooks", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"url":                     "https://gitlab.example.com/hook",
+			"name":                    "Test Hook",
+			"description":             "A test hook",
+			"custom_webhook_template": `{"event":"{{object_kind}}"}`,
+		})
 		fmt.Fprint(w, `{
 			"id": 1,
 			"url": "https://gitlab.example.com/hook",
 			"name": "Test Hook",
 			"description": "A test hook",
+			"custom_webhook_template": "{\"event\":\"{{object_kind}}\"}",
 			"url_variables": [{"key": "abc", "value": "def"}]
 		}`)
 	})
 
 	opt := &AddHookOptions{
-		URL:         new("https://gitlab.example.com/hook"),
-		Name:        new("Test Hook"),
-		Description: new("A test hook"),
+		URL:                   new("https://gitlab.example.com/hook"),
+		Name:                  new("Test Hook"),
+		Description:           new("A test hook"),
+		CustomWebhookTemplate: new(`{"event":"{{object_kind}}"}`),
 	}
 
 	hook, _, err := client.SystemHooks.AddHook(opt)
 	require.NoError(t, err)
 
 	want := &Hook{
-		ID:           1,
-		URL:          "https://gitlab.example.com/hook",
-		Name:         "Test Hook",
-		Description:  "A test hook",
-		URLVariables: []HookURLVariable{{Key: "abc", Value: "def"}},
+		ID:                    1,
+		URL:                   "https://gitlab.example.com/hook",
+		Name:                  "Test Hook",
+		Description:           "A test hook",
+		CustomWebhookTemplate: `{"event":"{{object_kind}}"}`,
+		URLVariables:          []HookURLVariable{{Key: "abc", Value: "def"}},
 	}
 	require.Equal(t, want, hook)
 }
@@ -135,11 +161,20 @@ func TestSystemHooksService_EditHook(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/hooks/1", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"url":                     "https://gitlab.example.com/hook",
+			"name":                    "Test Hook",
+			"description":             "An updated test hook",
+			"custom_webhook_template": `{"event":"{{object_kind}}"}`,
+			"token":                   "supersecret",
+			"signing_token":           "whsec_abc",
+		})
 		fmt.Fprint(w, `{
 			"id": 1,
 			"url": "https://gitlab.example.com/hook",
 			"name": "Test Hook",
 			"description": "An updated test hook",
+			"custom_webhook_template": "{\"event\":\"{{object_kind}}\"}",
 			"token_present": true,
 			"signing_token_present": true,
 			"url_variables": [{"key": "abc", "value": "def"}]
@@ -147,24 +182,26 @@ func TestSystemHooksService_EditHook(t *testing.T) {
 	})
 
 	opt := &EditHookOptions{
-		URL:          new("https://gitlab.example.com/hook"),
-		Name:         new("Test Hook"),
-		Description:  new("An updated test hook"),
-		Token:        new("supersecret"),
-		SigningToken: new("whsec_abc"),
+		URL:                   new("https://gitlab.example.com/hook"),
+		Name:                  new("Test Hook"),
+		Description:           new("An updated test hook"),
+		CustomWebhookTemplate: new(`{"event":"{{object_kind}}"}`),
+		Token:                 new("supersecret"),
+		SigningToken:          new("whsec_abc"),
 	}
 
 	hook, _, err := client.SystemHooks.EditHook(1, opt)
 	require.NoError(t, err)
 
 	want := &Hook{
-		ID:                  1,
-		URL:                 "https://gitlab.example.com/hook",
-		Name:                "Test Hook",
-		Description:         "An updated test hook",
-		TokenPresent:        true,
-		SigningTokenPresent: true,
-		URLVariables:        []HookURLVariable{{Key: "abc", Value: "def"}},
+		ID:                    1,
+		URL:                   "https://gitlab.example.com/hook",
+		Name:                  "Test Hook",
+		Description:           "An updated test hook",
+		CustomWebhookTemplate: `{"event":"{{object_kind}}"}`,
+		TokenPresent:          true,
+		SigningTokenPresent:   true,
+		URLVariables:          []HookURLVariable{{Key: "abc", Value: "def"}},
 	}
 	require.Equal(t, want, hook)
 }
