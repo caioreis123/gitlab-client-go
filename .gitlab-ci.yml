@@ -212,6 +212,7 @@ tests:integration:
     # Since we're not using the makefile, this doesn't default to the testing token
     # properly.
     GITLAB_TOKEN: "glpat-ACCTEST1234567890123"
+    GITLAB_TOKEN_TEST: "$GITLAB_TOKEN"
 
     # configure tooling versions
     GOTESTSUM_VERSION: "v1.13.0"
