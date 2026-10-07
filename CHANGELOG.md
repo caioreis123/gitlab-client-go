@@ -1,3 +1,23 @@
+## 3.16.0
+
+### 🚀 Features
+
+- feat(topics): add without_projects option to ListTopics ([!3077](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3077)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/sys to v0.48.0 ([!3069](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3069)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- ci: pass the integration test token as GITLAB_TOKEN_TEST ([!3067](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3067)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.16.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.15.0...v3.16.0) (2026-10-07)
+
+
+### Features
+
+* **topics:** add without_projects option to ListTopics ([7c051f0](https://gitlab.com/gitlab-org/api/client-go/commit/7c051f03ae60444d033dc8619888aaef196f7c2b))
+
 ## 3.15.0
 
 ### 🚀 Features
