@@ -92,7 +92,8 @@ func (t Topic) String() string {
 // GitLab API docs: https://docs.gitlab.com/api/topics/#list-topics
 type ListTopicsOptions struct {
 	ListOptions
-	Search *string `url:"search,omitempty" json:"search,omitempty"`
+	Search          *string `url:"search,omitempty" json:"search,omitempty"`
+	WithoutProjects *bool   `url:"without_projects,omitempty" json:"without_projects,omitempty"`
 }
 
 func (s *TopicsService) ListTopics(opt *ListTopicsOptions, options ...RequestOptionFunc) ([]*Topic, *Response, error) {
