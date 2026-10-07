@@ -91,6 +91,26 @@ func TestTopicsService_ListTopics(t *testing.T) {
 	assert.Equal(t, want, topics)
 }
 
+func TestTopicsService_ListTopics_WithoutProjects(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that returns a topic without projects
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/topics", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "without_projects", "true")
+		fmt.Fprint(w, `[{"id": 4, "name": "unused", "total_projects_count": 0}]`)
+	})
+
+	// WHEN listing topics without projects
+	opt := &ListTopicsOptions{WithoutProjects: new(true)}
+	topics, _, err := client.Topics.ListTopics(opt)
+
+	// THEN the filter is sent and the topic is returned
+	assert.NoError(t, err)
+	assert.Equal(t, []*Topic{{ID: 4, Name: "unused"}}, topics)
+}
+
 func TestTopicsService_GetTopic(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
