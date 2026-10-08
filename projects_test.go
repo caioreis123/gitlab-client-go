@@ -542,6 +542,103 @@ func TestEditProjectWithAutomaticRebaseEnabled(t *testing.T) {
 	assert.True(t, project.AutomaticRebaseEnabled)
 }
 
+func TestEditProjectContainerExpirationPolicyNameRegex(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name            string
+		nameRegex       *string
+		nameRegexDelete *string
+		wantBody        map[string]any
+	}{
+		{
+			name:      "NameRegex is sent as name_regex",
+			nameRegex: new("delete-me"),
+			wantBody:  map[string]any{"name_regex": "delete-me"},
+		},
+		{
+			name:            "deprecated NameRegexDelete falls back to name_regex",
+			nameRegexDelete: new("delete-me"),
+			wantBody: map[string]any{
+				"name_regex":        "delete-me",
+				"name_regex_delete": "delete-me",
+			},
+		},
+		{
+			name:            "NameRegex takes precedence over NameRegexDelete",
+			nameRegex:       new("delete-me"),
+			nameRegexDelete: new("ignored"),
+			wantBody: map[string]any{
+				"name_regex":        "delete-me",
+				"name_regex_delete": "ignored",
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			// GIVEN a container expiration policy with the configured regex fields
+			opt := &EditProjectOptions{
+				ContainerExpirationPolicyAttributes: &ContainerExpirationPolicyAttributes{
+					NameRegex:       tt.nameRegex,
+					NameRegexDelete: tt.nameRegexDelete,
+				},
+			}
+
+			// THEN the request body contains the expected regex fields
+			mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPut)
+				testBodyJSON(t, r, map[string]any{
+					"container_expiration_policy_attributes": tt.wantBody,
+				})
+				fmt.Fprint(w, `{"id":1,"container_expiration_policy":{"name_regex":"delete-me"}}`)
+			})
+
+			// WHEN the project is edited
+			project, _, err := client.Projects.EditProject(1, opt)
+
+			// THEN the name_regex returned by the API is exposed as NameRegex
+			assert.NoError(t, err)
+			assert.Equal(t, "delete-me", project.ContainerExpirationPolicy.NameRegex)
+		})
+	}
+}
+
+func TestCreateProjectContainerExpirationPolicyNameRegex(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a container expiration policy that only sets NameRegex
+	opt := &CreateProjectOptions{
+		Name: new("n"),
+		ContainerExpirationPolicyAttributes: &ContainerExpirationPolicyAttributes{
+			NameRegex: new("delete-me"),
+		},
+	}
+
+	// THEN NameRegex is sent as name_regex
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"name": "n",
+			"container_expiration_policy_attributes": map[string]any{
+				"name_regex": "delete-me",
+			},
+		})
+		fmt.Fprint(w, `{"id":1,"container_expiration_policy":{"name_regex":"delete-me"}}`)
+	})
+
+	// WHEN the project is created
+	project, _, err := client.Projects.CreateProject(opt)
+
+	// THEN the name_regex returned by the API is exposed as NameRegex
+	assert.NoError(t, err)
+	assert.Equal(t, "delete-me", project.ContainerExpirationPolicy.NameRegex)
+}
+
 func TestListStarredProjects(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
