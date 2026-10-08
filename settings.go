@@ -54,6 +54,17 @@ var _ SettingsServiceInterface = (*SettingsService)(nil)
 // https://gitlab.com/gitlab-org/gitlab/-/blob/v14.9.3-ee/ee/lib/ee/api/helpers/settings_helpers.rb#L10
 // https://gitlab.com/gitlab-org/gitlab/-/blob/v14.9.3-ee/ee/app/helpers/ee/application_settings_helper.rb#L20
 type Settings struct {
+	AIActionAPIRateLimit                                   int64                     `json:"ai_action_api_rate_limit"`
+	AuditEventsAPILimit                                    int64                     `json:"audit_events_api_limit"`
+	AutocompleteUsersLimit                                 int64                     `json:"autocomplete_users_limit"`
+	AutocompleteUsersUnauthenticatedLimit                  int64                     `json:"autocomplete_users_unauthenticated_limit"`
+	CILintLimitPerUser                                     int64                     `json:"ci_lint_limit_per_user"`
+	ConcurrentPullRequestImportJobsLimit                   int64                     `json:"concurrent_pull_request_import_jobs_limit"`
+	ConcurrentRelationBatchExportLimit                     int64                     `json:"concurrent_relation_batch_export_limit"`
+	ConcurrentRelationExportLimit                          int64                     `json:"concurrent_relation_export_limit"`
+	GitPushPipelineLimit                                   int64                     `json:"git_push_pipeline_limit"`
+	GroupAuditEventsAPILimit                               int64                     `json:"group_audit_events_api_limit"`
+	GroupSecretsLimit                                      int64                     `json:"group_secrets_limit"`
 	ID                                                     int64                     `json:"id"`
 	AbuseNotificationEmail                                 string                    `json:"abuse_notification_email"`
 	AdminMode                                              bool                      `json:"admin_mode"`
@@ -78,8 +89,6 @@ type Settings struct {
 	AssetProxySecretKey                                    string                    `json:"asset_proxy_secret_key"`
 	AuthorizedKeysEnabled                                  bool                      `json:"authorized_keys_enabled"`
 	AutoBanUserOnExcessiveProjectsDownload                 bool                      `json:"auto_ban_user_on_excessive_projects_download"`
-	AutocompleteUsers                                      int64                     `json:"autocomplete_users"`
-	AutocompleteUsersUnauthenticated                       int64                     `json:"autocomplete_users_unauthenticated"`
 	AutoDevOpsDomain                                       string                    `json:"auto_devops_domain"`
 	AutoDevOpsEnabled                                      bool                      `json:"auto_devops_enabled"`
 	AutomaticPurchasedStorageAllocation                    bool                      `json:"automatic_purchased_storage_allocation"`
@@ -243,6 +252,7 @@ type Settings struct {
 	HomePageURL                                            string                    `json:"home_page_url"`
 	HousekeepingEnabled                                    bool                      `json:"housekeeping_enabled"`
 	HousekeepingOptimizeRepositoryPeriod                   int64                     `json:"housekeeping_optimize_repository_period"`
+	ImportJobsConcurrencyLimit                             int64                     `json:"import_jobs_concurrency_limit"`
 	ImportSources                                          []string                  `json:"import_sources"`
 	InactiveProjectsDeleteAfterMonths                      int64                     `json:"inactive_projects_delete_after_months"`
 	InactiveProjectsMinSizeMB                              int64                     `json:"inactive_projects_min_size_mb"`
@@ -255,6 +265,8 @@ type Settings struct {
 	JiraConnectApplicationKey                              string                    `json:"jira_connect_application_key"`
 	JiraConnectPublicKeyStorageEnabled                     bool                      `json:"jira_connect_public_key_storage_enabled"`
 	JiraConnectProxyURL                                    string                    `json:"jira_connect_proxy_url"`
+	JobPlayLimitPerUserProject                             int64                     `json:"job_play_limit_per_user_project"`
+	JobRetryLimitPerUserProject                            int64                     `json:"job_retry_limit_per_user_project"`
 	KeepLatestArtifact                                     bool                      `json:"keep_latest_artifact"`
 	KrokiEnabled                                           bool                      `json:"kroki_enabled"`
 	KrokiFormats                                           map[string]bool           `json:"kroki_formats"`
@@ -272,6 +284,8 @@ type Settings struct {
 	MaxAttachmentSize                                      int64                     `json:"max_attachment_size"`
 	MaxDecompressedArchiveSize                             int64                     `json:"max_decompressed_archive_size"`
 	MaxExportSize                                          int64                     `json:"max_export_size"`
+	MaxGitHubResponseSizeLimit                             int64                     `json:"max_github_response_size_limit"`
+	MaxHTTPResponseSizeLimit                               int64                     `json:"max_http_response_size_limit"`
 	MaxImportRemoteFileSize                                int64                     `json:"max_import_remote_file_size"`
 	MaxImportSize                                          int64                     `json:"max_import_size"`
 	MaxLoginAttempts                                       int64                     `json:"max_login_attempts"`
@@ -308,18 +322,23 @@ type Settings struct {
 	PasswordLowercaseRequired                              bool                      `json:"password_lowercase_required"`
 	PerformanceBarAllowedGroupPath                         string                    `json:"performance_bar_allowed_group_path"`
 	PersonalAccessTokenPrefix                              string                    `json:"personal_access_token_prefix"`
+	PipelineCancelLimitPerUserProject                      int64                     `json:"pipeline_cancel_limit_per_user_project"`
 	PipelineLimitPerProjectUserSha                         int64                     `json:"pipeline_limit_per_project_user_sha"`
+	PipelineLimitPerUser                                   int64                     `json:"pipeline_limit_per_user"`
+	PipelineRetryLimitPerUserProject                       int64                     `json:"pipeline_retry_limit_per_user_project"`
 	PlantumlEnabled                                        bool                      `json:"plantuml_enabled"`
 	PlantumlURL                                            string                    `json:"plantuml_url"`
 	PollingIntervalMultiplier                              float64                   `json:"polling_interval_multiplier,string"`
 	PreventMergeRequestsAuthorApproval                     bool                      `json:"prevent_merge_requests_author_approval"`
 	PreventMergeRequestsCommittersApproval                 bool                      `json:"prevent_merge_requests_committers_approval"`
+	ProjectAuditEventsAPILimit                             int64                     `json:"project_audit_events_api_limit"`
 	ProjectDownloadExportLimit                             int64                     `json:"project_download_export_limit"`
 	ProjectExportEnabled                                   bool                      `json:"project_export_enabled"`
 	ProjectExportLimit                                     int64                     `json:"project_export_limit"`
 	ProjectImportLimit                                     int64                     `json:"project_import_limit"`
 	ProjectJobsAPIRateLimit                                int64                     `json:"project_jobs_api_rate_limit"`
 	ProjectRunnerTokenExpirationInterval                   int64                     `json:"project_runner_token_expiration_interval"`
+	ProjectSecretsLimit                                    int64                     `json:"project_secrets_limit"`
 	ProjectsAPIRateLimitUnauthenticated                    int64                     `json:"projects_api_rate_limit_unauthenticated"`
 	PrometheusMetricsEnabled                               bool                      `json:"prometheus_metrics_enabled"`
 	ProtectedCIVariables                                   bool                      `json:"protected_ci_variables"`
@@ -330,6 +349,7 @@ type Settings struct {
 	RSAKeyRestriction                                      int64                     `json:"rsa_key_restriction"`
 	RateLimitingResponseText                               string                    `json:"rate_limiting_response_text"`
 	RawBlobRequestLimit                                    int64                     `json:"raw_blob_request_limit"`
+	RawBlobRequestLimitUnauthenticated                     int64                     `json:"raw_blob_request_limit_unauthenticated"`
 	RecaptchaEnabled                                       bool                      `json:"recaptcha_enabled"`
 	RecaptchaPrivateKey                                    string                    `json:"recaptcha_private_key"`
 	RecaptchaSiteKey                                       string                    `json:"recaptcha_site_key"`
@@ -345,7 +365,12 @@ type Settings struct {
 	RequirePersonalAccessTokenExpiry                       bool                      `json:"require_personal_access_token_expiry"`
 	RequireTwoFactorAuthentication                         bool                      `json:"require_two_factor_authentication"`
 	RestrictedVisibilityLevels                             []VisibilityValue         `json:"restricted_visibility_levels"`
+	RunnerJobsEndpointsAPILimit                            int64                     `json:"runner_jobs_endpoints_api_limit"`
+	RunnerJobsPatchTraceAPILimit                           int64                     `json:"runner_jobs_patch_trace_api_limit"`
+	RunnerJobsRequestAPILimit                              int64                     `json:"runner_jobs_request_api_limit"`
 	RunnerTokenExpirationInterval                          int64                     `json:"runner_token_expiration_interval"`
+	ScanExecutionPoliciesActionLimit                       int64                     `json:"scan_execution_policies_action_limit"`
+	ScanExecutionPoliciesScheduleLimit                     int64                     `json:"scan_execution_policies_schedule_limit"`
 	SearchRateLimit                                        int64                     `json:"search_rate_limit"`
 	SearchRateLimitUnauthenticated                         int64                     `json:"search_rate_limit_unauthenticated"`
 	SecretDetectionRevocationTokenTypesURL                 string                    `json:"secret_detection_revocation_token_types_url"`
@@ -394,20 +419,30 @@ type Settings struct {
 	StaticObjectsExternalStorageAuthToken                  string                    `json:"static_objects_external_storage_auth_token"`
 	StaticObjectsExternalStorageURL                        string                    `json:"static_objects_external_storage_url"`
 	SuggestPipelineEnabled                                 bool                      `json:"suggest_pipeline_enabled"`
+	TagsCreateLimit                                        int64                     `json:"tags_create_limit"`
 	TerminalMaxSessionTime                                 int64                     `json:"terminal_max_session_time"`
 	Terms                                                  string                    `json:"terms"`
 	ThrottleAuthenticatedAPIEnabled                        bool                      `json:"throttle_authenticated_api_enabled"`
 	ThrottleAuthenticatedAPIPeriodInSeconds                int64                     `json:"throttle_authenticated_api_period_in_seconds"`
 	ThrottleAuthenticatedAPIRequestsPerPeriod              int64                     `json:"throttle_authenticated_api_requests_per_period"`
+	ThrottleAuthenticatedDependencyProxyEnabled            bool                      `json:"throttle_authenticated_dependency_proxy_enabled"`
+	ThrottleAuthenticatedDependencyProxyPeriodInSeconds    int64                     `json:"throttle_authenticated_dependency_proxy_period_in_seconds"`
+	ThrottleAuthenticatedDependencyProxyRequestsPerPeriod  int64                     `json:"throttle_authenticated_dependency_proxy_requests_per_period"`
 	ThrottleAuthenticatedDeprecatedAPIEnabled              bool                      `json:"throttle_authenticated_deprecated_api_enabled"`
 	ThrottleAuthenticatedDeprecatedAPIPeriodInSeconds      int64                     `json:"throttle_authenticated_deprecated_api_period_in_seconds"`
 	ThrottleAuthenticatedDeprecatedAPIRequestsPerPeriod    int64                     `json:"throttle_authenticated_deprecated_api_requests_per_period"`
 	ThrottleAuthenticatedFilesAPIEnabled                   bool                      `json:"throttle_authenticated_files_api_enabled"`
 	ThrottleAuthenticatedFilesAPIPeriodInSeconds           int64                     `json:"throttle_authenticated_files_api_period_in_seconds"`
 	ThrottleAuthenticatedFilesAPIRequestsPerPeriod         int64                     `json:"throttle_authenticated_files_api_requests_per_period"`
+	ThrottleAuthenticatedGitHTTPEnabled                    bool                      `json:"throttle_authenticated_git_http_enabled"`
+	ThrottleAuthenticatedGitHTTPPeriodInSeconds            int64                     `json:"throttle_authenticated_git_http_period_in_seconds"`
+	ThrottleAuthenticatedGitHTTPRequestsPerPeriod          int64                     `json:"throttle_authenticated_git_http_requests_per_period"`
 	ThrottleAuthenticatedGitLFSEnabled                     bool                      `json:"throttle_authenticated_git_lfs_enabled"`
 	ThrottleAuthenticatedGitLFSPeriodInSeconds             int64                     `json:"throttle_authenticated_git_lfs_period_in_seconds"`
 	ThrottleAuthenticatedGitLFSRequestsPerPeriod           int64                     `json:"throttle_authenticated_git_lfs_requests_per_period"`
+	ThrottleAuthenticatedMCPEnabled                        bool                      `json:"throttle_authenticated_mcp_enabled"`
+	ThrottleAuthenticatedMCPPeriodInSeconds                int64                     `json:"throttle_authenticated_mcp_period_in_seconds"`
+	ThrottleAuthenticatedMCPRequestsPerPeriod              int64                     `json:"throttle_authenticated_mcp_requests_per_period"`
 	ThrottleAuthenticatedPackagesAPIEnabled                bool                      `json:"throttle_authenticated_packages_api_enabled"`
 	ThrottleAuthenticatedPackagesAPIPeriodInSeconds        int64                     `json:"throttle_authenticated_packages_api_period_in_seconds"`
 	ThrottleAuthenticatedPackagesAPIRequestsPerPeriod      int64                     `json:"throttle_authenticated_packages_api_requests_per_period"`
@@ -429,6 +464,9 @@ type Settings struct {
 	ThrottleUnauthenticatedFilesAPIEnabled                 bool                      `json:"throttle_unauthenticated_files_api_enabled"`
 	ThrottleUnauthenticatedFilesAPIPeriodInSeconds         int64                     `json:"throttle_unauthenticated_files_api_period_in_seconds"`
 	ThrottleUnauthenticatedFilesAPIRequestsPerPeriod       int64                     `json:"throttle_unauthenticated_files_api_requests_per_period"`
+	ThrottleUnauthenticatedGitHTTPEnabled                  bool                      `json:"throttle_unauthenticated_git_http_enabled"`
+	ThrottleUnauthenticatedGitHTTPPeriodInSeconds          int64                     `json:"throttle_unauthenticated_git_http_period_in_seconds"`
+	ThrottleUnauthenticatedGitHTTPRequestsPerPeriod        int64                     `json:"throttle_unauthenticated_git_http_requests_per_period"`
 	ThrottleUnauthenticatedGitLFSEnabled                   bool                      `json:"throttle_unauthenticated_git_lfs_enabled"`
 	ThrottleUnauthenticatedGitLFSPeriodInSeconds           int64                     `json:"throttle_unauthenticated_git_lfs_period_in_seconds"`
 	ThrottleUnauthenticatedGitLFSRequestsPerPeriod         int64                     `json:"throttle_unauthenticated_git_lfs_requests_per_period"`
@@ -456,10 +494,20 @@ type Settings struct {
 	UserDefaultsToPrivateProfile                           bool                      `json:"user_defaults_to_private_profile"`
 	UserOauthApplications                                  bool                      `json:"user_oauth_applications"`
 	UserShowAddSSHKeyMessage                               bool                      `json:"user_show_add_ssh_key_message"`
+	UsersAPILimitFollowers                                 int64                     `json:"users_api_limit_followers"`
+	UsersAPILimitFollowing                                 int64                     `json:"users_api_limit_following"`
+	UsersAPILimitGPGKey                                    int64                     `json:"users_api_limit_gpg_key"`
+	UsersAPILimitGPGKeys                                   int64                     `json:"users_api_limit_gpg_keys"`
+	UsersAPILimitSSHKey                                    int64                     `json:"users_api_limit_ssh_key"`
+	UsersAPILimitSSHKeys                                   int64                     `json:"users_api_limit_ssh_keys"`
+	UsersAPILimitStatus                                    int64                     `json:"users_api_limit_status"`
 	UsersGetByIDLimit                                      int64                     `json:"users_get_by_id_limit"`
 	UsersGetByIDLimitAllowlistRaw                          string                    `json:"users_get_by_id_limit_allowlist_raw"`
 	ValidRunnerRegistrars                                  []string                  `json:"valid_runner_registrars"`
 	VersionCheckEnabled                                    bool                      `json:"version_check_enabled"`
+	VirtualRegistriesEndpointsAPILimit                     int64                     `json:"virtual_registries_endpoints_api_limit"`
+	WebHookEventResendLimit                                int64                     `json:"web_hook_event_resend_limit"`
+	WebHookTestLimit                                       int64                     `json:"web_hook_test_limit"`
 	WebIDEClientsidePreviewEnabled                         bool                      `json:"web_ide_clientside_preview_enabled"`
 	WhatsNewVariant                                        string                    `json:"whats_new_variant"`
 	WikiPageMaxContentBytes                                int64                     `json:"wiki_page_max_content_bytes"`
@@ -493,6 +541,10 @@ type Settings struct {
 	ThrottleUnauthenticatedRequestsPerPeriod int64 `json:"throttle_unauthenticated_requests_per_period"`
 	// Deprecated: Replaced by SearchRateLimit in GitLab 14.9 (removed in 15.0).
 	UserEmailLookupLimit int64 `json:"user_email_lookup_limit"`
+	// Deprecated: Use AutocompleteUsersLimit instead. The API never exposed autocomplete_users.
+	AutocompleteUsers int64 `json:"autocomplete_users"`
+	// Deprecated: Use AutocompleteUsersUnauthenticatedLimit instead. The API never exposed autocomplete_users_unauthenticated.
+	AutocompleteUsersUnauthenticated int64 `json:"autocomplete_users_unauthenticated"`
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
@@ -541,6 +593,7 @@ func (s *SettingsService) GetSettings(options ...RequestOptionFunc) (*Settings, 
 // GitLab API docs:
 // https://docs.gitlab.com/api/settings/#update-application-settings
 type UpdateSettingsOptions struct {
+	AIActionAPIRateLimit                                   *int64                                  `url:"ai_action_api_rate_limit,omitempty" json:"ai_action_api_rate_limit,omitempty"`
 	AbuseNotificationEmail                                 *string                                 `url:"abuse_notification_email,omitempty" json:"abuse_notification_email,omitempty"`
 	AdminMode                                              *bool                                   `url:"admin_mode,omitempty" json:"admin_mode,omitempty"`
 	AfterSignOutPath                                       *string                                 `url:"after_sign_out_path,omitempty" json:"after_sign_out_path,omitempty"`
@@ -562,16 +615,18 @@ type UpdateSettingsOptions struct {
 	AssetProxyEnabled                                      *bool                                   `url:"asset_proxy_enabled,omitempty" json:"asset_proxy_enabled,omitempty"`
 	AssetProxySecretKey                                    *string                                 `url:"asset_proxy_secret_key,omitempty" json:"asset_proxy_secret_key,omitempty"`
 	AssetProxyURL                                          *string                                 `url:"asset_proxy_url,omitempty" json:"asset_proxy_url,omitempty"`
+	AuditEventsAPILimit                                    *int64                                  `url:"audit_events_api_limit,omitempty" json:"audit_events_api_limit,omitempty"`
 	AuthorizedKeysEnabled                                  *bool                                   `url:"authorized_keys_enabled,omitempty" json:"authorized_keys_enabled,omitempty"`
 	AutoBanUserOnExcessiveProjectsDownload                 *bool                                   `url:"auto_ban_user_on_excessive_projects_download,omitempty" json:"auto_ban_user_on_excessive_projects_download,omitempty"`
-	AutocompleteUsers                                      *int64                                  `url:"autocomplete_users,omitempty" json:"autocomplete_users,omitempty"`
-	AutocompleteUsersUnauthenticated                       *int64                                  `url:"autocomplete_users_unauthenticated,omitempty" json:"autocomplete_users_unauthenticated,omitempty"`
+	AutocompleteUsersLimit                                 *int64                                  `url:"autocomplete_users_limit,omitempty" json:"autocomplete_users_limit,omitempty"`
 	AutoDevOpsDomain                                       *string                                 `url:"auto_devops_domain,omitempty" json:"auto_devops_domain,omitempty"`
 	AutoDevOpsEnabled                                      *bool                                   `url:"auto_devops_enabled,omitempty" json:"auto_devops_enabled,omitempty"`
+	AutocompleteUsersUnauthenticatedLimit                  *int64                                  `url:"autocomplete_users_unauthenticated_limit,omitempty" json:"autocomplete_users_unauthenticated_limit,omitempty"`
 	AutomaticPurchasedStorageAllocation                    *bool                                   `url:"automatic_purchased_storage_allocation,omitempty" json:"automatic_purchased_storage_allocation,omitempty"`
 	BulkImportConcurrentPipelineBatchLimit                 *int64                                  `url:"bulk_import_concurrent_pipeline_batch_limit,omitempty" json:"bulk_import_concurrent_pipeline_batch_limit,omitempty"`
 	BulkImportEnabled                                      *bool                                   `url:"bulk_import_enabled,omitempty" json:"bulk_import_enabled,omitempty"`
 	BulkImportMaxDownloadFileSize                          *int64                                  `url:"bulk_import_max_download_file_size,omitempty" json:"bulk_import_max_download_file_size,omitempty"`
+	CILintLimitPerUser                                     *int64                                  `url:"ci_lint_limit_per_user,omitempty" json:"ci_lint_limit_per_user,omitempty"`
 	CanCreateGroup                                         *bool                                   `url:"can_create_group,omitempty" json:"can_create_group,omitempty"`
 	CanCreateOrganization                                  *bool                                   `url:"can_create_organization,omitempty" json:"can_create_organization,omitempty"`
 	CheckNamespacePlan                                     *bool                                   `url:"check_namespace_plan,omitempty" json:"check_namespace_plan,omitempty"`
@@ -583,6 +638,9 @@ type UpdateSettingsOptions struct {
 	ConcurrentBitbucketImportJobsLimit                     *int64                                  `url:"concurrent_bitbucket_import_jobs_limit,omitempty" json:"concurrent_bitbucket_import_jobs_limit,omitempty"`
 	ConcurrentBitbucketServerImportJobsLimit               *int64                                  `url:"concurrent_bitbucket_server_import_jobs_limit,omitempty" json:"concurrent_bitbucket_server_import_jobs_limit,omitempty"`
 	ConcurrentGitHubImportJobsLimit                        *int64                                  `url:"concurrent_github_import_jobs_limit,omitempty" json:"concurrent_github_import_jobs_limit,omitempty"`
+	ConcurrentPullRequestImportJobsLimit                   *int64                                  `url:"concurrent_pull_request_import_jobs_limit,omitempty" json:"concurrent_pull_request_import_jobs_limit,omitempty"`
+	ConcurrentRelationBatchExportLimit                     *int64                                  `url:"concurrent_relation_batch_export_limit,omitempty" json:"concurrent_relation_batch_export_limit,omitempty"`
+	ConcurrentRelationExportLimit                          *int64                                  `url:"concurrent_relation_export_limit,omitempty" json:"concurrent_relation_export_limit,omitempty"` // Requires the limit_concurrent_project_exports feature flag (GitLab 19.4, off by default). See https://docs.gitlab.com/api/settings/
 	ContainerExpirationPoliciesEnableHistoricEntries       *bool                                   `url:"container_expiration_policies_enable_historic_entries,omitempty" json:"container_expiration_policies_enable_historic_entries,omitempty"`
 	ContainerRegistryCleanupTagsServiceMaxListSize         *int64                                  `url:"container_registry_cleanup_tags_service_max_list_size,omitempty" json:"container_registry_cleanup_tags_service_max_list_size,omitempty"`
 	ContainerRegistryDeleteTagsServiceTimeout              *int64                                  `url:"container_registry_delete_tags_service_timeout,omitempty" json:"container_registry_delete_tags_service_timeout,omitempty"`
@@ -698,6 +756,7 @@ type UpdateSettingsOptions struct {
 	FlocEnabled                                            *bool                                   `url:"floc_enabled,omitempty" json:"floc_enabled,omitempty"`
 	GeoNodeAllowedIPs                                      *string                                 `url:"geo_node_allowed_ips,omitempty" json:"geo_node_allowed_ips,omitempty"`
 	GeoStatusTimeout                                       *int64                                  `url:"geo_status_timeout,omitempty" json:"geo_status_timeout,omitempty"`
+	GitPushPipelineLimit                                   *int64                                  `url:"git_push_pipeline_limit,omitempty" json:"git_push_pipeline_limit,omitempty"`
 	GitRateLimitUsersAlertlist                             *[]int64                                `url:"git_rate_limit_users_alertlist,omitempty" json:"git_rate_limit_users_alertlist,omitempty"`
 	GitTwoFactorSessionExpiry                              *int64                                  `url:"git_two_factor_session_expiry,omitempty" json:"git_two_factor_session_expiry,omitempty"`
 	GitalyTimeoutDefault                                   *int64                                  `url:"gitaly_timeout_default,omitempty" json:"gitaly_timeout_default,omitempty"`
@@ -713,11 +772,13 @@ type UpdateSettingsOptions struct {
 	GrafanaEnabled                                         *bool                                   `url:"grafana_enabled,omitempty" json:"grafana_enabled,omitempty"`
 	GrafanaURL                                             *string                                 `url:"grafana_url,omitempty" json:"grafana_url,omitempty"`
 	GravatarEnabled                                        *bool                                   `url:"gravatar_enabled,omitempty" json:"gravatar_enabled,omitempty"`
+	GroupAuditEventsAPILimit                               *int64                                  `url:"group_audit_events_api_limit,omitempty" json:"group_audit_events_api_limit,omitempty"`
 	GroupDownloadExportLimit                               *int64                                  `url:"group_download_export_limit,omitempty" json:"group_download_export_limit,omitempty"`
 	GroupExportLimit                                       *int64                                  `url:"group_export_limit,omitempty" json:"group_export_limit,omitempty"`
 	GroupImportLimit                                       *int64                                  `url:"group_import_limit,omitempty" json:"group_import_limit,omitempty"`
 	GroupOwnersCanManageDefaultBranchProtection            *bool                                   `url:"group_owners_can_manage_default_branch_protection,omitempty" json:"group_owners_can_manage_default_branch_protection,omitempty"`
 	GroupRunnerTokenExpirationInterval                     *int64                                  `url:"group_runner_token_expiration_interval,omitempty" json:"group_runner_token_expiration_interval,omitempty"`
+	GroupSecretsLimit                                      *int64                                  `url:"group_secrets_limit,omitempty" json:"group_secrets_limit,omitempty"`
 	HTMLEmailsEnabled                                      *bool                                   `url:"html_emails_enabled,omitempty" json:"html_emails_enabled,omitempty"`
 	HashedStorageEnabled                                   *bool                                   `url:"hashed_storage_enabled,omitempty" json:"hashed_storage_enabled,omitempty"`
 	HelpPageDocumentationBaseURL                           *string                                 `url:"help_page_documentation_base_url,omitempty" json:"help_page_documentation_base_url,omitempty"`
@@ -729,6 +790,7 @@ type UpdateSettingsOptions struct {
 	HomePageURL                                            *string                                 `url:"home_page_url,omitempty" json:"home_page_url,omitempty"`
 	HousekeepingEnabled                                    *bool                                   `url:"housekeeping_enabled,omitempty" json:"housekeeping_enabled,omitempty"`
 	HousekeepingOptimizeRepositoryPeriod                   *int64                                  `url:"housekeeping_optimize_repository_period,omitempty" json:"housekeeping_optimize_repository_period,omitempty"`
+	ImportJobsConcurrencyLimit                             *int64                                  `url:"import_jobs_concurrency_limit,omitempty" json:"import_jobs_concurrency_limit,omitempty"`
 	ImportSources                                          *[]string                               `url:"import_sources,omitempty" json:"import_sources,omitempty"`
 	InactiveProjectsDeleteAfterMonths                      *int64                                  `url:"inactive_projects_delete_after_months,omitempty" json:"inactive_projects_delete_after_months,omitempty"`
 	InactiveProjectsMinSizeMB                              *int64                                  `url:"inactive_projects_min_size_mb,omitempty" json:"inactive_projects_min_size_mb,omitempty"`
@@ -741,6 +803,8 @@ type UpdateSettingsOptions struct {
 	JiraConnectApplicationKey                              *string                                 `url:"jira_connect_application_key,omitempty" json:"jira_connect_application_key,omitempty"`
 	JiraConnectPublicKeyStorageEnabled                     *bool                                   `url:"jira_connect_public_key_storage_enabled,omitempty" json:"jira_connect_public_key_storage_enabled,omitempty"`
 	JiraConnectProxyURL                                    *string                                 `url:"jira_connect_proxy_url,omitempty" json:"jira_connect_proxy_url,omitempty"`
+	JobPlayLimitPerUserProject                             *int64                                  `url:"job_play_limit_per_user_project,omitempty" json:"job_play_limit_per_user_project,omitempty"`   // Requires the rate_limit_job_play feature flag (GitLab 19.5, off by default). See https://docs.gitlab.com/api/settings/
+	JobRetryLimitPerUserProject                            *int64                                  `url:"job_retry_limit_per_user_project,omitempty" json:"job_retry_limit_per_user_project,omitempty"` // Requires the rate_limit_job_retry feature flag (GitLab 19.5, off by default). See https://docs.gitlab.com/api/settings/
 	KeepLatestArtifact                                     *bool                                   `url:"keep_latest_artifact,omitempty" json:"keep_latest_artifact,omitempty"`
 	KrokiEnabled                                           *bool                                   `url:"kroki_enabled,omitempty" json:"kroki_enabled,omitempty"`
 	KrokiFormats                                           *map[string]bool                        `url:"kroki_formats,omitempty" json:"kroki_formats,omitempty"`
@@ -758,6 +822,8 @@ type UpdateSettingsOptions struct {
 	MaxAttachmentSize                                      *int64                                  `url:"max_attachment_size,omitempty" json:"max_attachment_size,omitempty"`
 	MaxDecompressedArchiveSize                             *int64                                  `url:"max_decompressed_archive_size,omitempty" json:"max_decompressed_archive_size,omitempty"`
 	MaxExportSize                                          *int64                                  `url:"max_export_size,omitempty" json:"max_export_size,omitempty"`
+	MaxGitHubResponseSizeLimit                             *int64                                  `url:"max_github_response_size_limit,omitempty" json:"max_github_response_size_limit,omitempty"`
+	MaxHTTPResponseSizeLimit                               *int64                                  `url:"max_http_response_size_limit,omitempty" json:"max_http_response_size_limit,omitempty"`
 	MaxImportRemoteFileSize                                *int64                                  `url:"max_import_remote_file_size,omitempty" json:"max_import_remote_file_size,omitempty"`
 	MaxImportSize                                          *int64                                  `url:"max_import_size,omitempty" json:"max_import_size,omitempty"`
 	MaxLoginAttempts                                       *int64                                  `url:"max_login_attempts,omitempty" json:"max_login_attempts,omitempty"`
@@ -794,18 +860,23 @@ type UpdateSettingsOptions struct {
 	PasswordLowercaseRequired                              *bool                                   `url:"password_lowercase_required,omitempty" json:"password_lowercase_required,omitempty"`
 	PerformanceBarAllowedGroupPath                         *string                                 `url:"performance_bar_allowed_group_path,omitempty" json:"performance_bar_allowed_group_path,omitempty"`
 	PersonalAccessTokenPrefix                              *string                                 `url:"personal_access_token_prefix,omitempty" json:"personal_access_token_prefix,omitempty"`
+	PipelineCancelLimitPerUserProject                      *int64                                  `url:"pipeline_cancel_limit_per_user_project,omitempty" json:"pipeline_cancel_limit_per_user_project,omitempty"`
+	PipelineLimitPerUser                                   *int64                                  `url:"pipeline_limit_per_user,omitempty" json:"pipeline_limit_per_user,omitempty"`
+	PipelineRetryLimitPerUserProject                       *int64                                  `url:"pipeline_retry_limit_per_user_project,omitempty" json:"pipeline_retry_limit_per_user_project,omitempty"` // Requires the rate_limit_pipeline_retry feature flag (GitLab 19.5, off by default). See https://docs.gitlab.com/api/settings/
 	PlantumlEnabled                                        *bool                                   `url:"plantuml_enabled,omitempty" json:"plantuml_enabled,omitempty"`
 	PlantumlURL                                            *string                                 `url:"plantuml_url,omitempty" json:"plantuml_url,omitempty"`
 	PipelineLimitPerProjectUserSha                         *int64                                  `url:"pipeline_limit_per_project_user_sha,omitempty" json:"pipeline_limit_per_project_user_sha,omitempty"`
 	PollingIntervalMultiplier                              *float64                                `url:"polling_interval_multiplier,omitempty" json:"polling_interval_multiplier,omitempty"`
 	PreventMergeRequestsAuthorApproval                     *bool                                   `url:"prevent_merge_requests_author_approval,omitempty" json:"prevent_merge_requests_author_approval,omitempty"`
 	PreventMergeRequestsCommittersApproval                 *bool                                   `url:"prevent_merge_requests_committers_approval,omitempty" json:"prevent_merge_requests_committers_approval,omitempty"`
+	ProjectAuditEventsAPILimit                             *int64                                  `url:"project_audit_events_api_limit,omitempty" json:"project_audit_events_api_limit,omitempty"`
 	ProjectDownloadExportLimit                             *int64                                  `url:"project_download_export_limit,omitempty" json:"project_download_export_limit,omitempty"`
 	ProjectExportEnabled                                   *bool                                   `url:"project_export_enabled,omitempty" json:"project_export_enabled,omitempty"`
 	ProjectExportLimit                                     *int64                                  `url:"project_export_limit,omitempty" json:"project_export_limit,omitempty"`
 	ProjectImportLimit                                     *int64                                  `url:"project_import_limit,omitempty" json:"project_import_limit,omitempty"`
 	ProjectJobsAPIRateLimit                                *int64                                  `url:"project_jobs_api_rate_limit,omitempty" json:"project_jobs_api_rate_limit,omitempty"`
 	ProjectRunnerTokenExpirationInterval                   *int64                                  `url:"project_runner_token_expiration_interval,omitempty" json:"project_runner_token_expiration_interval,omitempty"`
+	ProjectSecretsLimit                                    *int64                                  `url:"project_secrets_limit,omitempty" json:"project_secrets_limit,omitempty"`
 	ProjectsAPIRateLimitUnauthenticated                    *int64                                  `url:"projects_api_rate_limit_unauthenticated,omitempty" json:"projects_api_rate_limit_unauthenticated,omitempty"`
 	PrometheusMetricsEnabled                               *bool                                   `url:"prometheus_metrics_enabled,omitempty" json:"prometheus_metrics_enabled,omitempty"`
 	ProtectedCIVariables                                   *bool                                   `url:"protected_ci_variables,omitempty" json:"protected_ci_variables,omitempty"`
@@ -816,6 +887,7 @@ type UpdateSettingsOptions struct {
 	RSAKeyRestriction                                      *int64                                  `url:"rsa_key_restriction,omitempty" json:"rsa_key_restriction,omitempty"`
 	RateLimitingResponseText                               *string                                 `url:"rate_limiting_response_text,omitempty" json:"rate_limiting_response_text,omitempty"`
 	RawBlobRequestLimit                                    *int64                                  `url:"raw_blob_request_limit,omitempty" json:"raw_blob_request_limit,omitempty"`
+	RawBlobRequestLimitUnauthenticated                     *int64                                  `url:"raw_blob_request_limit_unauthenticated,omitempty" json:"raw_blob_request_limit_unauthenticated,omitempty"`
 	RecaptchaEnabled                                       *bool                                   `url:"recaptcha_enabled,omitempty" json:"recaptcha_enabled,omitempty"`
 	RecaptchaPrivateKey                                    *string                                 `url:"recaptcha_private_key,omitempty" json:"recaptcha_private_key,omitempty"`
 	RecaptchaSiteKey                                       *string                                 `url:"recaptcha_site_key,omitempty" json:"recaptcha_site_key,omitempty"`
@@ -831,7 +903,12 @@ type UpdateSettingsOptions struct {
 	RequirePersonalAccessTokenExpiry                       *bool                                   `url:"require_personal_access_token_expiry,omitempty" json:"require_personal_access_token_expiry,omitempty"`
 	RequireTwoFactorAuthentication                         *bool                                   `url:"require_two_factor_authentication,omitempty" json:"require_two_factor_authentication,omitempty"`
 	RestrictedVisibilityLevels                             *[]VisibilityValue                      `url:"restricted_visibility_levels,omitempty" json:"restricted_visibility_levels,omitempty"`
+	RunnerJobsEndpointsAPILimit                            *int64                                  `url:"runner_jobs_endpoints_api_limit,omitempty" json:"runner_jobs_endpoints_api_limit,omitempty"`
+	RunnerJobsPatchTraceAPILimit                           *int64                                  `url:"runner_jobs_patch_trace_api_limit,omitempty" json:"runner_jobs_patch_trace_api_limit,omitempty"`
+	RunnerJobsRequestAPILimit                              *int64                                  `url:"runner_jobs_request_api_limit,omitempty" json:"runner_jobs_request_api_limit,omitempty"`
 	RunnerTokenExpirationInterval                          *int64                                  `url:"runner_token_expiration_interval,omitempty" json:"runner_token_expiration_interval,omitempty"`
+	ScanExecutionPoliciesActionLimit                       *int64                                  `url:"scan_execution_policies_action_limit,omitempty" json:"scan_execution_policies_action_limit,omitempty"`
+	ScanExecutionPoliciesScheduleLimit                     *int64                                  `url:"scan_execution_policies_schedule_limit,omitempty" json:"scan_execution_policies_schedule_limit,omitempty"`
 	SearchRateLimit                                        *int64                                  `url:"search_rate_limit,omitempty" json:"search_rate_limit,omitempty"`
 	SearchRateLimitUnauthenticated                         *int64                                  `url:"search_rate_limit_unauthenticated,omitempty" json:"search_rate_limit_unauthenticated,omitempty"`
 	SecretDetectionRevocationTokenTypesURL                 *string                                 `url:"secret_detection_revocation_token_types_url,omitempty" json:"secret_detection_revocation_token_types_url,omitempty"`
@@ -880,20 +957,30 @@ type UpdateSettingsOptions struct {
 	StaticObjectsExternalStorageAuthToken                  *string                                 `url:"static_objects_external_storage_auth_token,omitempty" json:"static_objects_external_storage_auth_token,omitempty"`
 	StaticObjectsExternalStorageURL                        *string                                 `url:"static_objects_external_storage_url,omitempty" json:"static_objects_external_storage_url,omitempty"`
 	SuggestPipelineEnabled                                 *bool                                   `url:"suggest_pipeline_enabled,omitempty" json:"suggest_pipeline_enabled,omitempty"`
+	TagsCreateLimit                                        *int64                                  `url:"tags_create_limit,omitempty" json:"tags_create_limit,omitempty"`
 	TerminalMaxSessionTime                                 *int64                                  `url:"terminal_max_session_time,omitempty" json:"terminal_max_session_time,omitempty"`
 	Terms                                                  *string                                 `url:"terms,omitempty" json:"terms,omitempty"`
 	ThrottleAuthenticatedAPIEnabled                        *bool                                   `url:"throttle_authenticated_api_enabled,omitempty" json:"throttle_authenticated_api_enabled,omitempty"`
 	ThrottleAuthenticatedAPIPeriodInSeconds                *int64                                  `url:"throttle_authenticated_api_period_in_seconds,omitempty" json:"throttle_authenticated_api_period_in_seconds,omitempty"`
 	ThrottleAuthenticatedAPIRequestsPerPeriod              *int64                                  `url:"throttle_authenticated_api_requests_per_period,omitempty" json:"throttle_authenticated_api_requests_per_period,omitempty"`
+	ThrottleAuthenticatedDependencyProxyEnabled            *bool                                   `url:"throttle_authenticated_dependency_proxy_enabled,omitempty" json:"throttle_authenticated_dependency_proxy_enabled,omitempty"`
+	ThrottleAuthenticatedDependencyProxyPeriodInSeconds    *int64                                  `url:"throttle_authenticated_dependency_proxy_period_in_seconds,omitempty" json:"throttle_authenticated_dependency_proxy_period_in_seconds,omitempty"`
+	ThrottleAuthenticatedDependencyProxyRequestsPerPeriod  *int64                                  `url:"throttle_authenticated_dependency_proxy_requests_per_period,omitempty" json:"throttle_authenticated_dependency_proxy_requests_per_period,omitempty"`
 	ThrottleAuthenticatedDeprecatedAPIEnabled              *bool                                   `url:"throttle_authenticated_deprecated_api_enabled,omitempty" json:"throttle_authenticated_deprecated_api_enabled,omitempty"`
 	ThrottleAuthenticatedDeprecatedAPIPeriodInSeconds      *int64                                  `url:"throttle_authenticated_deprecated_api_period_in_seconds,omitempty" json:"throttle_authenticated_deprecated_api_period_in_seconds,omitempty"`
 	ThrottleAuthenticatedDeprecatedAPIRequestsPerPeriod    *int64                                  `url:"throttle_authenticated_deprecated_api_requests_per_period,omitempty" json:"throttle_authenticated_deprecated_api_requests_per_period,omitempty"`
 	ThrottleAuthenticatedFilesAPIEnabled                   *bool                                   `url:"throttle_authenticated_files_api_enabled,omitempty" json:"throttle_authenticated_files_api_enabled,omitempty"`
 	ThrottleAuthenticatedFilesAPIPeriodInSeconds           *int64                                  `url:"throttle_authenticated_files_api_period_in_seconds,omitempty" json:"throttle_authenticated_files_api_period_in_seconds,omitempty"`
 	ThrottleAuthenticatedFilesAPIRequestsPerPeriod         *int64                                  `url:"throttle_authenticated_files_api_requests_per_period,omitempty" json:"throttle_authenticated_files_api_requests_per_period,omitempty"`
+	ThrottleAuthenticatedGitHTTPEnabled                    *bool                                   `url:"throttle_authenticated_git_http_enabled,omitempty" json:"throttle_authenticated_git_http_enabled,omitempty"`
+	ThrottleAuthenticatedGitHTTPPeriodInSeconds            *int64                                  `url:"throttle_authenticated_git_http_period_in_seconds,omitempty" json:"throttle_authenticated_git_http_period_in_seconds,omitempty"`
+	ThrottleAuthenticatedGitHTTPRequestsPerPeriod          *int64                                  `url:"throttle_authenticated_git_http_requests_per_period,omitempty" json:"throttle_authenticated_git_http_requests_per_period,omitempty"`
 	ThrottleAuthenticatedGitLFSEnabled                     *bool                                   `url:"throttle_authenticated_git_lfs_enabled,omitempty" json:"throttle_authenticated_git_lfs_enabled,omitempty"`
 	ThrottleAuthenticatedGitLFSPeriodInSeconds             *int64                                  `url:"throttle_authenticated_git_lfs_period_in_seconds,omitempty" json:"throttle_authenticated_git_lfs_period_in_seconds,omitempty"`
 	ThrottleAuthenticatedGitLFSRequestsPerPeriod           *int64                                  `url:"throttle_authenticated_git_lfs_requests_per_period,omitempty" json:"throttle_authenticated_git_lfs_requests_per_period,omitempty"`
+	ThrottleAuthenticatedMCPEnabled                        *bool                                   `url:"throttle_authenticated_mcp_enabled,omitempty" json:"throttle_authenticated_mcp_enabled,omitempty"`
+	ThrottleAuthenticatedMCPPeriodInSeconds                *int64                                  `url:"throttle_authenticated_mcp_period_in_seconds,omitempty" json:"throttle_authenticated_mcp_period_in_seconds,omitempty"`
+	ThrottleAuthenticatedMCPRequestsPerPeriod              *int64                                  `url:"throttle_authenticated_mcp_requests_per_period,omitempty" json:"throttle_authenticated_mcp_requests_per_period,omitempty"`
 	ThrottleAuthenticatedPackagesAPIEnabled                *bool                                   `url:"throttle_authenticated_packages_api_enabled,omitempty" json:"throttle_authenticated_packages_api_enabled,omitempty"`
 	ThrottleAuthenticatedPackagesAPIPeriodInSeconds        *int64                                  `url:"throttle_authenticated_packages_api_period_in_seconds,omitempty" json:"throttle_authenticated_packages_api_period_in_seconds,omitempty"`
 	ThrottleAuthenticatedPackagesAPIRequestsPerPeriod      *int64                                  `url:"throttle_authenticated_packages_api_requests_per_period,omitempty" json:"throttle_authenticated_packages_api_requests_per_period,omitempty"`
@@ -915,6 +1002,9 @@ type UpdateSettingsOptions struct {
 	ThrottleUnauthenticatedFilesAPIEnabled                 *bool                                   `url:"throttle_unauthenticated_files_api_enabled,omitempty" json:"throttle_unauthenticated_files_api_enabled,omitempty"`
 	ThrottleUnauthenticatedFilesAPIPeriodInSeconds         *int64                                  `url:"throttle_unauthenticated_files_api_period_in_seconds,omitempty" json:"throttle_unauthenticated_files_api_period_in_seconds,omitempty"`
 	ThrottleUnauthenticatedFilesAPIRequestsPerPeriod       *int64                                  `url:"throttle_unauthenticated_files_api_requests_per_period,omitempty" json:"throttle_unauthenticated_files_api_requests_per_period,omitempty"`
+	ThrottleUnauthenticatedGitHTTPEnabled                  *bool                                   `url:"throttle_unauthenticated_git_http_enabled,omitempty" json:"throttle_unauthenticated_git_http_enabled,omitempty"`
+	ThrottleUnauthenticatedGitHTTPPeriodInSeconds          *int64                                  `url:"throttle_unauthenticated_git_http_period_in_seconds,omitempty" json:"throttle_unauthenticated_git_http_period_in_seconds,omitempty"`
+	ThrottleUnauthenticatedGitHTTPRequestsPerPeriod        *int64                                  `url:"throttle_unauthenticated_git_http_requests_per_period,omitempty" json:"throttle_unauthenticated_git_http_requests_per_period,omitempty"`
 	ThrottleUnauthenticatedGitLFSEnabled                   *bool                                   `url:"throttle_unauthenticated_git_lfs_enabled,omitempty" json:"throttle_unauthenticated_git_lfs_enabled,omitempty"`
 	ThrottleUnauthenticatedGitLFSPeriodInSeconds           *int64                                  `url:"throttle_unauthenticated_git_lfs_period_in_seconds,omitempty" json:"throttle_unauthenticated_git_lfs_period_in_seconds,omitempty"`
 	ThrottleUnauthenticatedGitLFSRequestsPerPeriod         *int64                                  `url:"throttle_unauthenticated_git_lfs_requests_per_period,omitempty" json:"throttle_unauthenticated_git_lfs_requests_per_period,omitempty"`
@@ -942,10 +1032,20 @@ type UpdateSettingsOptions struct {
 	UserEmailLookupLimit                                   *int64                                  `url:"user_email_lookup_limit,omitempty" json:"user_email_lookup_limit,omitempty"`
 	UserOauthApplications                                  *bool                                   `url:"user_oauth_applications,omitempty" json:"user_oauth_applications,omitempty"`
 	UserShowAddSSHKeyMessage                               *bool                                   `url:"user_show_add_ssh_key_message,omitempty" json:"user_show_add_ssh_key_message,omitempty"`
+	UsersAPILimitFollowers                                 *int64                                  `url:"users_api_limit_followers,omitempty" json:"users_api_limit_followers,omitempty"`
+	UsersAPILimitFollowing                                 *int64                                  `url:"users_api_limit_following,omitempty" json:"users_api_limit_following,omitempty"`
+	UsersAPILimitGPGKey                                    *int64                                  `url:"users_api_limit_gpg_key,omitempty" json:"users_api_limit_gpg_key,omitempty"`
+	UsersAPILimitGPGKeys                                   *int64                                  `url:"users_api_limit_gpg_keys,omitempty" json:"users_api_limit_gpg_keys,omitempty"`
+	UsersAPILimitSSHKey                                    *int64                                  `url:"users_api_limit_ssh_key,omitempty" json:"users_api_limit_ssh_key,omitempty"`
+	UsersAPILimitSSHKeys                                   *int64                                  `url:"users_api_limit_ssh_keys,omitempty" json:"users_api_limit_ssh_keys,omitempty"`
+	UsersAPILimitStatus                                    *int64                                  `url:"users_api_limit_status,omitempty" json:"users_api_limit_status,omitempty"`
 	UsersGetByIDLimit                                      *int64                                  `url:"users_get_by_id_limit,omitempty" json:"users_get_by_id_limit,omitempty"`
 	UsersGetByIDLimitAllowlistRaw                          *string                                 `url:"users_get_by_id_limit_allowlist_raw,omitempty" json:"users_get_by_id_limit_allowlist_raw,omitempty"`
 	ValidRunnerRegistrars                                  *[]string                               `url:"valid_runner_registrars,omitempty" json:"valid_runner_registrars,omitempty"`
 	VersionCheckEnabled                                    *bool                                   `url:"version_check_enabled,omitempty" json:"version_check_enabled,omitempty"`
+	VirtualRegistriesEndpointsAPILimit                     *int64                                  `url:"virtual_registries_endpoints_api_limit,omitempty" json:"virtual_registries_endpoints_api_limit,omitempty"`
+	WebHookEventResendLimit                                *int64                                  `url:"web_hook_event_resend_limit,omitempty" json:"web_hook_event_resend_limit,omitempty"`
+	WebHookTestLimit                                       *int64                                  `url:"web_hook_test_limit,omitempty" json:"web_hook_test_limit,omitempty"`
 	WebIDEClientsidePreviewEnabled                         *bool                                   `url:"web_ide_clientside_preview_enabled,omitempty" json:"web_ide_clientside_preview_enabled,omitempty"`
 	WhatsNewVariant                                        *string                                 `url:"whats_new_variant,omitempty" json:"whats_new_variant,omitempty"`
 	WikiPageMaxContentBytes                                *int64                                  `url:"wiki_page_max_content_bytes,omitempty" json:"wiki_page_max_content_bytes,omitempty"`
@@ -977,6 +1077,10 @@ type UpdateSettingsOptions struct {
 	ThrottleUnauthenticatedPeriodInSeconds *int64 `url:"throttle_unauthenticated_period_in_seconds,omitempty" json:"throttle_unauthenticated_period_in_seconds,omitempty"`
 	// Deprecated: Use ThrottleUnauthenticatedWebRequestsPerPeriod or ThrottleUnauthenticatedAPIRequestsPerPeriod instead. (Deprecated in GitLab 14.3)
 	ThrottleUnauthenticatedRequestsPerPeriod *int64 `url:"throttle_unauthenticated_requests_per_period,omitempty" json:"throttle_unauthenticated_requests_per_period,omitempty"`
+	// Deprecated: Use AutocompleteUsersLimit instead. The API never accepted autocomplete_users.
+	AutocompleteUsers *int64 `url:"autocomplete_users,omitempty" json:"autocomplete_users,omitempty"`
+	// Deprecated: Use AutocompleteUsersUnauthenticatedLimit instead. The API never accepted autocomplete_users_unauthenticated.
+	AutocompleteUsersUnauthenticated *int64 `url:"autocomplete_users_unauthenticated,omitempty" json:"autocomplete_users_unauthenticated,omitempty"`
 }
 
 // BranchProtectionDefaultsOptions represents default Git protected branch permissions options.
