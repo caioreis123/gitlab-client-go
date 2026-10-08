@@ -1,3 +1,18 @@
+## 3.17.0
+
+### 🚀 Features
+
+- feat(settings): add missing rate limit fields to Settings ([!3071](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3071)) by [Frederico Frazao](https://gitlab.com/fredfrazao)
+
+
+
+# [3.17.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.16.2...v3.17.0) (2026-10-08)
+
+
+### Features
+
+* **settings:** add missing rate limit fields to Settings ([7f7e0af](https://gitlab.com/gitlab-org/api/client-go/commit/7f7e0afa04f85e2f0a8e73d40b43ca245f090e6c))
+
 ## 3.16.2
 
 ### 🐛 Bug Fixes
