@@ -168,20 +168,20 @@ type (
 		// SetProjectGoogleChatSettings sets up the Google Chat integration for a project.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/integrations.html#set-up-google-chat
+		// https://docs.gitlab.com/api/project_integrations/#set-up-google-chat
 		SetProjectGoogleChatSettings(pid any, opt *SetProjectGoogleChatOptions, options ...RequestOptionFunc) (*GoogleChatIntegration, *Response, error)
 
 		// DisableProjectGoogleChat disables the Google Chat integration for a project.
 		// Integration settings are reset.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/integrations.html#disable-google-chat
+		// https://docs.gitlab.com/api/project_integrations/#disable-google-chat
 		DisableProjectGoogleChat(pid any, options ...RequestOptionFunc) (*Response, error)
 
 		// GetProjectGoogleChatSettings gets the Google Chat integration settings for a project.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/integrations.html#get-google-chat-settings
+		// https://docs.gitlab.com/api/project_integrations/#get-google-chat-settings
 		GetProjectGoogleChatSettings(pid any, options ...RequestOptionFunc) (*GoogleChatIntegration, *Response, error)
 
 		// GetGroupMattermostIntegration retrieves the Mattermost integration for a group.
@@ -523,7 +523,7 @@ type SetGroupWebexTeamsOptions struct {
 // SetProjectGoogleChatOptions represents the available SetProjectGoogleChatSettings() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/integrations.html#set-up-google-chat
+// https://docs.gitlab.com/api/project_integrations/#set-up-google-chat
 type SetProjectGoogleChatOptions struct {
 	Webhook                             *string `url:"webhook,omitempty" json:"webhook,omitempty"`
 	NotifyOnlyBrokenPipelines           *bool   `url:"notify_only_broken_pipelines,omitempty" json:"notify_only_broken_pipelines,omitempty"`
