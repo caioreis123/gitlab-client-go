@@ -1,3 +1,22 @@
+## 3.16.1
+
+### 🐛 Bug Fixes
+
+- fix(settings): decode prevent_merge_requests_*_approval from GetSettings ([!3073](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3073)) by [Edwin Smulders](https://gitlab.com/Dutchy-)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/oauth2 to v0.37.0 ([!3068](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3068)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [3.16.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.16.0...v3.16.1) (2026-10-08)
+
+
+### Bug Fixes
+
+* **settings:** decode prevent_merge_requests_*_approval from GetSettings ([b845977](https://gitlab.com/gitlab-org/api/client-go/commit/b845977e5e03f1959d9bc6a07d47bf7a43377083))
+
 ## 3.16.0
 
 ### 🚀 Features
