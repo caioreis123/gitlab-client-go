@@ -1,3 +1,23 @@
+## 3.16.2
+
+### 🐛 Bug Fixes
+
+- fix(projects): correct deprecated field annotations ([!3080](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3080)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+### 🔄 Other Changes
+
+- docs(integrations): fix dead Google Chat API doc links ([!3081](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3081)) by [Anish Kumar](https://gitlab.com/anishisbusy)
+- chore(deps): update dependency golangci-lint to v2.14.0 ([!3072](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3072)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [3.16.2](https://gitlab.com/gitlab-org/api/client-go/compare/v3.16.1...v3.16.2) (2026-10-08)
+
+
+### Bug Fixes
+
+* **projects:** correct deprecated field annotations ([3cf3a68](https://gitlab.com/gitlab-org/api/client-go/commit/3cf3a687b819b17c9be8b7a5203f799a3af8c5b5))
+
 ## 3.16.1
 
 ### 🐛 Bug Fixes
