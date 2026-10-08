@@ -312,8 +312,8 @@ type Settings struct {
 	PlantumlEnabled                                        bool                      `json:"plantuml_enabled"`
 	PlantumlURL                                            string                    `json:"plantuml_url"`
 	PollingIntervalMultiplier                              float64                   `json:"polling_interval_multiplier,string"`
-	PreventMergeRequestsAuthorApproval                     bool                      `json:"prevent_merge_request_author_approval"`
-	PreventMergeRequestsCommittersApproval                 bool                      `json:"prevent_merge_request_committers_approval"`
+	PreventMergeRequestsAuthorApproval                     bool                      `json:"prevent_merge_requests_author_approval"`
+	PreventMergeRequestsCommittersApproval                 bool                      `json:"prevent_merge_requests_committers_approval"`
 	ProjectDownloadExportLimit                             int64                     `json:"project_download_export_limit"`
 	ProjectExportEnabled                                   bool                      `json:"project_export_enabled"`
 	ProjectExportLimit                                     int64                     `json:"project_export_limit"`

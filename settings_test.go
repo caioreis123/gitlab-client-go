@@ -303,3 +303,26 @@ func TestGetSettings_SecretPushProtectionAvailable(t *testing.T) {
 
 	assert.True(t, settings.SecretPushProtectionAvailable)
 }
+
+func TestGetSettings_PreventMergeRequestsApproval(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN an instance that prevents approval by the author and by committers
+	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{
+			"id": 1,
+			"prevent_merge_requests_author_approval": true,
+			"prevent_merge_requests_committers_approval": true
+		}`)
+	})
+
+	// WHEN the settings are read
+	settings, _, err := client.Settings.GetSettings()
+	require.NoError(t, err)
+
+	// THEN both settings are decoded as set
+	assert.True(t, settings.PreventMergeRequestsAuthorApproval)
+	assert.True(t, settings.PreventMergeRequestsCommittersApproval)
+}
