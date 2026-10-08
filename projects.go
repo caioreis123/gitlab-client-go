@@ -585,16 +585,17 @@ type BasicProject struct {
 
 // ContainerExpirationPolicy represents the container expiration policy.
 type ContainerExpirationPolicy struct {
-	Cadence         string     `json:"cadence"`
-	KeepN           int64      `json:"keep_n"`
-	OlderThan       string     `json:"older_than"`
-	NameRegexDelete string     `json:"name_regex_delete"`
-	NameRegexKeep   string     `json:"name_regex_keep"`
-	Enabled         bool       `json:"enabled"`
-	NextRunAt       *time.Time `json:"next_run_at"`
+	Cadence       string     `json:"cadence"`
+	KeepN         int64      `json:"keep_n"`
+	OlderThan     string     `json:"older_than"`
+	NameRegex     string     `json:"name_regex"`
+	NameRegexKeep string     `json:"name_regex_keep"`
+	Enabled       bool       `json:"enabled"`
+	NextRunAt     *time.Time `json:"next_run_at"`
 
-	// Deprecated: use NameRegexDelete instead
-	NameRegex string `json:"name_regex"`
+	// Deprecated: The GitLab API does not return name_regex_delete, so this
+	// is always empty. Use NameRegex instead.
+	NameRegexDelete string `json:"name_regex_delete"`
 }
 
 // ForkParent represents the parent project when this is a fork.
@@ -988,25 +989,21 @@ type CreateProjectOptions struct {
 	// Deprecated: use Merge Request Approvals API instead
 	ApprovalsBeforeMerge *int64 `url:"approvals_before_merge,omitempty" json:"approvals_before_merge,omitempty"`
 	// Deprecated: use PublicJobs instead
-	PublicBuilds *bool `url:"public_builds,omitempty" json:"public_builds,omitempty"`
-	// Deprecated: No longer supported in recent versions.
+	PublicBuilds               *bool `url:"public_builds,omitempty" json:"public_builds,omitempty"`
 	CIForwardDeploymentEnabled *bool `url:"ci_forward_deployment_enabled,omitempty" json:"ci_forward_deployment_enabled,omitempty"`
 	// Deprecated: Use ContainerRegistryAccessLevel instead.
 	ContainerRegistryEnabled *bool `url:"container_registry_enabled,omitempty" json:"container_registry_enabled,omitempty"`
 	// Deprecated: Use EmailsEnabled instead
 	EmailsDisabled *bool `url:"emails_disabled,omitempty" json:"emails_disabled,omitempty"`
 	// Deprecated: Use IssuesAccessLevel instead.
-	IssuesEnabled *bool `url:"issues_enabled,omitempty" json:"issues_enabled,omitempty"`
-	// Deprecated: No longer supported in recent versions.
+	IssuesEnabled  *bool   `url:"issues_enabled,omitempty" json:"issues_enabled,omitempty"`
 	IssuesTemplate *string `url:"issues_template,omitempty" json:"issues_template,omitempty"`
 	// Deprecated: Use BuildsAccessLevel instead.
 	JobsEnabled *bool `url:"jobs_enabled,omitempty" json:"jobs_enabled,omitempty"`
 	// Deprecated: Use MergeRequestsAccessLevel instead.
-	MergeRequestsEnabled *bool `url:"merge_requests_enabled,omitempty" json:"merge_requests_enabled,omitempty"`
-	// Deprecated: No longer supported in recent versions.
+	MergeRequestsEnabled  *bool   `url:"merge_requests_enabled,omitempty" json:"merge_requests_enabled,omitempty"`
 	MergeRequestsTemplate *string `url:"merge_requests_template,omitempty" json:"merge_requests_template,omitempty"`
-	// Deprecated: No longer supported in recent versions.
-	ServiceDeskEnabled *bool `url:"service_desk_enabled,omitempty" json:"service_desk_enabled,omitempty"`
+	ServiceDeskEnabled    *bool   `url:"service_desk_enabled,omitempty" json:"service_desk_enabled,omitempty"`
 	// Deprecated: Use SnippetsAccessLevel instead.
 	SnippetsEnabled *bool `url:"snippets_enabled,omitempty" json:"snippets_enabled,omitempty"`
 	// Deprecated: Use Topics instead. (Deprecated in GitLab 14.0)
@@ -1020,15 +1017,25 @@ type CreateProjectOptions struct {
 //
 // GitLab API docs: https://docs.gitlab.com/api/projects/#create-a-project
 type ContainerExpirationPolicyAttributes struct {
-	Cadence         *string `url:"cadence,omitempty" json:"cadence,omitempty"`
-	KeepN           *int64  `url:"keep_n,omitempty" json:"keep_n,omitempty"`
-	OlderThan       *string `url:"older_than,omitempty" json:"older_than,omitempty"`
-	NameRegexDelete *string `url:"name_regex_delete,omitempty" json:"name_regex_delete,omitempty"`
-	NameRegexKeep   *string `url:"name_regex_keep,omitempty" json:"name_regex_keep,omitempty"`
-	Enabled         *bool   `url:"enabled,omitempty" json:"enabled,omitempty"`
+	Cadence       *string `url:"cadence,omitempty" json:"cadence,omitempty"`
+	KeepN         *int64  `url:"keep_n,omitempty" json:"keep_n,omitempty"`
+	OlderThan     *string `url:"older_than,omitempty" json:"older_than,omitempty"`
+	NameRegex     *string `url:"name_regex,omitempty" json:"name_regex,omitempty"`
+	NameRegexKeep *string `url:"name_regex_keep,omitempty" json:"name_regex_keep,omitempty"`
+	Enabled       *bool   `url:"enabled,omitempty" json:"enabled,omitempty"`
 
-	// Deprecated: Is replaced by NameRegexDelete and is internally hardwired to its value.
-	NameRegex *string `url:"name_regex,omitempty" json:"name_regex,omitempty"`
+	// Deprecated: The GitLab API does not support name_regex_delete and
+	// ignores it. Use NameRegex instead. For backward compatibility, its
+	// value is copied to NameRegex when NameRegex is not set.
+	NameRegexDelete *string `url:"name_regex_delete,omitempty" json:"name_regex_delete,omitempty"`
+}
+
+// applyNameRegexDeleteFallback copies the deprecated NameRegexDelete value to
+// NameRegex when NameRegex is not set, as the API only supports name_regex.
+func (a *ContainerExpirationPolicyAttributes) applyNameRegexDeleteFallback() {
+	if a != nil && a.NameRegex == nil {
+		a.NameRegex = a.NameRegexDelete
+	}
 }
 
 // ProjectAvatar represents a GitLab project avatar.
@@ -1049,11 +1056,7 @@ func (a *ProjectAvatar) MarshalJSON() ([]byte, error) {
 }
 
 func (s *ProjectsService) CreateProject(opt *CreateProjectOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
-	if opt.ContainerExpirationPolicyAttributes != nil {
-		// This is needed to satisfy the API. Should be deleted
-		// when NameRegex is removed (it's now deprecated).
-		opt.ContainerExpirationPolicyAttributes.NameRegex = opt.ContainerExpirationPolicyAttributes.NameRegexDelete
-	}
+	opt.ContainerExpirationPolicyAttributes.applyNameRegexDeleteFallback()
 
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
@@ -1075,11 +1078,7 @@ func (s *ProjectsService) CreateProject(opt *CreateProjectOptions, options ...Re
 type CreateProjectForUserOptions CreateProjectOptions
 
 func (s *ProjectsService) CreateProjectForUser(user int64, opt *CreateProjectForUserOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
-	if opt.ContainerExpirationPolicyAttributes != nil {
-		// This is needed to satisfy the API. Should be deleted
-		// when NameRegex is removed (it's now deprecated).
-		opt.ContainerExpirationPolicyAttributes.NameRegex = opt.ContainerExpirationPolicyAttributes.NameRegexDelete
-	}
+	opt.ContainerExpirationPolicyAttributes.applyNameRegexDeleteFallback()
 
 	reqOpts := []doOption{
 		withMethod(http.MethodPost),
@@ -1221,11 +1220,7 @@ type EditProjectOptions struct {
 }
 
 func (s *ProjectsService) EditProject(pid any, opt *EditProjectOptions, options ...RequestOptionFunc) (*Project, *Response, error) {
-	if opt.ContainerExpirationPolicyAttributes != nil {
-		// This is needed to satisfy the API. Should be deleted
-		// when NameRegex is removed (it's now deprecated).
-		opt.ContainerExpirationPolicyAttributes.NameRegex = opt.ContainerExpirationPolicyAttributes.NameRegexDelete
-	}
+	opt.ContainerExpirationPolicyAttributes.applyNameRegexDeleteFallback()
 
 	reqOpts := []doOption{
 		withMethod(http.MethodPut),
