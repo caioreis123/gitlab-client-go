@@ -483,3 +483,79 @@ func TestResetRunnerAuthenticationToken(t *testing.T) {
 	assert.Equal(t, want, token)
 	assert.Equal(t, 201, resp.StatusCode)
 }
+
+func TestResetRunnerAuthenticationTokenByToken(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that resets a runner's token using its current token
+	mux.HandleFunc("/api/v4/runners/reset_authentication_token", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{"token": "current-token"})
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{
+			"token": "6337ff461c94fd3fa32ba3b1ff4125",
+			"token_expires_at": "2021-09-27T21:05:03.203Z"
+		}`)
+	})
+
+	// WHEN resetting the token by token
+	opt := &ResetRunnerAuthenticationTokenByTokenOptions{Token: new("current-token")}
+	token, resp, err := client.Runners.ResetRunnerAuthenticationTokenByToken(opt)
+
+	// THEN the new token is returned
+	require.NoError(t, err)
+	want := &RunnerAuthenticationToken{
+		Token:          new("6337ff461c94fd3fa32ba3b1ff4125"),
+		TokenExpiresAt: new(time.Date(2021, time.September, 27, 21, 5, 3, 203000000, time.UTC)),
+	}
+	assert.Equal(t, want, token)
+	assert.Equal(t, http.StatusCreated, resp.StatusCode)
+
+	// WHEN a request option fails
+	token, resp, err = client.Runners.ResetRunnerAuthenticationTokenByToken(opt, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, token)
+}
+
+func TestGetRunnerRouterDiscovery(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns Job Router info for a valid runner token
+	mux.HandleFunc("/api/v4/runners/router/discovery", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		if r.Header.Get("Runner-Token") != "runner-token" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		fmt.Fprint(w, `{"server_url": "wss://kas.example.com"}`)
+	})
+
+	// WHEN getting the discovery information
+	discovery, resp, err := client.Runners.GetRunnerRouterDiscovery("runner-token")
+
+	// THEN the Job Router URL is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, &RunnerRouterDiscovery{ServerURL: "wss://kas.example.com"}, discovery)
+
+	// WHEN the runner token is invalid
+	discovery, resp, err = client.Runners.GetRunnerRouterDiscovery("wrong")
+
+	// THEN a 403 error is returned
+	require.Error(t, err)
+	assert.Nil(t, discovery)
+	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+
+	// WHEN a request option fails
+	discovery, resp, err = client.Runners.GetRunnerRouterDiscovery("runner-token", errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, discovery)
+}

@@ -261,6 +261,51 @@ func (c *MockRunnersServiceInterfaceGetRunnerDetailsCall) DoAndReturn(f func(any
 	return c
 }
 
+// GetRunnerRouterDiscovery mocks base method.
+func (m *MockRunnersServiceInterface) GetRunnerRouterDiscovery(runnerToken string, options ...gitlab.RequestOptionFunc) (*gitlab.RunnerRouterDiscovery, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{runnerToken}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetRunnerRouterDiscovery", varargs...)
+	ret0, _ := ret[0].(*gitlab.RunnerRouterDiscovery)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetRunnerRouterDiscovery indicates an expected call of GetRunnerRouterDiscovery.
+func (mr *MockRunnersServiceInterfaceMockRecorder) GetRunnerRouterDiscovery(runnerToken any, options ...any) *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{runnerToken}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRunnerRouterDiscovery", reflect.TypeOf((*MockRunnersServiceInterface)(nil).GetRunnerRouterDiscovery), varargs...)
+	return &MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall{Call: call}
+}
+
+// MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall wrap *gomock.Call
+type MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall) Return(arg0 *gitlab.RunnerRouterDiscovery, arg1 *gitlab.Response, arg2 error) *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall) Do(f func(string, ...gitlab.RequestOptionFunc) (*gitlab.RunnerRouterDiscovery, *gitlab.Response, error)) *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall) DoAndReturn(f func(string, ...gitlab.RequestOptionFunc) (*gitlab.RunnerRouterDiscovery, *gitlab.Response, error)) *MockRunnersServiceInterfaceGetRunnerRouterDiscoveryCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // ListAllRunners mocks base method.
 func (m *MockRunnersServiceInterface) ListAllRunners(opt *gitlab.ListRunnersOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.Runner, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
@@ -795,6 +840,51 @@ func (c *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenCall) Do(f fun
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenCall) DoAndReturn(f func(int64, ...gitlab.RequestOptionFunc) (*gitlab.RunnerAuthenticationToken, *gitlab.Response, error)) *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// ResetRunnerAuthenticationTokenByToken mocks base method.
+func (m *MockRunnersServiceInterface) ResetRunnerAuthenticationTokenByToken(opt *gitlab.ResetRunnerAuthenticationTokenByTokenOptions, options ...gitlab.RequestOptionFunc) (*gitlab.RunnerAuthenticationToken, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ResetRunnerAuthenticationTokenByToken", varargs...)
+	ret0, _ := ret[0].(*gitlab.RunnerAuthenticationToken)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ResetRunnerAuthenticationTokenByToken indicates an expected call of ResetRunnerAuthenticationTokenByToken.
+func (mr *MockRunnersServiceInterfaceMockRecorder) ResetRunnerAuthenticationTokenByToken(opt any, options ...any) *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResetRunnerAuthenticationTokenByToken", reflect.TypeOf((*MockRunnersServiceInterface)(nil).ResetRunnerAuthenticationTokenByToken), varargs...)
+	return &MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall{Call: call}
+}
+
+// MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall wrap *gomock.Call
+type MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall) Return(arg0 *gitlab.RunnerAuthenticationToken, arg1 *gitlab.Response, arg2 error) *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall) Do(f func(*gitlab.ResetRunnerAuthenticationTokenByTokenOptions, ...gitlab.RequestOptionFunc) (*gitlab.RunnerAuthenticationToken, *gitlab.Response, error)) *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall) DoAndReturn(f func(*gitlab.ResetRunnerAuthenticationTokenByTokenOptions, ...gitlab.RequestOptionFunc) (*gitlab.RunnerAuthenticationToken, *gitlab.Response, error)) *MockRunnersServiceInterfaceResetRunnerAuthenticationTokenByTokenCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
