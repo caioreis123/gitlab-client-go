@@ -33,7 +33,9 @@ var (
 	routeRunnersIDJobs                           = route("runners/%s/jobs")
 	routeRunnersIDManagers                       = route("runners/%s/managers")
 	routeRunnersIDResetAuthenticationToken       = route("runners/%d/reset_authentication_token")
+	routeRunnersResetAuthenticationToken         = route("runners/reset_authentication_token")
 	routeRunnersResetRegistrationToken           = route("runners/reset_registration_token")
+	routeRunnersRouterDiscovery                  = route("runners/router/discovery")
 	routeRunnersVerify                           = route("runners/verify")
 )
 
@@ -122,6 +124,20 @@ type (
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/runners/#reset-runners-authentication-token-by-using-the-runner-id
 		ResetRunnerAuthenticationToken(rid int64, options ...RequestOptionFunc) (*RunnerAuthenticationToken, *Response, error)
+		// ResetRunnerAuthenticationTokenByToken resets a runner's authentication
+		// token by using the current token as input.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/runners/#reset-runners-authentication-token-by-using-the-current-token
+		ResetRunnerAuthenticationTokenByToken(opt *ResetRunnerAuthenticationTokenByTokenOptions, options ...RequestOptionFunc) (*RunnerAuthenticationToken, *Response, error)
+		// GetRunnerRouterDiscovery gets the Job Router discovery information for
+		// the runner with the given authentication token. The Job Router is behind
+		// feature flags and is disabled by default; the API returns 501 if it is
+		// not available.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/runners/#discover-job-router-information
+		GetRunnerRouterDiscovery(runnerToken string, options ...RequestOptionFunc) (*RunnerRouterDiscovery, *Response, error)
 
 		// Deprecated: for removal in GitLab 20.0, see https://docs.gitlab.com/ci/runners/new_creation_workflow/ instead
 		ResetInstanceRunnerRegistrationToken(options ...RequestOptionFunc) (*RunnerRegistrationToken, *Response, error)
@@ -623,4 +639,38 @@ func (s *RunnersService) ResetRunnerAuthenticationToken(rid int64, options ...Re
 		return nil, resp, err
 	}
 	return res, resp, nil
+}
+
+// ResetRunnerAuthenticationTokenByTokenOptions represents the available
+// ResetRunnerAuthenticationTokenByToken() options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/runners/#reset-runners-authentication-token-by-using-the-current-token
+type ResetRunnerAuthenticationTokenByTokenOptions struct {
+	Token *string `url:"token" json:"token"`
+}
+
+func (s *RunnersService) ResetRunnerAuthenticationTokenByToken(opt *ResetRunnerAuthenticationTokenByTokenOptions, options ...RequestOptionFunc) (*RunnerAuthenticationToken, *Response, error) {
+	return do[*RunnerAuthenticationToken](s.client,
+		withMethod(http.MethodPost),
+		withPath(routeRunnersResetAuthenticationToken),
+		withAPIOpts(opt),
+		withRequestOpts(options...),
+	)
+}
+
+// RunnerRouterDiscovery represents the Job Router discovery information of a
+// runner.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/runners/#discover-job-router-information
+type RunnerRouterDiscovery struct {
+	ServerURL string `json:"server_url"`
+}
+
+func (s *RunnersService) GetRunnerRouterDiscovery(runnerToken string, options ...RequestOptionFunc) (*RunnerRouterDiscovery, *Response, error) {
+	return do[*RunnerRouterDiscovery](s.client,
+		withPath(routeRunnersRouterDiscovery),
+		withRequestOpts(append([]RequestOptionFunc{WithHeader("Runner-Token", runnerToken)}, options...)...),
+	)
 }
