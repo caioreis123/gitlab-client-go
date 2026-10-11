@@ -687,6 +687,49 @@ func TestAchievementsService_UpdateUserAchievement(t *testing.T) {
 	assert.False(t, userAchievement.ShowOnProfile)
 }
 
+func TestAchievementsService_UpdateUserAchievement_awardMessage(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that captures the mutation variables
+	mux, client := setup(t)
+
+	var got struct {
+		Variables struct {
+			Input map[string]any `json:"input"`
+		} `json:"variables"`
+	}
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&got))
+		fmt.Fprint(w, `
+			{
+				"data": {
+					"userAchievementsUpdate": {
+						"userAchievement": {
+							"id": "gid://gitlab/Achievements::UserAchievement/1",
+							"showOnProfile": true,
+							"awardMessage": "Well done!"
+						},
+						"errors": []
+					}
+				}
+			}
+		`)
+	})
+
+	// WHEN UpdateUserAchievement is called with only an award message
+	opt := &UpdateUserAchievementOptions{AwardMessage: new("Well done!")}
+	userAchievement, _, err := client.Achievements.UpdateUserAchievement(1, opt)
+
+	// THEN awardMessage is sent, showOnProfile is not, and the message is returned
+	require.NoError(t, err)
+	assert.Equal(t, map[string]any{
+		"userAchievementId": "gid://gitlab/Achievements::UserAchievement/1",
+		"awardMessage":      "Well done!",
+	}, got.Variables.Input)
+	assert.Equal(t, new("Well done!"), userAchievement.AwardMessage)
+}
+
 func TestAchievementsService_UpdateUserAchievement_errors(t *testing.T) {
 	t.Parallel()
 
