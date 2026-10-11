@@ -309,6 +309,9 @@ type UpdateUserAchievementOptions struct {
 	// ShowOnProfile indicates whether the awarded achievement is shown on
 	// the recipient's profile.
 	ShowOnProfile *bool
+	// AwardMessage is a message associated with the awarded achievement, up
+	// to 200 characters.
+	AwardMessage *string
 }
 
 // CreateAchievement creates a new achievement in a namespace.
@@ -610,6 +613,9 @@ func (s *AchievementsService) UpdateUserAchievement(userAchievementID int64, opt
 	if opt != nil {
 		if opt.ShowOnProfile != nil {
 			input["showOnProfile"] = opt.ShowOnProfile
+		}
+		if opt.AwardMessage != nil {
+			input["awardMessage"] = opt.AwardMessage
 		}
 	}
 
