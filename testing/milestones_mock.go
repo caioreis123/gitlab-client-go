@@ -173,6 +173,51 @@ func (c *MockMilestonesServiceInterfaceGetMilestoneCall) DoAndReturn(f func(any,
 	return c
 }
 
+// GetMilestoneBurndownChartEvents mocks base method.
+func (m *MockMilestonesServiceInterface) GetMilestoneBurndownChartEvents(pid any, milestone int64, opt *gitlab.GetMilestoneBurndownChartEventsOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.BurndownChartEvent, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, milestone, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetMilestoneBurndownChartEvents", varargs...)
+	ret0, _ := ret[0].([]*gitlab.BurndownChartEvent)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetMilestoneBurndownChartEvents indicates an expected call of GetMilestoneBurndownChartEvents.
+func (mr *MockMilestonesServiceInterfaceMockRecorder) GetMilestoneBurndownChartEvents(pid, milestone, opt any, options ...any) *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, milestone, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMilestoneBurndownChartEvents", reflect.TypeOf((*MockMilestonesServiceInterface)(nil).GetMilestoneBurndownChartEvents), varargs...)
+	return &MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall{Call: call}
+}
+
+// MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall wrap *gomock.Call
+type MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall) Return(arg0 []*gitlab.BurndownChartEvent, arg1 *gitlab.Response, arg2 error) *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall) Do(f func(any, int64, *gitlab.GetMilestoneBurndownChartEventsOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.BurndownChartEvent, *gitlab.Response, error)) *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall) DoAndReturn(f func(any, int64, *gitlab.GetMilestoneBurndownChartEventsOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.BurndownChartEvent, *gitlab.Response, error)) *MockMilestonesServiceInterfaceGetMilestoneBurndownChartEventsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetMilestoneIssues mocks base method.
 func (m *MockMilestonesServiceInterface) GetMilestoneIssues(pid any, milestone int64, opt *gitlab.GetMilestoneIssuesOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.Issue, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
@@ -304,6 +349,50 @@ func (c *MockMilestonesServiceInterfaceListMilestonesCall) Do(f func(any, *gitla
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockMilestonesServiceInterfaceListMilestonesCall) DoAndReturn(f func(any, *gitlab.ListMilestonesOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.Milestone, *gitlab.Response, error)) *MockMilestonesServiceInterfaceListMilestonesCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// PromoteMilestone mocks base method.
+func (m *MockMilestonesServiceInterface) PromoteMilestone(pid any, milestone int64, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, milestone}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "PromoteMilestone", varargs...)
+	ret0, _ := ret[0].(*gitlab.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// PromoteMilestone indicates an expected call of PromoteMilestone.
+func (mr *MockMilestonesServiceInterfaceMockRecorder) PromoteMilestone(pid, milestone any, options ...any) *MockMilestonesServiceInterfacePromoteMilestoneCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, milestone}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PromoteMilestone", reflect.TypeOf((*MockMilestonesServiceInterface)(nil).PromoteMilestone), varargs...)
+	return &MockMilestonesServiceInterfacePromoteMilestoneCall{Call: call}
+}
+
+// MockMilestonesServiceInterfacePromoteMilestoneCall wrap *gomock.Call
+type MockMilestonesServiceInterfacePromoteMilestoneCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMilestonesServiceInterfacePromoteMilestoneCall) Return(arg0 *gitlab.Response, arg1 error) *MockMilestonesServiceInterfacePromoteMilestoneCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMilestonesServiceInterfacePromoteMilestoneCall) Do(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockMilestonesServiceInterfacePromoteMilestoneCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMilestonesServiceInterfacePromoteMilestoneCall) DoAndReturn(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockMilestonesServiceInterfacePromoteMilestoneCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

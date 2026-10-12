@@ -565,3 +565,70 @@ func TestMilestonesService_GetMilestoneMergeRequests(t *testing.T) {
 	require.Nil(t, mrs)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
+
+func TestMilestonesService_PromoteMilestone(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/5/milestones/12/promote", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+	})
+
+	resp, err := client.Milestones.PromoteMilestone(5, 12, nil)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+
+	resp, err = client.Milestones.PromoteMilestone(5.01, 12, nil)
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	require.Nil(t, resp)
+
+	resp, err = client.Milestones.PromoteMilestone(5, 12, nil, errorOption)
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	require.Nil(t, resp)
+
+	resp, err = client.Milestones.PromoteMilestone(3, 12, nil)
+	require.Error(t, err)
+	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestMilestonesService_GetMilestoneBurndownChartEvents(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/5/milestones/12/burndown_events", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprintf(w, `
+			[
+				{
+					"weight": 10,
+					"action": "update"
+				}
+			]
+		`)
+	})
+
+	want := []*BurndownChartEvent{{
+		Weight: new(int64(10)),
+		Action: new("update"),
+	}}
+
+	bces, resp, err := client.Milestones.GetMilestoneBurndownChartEvents(5, 12, nil, nil)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, want, bces)
+
+	bces, resp, err = client.Milestones.GetMilestoneBurndownChartEvents(5.01, 12, nil, nil)
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	require.Nil(t, resp)
+	require.Nil(t, bces)
+
+	bces, resp, err = client.Milestones.GetMilestoneBurndownChartEvents(5, 12, nil, nil, errorOption)
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	require.Nil(t, resp)
+	require.Nil(t, bces)
+
+	bces, resp, err = client.Milestones.GetMilestoneBurndownChartEvents(3, 12, nil, nil)
+	require.Error(t, err)
+	require.Nil(t, bces)
+	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
