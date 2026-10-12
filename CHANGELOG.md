@@ -1,3 +1,31 @@
+## 3.18.0
+
+### 🚀 Features
+
+- feat(milestones): add promote and burndown events endpoints ([!3104](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3104)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- feat(achievements): support updating the award message of a user achievement ([!3110](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3110)) by [Zubeen](https://gitlab.com/syedzubeen)
+- fix(users): deprecate ignored skype and job_title options ([!3113](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3113)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(runners): add reset by token and router discovery endpoints ([!3114](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3114)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.18.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.17.0...v3.18.0) (2026-10-12)
+
+
+### Bug Fixes
+
+* **users:** deprecate ignored skype and job_title options ([d8cbbcc](https://gitlab.com/gitlab-org/api/client-go/commit/d8cbbcc000647e35552cbc4231c51778580666c4))
+
+
+### Features
+
+* **achievements:** support updating the award message of a user achievement ([27f8f94](https://gitlab.com/gitlab-org/api/client-go/commit/27f8f943b6e1f549fd09c35e26a614ecf60912fb))
+* **milestones:** add promote and burndown events endpoints ([c87ee79](https://gitlab.com/gitlab-org/api/client-go/commit/c87ee790352695a5eea859a7b191c5eb6e985249))
+* **runners:** add reset by token and router discovery endpoints ([f31cf6d](https://gitlab.com/gitlab-org/api/client-go/commit/f31cf6d11504bfae5577d79a0c48f2b704a0180d))
+
 ## 3.17.0
 
 ### 🚀 Features
