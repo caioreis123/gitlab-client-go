@@ -24,8 +24,10 @@ import (
 var (
 	routeProjectsIDMilestones                = route("projects/%s/milestones")
 	routeProjectsIDMilestonesID              = route("projects/%s/milestones/%d")
+	routeProjectsIDMilestonesIDBurndown      = route("projects/%s/milestones/%d/burndown_events")
 	routeProjectsIDMilestonesIDIssues        = route("projects/%s/milestones/%d/issues")
 	routeProjectsIDMilestonesIDMergeRequests = route("projects/%s/milestones/%d/merge_requests")
+	routeProjectsIDMilestonesIDPromote       = route("projects/%s/milestones/%d/promote")
 )
 
 type (
@@ -66,6 +68,17 @@ type (
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/milestones/#get-all-merge-requests-assigned-to-a-single-milestone
 		GetMilestoneMergeRequests(pid any, milestone int64, opt *GetMilestoneMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error)
+		// PromoteMilestone promotes a project milestone to a group milestone.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/milestones/#promote-a-milestone-to-group-milestone
+		PromoteMilestone(pid any, milestone int64, options ...RequestOptionFunc) (*Response, error)
+		// GetMilestoneBurndownChartEvents lists all burndown chart events for a
+		// single project milestone.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/milestones/#list-all-burndown-chart-events-for-a-milestone
+		GetMilestoneBurndownChartEvents(pid any, milestone int64, opt *GetMilestoneBurndownChartEventsOptions, options ...RequestOptionFunc) ([]*BurndownChartEvent, *Response, error)
 	}
 
 	// MilestonesService handles communication with the milestone related methods
@@ -211,6 +224,32 @@ type GetMilestoneMergeRequestsOptions struct {
 func (s *MilestonesService) GetMilestoneMergeRequests(pid any, milestone int64, opt *GetMilestoneMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	return do[[]*BasicMergeRequest](s.client,
 		withPath(routeProjectsIDMilestonesIDMergeRequests, ProjectID{pid}, milestone),
+		withAPIOpts(opt),
+		withRequestOpts(options...),
+	)
+}
+
+func (s *MilestonesService) PromoteMilestone(pid any, milestone int64, options ...RequestOptionFunc) (*Response, error) {
+	_, resp, err := do[none](s.client,
+		withMethod(http.MethodPost),
+		withPath(routeProjectsIDMilestonesIDPromote, ProjectID{pid}, milestone),
+		withRequestOpts(options...),
+	)
+	return resp, err
+}
+
+// GetMilestoneBurndownChartEventsOptions represents the available
+// GetMilestoneBurndownChartEvents() options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/milestones/#list-all-burndown-chart-events-for-a-milestone
+type GetMilestoneBurndownChartEventsOptions struct {
+	ListOptions
+}
+
+func (s *MilestonesService) GetMilestoneBurndownChartEvents(pid any, milestone int64, opt *GetMilestoneBurndownChartEventsOptions, options ...RequestOptionFunc) ([]*BurndownChartEvent, *Response, error) {
+	return do[[]*BurndownChartEvent](s.client,
+		withPath(routeProjectsIDMilestonesIDBurndown, ProjectID{pid}, milestone),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
