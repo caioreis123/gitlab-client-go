@@ -1049,3 +1049,70 @@ func TestIssueUnmarshalJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestIssuesCreateTodo(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that creates a todo on issue 2
+	mux.HandleFunc("/api/v4/projects/1/issues/2/todo", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"id": 42, "action_name": "marked", "target_type": "Issue", "state": "pending", "body": "Fix it"}`)
+	})
+
+	// WHEN creating the todo
+	todo, resp, err := client.Issues.CreateTodo(1, 2)
+
+	// THEN the todo is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(42), todo.ID)
+	assert.Equal(t, TodoAction("marked"), todo.ActionName)
+	assert.Equal(t, TodoTargetType("Issue"), todo.TargetType)
+	assert.Equal(t, "pending", todo.State)
+	assert.Equal(t, "Fix it", todo.Body)
+}
+
+func TestIssuesCreateTodo_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN creating the todo
+	todo, resp, err := client.Issues.CreateTodo(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, todo)
+}
+
+func TestIssuesCreateTodo_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN creating the todo
+	todo, resp, err := client.Issues.CreateTodo(1, 2, errorOption)
+
+	// THEN the request option error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, todo)
+}
+
+func TestIssuesCreateTodo_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN creating the todo
+	todo, resp, err := client.Issues.CreateTodo(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	assert.Nil(t, todo)
+}
