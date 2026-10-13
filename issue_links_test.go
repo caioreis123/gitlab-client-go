@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -407,4 +408,78 @@ func TestIssueLinksService_DeleteIssueLink(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, i)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestIssueLinksService_GetIssueLink(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns issue link 5 of issue 2
+	mux.HandleFunc("/api/v4/projects/1/issues/2/links/5", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{
+			"id": 5,
+			"source_issue": {"id": 83, "iid": 2, "project_id": 1, "title": "Source"},
+			"target_issue": {"id": 84, "iid": 14, "project_id": 4, "title": "Target"},
+			"link_type": "relates_to"
+		}`)
+	})
+
+	// WHEN getting the issue link
+	link, resp, err := client.IssueLinks.GetIssueLink(1, 2, 5)
+
+	// THEN the link is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(5), link.ID)
+	assert.Equal(t, "relates_to", link.LinkType)
+	require.NotNil(t, link.SourceIssue)
+	assert.Equal(t, int64(83), link.SourceIssue.ID)
+	assert.Equal(t, "Source", link.SourceIssue.Title)
+	require.NotNil(t, link.TargetIssue)
+	assert.Equal(t, int64(84), link.TargetIssue.ID)
+	assert.Equal(t, "Target", link.TargetIssue.Title)
+}
+
+func TestIssueLinksService_GetIssueLink_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN getting the issue link
+	link, resp, err := client.IssueLinks.GetIssueLink(1.01, 2, 5)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, link)
+}
+
+func TestIssueLinksService_GetIssueLink_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN getting the issue link
+	link, resp, err := client.IssueLinks.GetIssueLink(1, 2, 5, errorOption)
+
+	// THEN the request option error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, link)
+}
+
+func TestIssueLinksService_GetIssueLink_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN getting the issue link
+	link, resp, err := client.IssueLinks.GetIssueLink(3, 2, 5)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	assert.Nil(t, link)
 }

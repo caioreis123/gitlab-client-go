@@ -20,6 +20,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -183,4 +184,137 @@ func TestListIssueIterationEventsService_GetIssueIterationEvent(t *testing.T) {
 		Action: "add",
 	}
 	require.Equal(t, want, me)
+}
+
+func TestListIssueIterationEventsService_ListIssueIterationEvents_Pagination(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that lists iteration events of issue 11
+	mux.HandleFunc("/api/v4/projects/5/issues/11/resource_iteration_events", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "page", "2")
+		testParam(t, r, "per_page", "5")
+		fmt.Fprint(w, `[{"id": 142, "action": "add"}]`)
+	})
+
+	// WHEN listing with pagination
+	opt := &ListIterationEventsOptions{ListOptions{Page: 2, PerPage: 5}}
+	events, resp, err := client.ResourceIterationEvents.ListIssueIterationEvents(5, 11, opt)
+
+	// THEN the pagination query is sent and the events are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, events, 1)
+	assert.Equal(t, int64(142), events[0].ID)
+	assert.Equal(t, "add", events[0].Action)
+}
+
+func TestListIssueIterationEventsService_ListIssueIterationEvents_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN listing the iteration events
+	opt := &ListIterationEventsOptions{ListOptions{Page: 2, PerPage: 5}}
+	events, resp, err := client.ResourceIterationEvents.ListIssueIterationEvents(1.01, 11, opt)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, events)
+}
+
+func TestListIssueIterationEventsService_ListIssueIterationEvents_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN listing the iteration events
+	opt := &ListIterationEventsOptions{ListOptions{Page: 2, PerPage: 5}}
+	events, resp, err := client.ResourceIterationEvents.ListIssueIterationEvents(5, 11, opt, errorOption)
+
+	// THEN the request option error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, events)
+}
+
+func TestListIssueIterationEventsService_ListIssueIterationEvents_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN listing the iteration events
+	opt := &ListIterationEventsOptions{ListOptions{Page: 2, PerPage: 5}}
+	events, resp, err := client.ResourceIterationEvents.ListIssueIterationEvents(6, 11, opt)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	assert.Nil(t, events)
+}
+
+func TestListIssueIterationEventsService_GetIssueIterationEvent_Success(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns iteration event 143 of issue 11
+	mux.HandleFunc("/api/v4/projects/5/issues/11/resource_iteration_events/143", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{"id": 143, "action": "remove"}`)
+	})
+
+	// WHEN getting the event
+	event, resp, err := client.ResourceIterationEvents.GetIssueIterationEvent(5, 11, 143)
+
+	// THEN the event is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(143), event.ID)
+	assert.Equal(t, "remove", event.Action)
+}
+
+func TestListIssueIterationEventsService_GetIssueIterationEvent_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN getting the event
+	event, resp, err := client.ResourceIterationEvents.GetIssueIterationEvent(1.01, 11, 143)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, event)
+}
+
+func TestListIssueIterationEventsService_GetIssueIterationEvent_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN getting the event
+	event, resp, err := client.ResourceIterationEvents.GetIssueIterationEvent(5, 11, 143, errorOption)
+
+	// THEN the request option error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, event)
+}
+
+func TestListIssueIterationEventsService_GetIssueIterationEvent_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN an event that has no matching endpoint
+	// WHEN getting the event
+	event, resp, err := client.ResourceIterationEvents.GetIssueIterationEvent(5, 11, 999)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	assert.Nil(t, event)
 }
