@@ -39,6 +39,12 @@ chars and for code (where possible and sensible) below 100 chars.
 Before making a MR, please look at the rest of this package and try to make sure
 your contribution is consistent with the rest of the coding style.
 
+Use plain slices (`[]*T` or `[]T`) instead of pointers to slices (`*[]*T`) for
+new fields and parameters. A nil slice already means "unset". When an explicit
+empty list must be sent in a JSON body, use the `omitzero` JSON option, since
+`omitempty` drops empty slices too. See the
+[Slice Fields section in `AGENTS.md`](./AGENTS.md#slice-fields) for details.
+
 New `struct` fields or methods should be placed (as much as possible) in the same
 order as the ordering used in the public API docs. The idea is that this makes it
 easier to find things.

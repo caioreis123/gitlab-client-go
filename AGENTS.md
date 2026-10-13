@@ -338,6 +338,41 @@ type CreateUserOptions struct {
 }
 ```
 
+### Slice Fields
+
+Do not use a pointer to a slice (`*[]*T` or `*[]T`) for struct fields or
+parameters. Use a plain slice (`[]*T` or `[]T`) instead. A pointer to a slice
+forces callers to write `&[]*T{...}` and is easy to dereference without a nil
+check, which can panic.
+
+A nil slice already means "unset". If the API needs to tell "unset" apart from
+"set to an empty list" (for example, to clear a list), use the `omitzero` JSON
+option. With `omitempty`, an empty slice is dropped just like a nil one:
+
+```go
+// Bad
+type UpdateHookOptions struct {
+    CustomHeaders *[]*HookCustomHeader `url:"custom_headers,omitempty" json:"custom_headers,omitempty"`
+}
+
+// Good
+type UpdateHookOptions struct {
+    CustomHeaders []*HookCustomHeader `url:"custom_headers,omitempty" json:"custom_headers,omitzero"`
+}
+```
+
+| Value | `json:",omitempty"` | `json:",omitzero"` |
+| ----- | ------------------- | ------------------ |
+| `nil` | omitted | omitted |
+| `[]*T{}` | omitted | `[]` |
+| `[]*T{...}` | `[...]` | `[...]` |
+
+Query parameters (`GET` requests, encoded with `go-querystring`) always drop
+empty slices, so an explicit empty list can only be sent in a JSON body.
+
+Existing `*[]*T` fields are kept for backwards compatibility. Changing them is a
+breaking change and is planned for the next major release.
+
 ### Time Handling
 
 Use `*time.Time` for time fields and `ISOTime` for custom time types that only support year-month-day formatting:
