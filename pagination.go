@@ -185,6 +185,10 @@ func ScanAndCollect[T any](f func(p PaginationOptionFunc) ([]T, *Response, error
 // Attention: This API is experimental and may be subject to breaking changes to
 // improve the API in the future.
 func ScanAndCollectN[T any](f func(p PaginationOptionFunc) ([]T, *Response, error), n int) ([]T, error) {
+	if n == 0 {
+		return nil, nil
+	}
+
 	var items []T
 
 	for item, err := range Scan2(f) {
@@ -192,11 +196,12 @@ func ScanAndCollectN[T any](f func(p PaginationOptionFunc) ([]T, *Response, erro
 			return nil, err
 		}
 
-		if n >= 0 && len(items) >= n {
+		items = append(items, item)
+
+		// Stop once n items are collected, so no further page is requested.
+		if n > 0 && len(items) >= n {
 			break
 		}
-
-		items = append(items, item)
 	}
 
 	return items, nil
