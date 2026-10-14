@@ -1,3 +1,18 @@
+## 3.22.1
+
+### 🐛 Bug Fixes
+
+- fix(search): accept nil SearchOptions in every search method ([!3139](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3139)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+## [3.22.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.22.0...v3.22.1) (2026-10-14)
+
+
+### Bug Fixes
+
+* **search:** accept nil SearchOptions in every search method ([b9beb06](https://gitlab.com/gitlab-org/api/client-go/commit/b9beb065b6c2116ad59512c77868d16291411ec2))
+
 ## 3.22.0
 
 ### 🚀 Features
