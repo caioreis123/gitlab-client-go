@@ -1,0 +1,141 @@
+{
+  "id": 624,
+  "global_id": "gid://gitlab/WorkItem/624",
+  "iid": 41,
+  "title": "Add a regression test",
+  "state": "opened",
+  "confidential": false,
+  "imported": false,
+  "hidden": false,
+  "lock_version": 0,
+  "created_at": "2026-10-01T04:03:45.547Z",
+  "updated_at": "2026-10-01T04:03:45.547Z",
+  "closed_at": null,
+  "title_html": "Add a regression test",
+  "author": {
+    "id": 1,
+    "username": "root",
+    "public_email": null,
+    "name": "Administrator",
+    "state": "active",
+    "locked": false,
+    "avatar_url": "https://www.gravatar.com/avatar/8ccb6b2350f8190ddaf5a204b735886d763e67c9ad6b49787265394cf3f3ec8b?s=80&d=identicon",
+    "web_url": "https://gitlab.example.com/root",
+    "web_path": "/root"
+  },
+  "work_item_type": {
+    "id": 5,
+    "name": "Task",
+    "icon_name": "work-item-task"
+  },
+  "namespace": {
+    "id": 23,
+    "name": "My Project",
+    "path": "my-project",
+    "kind": "project",
+    "full_path": "my-group/my-project",
+    "parent_id": 22,
+    "avatar_url": null,
+    "web_url": "https://gitlab.example.com/my-group/my-project"
+  },
+  "create_note_email": null,
+  "duplicated_to_work_item_url": null,
+  "moved_to_work_item_url": null,
+  "reference": "my-group/my-project#41",
+  "web_url": "https://gitlab.example.com/my-group/my-project/-/work_items/41",
+  "web_path": "/my-group/my-project/-/work_items/41",
+  "user_permissions": {
+    "read_work_item": true,
+    "update_work_item": true,
+    "delete_work_item": true,
+    "admin_work_item": true,
+    "admin_parent_link": true,
+    "set_work_item_metadata": true,
+    "create_note": true,
+    "admin_work_item_link": true,
+    "mark_note_as_internal": true,
+    "report_spam": false,
+    "move_work_item": false,
+    "clone_work_item": false,
+    "summarize_comments": false
+  },
+  "user_discussions_count": 0,
+  "features": {
+    "description": {
+      "description": "Cover the session timeout.",
+      "description_html": "<p dir=\"auto\">Cover the session timeout.</p>",
+      "edited": false,
+      "last_edited_at": null,
+      "last_edited_by": null,
+      "task_completion_status": {
+        "count": 0,
+        "completed_count": 0
+      }
+    },
+    "assignees": [
+      {
+        "id": 1,
+        "username": "root",
+        "public_email": null,
+        "name": "Administrator",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/8ccb6b2350f8190ddaf5a204b735886d763e67c9ad6b49787265394cf3f3ec8b?s=80&d=identicon",
+        "web_url": "https://gitlab.example.com/root"
+      }
+    ],
+    "labels": {
+      "allows_scoped_labels": false,
+      "labels": [
+        {
+          "id": 1,
+          "title": "bug",
+          "description": "Bug reports",
+          "color": "#FF0000",
+          "text_color": "#FFFFFF"
+        }
+      ]
+    },
+    "milestone": null,
+    "start_and_due_date": {
+      "start_date": null,
+      "due_date": "2026-10-15",
+      "roll_up": false,
+      "is_fixed": true,
+      "start_date_sourcing_work_item": null,
+      "start_date_sourcing_milestone": null,
+      "due_date_sourcing_work_item": null,
+      "due_date_sourcing_milestone": null
+    },
+    "hierarchy": {
+      "parent": {
+        "id": 623,
+        "global_id": "gid://gitlab/WorkItem/623",
+        "iid": 40,
+        "title": "Fix the login timeout",
+        "title_html": "Fix the login timeout",
+        "state": "opened",
+        "confidential": false,
+        "work_item_type": {
+          "id": 1,
+          "name": "Issue",
+          "icon_name": "work-item-issue"
+        },
+        "reference": "my-group/my-project#40",
+        "web_url": "https://gitlab.example.com/my-group/my-project/-/work_items/40",
+        "web_path": "/my-group/my-project/-/work_items/40",
+        "namespace": {
+          "id": 23,
+          "name": "My Project",
+          "path": "my-project",
+          "kind": "project",
+          "full_path": "my-group/my-project",
+          "parent_id": 22,
+          "avatar_url": null,
+          "web_url": "https://gitlab.example.com/my-group/my-project"
+        }
+      },
+      "has_parent": true
+    }
+  }
+}

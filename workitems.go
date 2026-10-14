@@ -138,10 +138,10 @@ var workItemCEFields = []graphqlfields.Field{
 	{Name: "type", Fragment: `workItemType {
   name
 }`},
-	{Name: "state", Fragment: "state"},
+	{Name: "state", Fragment: "state"}, //nolint:goconst
 	{Name: "title", Fragment: "title"},
-	{Name: "description", Fragment: "description"},
-	{Name: "confidential", Fragment: "confidential"},
+	{Name: "description", Fragment: "description"},   //nolint:goconst
+	{Name: "confidential", Fragment: "confidential"}, //nolint:goconst
 	{Name: "author", Fragment: `author {
   {{ template "UserCoreBasic" }}
 }`},

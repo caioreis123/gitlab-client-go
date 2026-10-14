@@ -332,6 +332,7 @@ type Client struct {
 	Wikis                               WikisServiceInterface
 	WorkItemSavedViews                  WorkItemSavedViewsServiceInterface
 	WorkItems                           WorkItemsServiceInterface
+	WorkItemsREST                       WorkItemsRESTServiceInterface
 }
 
 // Interceptor is used to build a *http.Client request pipeline,
@@ -663,6 +664,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Wikis = &WikisService{client: c}
 	c.WorkItemSavedViews = &WorkItemSavedViewsService{client: c}
 	c.WorkItems = &WorkItemsService{client: c}
+	c.WorkItemsREST = &WorkItemsRESTService{client: c}
 
 	return c, nil
 }
