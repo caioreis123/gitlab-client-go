@@ -1080,10 +1080,18 @@ func (m MergeRequestDependency) String() string {
 // CreateMergeRequestDependencyOptions represents the available CreateMergeRequestDependency()
 // options.
 //
+// Exactly one of BlockingMergeRequestID or BlockingMergeRequestIID must be
+// set. The server returns 400 otherwise. BlockingProjectID takes a project ID
+// or a full path such as "group/project" (not URL-encoded, it is sent in the
+// request body). It is only used with BlockingMergeRequestIID and defaults to
+// the current project.
+//
 // GitLab API docs:
 // https://docs.gitlab.com/api/merge_requests/#create-a-merge-request-dependency
 type CreateMergeRequestDependencyOptions struct {
-	BlockingMergeRequestID *int64 `url:"blocking_merge_request_id,omitempty" json:"blocking_merge_request_id,omitempty"`
+	BlockingMergeRequestID  *int64 `url:"blocking_merge_request_id,omitempty" json:"blocking_merge_request_id,omitempty"`
+	BlockingMergeRequestIID *int64 `url:"blocking_merge_request_iid,omitempty" json:"blocking_merge_request_iid,omitempty"`
+	BlockingProjectID       any    `url:"blocking_project_id,omitempty" json:"blocking_project_id,omitempty"`
 }
 
 // CreateMergeRequestDependency creates a new merge request dependency for a given
