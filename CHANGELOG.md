@@ -1,3 +1,18 @@
+## 3.20.0
+
+### 🚀 Features
+
+- feat(todos): add Group field to Todo ([!3074](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3074)) by [James Hebden](https://gitlab.com/jhebden)
+
+
+
+# [3.20.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.19.0...v3.20.0) (2026-10-14)
+
+
+### Features
+
+* **todos:** add Group field to Todo ([f822349](https://gitlab.com/gitlab-org/api/client-go/commit/f822349c0e6c8c81858eb793d190f18dbf3bb5e6))
+
 ## 3.19.0
 
 ### 🚀 Features
