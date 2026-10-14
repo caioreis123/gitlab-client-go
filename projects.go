@@ -510,6 +510,7 @@ type Project struct {
 	MergePipelinesEnabled                     bool                                        `json:"merge_pipelines_enabled"`
 	MergeTrainsEnabled                        bool                                        `json:"merge_trains_enabled"`
 	MergeTrainsSkipTrainAllowed               bool                                        `json:"merge_trains_skip_train_allowed"`
+	MergeTrainEnforcement                     MergeTrainEnforcementValue                  `json:"merge_train_enforcement"`
 	CIPipelineVariablesMinimumOverrideRole    CIPipelineVariablesMinimumOverrideRoleValue `json:"ci_pipeline_variables_minimum_override_role"`
 	MergeCommitTemplate                       string                                      `json:"merge_commit_template"`
 	SquashCommitTemplate                      string                                      `json:"squash_commit_template"`
@@ -938,6 +939,7 @@ type CreateProjectOptions struct {
 	MergeMethod                               *MergeMethodValue                    `url:"merge_method,omitempty" json:"merge_method,omitempty"`
 	MergePipelinesEnabled                     *bool                                `url:"merge_pipelines_enabled,omitempty" json:"merge_pipelines_enabled,omitempty"`
 	MergeRequestsAccessLevel                  *AccessControlValue                  `url:"merge_requests_access_level,omitempty" json:"merge_requests_access_level,omitempty"`
+	MergeTrainEnforcement                     *MergeTrainEnforcementValue          `url:"merge_train_enforcement,omitempty" json:"merge_train_enforcement,omitempty"`
 	MergeTrainsEnabled                        *bool                                `url:"merge_trains_enabled,omitempty" json:"merge_trains_enabled,omitempty"`
 	MergeTrainsSkipTrainAllowed               *bool                                `url:"merge_trains_skip_train_allowed,omitempty" json:"merge_trains_skip_train_allowed,omitempty"`
 	Mirror                                    *bool                                `url:"mirror,omitempty" json:"mirror,omitempty"`
@@ -1146,6 +1148,7 @@ type EditProjectOptions struct {
 	MergePipelinesEnabled                     *bool                                        `url:"merge_pipelines_enabled,omitempty" json:"merge_pipelines_enabled,omitempty"`
 	MergeRequestsAccessLevel                  *AccessControlValue                          `url:"merge_requests_access_level,omitempty" json:"merge_requests_access_level,omitempty"`
 	MergeRequestsTemplate                     *string                                      `url:"merge_requests_template,omitempty" json:"merge_requests_template,omitempty"`
+	MergeTrainEnforcement                     *MergeTrainEnforcementValue                  `url:"merge_train_enforcement,omitempty" json:"merge_train_enforcement,omitempty"`
 	MergeTrainsEnabled                        *bool                                        `url:"merge_trains_enabled,omitempty" json:"merge_trains_enabled,omitempty"`
 	MergeTrainsSkipTrainAllowed               *bool                                        `url:"merge_trains_skip_train_allowed,omitempty" json:"merge_trains_skip_train_allowed,omitempty"`
 	Mirror                                    *bool                                        `url:"mirror,omitempty" json:"mirror,omitempty"`
