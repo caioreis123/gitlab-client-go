@@ -215,6 +215,44 @@ func TestPagination_ScanAndCollectN_Zero(t *testing.T) {
 	assert.Nil(t, projects)
 }
 
+func TestPagination_ScanAndCollectN_StopsBeforeNextPage(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a list endpoint whose second page fails
+	mux, client := setup(t)
+	handleTwoPagesWithFailure(t, mux)
+
+	// WHEN collecting only as many items as the first page holds
+	opt := &ListProjectsOptions{}
+	projects, err := ScanAndCollectN(func(p PaginationOptionFunc) ([]*Project, *Response, error) {
+		return client.Projects.ListProjects(opt, p)
+	}, 1)
+
+	// THEN the second page is never requested and the items are returned
+	require.NoError(t, err)
+	want := []*Project{{ID: 1}}
+	assert.Equal(t, want, projects)
+}
+
+func TestPagination_ScanAndCollectN_ZeroMakesNoRequest(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a request function that counts its calls
+	calls := 0
+	f := func(p PaginationOptionFunc) ([]*Project, *Response, error) {
+		calls++
+		return []*Project{{ID: 1}}, &Response{}, nil
+	}
+
+	// WHEN collecting zero items
+	projects, err := ScanAndCollectN(f, 0)
+
+	// THEN no request is made and the result is a nil slice
+	require.NoError(t, err)
+	assert.Nil(t, projects)
+	assert.Zero(t, calls)
+}
+
 func handleTwoPagesSuccessfully(t *testing.T, mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
 		page := r.URL.Query().Get("page")
