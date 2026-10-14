@@ -30,13 +30,13 @@ type (
 		// ListAllTemplates get all GitLab CI YML templates.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/templates/gitlab_ci_ymls/#list-gitlab-ci-yaml-templates
+		// https://docs.gitlab.com/api/templates/gitlab_ci_ymls/#list-all-cicd-templates
 		ListAllTemplates(opt *ListCIYMLTemplatesOptions, options ...RequestOptionFunc) ([]*CIYMLTemplateListItem, *Response, error)
 
 		// GetTemplate get a single GitLab CI YML template.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/templates/gitlab_ci_ymls/#single-gitlab-ci-yaml-template
+		// https://docs.gitlab.com/api/templates/gitlab_ci_ymls/#retrieve-details-of-a-cicd-template
 		GetTemplate(key string, options ...RequestOptionFunc) (*CIYMLTemplate, *Response, error)
 	}
 
@@ -73,7 +73,7 @@ type CIYMLTemplateListItem struct {
 // ListCIYMLTemplatesOptions represents the available ListAllTemplates() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/templates/gitlab_ci_ymls/#list-gitlab-ci-yaml-templates
+// https://docs.gitlab.com/api/templates/gitlab_ci_ymls/#list-all-cicd-templates
 type ListCIYMLTemplatesOptions struct {
 	ListOptions
 }

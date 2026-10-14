@@ -58,7 +58,7 @@ type GitIgnoreTemplateListItem struct {
 // ListTemplatesOptions represents the available ListAllTemplates() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/templates/gitignores/#get-all-gitignore-templates
+// https://docs.gitlab.com/api/templates/gitignores/#list-all-gitignore-templates
 type ListTemplatesOptions struct {
 	ListOptions
 }
@@ -66,7 +66,7 @@ type ListTemplatesOptions struct {
 // ListTemplates get a list of available git ignore templates
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/templates/gitignores/#get-all-gitignore-templates
+// https://docs.gitlab.com/api/templates/gitignores/#list-all-gitignore-templates
 func (s *GitIgnoreTemplatesService) ListTemplates(opt *ListTemplatesOptions, options ...RequestOptionFunc) ([]*GitIgnoreTemplateListItem, *Response, error) {
 	return do[[]*GitIgnoreTemplateListItem](s.client,
 		withPath(routeTemplatesGitignores),
@@ -78,7 +78,7 @@ func (s *GitIgnoreTemplatesService) ListTemplates(opt *ListTemplatesOptions, opt
 // GetTemplate get a git ignore template
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/templates/gitignores/#get-a-single-gitignore-template
+// https://docs.gitlab.com/api/templates/gitignores/#retrieve-a-single-gitignore-template
 func (s *GitIgnoreTemplatesService) GetTemplate(key string, options ...RequestOptionFunc) (*GitIgnoreTemplate, *Response, error) {
 	return do[*GitIgnoreTemplate](s.client,
 		withPath(routeTemplatesGitignoresID, key),
