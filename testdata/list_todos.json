@@ -14,5 +14,22 @@
       "id": "1d76d1b2e3e886108f662765c97f4687f4134d8c",
       "approvals_before_merge": null
     }
+  },
+  {
+    "id": 3,
+    "state": "pending",
+    "group": {
+      "id": 1,
+      "name": "gitlab-org",
+      "path": "gitlab-org",
+      "kind": "group",
+      "full_path": "gitlab-org",
+      "parent_id": null,
+      "avatar_url": null,
+      "web_url": "https://gitlab.example.com/groups/gitlab-org"
+    },
+    "target": {
+      "id": 2
+    }
   }
 ]

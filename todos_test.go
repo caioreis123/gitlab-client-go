@@ -135,6 +135,19 @@ func TestListTodos(t *testing.T) {
 			want := []*Todo{
 				{ID: 1, State: "pending", Target: &TodoTarget{ID: float64(1), ApprovalsBeforeMerge: 2}},
 				{ID: 2, State: "pending", Target: &TodoTarget{ID: "1d76d1b2e3e886108f662765c97f4687f4134d8c"}},
+				{
+					ID:    3,
+					State: "pending",
+					Group: &ProjectNamespace{
+						ID:       1,
+						Name:     "gitlab-org",
+						Path:     "gitlab-org",
+						Kind:     "group",
+						FullPath: "gitlab-org",
+						WebURL:   "https://gitlab.example.com/groups/gitlab-org",
+					},
+					Target: &TodoTarget{ID: float64(2)},
+				},
 			}
 
 			require.Equal(t, want, todos)
