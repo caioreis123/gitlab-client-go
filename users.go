@@ -752,12 +752,13 @@ func (s *UsersService) GetUserAssociationsCount(user int64, options ...RequestOp
 //
 // GitLab API docs: https://docs.gitlab.com/api/user_keys/#list-all-ssh-keys
 type SSHKey struct {
-	ID        int64      `json:"id"`
-	Title     string     `json:"title"`
-	Key       string     `json:"key"`
-	CreatedAt *time.Time `json:"created_at"`
-	ExpiresAt *time.Time `json:"expires_at"`
-	UsageType string     `json:"usage_type"`
+	ID         int64      `json:"id"`
+	Title      string     `json:"title"`
+	Key        string     `json:"key"`
+	CreatedAt  *time.Time `json:"created_at"`
+	ExpiresAt  *time.Time `json:"expires_at"`
+	LastUsedAt *time.Time `json:"last_used_at"`
+	UsageType  string     `json:"usage_type"`
 }
 
 // ListSSHKeysOptions represents the available ListSSHKeys options.

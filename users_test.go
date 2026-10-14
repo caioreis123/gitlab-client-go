@@ -746,6 +746,59 @@ func TestDisableUser2FA(t *testing.T) {
 	assert.NotNil(t, resp)
 }
 
+func TestGetSSHKey_LastUsedAt(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server returning a key with a last usage time
+	mux.HandleFunc("/api/v4/user/keys/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{
+			"id": 1,
+			"title": "Sample key 1",
+			"key": "ssh-rsa AAAA",
+			"created_at": "2019-11-14T15:11:13.222Z",
+			"expires_at": "2020-05-05T00:00:00.000Z",
+			"last_used_at": "2020-04-07T00:00:00.000Z",
+			"usage_type": "auth"
+		}`)
+	})
+
+	// WHEN getting a key that has been used
+	key, _, err := client.Users.GetSSHKey(1)
+
+	// THEN last_used_at is decoded
+	require.NoError(t, err)
+	assert.Equal(t, &SSHKey{
+		ID:         1,
+		Title:      "Sample key 1",
+		Key:        "ssh-rsa AAAA",
+		CreatedAt:  new(time.Date(2019, time.November, 14, 15, 11, 13, 222000000, time.UTC)),
+		ExpiresAt:  new(time.Date(2020, time.May, 5, 0, 0, 0, 0, time.UTC)),
+		LastUsedAt: new(time.Date(2020, time.April, 7, 0, 0, 0, 0, time.UTC)),
+		UsageType:  "auth",
+	}, key)
+}
+
+func TestGetSSHKey_LastUsedAt_Nil(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server returning a key that was never used
+	mux.HandleFunc("/api/v4/user/keys/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{"id": 2, "title": "Unused key", "key": "ssh-rsa BBBB", "last_used_at": null}`)
+	})
+
+	// WHEN getting the key
+	key, _, err := client.Users.GetSSHKey(2)
+
+	// THEN last_used_at is nil
+	require.NoError(t, err)
+	require.NotNil(t, key)
+	assert.Nil(t, key.LastUsedAt)
+}
+
 func TestCreateUserRunner(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
