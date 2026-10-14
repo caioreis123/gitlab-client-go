@@ -60,16 +60,18 @@ var _ TodosServiceInterface = (*TodosService)(nil)
 //
 // GitLab API docs: https://docs.gitlab.com/api/todos/
 type Todo struct {
-	ID         int64          `json:"id"`
-	Project    *BasicProject  `json:"project"`
-	Author     *BasicUser     `json:"author"`
-	ActionName TodoAction     `json:"action_name"`
-	TargetType TodoTargetType `json:"target_type"`
-	Target     *TodoTarget    `json:"target"`
-	TargetURL  string         `json:"target_url"`
-	Body       string         `json:"body"`
-	State      string         `json:"state"`
-	CreatedAt  *time.Time     `json:"created_at"`
+	ID         int64             `json:"id"`
+	Project    *BasicProject     `json:"project"`
+	Group      *ProjectNamespace `json:"group"`
+	Author     *BasicUser        `json:"author"`
+	ActionName TodoAction        `json:"action_name"`
+	TargetType TodoTargetType    `json:"target_type"`
+	Target     *TodoTarget       `json:"target"`
+	TargetURL  string            `json:"target_url"`
+	Body       string            `json:"body"`
+	State      string            `json:"state"`
+	CreatedAt  *time.Time        `json:"created_at"`
+	UpdatedAt  *time.Time        `json:"updated_at"`
 }
 
 func (t Todo) String() string {
