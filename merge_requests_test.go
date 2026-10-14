@@ -600,34 +600,86 @@ func TestAssigneeIDMarshalling(t *testing.T) {
 
 func TestCreateMergeRequestDependency(t *testing.T) {
 	t.Parallel()
-	mux, client := setup(t)
 	const project = "12345"
 	const mergeRequest = 1
 
-	path := fmt.Sprintf("/%sprojects/%s/merge_requests/%d/blocks", apiVersionPath, project, mergeRequest)
-	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodPost)
-		w.WriteHeader(http.StatusCreated)
-
-		fmt.Fprint(w, `{"id": 1, "blocking_merge_request": {"iid":12}, "project_id": 7}`)
-	})
-
-	opts := CreateMergeRequestDependencyOptions{
-		BlockingMergeRequestID: new(int64(2)),
-	}
-	dependencies, resp, err := client.MergeRequests.CreateMergeRequestDependency(project, mergeRequest, opts, nil)
-	require.NoError(t, err)
-	require.NotNil(t, resp)
-	assert.Equal(t, http.StatusCreated, resp.StatusCode)
-
-	want := &MergeRequestDependency{
-		ID: 1,
-		BlockingMergeRequest: BlockingMergeRequest{
-			Iid: 12,
+	tests := []struct {
+		name     string
+		opts     CreateMergeRequestDependencyOptions
+		wantBody map[string]any
+	}{
+		{
+			name: "blocking merge request by global ID",
+			opts: CreateMergeRequestDependencyOptions{
+				BlockingMergeRequestID: new(int64(2)),
+			},
+			wantBody: map[string]any{"blocking_merge_request_id": float64(2)},
 		},
-		ProjectID: 7,
+		{
+			name: "blocking merge request by IID in the same project",
+			opts: CreateMergeRequestDependencyOptions{
+				BlockingMergeRequestIID: new(int64(5)),
+			},
+			wantBody: map[string]any{"blocking_merge_request_iid": float64(5)},
+		},
+		{
+			name: "blocking merge request by IID in another project by ID",
+			opts: CreateMergeRequestDependencyOptions{
+				BlockingMergeRequestIID: new(int64(5)),
+				BlockingProjectID:       int64(2),
+			},
+			wantBody: map[string]any{
+				"blocking_merge_request_iid": float64(5),
+				"blocking_project_id":        float64(2),
+			},
+		},
+		{
+			name: "blocking merge request by IID in another project by path",
+			opts: CreateMergeRequestDependencyOptions{
+				BlockingMergeRequestIID: new(int64(5)),
+				BlockingProjectID:       "group/project",
+			},
+			wantBody: map[string]any{
+				"blocking_merge_request_iid": float64(5),
+				"blocking_project_id":        "group/project",
+			},
+		},
 	}
-	assert.Equal(t, want, dependencies)
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			// GIVEN a server that expects the given request body and returns
+			// a created merge request dependency
+			path := fmt.Sprintf("/%sprojects/%s/merge_requests/%d/blocks", apiVersionPath, project, mergeRequest)
+			mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPost)
+				testBodyJSON(t, r, tt.wantBody)
+				w.WriteHeader(http.StatusCreated)
+
+				fmt.Fprint(w, `{"id": 1, "blocking_merge_request": {"iid":12}, "project_id": 7}`)
+			})
+
+			// WHEN creating a merge request dependency with the given options
+			dependencies, resp, err := client.MergeRequests.CreateMergeRequestDependency(project, mergeRequest, tt.opts, nil)
+
+			// THEN the request succeeds and the dependency is returned
+			require.NoError(t, err)
+			require.NotNil(t, resp)
+			assert.Equal(t, http.StatusCreated, resp.StatusCode)
+
+			want := &MergeRequestDependency{
+				ID: 1,
+				BlockingMergeRequest: BlockingMergeRequest{
+					Iid: 12,
+				},
+				ProjectID: 7,
+			}
+			assert.Equal(t, want, dependencies)
+		})
+	}
 }
 
 func TestGetMergeRequestDependencies(t *testing.T) {
