@@ -46,11 +46,14 @@ var _ KeysServiceInterface = (*KeysService)(nil)
 // GitLab API docs:
 // https://docs.gitlab.com/api/keys/
 type Key struct {
-	ID        int64      `json:"id"`
-	Title     string     `json:"title"`
-	Key       string     `json:"key"`
-	CreatedAt *time.Time `json:"created_at"`
-	User      User       `json:"user"`
+	ID         int64      `json:"id"`
+	Title      string     `json:"title"`
+	Key        string     `json:"key"`
+	CreatedAt  *time.Time `json:"created_at"`
+	ExpiresAt  *time.Time `json:"expires_at"`
+	LastUsedAt *time.Time `json:"last_used_at"`
+	UsageType  string     `json:"usage_type"`
+	User       User       `json:"user"`
 }
 
 // GetKeyWithUser gets a single key by id along with the associated

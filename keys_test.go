@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,6 +37,9 @@ func TestGetKeyWithUser(t *testing.T) {
 			  "id": 1,
 			  "title": "Sample key 25",
 			  "key": "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt1256k6YjzGGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCddNaP0L+hM7zhFNzjFvpaMgJw0=",
+			  "expires_at": "2020-05-05T00:00:00.000Z",
+			  "last_used_at": "2020-04-07T00:00:00.000Z",
+			  "usage_type": "auth",
 			  "user": {
 			    "id": 25,
 			    "username": "john_smith",
@@ -67,9 +71,12 @@ func TestGetKeyWithUser(t *testing.T) {
 	require.NoError(t, err)
 
 	want := &Key{
-		ID:    1,
-		Title: "Sample key 25",
-		Key:   "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt1256k6YjzGGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCddNaP0L+hM7zhFNzjFvpaMgJw0=",
+		ID:         1,
+		Title:      "Sample key 25",
+		Key:        "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt1256k6YjzGGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCddNaP0L+hM7zhFNzjFvpaMgJw0=",
+		ExpiresAt:  new(time.Date(2020, time.May, 5, 0, 0, 0, 0, time.UTC)),
+		LastUsedAt: new(time.Date(2020, time.April, 7, 0, 0, 0, 0, time.UTC)),
+		UsageType:  "auth",
 		User: User{
 			ID:               25,
 			Username:         "john_smith",
