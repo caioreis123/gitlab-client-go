@@ -44,32 +44,32 @@ var _ WorkItemsServiceInterface = (*WorkItemsService)(nil)
 //
 // Experimental: The Work Items API is a work in progress and may introduce breaking changes even between minor versions.
 type WorkItem struct {
-	ID          int64
-	IID         int64
-	Type        string
-	State       string
-	Status      *string
-	Title       string
-	Description string
-	CreatedAt   *time.Time
-	UpdatedAt   *time.Time
-	ClosedAt    *time.Time
-	WebURL      string
-	Author      *BasicUser
-	Assignees   []*BasicUser
+	ID          int64        `json:"id"`
+	IID         int64        `json:"iid"`
+	Type        string       `json:"type"`
+	State       string       `json:"state"`
+	Status      *string      `json:"status,omitempty"`
+	Title       string       `json:"title"`
+	Description string       `json:"description"`
+	CreatedAt   *time.Time   `json:"created_at"`
+	UpdatedAt   *time.Time   `json:"updated_at"`
+	ClosedAt    *time.Time   `json:"closed_at"`
+	WebURL      string       `json:"web_url"`
+	Author      *BasicUser   `json:"author"`
+	Assignees   []*BasicUser `json:"assignees"`
 
-	Color        *string
-	Confidential bool
-	DueDate      *ISOTime
-	HealthStatus *string
-	IterationID  *int64
-	Labels       []LabelDetails
-	LinkedItems  []LinkedWorkItem
-	MilestoneID  *int64
-	Parent       *WorkItemIID
-	Children     []WorkItemIID
-	StartDate    *ISOTime
-	Weight       *int64
+	Color        *string          `json:"color,omitempty"`
+	Confidential bool             `json:"confidential"`
+	DueDate      *ISOTime         `json:"due_date"`
+	HealthStatus *string          `json:"health_status,omitempty"`
+	IterationID  *int64           `json:"iteration_id,omitempty"`
+	Labels       []LabelDetails   `json:"labels"`
+	LinkedItems  []LinkedWorkItem `json:"linked_items"`
+	MilestoneID  *int64           `json:"milestone_id"`
+	Parent       *WorkItemIID     `json:"parent"`
+	Children     []WorkItemIID    `json:"children"`
+	StartDate    *ISOTime         `json:"start_date"`
+	Weight       *int64           `json:"weight,omitempty"`
 }
 
 func (wi WorkItem) GID() string {
@@ -83,8 +83,8 @@ func (wi WorkItem) GID() string {
 //
 // Experimental: The Work Items API is a work in progress and may introduce breaking changes even between minor versions.
 type WorkItemIID struct {
-	NamespacePath string
-	IID           int64
+	NamespacePath string `json:"namespace_path"`
+	IID           int64  `json:"iid"`
 }
 
 type workItemIIDGQL struct {
@@ -118,7 +118,7 @@ type LinkedWorkItem struct {
 
 	// LinkType is the type of relationship between the work items.
 	// Possible values: blocks, is_blocked_by, relates_to
-	LinkType string
+	LinkType string `json:"link_type"`
 }
 
 // WorkItemStateEvent represents a state change event for a work item.
