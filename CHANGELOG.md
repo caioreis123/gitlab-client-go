@@ -1,3 +1,18 @@
+## 3.23.0
+
+### 🚀 Features
+
+- feat(groups): add always_on Duo availability value ([!3138](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3138)) by [Hamza Hassanain](https://gitlab.com/HamzaHassanain)
+
+
+
+# [3.23.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.22.1...v3.23.0) (2026-10-14)
+
+
+### Features
+
+* **groups:** add always_on Duo availability value ([26c0266](https://gitlab.com/gitlab-org/api/client-go/commit/26c0266d442d284ab5ba9dac5f265470e6ba2280))
+
 ## 3.22.1
 
 ### 🐛 Bug Fixes
