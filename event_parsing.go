@@ -175,12 +175,16 @@ func ParseSystemhook(payload []byte) (event any, err error) {
 	case
 		"user_add_to_group",
 		"user_remove_from_group",
-		"user_update_for_group":
+		"user_update_for_group",
+		"user_access_request_to_group",
+		"user_access_request_revoked_for_group":
 		event = &UserGroupSystemEvent{}
 	case
 		"user_add_to_team",
 		"user_remove_from_team",
-		"user_update_for_team":
+		"user_update_for_team",
+		"user_access_request_to_project",
+		"user_access_request_revoked_for_project":
 		event = &UserTeamSystemEvent{}
 	default:
 		switch e.ObjectKind {

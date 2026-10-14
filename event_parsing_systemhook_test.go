@@ -152,6 +152,8 @@ func TestParseSystemhookUserGroup(t *testing.T) {
 		{"user_add_to_group", loadFixture(t, "testdata/systemhooks/user_add_to_group.json")},
 		{"user_remove_from_group", loadFixture(t, "testdata/systemhooks/user_remove_from_group.json")},
 		{"user_update_for_group", loadFixture(t, "testdata/systemhooks/user_update_for_group.json")},
+		{"user_access_request_to_group", loadFixture(t, "testdata/systemhooks/user_access_request_to_group.json")},
+		{"user_access_request_revoked_for_group", loadFixture(t, "testdata/systemhooks/user_access_request_revoked_for_group.json")},
 	}
 	for _, tc := range tests {
 		t.Run(tc.event, func(t *testing.T) {
@@ -175,6 +177,8 @@ func TestParseSystemhookUserTeam(t *testing.T) {
 		{"user_add_to_team", loadFixture(t, "testdata/systemhooks/user_add_to_team.json")},
 		{"user_remove_from_team", loadFixture(t, "testdata/systemhooks/user_remove_from_team.json")},
 		{"user_update_for_team", loadFixture(t, "testdata/systemhooks/user_update_for_team.json")},
+		{"user_access_request_to_project", loadFixture(t, "testdata/systemhooks/user_access_request_to_project.json")},
+		{"user_access_request_revoked_for_project", loadFixture(t, "testdata/systemhooks/user_access_request_revoked_for_project.json")},
 	}
 	for _, tc := range tests {
 		t.Run(tc.event, func(t *testing.T) {
