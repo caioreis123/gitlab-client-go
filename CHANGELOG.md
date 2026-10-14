@@ -1,3 +1,22 @@
+## 3.21.0
+
+### 🚀 Features
+
+- feat(merge_requests): support blocking MR IID in dependency options ([!3092](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3092)) by [Hamza Hassanain](https://gitlab.com/HamzaHassanain)
+
+### 🔄 Other Changes
+
+- docs(repository_files): fix broken API doc anchors ([!3093](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3093)) by [Anish Kumar](https://gitlab.com/anishisbusy)
+
+
+
+# [3.21.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.20.1...v3.21.0) (2026-10-14)
+
+
+### Features
+
+* **merge_requests:** support blocking MR IID in dependency options ([2fbc1b5](https://gitlab.com/gitlab-org/api/client-go/commit/2fbc1b54bf5c6bca5c7cdf9b5430b9a3ca0ea1f7))
+
 ## 3.20.1
 
 ### 🐛 Bug Fixes
