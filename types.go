@@ -1046,6 +1046,7 @@ const (
 type DuoAvailabilityValue string
 
 const (
+	DuoAvailabilityAlwaysOn   DuoAvailabilityValue = "always_on"
 	DuoAvailabilityDefaultOn  DuoAvailabilityValue = "default_on"
 	DuoAvailabilityDefaultOff DuoAvailabilityValue = "default_off"
 	DuoAvailabilityNeverOn    DuoAvailabilityValue = "never_on" // Displayed as "Always Off" in the UI

@@ -1573,6 +1573,23 @@ func TestUpdateGroupWithAllowedEmailDomainsList(t *testing.T) {
 	assert.Equal(t, want, group)
 }
 
+func TestUpdateGroupWithDuoAvailabilityAlwaysOn(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			testBodyJSON(t, r, map[string]string{"duo_availability": "always_on"})
+			fmt.Fprint(w, `{}`)
+		})
+
+	_, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{
+		DuoAvailability: new(DuoAvailabilityAlwaysOn),
+	})
+	require.NoError(t, err)
+}
+
 func TestCreateGroupDefaultBranchSettingsWithAvatar(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
