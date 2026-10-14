@@ -25,6 +25,7 @@ var (
 	routeProjectsIDResourceGroups               = route("projects/%s/resource_groups")
 	routeProjectsIDResourceGroupsID             = route("projects/%s/resource_groups/%s")
 	routeProjectsIDResourceGroupsIDUpcomingJobs = route("projects/%s/resource_groups/%s/upcoming_jobs")
+	routeProjectsIDResourceGroupsIDCurrentJob   = route("projects/%s/resource_groups/%s/current_job")
 )
 
 type (
@@ -32,6 +33,7 @@ type (
 		GetAllResourceGroupsForAProject(pid any, options ...RequestOptionFunc) ([]*ResourceGroup, *Response, error)
 		GetASpecificResourceGroup(pid any, key string, options ...RequestOptionFunc) (*ResourceGroup, *Response, error)
 		ListUpcomingJobsForASpecificResourceGroup(pid any, key string, options ...RequestOptionFunc) ([]*Job, *Response, error)
+		GetCurrentJobForAResourceGroup(pid any, key string, options ...RequestOptionFunc) (*Job, *Response, error)
 		EditAnExistingResourceGroup(pid any, key string, opts *EditAnExistingResourceGroupOptions, options ...RequestOptionFunc) (*ResourceGroup, *Response, error)
 	}
 
@@ -99,6 +101,18 @@ func (s *ResourceGroupService) GetASpecificResourceGroup(pid any, key string, op
 func (s *ResourceGroupService) ListUpcomingJobsForASpecificResourceGroup(pid any, key string, options ...RequestOptionFunc) ([]*Job, *Response, error) {
 	return do[[]*Job](s.client,
 		withPath(routeProjectsIDResourceGroupsIDUpcomingJobs, ProjectID{pid}, key),
+		withRequestOpts(options...),
+	)
+}
+
+// GetCurrentJobForAResourceGroup allows you to get the job that currently
+// holds the lock of a specific resource group for a given project.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/resource_groups/#retrieve-current-job-for-a-resource-group
+func (s *ResourceGroupService) GetCurrentJobForAResourceGroup(pid any, key string, options ...RequestOptionFunc) (*Job, *Response, error) {
+	return do[*Job](s.client,
+		withPath(routeProjectsIDResourceGroupsIDCurrentJob, ProjectID{pid}, key),
 		withRequestOpts(options...),
 	)
 }
