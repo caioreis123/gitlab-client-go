@@ -1,3 +1,25 @@
+## 3.19.0
+
+### 🚀 Features
+
+- feat(keys): add missing fields to SSHKey and Key ([!3106](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3106)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(resource_group): add endpoint to get the current job of a resource group ([!3109](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3109)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- test: cover issue todo, issue link, weight and iteration events ([!3112](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3112)) by [Zubeen](https://gitlab.com/syedzubeen)
+- docs: discourage pointer-to-slice fields ([!3079](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3079)) by [Radek Antoniuk](https://gitlab.com/rantoniuk)
+
+
+
+# [3.19.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.18.0...v3.19.0) (2026-10-14)
+
+
+### Features
+
+* **keys:** add missing fields to SSHKey and Key ([6e20e3c](https://gitlab.com/gitlab-org/api/client-go/commit/6e20e3ce63b051afdb4cb564617da621e1b318b4))
+* **resource_group:** add endpoint to get the current job of a resource group ([9a42d02](https://gitlab.com/gitlab-org/api/client-go/commit/9a42d02ea302eb2e54b2c470747c143048328172))
+
 ## 3.18.0
 
 ### 🚀 Features
