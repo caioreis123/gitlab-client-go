@@ -1,3 +1,23 @@
+## 3.22.0
+
+### 🚀 Features
+
+- feat(workitems): add experimental WorkItemsRESTService with GetWorkItem ([!3078](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3078)) by [Phil Wong](https://gitlab.com/phil-wong)
+
+### 🔄 Other Changes
+
+- feat(workitems): add json tags to WorkItem to render the JSON shape explicit ([!3100](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3100)) by [Hamza Hassanain](https://gitlab.com/HamzaHassanain)
+
+
+
+# [3.22.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.21.0...v3.22.0) (2026-10-14)
+
+
+### Features
+
+* **workitems:** add experimental WorkItemsRESTService with GetWorkItem ([5ce8ffb](https://gitlab.com/gitlab-org/api/client-go/commit/5ce8ffbf1d3eaa914467b3b7a36e284d55c9a629))
+* **workitems:** add json tags to WorkItem to render the JSON shape explicit ([fbcaeb7](https://gitlab.com/gitlab-org/api/client-go/commit/fbcaeb73738af8b78adc0f1bea0a2aa0fb17363f))
+
 ## 3.21.0
 
 ### 🚀 Features
