@@ -19,9 +19,11 @@ package gitlab
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSearchService_Users(t *testing.T) {
@@ -686,4 +688,180 @@ func TestSearchService_BlobsByProject(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Len(t, blobs, 1)
+}
+
+func TestSearchService_SearchOptions(t *testing.T) {
+	t.Parallel()
+
+	const (
+		searchPath        = "/api/v4/search"
+		groupSearchPath   = "/api/v4/groups/1/-/search"
+		projectSearchPath = "/api/v4/projects/1/-/search"
+	)
+
+	tests := []struct {
+		name  string
+		path  string
+		scope string
+		call  func(s SearchServiceInterface, opt *SearchOptions) (int, error)
+	}{
+		{"Projects", searchPath, "projects", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.Projects("fix", opt)
+			return len(r), err
+		}},
+		{"ProjectsByGroup", groupSearchPath, "projects", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.ProjectsByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"Issues", searchPath, "issues", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.Issues("fix", opt)
+			return len(r), err
+		}},
+		{"IssuesByGroup", groupSearchPath, "issues", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.IssuesByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"IssuesByProject", projectSearchPath, "issues", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.IssuesByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"MergeRequests", searchPath, "merge_requests", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.MergeRequests("fix", opt)
+			return len(r), err
+		}},
+		{"MergeRequestsByGroup", groupSearchPath, "merge_requests", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.MergeRequestsByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"MergeRequestsByProject", projectSearchPath, "merge_requests", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.MergeRequestsByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"Milestones", searchPath, "milestones", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.Milestones("fix", opt)
+			return len(r), err
+		}},
+		{"MilestonesByGroup", groupSearchPath, "milestones", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.MilestonesByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"MilestonesByProject", projectSearchPath, "milestones", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.MilestonesByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"SnippetTitles", searchPath, "snippet_titles", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.SnippetTitles("fix", opt)
+			return len(r), err
+		}},
+		{"NotesByProject", projectSearchPath, "notes", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.NotesByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"WikiBlobs", searchPath, "wiki_blobs", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.WikiBlobs("fix", opt)
+			return len(r), err
+		}},
+		{"WikiBlobsByGroup", groupSearchPath, "wiki_blobs", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.WikiBlobsByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"WikiBlobsByProject", projectSearchPath, "wiki_blobs", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.WikiBlobsByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"Commits", searchPath, "commits", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.Commits("fix", opt)
+			return len(r), err
+		}},
+		{"CommitsByGroup", groupSearchPath, "commits", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.CommitsByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"CommitsByProject", projectSearchPath, "commits", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.CommitsByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"Blobs", searchPath, "blobs", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.Blobs("fix", opt)
+			return len(r), err
+		}},
+		{"BlobsByGroup", groupSearchPath, "blobs", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.BlobsByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"BlobsByProject", projectSearchPath, "blobs", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.BlobsByProject(1, "fix", opt)
+			return len(r), err
+		}},
+		{"Users", searchPath, "users", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.Users("fix", opt)
+			return len(r), err
+		}},
+		{"UsersByGroup", groupSearchPath, "users", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.UsersByGroup(1, "fix", opt)
+			return len(r), err
+		}},
+		{"UsersByProject", projectSearchPath, "users", func(s SearchServiceInterface, opt *SearchOptions) (int, error) {
+			r, _, err := s.UsersByProject(1, "fix", opt)
+			return len(r), err
+		}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name+"/nil options", func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			mux.HandleFunc(tt.path, func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodGet)
+				assert.Equal(t, url.Values{"scope": {tt.scope}, "search": {"fix"}}, r.URL.Query())
+				fmt.Fprint(w, `[{}]`)
+			})
+
+			// GIVEN nil search options
+			// WHEN the search method is called
+			var (
+				n   int
+				err error
+			)
+			require.NotPanics(t, func() { n, err = tt.call(client.Search, nil) })
+
+			// THEN the request carries only the scope and the search term
+			require.NoError(t, err)
+			assert.Equal(t, 1, n)
+		})
+
+		t.Run(tt.name+"/with options", func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			mux.HandleFunc(tt.path, func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodGet)
+				want := url.Values{
+					"scope":       {tt.scope},
+					"search":      {"fix"},
+					"page":        {"2"},
+					"per_page":    {"5"},
+					"ref":         {"main"},
+					"search_type": {"basic"},
+				}
+				assert.Equal(t, want, r.URL.Query())
+				fmt.Fprint(w, `[{}]`)
+			})
+
+			// GIVEN search options
+			opt := &SearchOptions{
+				ListOptions: ListOptions{Page: 2, PerPage: 5},
+				Ref:         new("main"),
+				SearchType:  new(BasicSearch),
+			}
+
+			// WHEN the search method is called
+			n, err := tt.call(client.Search, opt)
+
+			// THEN the options are sent with the scope and the search term
+			require.NoError(t, err)
+			assert.Equal(t, 1, n)
+		})
+	}
 }
