@@ -27,13 +27,13 @@ type (
 		// ListTemplates get a list of available Dockerfile templates.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/templates/dockerfiles/#list-dockerfile-templates
+		// https://docs.gitlab.com/api/templates/dockerfiles/#list-all-dockerfile-templates
 		ListTemplates(opt *ListDockerfileTemplatesOptions, options ...RequestOptionFunc) ([]*DockerfileTemplateListItem, *Response, error)
 
 		// GetTemplate get a single Dockerfile template.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/templates/dockerfiles/#single-dockerfile-template
+		// https://docs.gitlab.com/api/templates/dockerfiles/#retrieve-a-single-dockerfile-template
 		GetTemplate(key string, options ...RequestOptionFunc) (*DockerfileTemplate, *Response, error)
 	}
 
@@ -67,7 +67,7 @@ type DockerfileTemplateListItem struct {
 // ListDockerfileTemplatesOptions represents the available ListAllTemplates() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/templates/dockerfiles/#list-dockerfile-templates
+// https://docs.gitlab.com/api/templates/dockerfiles/#list-all-dockerfile-templates
 type ListDockerfileTemplatesOptions struct {
 	ListOptions
 }
