@@ -77,13 +77,23 @@ type searchOptions struct {
 	Search string `url:"search" json:"search"`
 }
 
+// newSearchOptions returns the query parameters of a search request. A nil
+// opt means no options, so only the scope and the search term are sent.
+func newSearchOptions(opt *SearchOptions, scope, query string) *searchOptions {
+	o := &searchOptions{Scope: scope, Search: query}
+	if opt != nil {
+		o.SearchOptions = *opt
+	}
+	return o
+}
+
 // Projects searches the expression within projects
 //
 // GitLab API docs: https://docs.gitlab.com/api/search/#scope-projects
 func (s *SearchService) Projects(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "projects", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "projects", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -95,7 +105,7 @@ func (s *SearchService) Projects(query string, opt *SearchOptions, options ...Re
 func (s *SearchService) ProjectsByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Project, *Response, error) {
 	return do[[]*Project](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "projects", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "projects", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -106,7 +116,7 @@ func (s *SearchService) ProjectsByGroup(gid any, query string, opt *SearchOption
 func (s *SearchService) Issues(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "issues", Search: query}), //nolint:goconst
+		withAPIOpts(newSearchOptions(opt, "issues", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -118,7 +128,7 @@ func (s *SearchService) Issues(query string, opt *SearchOptions, options ...Requ
 func (s *SearchService) IssuesByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "issues", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "issues", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -130,7 +140,7 @@ func (s *SearchService) IssuesByGroup(gid any, query string, opt *SearchOptions,
 func (s *SearchService) IssuesByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "issues", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "issues", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -142,7 +152,7 @@ func (s *SearchService) IssuesByProject(pid any, query string, opt *SearchOption
 func (s *SearchService) MergeRequests(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*MergeRequest, *Response, error) {
 	return do[[]*MergeRequest](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "merge_requests", Search: query}), //nolint:goconst
+		withAPIOpts(newSearchOptions(opt, "merge_requests", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -155,7 +165,7 @@ func (s *SearchService) MergeRequests(query string, opt *SearchOptions, options 
 func (s *SearchService) MergeRequestsByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*MergeRequest, *Response, error) {
 	return do[[]*MergeRequest](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "merge_requests", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "merge_requests", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -168,7 +178,7 @@ func (s *SearchService) MergeRequestsByGroup(gid any, query string, opt *SearchO
 func (s *SearchService) MergeRequestsByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*MergeRequest, *Response, error) {
 	return do[[]*MergeRequest](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "merge_requests", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "merge_requests", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -179,7 +189,7 @@ func (s *SearchService) MergeRequestsByProject(pid any, query string, opt *Searc
 func (s *SearchService) Milestones(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Milestone, *Response, error) {
 	return do[[]*Milestone](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "milestones", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "milestones", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -191,7 +201,7 @@ func (s *SearchService) Milestones(query string, opt *SearchOptions, options ...
 func (s *SearchService) MilestonesByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Milestone, *Response, error) {
 	return do[[]*Milestone](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "milestones", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "milestones", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -203,7 +213,7 @@ func (s *SearchService) MilestonesByGroup(gid any, query string, opt *SearchOpti
 func (s *SearchService) MilestonesByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Milestone, *Response, error) {
 	return do[[]*Milestone](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "milestones", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "milestones", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -215,7 +225,7 @@ func (s *SearchService) MilestonesByProject(pid any, query string, opt *SearchOp
 func (s *SearchService) SnippetTitles(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Snippet, *Response, error) {
 	return do[[]*Snippet](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "snippet_titles", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "snippet_titles", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -227,7 +237,7 @@ func (s *SearchService) SnippetTitles(query string, opt *SearchOptions, options 
 func (s *SearchService) NotesByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Note, *Response, error) {
 	return do[[]*Note](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "notes", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "notes", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -239,7 +249,7 @@ func (s *SearchService) NotesByProject(pid any, query string, opt *SearchOptions
 func (s *SearchService) WikiBlobs(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Wiki, *Response, error) {
 	return do[[]*Wiki](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "wiki_blobs", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "wiki_blobs", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -252,7 +262,7 @@ func (s *SearchService) WikiBlobs(query string, opt *SearchOptions, options ...R
 func (s *SearchService) WikiBlobsByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Wiki, *Response, error) {
 	return do[[]*Wiki](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "wiki_blobs", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "wiki_blobs", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -265,7 +275,7 @@ func (s *SearchService) WikiBlobsByGroup(gid any, query string, opt *SearchOptio
 func (s *SearchService) WikiBlobsByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Wiki, *Response, error) {
 	return do[[]*Wiki](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "wiki_blobs", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "wiki_blobs", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -276,7 +286,7 @@ func (s *SearchService) WikiBlobsByProject(pid any, query string, opt *SearchOpt
 func (s *SearchService) Commits(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "commits", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "commits", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -288,7 +298,7 @@ func (s *SearchService) Commits(query string, opt *SearchOptions, options ...Req
 func (s *SearchService) CommitsByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "commits", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "commits", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -300,7 +310,7 @@ func (s *SearchService) CommitsByGroup(gid any, query string, opt *SearchOptions
 func (s *SearchService) CommitsByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "commits", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "commits", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -323,7 +333,7 @@ type Blob struct {
 func (s *SearchService) Blobs(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Blob, *Response, error) {
 	return do[[]*Blob](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "blobs", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "blobs", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -335,7 +345,7 @@ func (s *SearchService) Blobs(query string, opt *SearchOptions, options ...Reque
 func (s *SearchService) BlobsByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Blob, *Response, error) {
 	return do[[]*Blob](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "blobs", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "blobs", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -347,7 +357,7 @@ func (s *SearchService) BlobsByGroup(gid any, query string, opt *SearchOptions, 
 func (s *SearchService) BlobsByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*Blob, *Response, error) {
 	return do[[]*Blob](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "blobs", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "blobs", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -358,7 +368,7 @@ func (s *SearchService) BlobsByProject(pid any, query string, opt *SearchOptions
 func (s *SearchService) Users(query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
 	return do[[]*User](s.client,
 		withPath(routeSearch),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "users", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "users", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -368,12 +378,9 @@ func (s *SearchService) Users(query string, opt *SearchOptions, options ...Reque
 //
 // GitLab API docs: https://docs.gitlab.com/api/search/#scope-users-1
 func (s *SearchService) UsersByGroup(gid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
-	if opt == nil {
-		opt = &SearchOptions{}
-	}
 	return do[[]*User](s.client,
 		withPath(routeGroupsIDSearch, GroupID{gid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "users", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "users", query)),
 		withRequestOpts(options...),
 	)
 }
@@ -385,7 +392,7 @@ func (s *SearchService) UsersByGroup(gid any, query string, opt *SearchOptions, 
 func (s *SearchService) UsersByProject(pid any, query string, opt *SearchOptions, options ...RequestOptionFunc) ([]*User, *Response, error) {
 	return do[[]*User](s.client,
 		withPath(routeProjectsIDSearch, ProjectID{pid}),
-		withAPIOpts(&searchOptions{SearchOptions: *opt, Scope: "users", Search: query}),
+		withAPIOpts(newSearchOptions(opt, "users", query)),
 		withRequestOpts(options...),
 	)
 }
