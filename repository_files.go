@@ -78,7 +78,7 @@ func (r File) String() string {
 // GetFileOptions represents the available GetFile() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-a-file-from-a-repository
 type GetFileOptions struct {
 	Ref *string `url:"ref,omitempty" json:"ref,omitempty"`
 }
@@ -87,7 +87,7 @@ type GetFileOptions struct {
 // name, size, content. Note that file content is Base64 encoded.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-a-file-from-a-repository
 func (s *RepositoryFilesService) GetFile(pid any, fileName string, opt *GetFileOptions, options ...RequestOptionFunc) (*File, *Response, error) {
 	return do[*File](s.client,
 		withPath(routeProjectsIDRepositoryFilesID, ProjectID{pid}, fileName),
@@ -99,7 +99,7 @@ func (s *RepositoryFilesService) GetFile(pid any, fileName string, opt *GetFileO
 // GetFileMetaDataOptions represents the available GetFileMetaData() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#get-file-metadata-only
 type GetFileMetaDataOptions struct {
 	Ref *string `url:"ref,omitempty" json:"ref,omitempty"`
 }
@@ -108,7 +108,7 @@ type GetFileMetaDataOptions struct {
 // repository like name, size.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#get-file-metadata-only
 func (s *RepositoryFilesService) GetFileMetaData(pid any, fileName string, opt *GetFileMetaDataOptions, options ...RequestOptionFunc) (*File, *Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodHead),
@@ -157,7 +157,7 @@ func getMetaDataFileFromHeaders(resp *Response) (*File, error) {
 // FileBlameRange represents one item of blame information.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-blame-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-file-blame-history-from-a-repository
 type FileBlameRange struct {
 	Commit FileBlameRangeCommit `json:"commit"`
 	Lines  []string             `json:"lines"`
@@ -170,7 +170,7 @@ func (b FileBlameRange) String() string {
 // FileBlameRangeCommit represents one item of blame information's commit.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-blame-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-file-blame-history-from-a-repository
 type FileBlameRangeCommit struct {
 	ID             string     `json:"id"`
 	ParentIDs      []string   `json:"parent_ids"`
@@ -190,7 +190,7 @@ func (c FileBlameRangeCommit) String() string {
 // GetFileBlameOptions represents the available GetFileBlame() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-blame-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-file-blame-history-from-a-repository
 type GetFileBlameOptions struct {
 	Ref        *string `url:"ref,omitempty" json:"ref,omitempty"`
 	RangeStart *int64  `url:"range[start],omitempty" json:"range[start],omitempty"`
@@ -201,7 +201,7 @@ type GetFileBlameOptions struct {
 // contains lines and corresponding commit info.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-file-blame-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-file-blame-history-from-a-repository
 func (s *RepositoryFilesService) GetFileBlame(pid any, file string, opt *GetFileBlameOptions, options ...RequestOptionFunc) ([]*FileBlameRange, *Response, error) {
 	return do[[]*FileBlameRange](s.client,
 		withPath(routeProjectsIDRepositoryFilesIDBlame, ProjectID{pid}, file),
@@ -213,7 +213,7 @@ func (s *RepositoryFilesService) GetFileBlame(pid any, file string, opt *GetFile
 // GetRawFileOptions represents the available GetRawFile() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-a-raw-file-from-a-repository
 type GetRawFileOptions struct {
 	Ref *string `url:"ref,omitempty" json:"ref,omitempty"`
 	LFS *bool   `url:"lfs,omitempty" json:"lfs,omitempty"`
@@ -222,7 +222,7 @@ type GetRawFileOptions struct {
 // GetRawFile gets the contents of a raw file from a repository.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-a-raw-file-from-a-repository
 func (s *RepositoryFilesService) GetRawFile(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
 		withPath(routeProjectsIDRepositoryFilesIDRaw, ProjectID{pid}, fileName),
@@ -242,7 +242,7 @@ func (s *RepositoryFilesService) GetRawFile(pid any, fileName string, opt *GetRa
 // leaking the underlying response body.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-a-raw-file-from-a-repository
 func (s *RepositoryFilesService) GetRawFileReader(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (io.ReadCloser, *Response, error) {
 	r, resp, err := do[bodyReader](s.client,
 		withPath(routeProjectsIDRepositoryFilesIDRaw, ProjectID{pid}, fileName),
@@ -258,7 +258,7 @@ func (s *RepositoryFilesService) GetRawFileReader(pid any, fileName string, opt 
 // GetRawFileMetaData gets the metadata of a raw file from a repository.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#get-raw-file-from-repository
+// https://docs.gitlab.com/api/repository_files/#retrieve-a-raw-file-from-a-repository
 func (s *RepositoryFilesService) GetRawFileMetaData(pid any, fileName string, opt *GetRawFileOptions, options ...RequestOptionFunc) (*File, *Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodHead),
@@ -293,7 +293,7 @@ func (r FileInfo) String() string {
 // CreateFileOptions represents the available CreateFile() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#create-new-file-in-repository
+// https://docs.gitlab.com/api/repository_files/#create-a-file-in-a-repository
 type CreateFileOptions struct {
 	Branch          *string `url:"branch,omitempty" json:"branch,omitempty"`
 	StartBranch     *string `url:"start_branch,omitempty" json:"start_branch,omitempty"`
@@ -308,7 +308,7 @@ type CreateFileOptions struct {
 // CreateFile creates a new file in a repository.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#create-new-file-in-repository
+// https://docs.gitlab.com/api/repository_files/#create-a-file-in-a-repository
 func (s *RepositoryFilesService) CreateFile(pid any, fileName string, opt *CreateFileOptions, options ...RequestOptionFunc) (*FileInfo, *Response, error) {
 	return do[*FileInfo](s.client,
 		withMethod(http.MethodPost),
@@ -321,7 +321,7 @@ func (s *RepositoryFilesService) CreateFile(pid any, fileName string, opt *Creat
 // UpdateFileOptions represents the available UpdateFile() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#update-existing-file-in-repository
+// https://docs.gitlab.com/api/repository_files/#update-a-file-in-a-repository
 type UpdateFileOptions struct {
 	Branch          *string `url:"branch,omitempty" json:"branch,omitempty"`
 	StartBranch     *string `url:"start_branch,omitempty" json:"start_branch,omitempty"`
@@ -337,7 +337,7 @@ type UpdateFileOptions struct {
 // UpdateFile updates an existing file in a repository
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#update-existing-file-in-repository
+// https://docs.gitlab.com/api/repository_files/#update-a-file-in-a-repository
 func (s *RepositoryFilesService) UpdateFile(pid any, fileName string, opt *UpdateFileOptions, options ...RequestOptionFunc) (*FileInfo, *Response, error) {
 	return do[*FileInfo](s.client,
 		withMethod(http.MethodPut),
@@ -350,7 +350,7 @@ func (s *RepositoryFilesService) UpdateFile(pid any, fileName string, opt *Updat
 // DeleteFileOptions represents the available DeleteFile() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#delete-existing-file-in-repository
+// https://docs.gitlab.com/api/repository_files/#delete-a-file-in-a-repository
 type DeleteFileOptions struct {
 	Branch        *string `url:"branch,omitempty" json:"branch,omitempty"`
 	StartBranch   *string `url:"start_branch,omitempty" json:"start_branch,omitempty"`
@@ -363,7 +363,7 @@ type DeleteFileOptions struct {
 // DeleteFile deletes an existing file in a repository
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/repository_files/#delete-existing-file-in-repository
+// https://docs.gitlab.com/api/repository_files/#delete-a-file-in-a-repository
 func (s *RepositoryFilesService) DeleteFile(pid any, fileName string, opt *DeleteFileOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
