@@ -214,7 +214,7 @@ func (s *SecurityAttributesService) CreateSecurityAttributes(namespaceID int64, 
 	for _, a := range *opt.Attributes {
 		attrs = append(attrs, map[string]any{
 			"name":        a.Name,
-			"description": a.Description,
+			"description": a.Description, //nolint:goconst
 			"color":       a.Color,
 		})
 	}
