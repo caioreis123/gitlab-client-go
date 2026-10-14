@@ -1,3 +1,20 @@
+## 3.20.1
+
+### 🐛 Bug Fixes
+
+- fix(pagination): stop ScanAndCollectN before fetching an unneeded page ([!3091](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3091)) by [Zubeen](https://gitlab.com/syedzubeen)
+- fix(event_parsing): parse user access request system hook events ([!3090](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3090)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+## [3.20.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.20.0...v3.20.1) (2026-10-14)
+
+
+### Bug Fixes
+
+* **event_parsing:** parse user access request system hook events ([bef80b9](https://gitlab.com/gitlab-org/api/client-go/commit/bef80b92487c27a35a76b966166facdfe5ac05c3))
+* **pagination:** stop ScanAndCollectN before fetching an unneeded page ([90fce72](https://gitlab.com/gitlab-org/api/client-go/commit/90fce7264e136db37b0e0e63cc229c4e7a1921f4))
+
 ## 3.20.0
 
 ### 🚀 Features
