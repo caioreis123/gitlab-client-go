@@ -758,6 +758,51 @@ func (c *MockJobsServiceInterfaceListPipelineJobsCall) DoAndReturn(f func(any, i
 	return c
 }
 
+// ListPipelineTriggerJobs mocks base method.
+func (m *MockJobsServiceInterface) ListPipelineTriggerJobs(pid any, pipelineID int64, opts *gitlab.ListPipelineTriggerJobsOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.TriggerJob, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, pipelineID, opts}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListPipelineTriggerJobs", varargs...)
+	ret0, _ := ret[0].([]*gitlab.TriggerJob)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListPipelineTriggerJobs indicates an expected call of ListPipelineTriggerJobs.
+func (mr *MockJobsServiceInterfaceMockRecorder) ListPipelineTriggerJobs(pid, pipelineID, opts any, options ...any) *MockJobsServiceInterfaceListPipelineTriggerJobsCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, pipelineID, opts}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPipelineTriggerJobs", reflect.TypeOf((*MockJobsServiceInterface)(nil).ListPipelineTriggerJobs), varargs...)
+	return &MockJobsServiceInterfaceListPipelineTriggerJobsCall{Call: call}
+}
+
+// MockJobsServiceInterfaceListPipelineTriggerJobsCall wrap *gomock.Call
+type MockJobsServiceInterfaceListPipelineTriggerJobsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockJobsServiceInterfaceListPipelineTriggerJobsCall) Return(arg0 []*gitlab.TriggerJob, arg1 *gitlab.Response, arg2 error) *MockJobsServiceInterfaceListPipelineTriggerJobsCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockJobsServiceInterfaceListPipelineTriggerJobsCall) Do(f func(any, int64, *gitlab.ListPipelineTriggerJobsOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.TriggerJob, *gitlab.Response, error)) *MockJobsServiceInterfaceListPipelineTriggerJobsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockJobsServiceInterfaceListPipelineTriggerJobsCall) DoAndReturn(f func(any, int64, *gitlab.ListPipelineTriggerJobsOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.TriggerJob, *gitlab.Response, error)) *MockJobsServiceInterfaceListPipelineTriggerJobsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // ListProjectJobs mocks base method.
 func (m *MockJobsServiceInterface) ListProjectJobs(pid any, opts *gitlab.ListJobsOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.Job, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
