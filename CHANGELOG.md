@@ -1,3 +1,18 @@
+## 3.25.0
+
+### 🚀 Features
+
+- feat: support auto accept achievements instance setting ([!3144](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3144)) by [BoxBoxJason](https://gitlab.com/BoxBoxJason)
+
+
+
+# [3.25.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.24.0...v3.25.0) (2026-10-15)
+
+
+### Features
+
+* support auto accept achievements instance setting ([0e49885](https://gitlab.com/gitlab-org/api/client-go/commit/0e4988532b2fadb8aedce7af5b633a9088b0c07e))
+
 ## 3.24.0
 
 ### 🚀 Features
