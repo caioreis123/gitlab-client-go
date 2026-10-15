@@ -1,3 +1,22 @@
+## 3.24.0
+
+### 🚀 Features
+
+- feat(jobs): add ListPipelineTriggerJobs and deprecate ListPipelineBridges ([!3134](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3134)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- docs(templates): Fix broken API documentation anchor links ([!3103](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3103)) by [André Düwel](https://gitlab.com/duewel1982)
+
+
+
+# [3.24.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.23.0...v3.24.0) (2026-10-15)
+
+
+### Features
+
+* **jobs:** add ListPipelineTriggerJobs and deprecate ListPipelineBridges ([df1703d](https://gitlab.com/gitlab-org/api/client-go/commit/df1703d6eb57f91dc133d8fe5dc87f88b8e6b175))
+
 ## 3.23.0
 
 ### 🚀 Features
