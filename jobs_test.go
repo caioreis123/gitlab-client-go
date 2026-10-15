@@ -23,6 +23,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestListPipelineJobs(t *testing.T) {
@@ -40,6 +41,160 @@ func TestListPipelineJobs(t *testing.T) {
 
 	want := []*Job{{ID: 1}, {ID: 2}}
 	assert.Equal(t, want, jobs)
+}
+
+const pipelineTriggerJobsResponse = `[
+  {
+    "id": 7,
+    "name": "trigger-downstream",
+    "stage": "test",
+    "status": "running",
+    "ref": "main",
+    "pipeline": {"id": 6, "project_id": 1, "ref": "main", "status": "running"},
+    "downstream_pipeline": {"id": 8, "project_id": 2, "ref": "main", "status": "pending"}
+  }
+]`
+
+func TestJobsService_ListPipelineTriggerJobs(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server returning trigger jobs for pipeline 6
+	mux.HandleFunc("/api/v4/projects/1/pipelines/6/trigger_jobs", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		assert.Equal(t, []string{"pending", "running"}, r.URL.Query()["scope[]"])
+		fmt.Fprint(w, pipelineTriggerJobsResponse)
+	})
+
+	// AND a scope filter
+	opts := &ListPipelineTriggerJobsOptions{Scope: &[]BuildStateValue{Pending, Running}}
+
+	// WHEN listing the pipeline's trigger jobs
+	jobs, resp, err := client.Jobs.ListPipelineTriggerJobs(1, 6, opts)
+
+	// THEN the trigger job and its downstream pipeline are decoded
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, jobs, 1)
+	assert.Equal(t, int64(7), jobs[0].ID)
+	assert.Equal(t, "trigger-downstream", jobs[0].Name)
+	assert.Equal(t, int64(6), jobs[0].Pipeline.ID)
+	require.NotNil(t, jobs[0].DownstreamPipeline)
+	assert.Equal(t, int64(8), jobs[0].DownstreamPipeline.ID)
+}
+
+func TestJobsService_ListPipelineTriggerJobs_InvalidProjectID(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN an invalid project ID type
+	// WHEN listing the pipeline's trigger jobs
+	jobs, resp, err := client.Jobs.ListPipelineTriggerJobs(false, 6, nil)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, jobs)
+}
+
+func TestJobsService_ListPipelineTriggerJobs_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN listing the pipeline's trigger jobs
+	jobs, resp, err := client.Jobs.ListPipelineTriggerJobs(1, 6, nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, jobs)
+}
+
+func TestJobsService_ListPipelineTriggerJobs_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a pipeline that does not exist
+	// WHEN listing the pipeline's trigger jobs
+	jobs, resp, err := client.Jobs.ListPipelineTriggerJobs(1, 404, nil)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, jobs)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestJobsService_ListPipelineBridges(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server returning bridges for pipeline 6
+	mux.HandleFunc("/api/v4/projects/1/pipelines/6/bridges", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		assert.Equal(t, []string{"pending", "running"}, r.URL.Query()["scope[]"])
+		fmt.Fprint(w, pipelineTriggerJobsResponse)
+	})
+
+	// AND a scope filter
+	opts := &ListJobsOptions{Scope: &[]BuildStateValue{Pending, Running}}
+
+	// WHEN listing the pipeline's bridges
+	bridges, resp, err := client.Jobs.ListPipelineBridges(1, 6, opts)
+
+	// THEN the bridge and its downstream pipeline are decoded
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, bridges, 1)
+	assert.Equal(t, int64(7), bridges[0].ID)
+	assert.Equal(t, "trigger-downstream", bridges[0].Name)
+	assert.Equal(t, int64(6), bridges[0].Pipeline.ID)
+	require.NotNil(t, bridges[0].DownstreamPipeline)
+	assert.Equal(t, int64(8), bridges[0].DownstreamPipeline.ID)
+}
+
+func TestJobsService_ListPipelineBridges_InvalidProjectID(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN an invalid project ID type
+	// WHEN listing the pipeline's bridges
+	bridges, resp, err := client.Jobs.ListPipelineBridges(false, 6, nil)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, bridges)
+}
+
+func TestJobsService_ListPipelineBridges_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN listing the pipeline's bridges
+	bridges, resp, err := client.Jobs.ListPipelineBridges(1, 6, nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, bridges)
+}
+
+func TestJobsService_ListPipelineBridges_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a pipeline that does not exist
+	// WHEN listing the pipeline's bridges
+	bridges, resp, err := client.Jobs.ListPipelineBridges(1, 404, nil)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, bridges)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
 
 func TestJobsService_ListProjectJobs(t *testing.T) {

@@ -39,6 +39,7 @@ var (
 	routeProjectsIDJobsIDTrace             = route("projects/%s/jobs/%d/trace")
 	routeProjectsIDPipelinesIDBridges      = route("projects/%s/pipelines/%d/bridges")
 	routeProjectsIDPipelinesIDJobs         = route("projects/%s/pipelines/%d/jobs")
+	routeProjectsIDPipelinesIDTriggerJobs  = route("projects/%s/pipelines/%d/trigger_jobs")
 )
 
 type (
@@ -60,9 +61,18 @@ type (
 		// ListPipelineBridges gets a list of bridges for specific pipeline in a
 		// project.
 		//
+		// Deprecated: the bridges route is deprecated in GitLab 19.2, use
+		// ListPipelineTriggerJobs instead. To be removed in client-go v4.0.
+		//
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/jobs/#list-pipeline-trigger-jobs
 		ListPipelineBridges(pid any, pipelineID int64, opts *ListJobsOptions, options ...RequestOptionFunc) ([]*Bridge, *Response, error)
+		// ListPipelineTriggerJobs gets a list of trigger jobs (bridges) for a
+		// specific pipeline in a project.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/jobs/#list-all-trigger-jobs-by-pipeline
+		ListPipelineTriggerJobs(pid any, pipelineID int64, opts *ListPipelineTriggerJobsOptions, options ...RequestOptionFunc) ([]*TriggerJob, *Response, error)
 		// GetJobTokensJob retrieves the job that generated a job token.
 		//
 		// GitLab API docs: https://docs.gitlab.com/api/jobs/#get-job-tokens-job
@@ -264,6 +274,32 @@ type Bridge struct {
 	DownstreamPipeline *PipelineInfo `json:"downstream_pipeline"`
 }
 
+// TriggerJob represents a pipeline trigger job (bridge).
+//
+// GitLab API docs: https://docs.gitlab.com/api/jobs/#list-all-trigger-jobs-by-pipeline
+type TriggerJob struct {
+	Commit             *Commit       `json:"commit"`
+	Coverage           float64       `json:"coverage"`
+	AllowFailure       bool          `json:"allow_failure"`
+	CreatedAt          *time.Time    `json:"created_at"`
+	StartedAt          *time.Time    `json:"started_at"`
+	FinishedAt         *time.Time    `json:"finished_at"`
+	ErasedAt           *time.Time    `json:"erased_at"`
+	Duration           float64       `json:"duration"`
+	QueuedDuration     float64       `json:"queued_duration"`
+	ID                 int64         `json:"id"`
+	Name               string        `json:"name"`
+	Pipeline           PipelineInfo  `json:"pipeline"`
+	Ref                string        `json:"ref"`
+	Stage              string        `json:"stage"`
+	Status             string        `json:"status"`
+	FailureReason      string        `json:"failure_reason"`
+	Tag                bool          `json:"tag"`
+	WebURL             string        `json:"web_url"`
+	User               *User         `json:"user"`
+	DownstreamPipeline *PipelineInfo `json:"downstream_pipeline"`
+}
+
 // ListJobsOptions represents the available ListProjectJobs() options.
 //
 // GitLab API docs:
@@ -292,10 +328,31 @@ func (s *JobsService) ListPipelineJobs(pid any, pipelineID int64, opts *ListJobs
 	)
 }
 
+// Deprecated: the bridges route is deprecated in GitLab 19.2, use
+// ListPipelineTriggerJobs instead
 func (s *JobsService) ListPipelineBridges(pid any, pipelineID int64, opts *ListJobsOptions, options ...RequestOptionFunc) ([]*Bridge, *Response, error) {
 	return do[[]*Bridge](s.client,
 		withMethod(http.MethodGet),
 		withPath(routeProjectsIDPipelinesIDBridges, ProjectID{pid}, pipelineID),
+		withAPIOpts(opts),
+		withRequestOpts(options...),
+	)
+}
+
+// ListPipelineTriggerJobsOptions represents the available
+// ListPipelineTriggerJobs() options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/jobs/#list-all-trigger-jobs-by-pipeline
+type ListPipelineTriggerJobsOptions struct {
+	ListOptions
+	Scope *[]BuildStateValue `url:"scope[],omitempty" json:"scope,omitempty"`
+}
+
+func (s *JobsService) ListPipelineTriggerJobs(pid any, pipelineID int64, opts *ListPipelineTriggerJobsOptions, options ...RequestOptionFunc) ([]*TriggerJob, *Response, error) {
+	return do[[]*TriggerJob](s.client,
+		withMethod(http.MethodGet),
+		withPath(routeProjectsIDPipelinesIDTriggerJobs, ProjectID{pid}, pipelineID),
 		withAPIOpts(opts),
 		withRequestOpts(options...),
 	)
