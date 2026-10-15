@@ -88,6 +88,7 @@ type Settings struct {
 	AssetProxyURL                                          string                    `json:"asset_proxy_url"`
 	AssetProxySecretKey                                    string                    `json:"asset_proxy_secret_key"`
 	AuthorizedKeysEnabled                                  bool                      `json:"authorized_keys_enabled"`
+	AutoAcceptAwardedAchievements                          bool                      `json:"auto_accept_awarded_achievements"`
 	AutoBanUserOnExcessiveProjectsDownload                 bool                      `json:"auto_ban_user_on_excessive_projects_download"`
 	AutoDevOpsDomain                                       string                    `json:"auto_devops_domain"`
 	AutoDevOpsEnabled                                      bool                      `json:"auto_devops_enabled"`
@@ -617,6 +618,7 @@ type UpdateSettingsOptions struct {
 	AssetProxyURL                                          *string                                 `url:"asset_proxy_url,omitempty" json:"asset_proxy_url,omitempty"`
 	AuditEventsAPILimit                                    *int64                                  `url:"audit_events_api_limit,omitempty" json:"audit_events_api_limit,omitempty"`
 	AuthorizedKeysEnabled                                  *bool                                   `url:"authorized_keys_enabled,omitempty" json:"authorized_keys_enabled,omitempty"`
+	AutoAcceptAwardedAchievements                          *bool                                   `url:"auto_accept_awarded_achievements,omitempty" json:"auto_accept_awarded_achievements,omitempty"`
 	AutoBanUserOnExcessiveProjectsDownload                 *bool                                   `url:"auto_ban_user_on_excessive_projects_download,omitempty" json:"auto_ban_user_on_excessive_projects_download,omitempty"`
 	AutocompleteUsersLimit                                 *int64                                  `url:"autocomplete_users_limit,omitempty" json:"autocomplete_users_limit,omitempty"`
 	AutoDevOpsDomain                                       *string                                 `url:"auto_devops_domain,omitempty" json:"auto_devops_domain,omitempty"`
