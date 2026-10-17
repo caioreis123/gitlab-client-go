@@ -81,8 +81,8 @@ type RepositorySnippet struct {
 // RetrieveAllStorageMoves() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-all-snippet-repository-storage-moves
-// https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-all-repository-storage-moves-for-a-snippet
+// https://docs.gitlab.com/api/snippet_repository_storage_moves/#list-all-snippet-repository-storage-moves
+// https://docs.gitlab.com/api/snippet_repository_storage_moves/#list-all-repository-storage-moves-for-a-snippet
 type RetrieveAllSnippetStorageMovesOptions struct {
 	ListOptions
 }
@@ -91,7 +91,7 @@ type RetrieveAllSnippetStorageMovesOptions struct {
 // accessible by the authenticated user.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-all-snippet-repository-storage-moves
+// https://docs.gitlab.com/api/snippet_repository_storage_moves/#list-all-snippet-repository-storage-moves
 func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMoves(opts RetrieveAllSnippetStorageMovesOptions, options ...RequestOptionFunc) ([]*SnippetRepositoryStorageMove, *Response, error) {
 	return do[[]*SnippetRepositoryStorageMove](s.client,
 		withPath(routeSnippetRepositoryStorageMoves),
@@ -104,7 +104,7 @@ func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMoves(opts Retrie
 // a single snippet accessible by the authenticated user.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-all-repository-storage-moves-for-a-snippet
+// https://docs.gitlab.com/api/snippet_repository_storage_moves/#list-all-repository-storage-moves-for-a-snippet
 func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMovesForSnippet(snippet int64, opts RetrieveAllSnippetStorageMovesOptions, options ...RequestOptionFunc) ([]*SnippetRepositoryStorageMove, *Response, error) {
 	return do[[]*SnippetRepositoryStorageMove](s.client,
 		withPath(routeSnippetsIDRepositoryStorageMoves, snippet),
@@ -116,7 +116,7 @@ func (s SnippetRepositoryStorageMoveService) RetrieveAllStorageMovesForSnippet(s
 // GetStorageMove gets a single snippet repository storage move.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/snippet_repository_storage_moves/#get-a-single-snippet-repository-storage-move
+// https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-a-snippet-repository-storage-move
 func (s SnippetRepositoryStorageMoveService) GetStorageMove(repositoryStorage int64, options ...RequestOptionFunc) (*SnippetRepositoryStorageMove, *Response, error) {
 	return do[*SnippetRepositoryStorageMove](s.client,
 		withPath(routeSnippetRepositoryStorageMovesID, repositoryStorage),
@@ -127,7 +127,7 @@ func (s SnippetRepositoryStorageMoveService) GetStorageMove(repositoryStorage in
 // GetStorageMoveForSnippet gets a single repository storage move for a snippet.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/snippet_repository_storage_moves/#get-a-single-repository-storage-move-for-a-snippet
+// https://docs.gitlab.com/api/snippet_repository_storage_moves/#retrieve-a-repository-storage-move-for-a-snippet
 func (s SnippetRepositoryStorageMoveService) GetStorageMoveForSnippet(snippet int64, repositoryStorage int64, options ...RequestOptionFunc) (*SnippetRepositoryStorageMove, *Response, error) {
 	return do[*SnippetRepositoryStorageMove](s.client,
 		withPath(routeSnippetsIDRepositoryStorageMovesID, snippet, repositoryStorage),
