@@ -38,6 +38,7 @@ func TestGroupMilestonesService_ListGroupMilestones(t *testing.T) {
 		Description: "Version",
 		State:       "active",
 		Expired:     new(false),
+		WebURL:      "https://gitlab.com/groups/gitlab-org/-/milestones/42",
 	}}
 
 	gms, resp, err := client.GroupMilestones.ListGroupMilestones(5, nil, nil)
@@ -89,6 +90,7 @@ func TestGroupMilestonesService_GetGroupMilestone(t *testing.T) {
 		Description: "Version",
 		State:       "active",
 		Expired:     new(false),
+		WebURL:      "https://gitlab.com/groups/gitlab-org/-/milestones/42",
 	}
 
 	gm, resp, err := client.GroupMilestones.GetGroupMilestone(5, 12, nil, nil)
@@ -140,6 +142,7 @@ func TestGroupMilestonesService_CreateGroupMilestone(t *testing.T) {
 		Description: "Version",
 		State:       "active",
 		Expired:     new(false),
+		WebURL:      "https://gitlab.com/groups/gitlab-org/-/milestones/42",
 	}
 
 	gm, resp, err := client.GroupMilestones.CreateGroupMilestone(5, nil, nil)
@@ -191,6 +194,7 @@ func TestGroupMilestonesService_UpdateGroupMilestone(t *testing.T) {
 		Description: "Version",
 		State:       "active",
 		Expired:     new(false),
+		WebURL:      "https://gitlab.com/groups/gitlab-org/-/milestones/42",
 	}
 
 	gm, resp, err := client.GroupMilestones.UpdateGroupMilestone(5, 12, nil, nil)
