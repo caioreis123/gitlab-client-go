@@ -71,7 +71,7 @@ type RepositoryGroup struct {
 // RetrieveAllStorageMoves() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-all-group-repository-storage-moves
+// https://docs.gitlab.com/api/group_repository_storage_moves/#list-all-group-repository-storage-moves
 type RetrieveAllGroupStorageMovesOptions struct {
 	ListOptions
 }
@@ -80,7 +80,7 @@ type RetrieveAllGroupStorageMovesOptions struct {
 // accessible by the authenticated user.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-all-group-repository-storage-moves
+// https://docs.gitlab.com/api/group_repository_storage_moves/#list-all-group-repository-storage-moves
 func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMoves(opts RetrieveAllGroupStorageMovesOptions, options ...RequestOptionFunc) ([]*GroupRepositoryStorageMove, *Response, error) {
 	return do[[]*GroupRepositoryStorageMove](g.client,
 		withPath(routeGroupRepositoryStorageMoves),
@@ -93,7 +93,7 @@ func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMoves(opts Retrieve
 // a single group accessible by the authenticated user.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-all-repository-storage-moves-for-a-single-group
+// https://docs.gitlab.com/api/group_repository_storage_moves/#list-all-repository-storage-moves-for-a-group
 func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMovesForGroup(group int64, opts RetrieveAllGroupStorageMovesOptions, options ...RequestOptionFunc) ([]*GroupRepositoryStorageMove, *Response, error) {
 	return do[[]*GroupRepositoryStorageMove](g.client,
 		withPath(routeGroupsIDRepositoryStorageMoves, group),
@@ -105,7 +105,7 @@ func (g GroupRepositoryStorageMoveService) RetrieveAllStorageMovesForGroup(group
 // GetStorageMove gets a single group repository storage move.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#get-a-single-group-repository-storage-move
+// https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-a-group-repository-storage-move
 func (g GroupRepositoryStorageMoveService) GetStorageMove(repositoryStorage int64, options ...RequestOptionFunc) (*GroupRepositoryStorageMove, *Response, error) {
 	return do[*GroupRepositoryStorageMove](g.client,
 		withPath(routeGroupRepositoryStorageMovesID, repositoryStorage),
@@ -116,7 +116,7 @@ func (g GroupRepositoryStorageMoveService) GetStorageMove(repositoryStorage int6
 // GetStorageMoveForGroup gets a single repository storage move for a group.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#get-a-single-repository-storage-move-for-a-group
+// https://docs.gitlab.com/api/group_repository_storage_moves/#retrieve-a-repository-storage-move-for-a-group
 func (g GroupRepositoryStorageMoveService) GetStorageMoveForGroup(group int64, repositoryStorage int64, options ...RequestOptionFunc) (*GroupRepositoryStorageMove, *Response, error) {
 	return do[*GroupRepositoryStorageMove](g.client,
 		withPath(routeGroupsIDRepositoryStorageMovesID, group, repositoryStorage),
@@ -128,7 +128,7 @@ func (g GroupRepositoryStorageMoveService) GetStorageMoveForGroup(group int64, r
 // ScheduleStorageMoveForGroup() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#schedule-a-repository-storage-move-for-a-group
+// https://docs.gitlab.com/api/group_repository_storage_moves/#create-a-group-repository-storage-move
 type ScheduleStorageMoveForGroupOptions struct {
 	DestinationStorageName *string `url:"destination_storage_name,omitempty" json:"destination_storage_name,omitempty"`
 }
@@ -136,7 +136,7 @@ type ScheduleStorageMoveForGroupOptions struct {
 // ScheduleStorageMoveForGroup schedule a repository to be moved for a group.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#schedule-a-repository-storage-move-for-a-group
+// https://docs.gitlab.com/api/group_repository_storage_moves/#create-a-group-repository-storage-move
 func (g GroupRepositoryStorageMoveService) ScheduleStorageMoveForGroup(group int64, opts ScheduleStorageMoveForGroupOptions, options ...RequestOptionFunc) (*GroupRepositoryStorageMove, *Response, error) {
 	return do[*GroupRepositoryStorageMove](g.client,
 		withMethod(http.MethodPost),
@@ -150,7 +150,7 @@ func (g GroupRepositoryStorageMoveService) ScheduleStorageMoveForGroup(group int
 // ScheduleAllStorageMoves() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#schedule-repository-storage-moves-for-all-groups-on-a-storage-shard
+// https://docs.gitlab.com/api/group_repository_storage_moves/#create-group-repository-storage-moves-for-a-storage-shard
 type ScheduleAllGroupStorageMovesOptions struct {
 	SourceStorageName      *string `url:"source_storage_name,omitempty" json:"source_storage_name,omitempty"`
 	DestinationStorageName *string `url:"destination_storage_name,omitempty" json:"destination_storage_name,omitempty"`
@@ -159,7 +159,7 @@ type ScheduleAllGroupStorageMovesOptions struct {
 // ScheduleAllStorageMoves schedules all group repositories to be moved.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_repository_storage_moves/#schedule-repository-storage-moves-for-all-groups-on-a-storage-shard
+// https://docs.gitlab.com/api/group_repository_storage_moves/#create-group-repository-storage-moves-for-a-storage-shard
 func (g GroupRepositoryStorageMoveService) ScheduleAllStorageMoves(opts ScheduleAllGroupStorageMovesOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](g.client,
 		withMethod(http.MethodPost),
