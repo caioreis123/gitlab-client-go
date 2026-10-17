@@ -1,3 +1,22 @@
+## 3.26.0
+
+### 🚀 Features
+
+- feat(group_milestones): add web_url field to GroupMilestone ([!3126](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3126)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- docs(repository_storage_moves): fix broken API doc anchors ([!3119](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3119)) by [Anish Kumar](https://gitlab.com/anishisbusy)
+
+
+
+# [3.26.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.25.0...v3.26.0) (2026-10-17)
+
+
+### Features
+
+* **group_milestones:** add web_url field to GroupMilestone ([a0065fe](https://gitlab.com/gitlab-org/api/client-go/commit/a0065fe76efd97c6b2a7fa0c003f62d61efb4a00))
+
 ## 3.25.0
 
 ### 🚀 Features
