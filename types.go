@@ -676,6 +676,21 @@ const (
 	RebaseMerge        MergeMethodValue = "rebase_merge"
 )
 
+// MergeTrainEnforcementValue represents the merge train enforcement level of
+// a project within GitLab. It has no effect unless merge trains are enabled.
+//
+// GitLab API docs: https://docs.gitlab.com/api/projects/
+type MergeTrainEnforcementValue string
+
+// List of available merge train enforcement values.
+//
+// GitLab API docs: https://docs.gitlab.com/api/projects/
+const (
+	AllowBypassMergeTrainEnforcement              MergeTrainEnforcementValue = "allow_bypass"
+	EnforceForAllUsersMergeTrainEnforcement       MergeTrainEnforcementValue = "enforce_for_all_users"
+	EnforceWithOwnerOverrideMergeTrainEnforcement MergeTrainEnforcementValue = "enforce_with_owner_override"
+)
+
 // NoteTypeValue represents the type of a Note.
 type NoteTypeValue string
 

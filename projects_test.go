@@ -81,6 +81,17 @@ func TestListProjects(t *testing.T) {
 			`[{"id":1, "automatic_rebase_enabled": false},{"id":2}]`,
 			[]*Project{{ID: 1, AutomaticRebaseEnabled: false}, {ID: 2}},
 		},
+		{
+			// GIVEN a project response with merge_train_enforcement set
+			// WHEN the response is deserialized
+			// THEN the field should hold the enforcement level
+			"with merge_train_enforcement",
+			`[{"id":1, "merge_train_enforcement": "enforce_for_all_users"},{"id":2}]`,
+			[]*Project{
+				{ID: 1, MergeTrainEnforcement: EnforceForAllUsersMergeTrainEnforcement},
+				{ID: 2},
+			},
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -542,6 +553,37 @@ func TestEditProjectWithAutomaticRebaseEnabled(t *testing.T) {
 	assert.True(t, project.AutomaticRebaseEnabled)
 }
 
+func TestEditProjectWithMergeTrainEnforcement(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN edit options that set the merge train enforcement level
+	opt := &EditProjectOptions{
+		MergeTrainEnforcement: new(EnforceWithOwnerOverrideMergeTrainEnforcement),
+	}
+
+	// THEN the enforcement level is sent as merge_train_enforcement
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"merge_train_enforcement": "enforce_with_owner_override",
+		})
+
+		fmt.Fprint(w, `{
+			"id": 1,
+			"merge_train_enforcement": "enforce_with_owner_override"
+		}`)
+	})
+
+	// WHEN the project is edited
+	project, resp, err := client.Projects.EditProject(1, opt)
+
+	// THEN the enforcement level returned by the API is exposed
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, EnforceWithOwnerOverrideMergeTrainEnforcement, project.MergeTrainEnforcement)
+}
+
 func TestEditProjectContainerExpirationPolicyNameRegex(t *testing.T) {
 	t.Parallel()
 
@@ -637,6 +679,34 @@ func TestCreateProjectContainerExpirationPolicyNameRegex(t *testing.T) {
 	// THEN the name_regex returned by the API is exposed as NameRegex
 	assert.NoError(t, err)
 	assert.Equal(t, "delete-me", project.ContainerExpirationPolicy.NameRegex)
+}
+
+func TestCreateProjectWithMergeTrainEnforcement(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN create options that set the merge train enforcement level
+	opt := &CreateProjectOptions{
+		Name:                  new("n"),
+		MergeTrainEnforcement: new(EnforceForAllUsersMergeTrainEnforcement),
+	}
+
+	// THEN the enforcement level is sent as merge_train_enforcement
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"name":                    "n",
+			"merge_train_enforcement": "enforce_for_all_users",
+		})
+		fmt.Fprint(w, `{"id":1,"merge_train_enforcement":"enforce_for_all_users"}`)
+	})
+
+	// WHEN the project is created
+	project, _, err := client.Projects.CreateProject(opt)
+
+	// THEN the enforcement level returned by the API is exposed
+	assert.NoError(t, err)
+	assert.Equal(t, EnforceForAllUsersMergeTrainEnforcement, project.MergeTrainEnforcement)
 }
 
 func TestListStarredProjects(t *testing.T) {
