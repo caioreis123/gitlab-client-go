@@ -1,3 +1,23 @@
+## 3.27.0
+
+### 🚀 Features
+
+- feat(projects): add merge_train_enforcement to project structs ([!3141](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3141)) by [Jeremy T](https://gitlab.com/jeremad)
+
+### 🔄 Other Changes
+
+- test: assert request params and bodies for group boards, project access tokens and pipelines ([!3137](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3137)) by [Zubeen](https://gitlab.com/syedzubeen)
+- chore(deps): update module golang.org/x/time to v0.16.0 ([!3070](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3070)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.27.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.26.0...v3.27.0) (2026-10-17)
+
+
+### Features
+
+* **projects:** add merge_train_enforcement to project structs ([222dd41](https://gitlab.com/gitlab-org/api/client-go/commit/222dd41abc49b4b38eeca075043c751815a0fb14))
+
 ## 3.26.0
 
 ### 🚀 Features
