@@ -205,3 +205,140 @@ func TestRevokeProjectAccessToken(t *testing.T) {
 	_, err := client.ProjectAccessTokens.RevokeProjectAccessToken("1", 1234)
 	require.NoError(t, err)
 }
+
+func TestListProjectAccessTokens_queryParams(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/access_tokens", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "state", "active")
+		testParam(t, r, "page", "1")
+		testParam(t, r, "per_page", "20")
+		mustWriteHTTPResponse(t, w, "testdata/list_project_access_tokens.json")
+	})
+
+	// GIVEN a state filter and paging options
+	opt := &ListProjectAccessTokensOptions{State: new("active"), ListOptions: ListOptions{Page: 1, PerPage: 20}}
+
+	// WHEN listing the project access tokens
+	tokens, _, err := client.ProjectAccessTokens.ListProjectAccessTokens(1, opt)
+
+	// THEN each option is sent exactly once
+	require.NoError(t, err)
+	assert.Len(t, tokens, 2)
+}
+
+func TestCreateProjectAccessToken_body(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/access_tokens", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"name":         "token 10",
+			"description":  "Describe token 10",
+			"scopes":       []any{"api", "read_api"},
+			"access_level": float64(40),
+			"expires_at":   "2023-08-15",
+		})
+		mustWriteHTTPResponse(t, w, "testdata/create_project_access_token.json")
+	})
+
+	// GIVEN options with every field set
+	expiration := ISOTime(time.Date(2023, time.August, 15, 0, 0, 0, 0, time.UTC))
+	opt := &CreateProjectAccessTokenOptions{
+		Name:        new("token 10"),
+		Description: new("Describe token 10"),
+		Scopes:      &[]string{"api", "read_api"},
+		AccessLevel: new(MaintainerPermissions),
+		ExpiresAt:   &expiration,
+	}
+
+	// WHEN creating the token
+	token, _, err := client.ProjectAccessTokens.CreateProjectAccessToken(1, opt)
+
+	// THEN the expiry is sent as a date-only string
+	require.NoError(t, err)
+	assert.Equal(t, "2UsevZE1x1ZdFZW4MNzH", token.Token)
+}
+
+func TestRotateProjectAccessToken_body(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		path   string
+		rotate func(c *Client, opt *RotateProjectAccessTokenOptions) (*ProjectAccessToken, *Response, error)
+	}{
+		{
+			name: "by ID",
+			path: "/api/v4/projects/1/access_tokens/42/rotate",
+			rotate: func(c *Client, opt *RotateProjectAccessTokenOptions) (*ProjectAccessToken, *Response, error) {
+				return c.ProjectAccessTokens.RotateProjectAccessToken(1, 42, opt)
+			},
+		},
+		{
+			name: "self",
+			path: "/api/v4/projects/1/access_tokens/self/rotate",
+			rotate: func(c *Client, opt *RotateProjectAccessTokenOptions) (*ProjectAccessToken, *Response, error) {
+				return c.ProjectAccessTokens.RotateProjectAccessTokenSelf(1, opt)
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			mux.HandleFunc(tt.path, func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPost)
+				testBodyJSON(t, r, map[string]any{"expires_at": "2023-08-15"})
+				mustWriteHTTPResponse(t, w, "testdata/rotate_project_access_token.json")
+			})
+
+			// GIVEN an expiry date
+			expiration := ISOTime(time.Date(2023, time.August, 15, 0, 0, 0, 0, time.UTC))
+			opt := &RotateProjectAccessTokenOptions{ExpiresAt: &expiration}
+
+			// WHEN rotating the token
+			token, _, err := tt.rotate(client, opt)
+
+			// THEN the expiry is the only body field, as a date-only string
+			require.NoError(t, err)
+			assert.Equal(t, "s3cr3t", token.Token)
+		})
+	}
+}
+
+func TestProjectAccessTokens_errors(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/3/access_tokens", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "404 Not Found", http.StatusNotFound)
+	})
+
+	// GIVEN an invalid project ID type
+	// WHEN calling the write and list methods
+	// THEN ErrInvalidIDType is returned and no request is made
+	_, resp, err := client.ProjectAccessTokens.ListProjectAccessTokens(1.01, nil)
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	require.Nil(t, resp)
+
+	_, resp, err = client.ProjectAccessTokens.CreateProjectAccessToken(1.01, nil)
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	require.Nil(t, resp)
+
+	// GIVEN a failing request option
+	_, resp, err = client.ProjectAccessTokens.CreateProjectAccessToken(1, nil, errorOption)
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	require.Nil(t, resp)
+
+	// GIVEN a project that does not exist
+	// THEN a 404 is surfaced
+	_, resp, err = client.ProjectAccessTokens.CreateProjectAccessToken(3, nil)
+	require.Error(t, err)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}

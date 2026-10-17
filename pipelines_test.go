@@ -392,3 +392,134 @@ func TestUpdateMetadata(t *testing.T) {
 	want := &Pipeline{ID: 1, Status: "running"}
 	assert.Equal(t, want, pipeline)
 }
+
+func TestListProjectPipelines_queryParams(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/pipelines", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "scope", "finished")
+		testParam(t, r, "status", "success")
+		testParam(t, r, "source", "push")
+		testParam(t, r, "ref", "master")
+		testParam(t, r, "sha", "a91957a858320c0e17f3a0eca7cfacbff50ea29a")
+		testParam(t, r, "yaml_errors", "true")
+		testParam(t, r, "name", "Build pipeline")
+		testParam(t, r, "username", "root")
+		testParam(t, r, "updated_after", "2023-05-02T00:00:00Z")
+		testParam(t, r, "updated_before", "2023-05-03T00:00:00Z")
+		testParam(t, r, "created_after", "2023-05-01T15:00:00Z")
+		testParam(t, r, "created_before", "2023-05-04T15:00:00Z")
+		testParam(t, r, "order_by", "id")
+		testParam(t, r, "sort", "asc")
+		testParam(t, r, "page", "2")
+		testParam(t, r, "per_page", "20")
+		mustWriteJSONResponse(t, w, []map[string]any{{"id": 1}})
+	})
+
+	// GIVEN options with every filter set
+	opt := &ListProjectPipelinesOptions{
+		ListOptions:   ListOptions{Page: 2, PerPage: 20},
+		Scope:         new("finished"),
+		Status:        new(Success),
+		Source:        new("push"),
+		Ref:           new("master"),
+		SHA:           new("a91957a858320c0e17f3a0eca7cfacbff50ea29a"),
+		YamlErrors:    new(true),
+		Name:          new("Build pipeline"),
+		Username:      new("root"),
+		UpdatedAfter:  mustParseTime("2023-05-02T00:00:00Z"),
+		UpdatedBefore: mustParseTime("2023-05-03T00:00:00Z"),
+		OrderBy:       new("id"),
+		Sort:          new("asc"),
+		CreatedAfter:  mustParseTime("2023-05-01T15:00:00Z"),
+		CreatedBefore: mustParseTime("2023-05-04T15:00:00Z"),
+	}
+
+	// WHEN listing the project pipelines
+	pipelines, _, err := client.Pipelines.ListProjectPipelines(1, opt)
+
+	// THEN each option is sent exactly once with the documented encoding
+	require.NoError(t, err)
+	assert.Equal(t, []*PipelineInfo{{ID: 1}}, pipelines)
+}
+
+func TestGetPipeline_fullResponse(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/21/pipelines/287", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteHTTPResponse(t, w, "testdata/get_pipeline_full.json")
+	})
+
+	// GIVEN a full pipeline response
+	// WHEN getting the pipeline
+	pipeline, _, err := client.Pipelines.GetPipeline(21, 287)
+
+	// THEN user, timestamps, durations and detailed status are decoded
+	require.NoError(t, err)
+
+	want := &Pipeline{
+		ID:        287,
+		IID:       144,
+		ProjectID: 21,
+		Name:      "Build pipeline",
+		SHA:       "50f0acb76a40e34a4ff304f7347dcc6587da8a14",
+		Ref:       "main",
+		Status:    "success",
+		Source:    "push",
+		BeforeSHA: "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+		User: &BasicUser{
+			ID:        1,
+			Username:  "root",
+			Name:      "Administrator",
+			State:     "active",
+			AvatarURL: "https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
+			WebURL:    "http://gitlab.example.com/root",
+		},
+		CreatedAt:      mustParseTime("2022-09-21T01:05:07.200Z"),
+		UpdatedAt:      mustParseTime("2022-09-21T01:05:50.185Z"),
+		StartedAt:      mustParseTime("2022-09-21T01:05:14.197Z"),
+		FinishedAt:     mustParseTime("2022-09-21T01:05:50.175Z"),
+		CommittedAt:    mustParseTime("2022-09-21T01:04:45.000Z"),
+		Duration:       34,
+		QueuedDuration: 6,
+		Coverage:       "94.12",
+		WebURL:         "http://gitlab.example.com/gitlab-org/gitlab/-/pipelines/287",
+		DetailedStatus: &DetailedStatus{
+			Icon:         "status_success",
+			Text:         "passed",
+			Label:        "passed",
+			Group:        "success",
+			Tooltip:      "passed",
+			HasDetails:   true,
+			DetailsPath:  "/gitlab-org/gitlab/-/pipelines/287",
+			Illustration: DetailedStatusIllustration{Image: "illustrations/empty-state/empty-pipeline-md.svg"},
+			Favicon:      "/assets/ci_favicons/favicon_status_success.png",
+		},
+	}
+	assert.Equal(t, want, pipeline)
+}
+
+func TestUpdatePipelineMetadata_body(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/pipelines/234/metadata", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{"name": "new pipeline title"})
+		mustWriteJSONResponse(t, w, map[string]any{"id": 234, "name": "new pipeline title"})
+	})
+
+	// GIVEN a new pipeline name
+	opt := &UpdatePipelineMetadataOptions{Name: new("new pipeline title")}
+
+	// WHEN updating the pipeline metadata
+	pipeline, _, err := client.Pipelines.UpdatePipelineMetadata(1, 234, opt)
+
+	// THEN the name is the only body field and is returned
+	require.NoError(t, err)
+	assert.Equal(t, &Pipeline{ID: 234, Name: "new pipeline title"}, pipeline)
+}

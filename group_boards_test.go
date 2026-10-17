@@ -732,3 +732,99 @@ func TestGroupIssueBoardsService_DeleteGroupIssueBoardList(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
+
+func TestGroupIssueBoardsService_CreateGroupIssueBoard_body(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/5/boards", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{"name": "newboard"})
+		fmt.Fprint(w, `{"id": 1, "name": "newboard"}`)
+	})
+
+	// GIVEN a board name
+	opt := &CreateGroupIssueBoardOptions{Name: new("newboard")}
+
+	// WHEN creating the board
+	board, _, err := client.GroupIssueBoards.CreateGroupIssueBoard(5, opt)
+
+	// THEN the name is sent in the body
+	require.NoError(t, err)
+	require.Equal(t, "newboard", board.Name)
+}
+
+func TestGroupIssueBoardsService_UpdateIssueBoard_body(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/5/boards/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"name":         "renamed",
+			"assignee_id":  float64(7),
+			"milestone_id": float64(8),
+			"labels":       "bug,backend",
+			"weight":       float64(3),
+		})
+		fmt.Fprint(w, `{"id": 1, "name": "renamed"}`)
+	})
+
+	// GIVEN options with every field set
+	opt := &UpdateGroupIssueBoardOptions{
+		Name:        new("renamed"),
+		AssigneeID:  new(int64(7)),
+		MilestoneID: new(int64(8)),
+		Labels:      &LabelOptions{"bug", "backend"},
+		Weight:      new(int64(3)),
+	}
+
+	// WHEN updating the board
+	board, _, err := client.GroupIssueBoards.UpdateIssueBoard(5, 1, opt)
+
+	// THEN labels are comma-joined and all other fields are sent as given
+	require.NoError(t, err)
+	require.Equal(t, "renamed", board.Name)
+}
+
+func TestGroupIssueBoardsService_CreateGroupIssueBoardList_body(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/5/boards/1/lists", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{"label_id": float64(9)})
+		fmt.Fprint(w, `{"id": 1, "position": 3}`)
+	})
+
+	// GIVEN a label ID
+	opt := &CreateGroupIssueBoardListOptions{LabelID: new(int64(9))}
+
+	// WHEN creating the list
+	list, _, err := client.GroupIssueBoards.CreateGroupIssueBoardList(5, 1, opt)
+
+	// THEN label_id is sent in the body
+	require.NoError(t, err)
+	require.Equal(t, int64(3), list.Position)
+}
+
+func TestGroupIssueBoardsService_UpdateIssueBoardList_body(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/5/boards/1/lists/3", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{"position": float64(2)})
+		fmt.Fprint(w, `{"id": 3, "position": 2}`)
+	})
+
+	// GIVEN a new position
+	opt := &UpdateGroupIssueBoardListOptions{Position: new(int64(2))}
+
+	// WHEN updating the list
+	list, _, err := client.GroupIssueBoards.UpdateIssueBoardList(5, 1, 3, opt)
+
+	// THEN position is sent in the body
+	require.NoError(t, err)
+	require.Equal(t, int64(2), list.Position)
+}
