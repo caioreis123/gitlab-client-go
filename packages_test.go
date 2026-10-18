@@ -367,3 +367,30 @@ func TestPackagesService_DeletePackageFile(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 }
+
+func TestPackagesService_ListGroupPackages_packageVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/3/packages", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "package_version", "0.1")
+		testParam(t, r, "include_versionless", "false")
+		mustWriteJSONResponse(t, w, []map[string]any{{"id": 3, "version": "0.1"}})
+	})
+
+	// GIVEN a version filter
+	opt := &ListGroupPackagesOptions{
+		PackageVersion:     new("0.1"),
+		IncludeVersionless: new(false),
+	}
+
+	// WHEN listing group packages
+	ps, resp, err := client.Packages.ListGroupPackages(3, opt)
+
+	// THEN package_version is sent
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, ps, 1)
+	require.Equal(t, "0.1", ps[0].Version)
+}
