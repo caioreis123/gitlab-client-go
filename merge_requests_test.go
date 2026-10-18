@@ -859,3 +859,65 @@ func TestListGroupMergeRequests_search(t *testing.T) {
 
 	assert.Contains(t, mr.Description, "Renovate")
 }
+
+func TestCreateMergeRequest_milestoneAndMergeAfter(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"title":         "New MR",
+			"source_branch": "feature",
+			"target_branch": "main",
+			"milestone":     "v1.0",
+			"merge_after":   "2019-03-15T08:00:00Z",
+		})
+		mustWriteHTTPResponse(t, w, "testdata/get_merge_request.json")
+	})
+
+	// GIVEN options with milestone title and merge_after
+	opt := &CreateMergeRequestOptions{
+		Title:        new("New MR"),
+		SourceBranch: new("feature"),
+		TargetBranch: new("main"),
+		Milestone:    new("v1.0"),
+		MergeAfter:   mustParseTime("2019-03-15T08:00:00Z"),
+	}
+
+	// WHEN creating the merge request
+	mr, resp, err := client.MergeRequests.CreateMergeRequest(1, opt)
+
+	// THEN both attributes are sent
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.NotNil(t, mr)
+}
+
+func TestUpdateMergeRequest_milestoneAndMergeAfter(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"milestone":   "v1.0",
+			"merge_after": "2019-03-15T08:00:00Z",
+		})
+		mustWriteHTTPResponse(t, w, "testdata/get_merge_request.json")
+	})
+
+	// GIVEN options with milestone title and merge_after
+	opt := &UpdateMergeRequestOptions{
+		Milestone:  new("v1.0"),
+		MergeAfter: mustParseTime("2019-03-15T08:00:00Z"),
+	}
+
+	// WHEN updating the merge request
+	mr, resp, err := client.MergeRequests.UpdateMergeRequest(1, 2, opt)
+
+	// THEN both attributes are sent
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.NotNil(t, mr)
+}
