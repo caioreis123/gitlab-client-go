@@ -721,6 +721,8 @@ type CreateMergeRequestOptions struct {
 	ReviewerIDs        *[]int64      `url:"reviewer_ids,omitempty" json:"reviewer_ids,omitempty"`
 	TargetProjectID    *int64        `url:"target_project_id,omitempty" json:"target_project_id,omitempty"`
 	MilestoneID        *int64        `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
+	Milestone          *string       `url:"milestone,omitempty" json:"milestone,omitempty"`
+	MergeAfter         *time.Time    `url:"merge_after,omitempty" json:"merge_after,omitempty"`
 	RemoveSourceBranch *bool         `url:"remove_source_branch,omitempty" json:"remove_source_branch,omitempty"`
 	Squash             *bool         `url:"squash,omitempty" json:"squash,omitempty"`
 	AllowCollaboration *bool         `url:"allow_collaboration,omitempty" json:"allow_collaboration,omitempty"`
@@ -758,6 +760,8 @@ type UpdateMergeRequestOptions struct {
 	AddLabels          *LabelOptions `url:"add_labels,comma,omitempty" json:"add_labels,omitempty"`
 	RemoveLabels       *LabelOptions `url:"remove_labels,comma,omitempty" json:"remove_labels,omitempty"`
 	MilestoneID        *int64        `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
+	Milestone          *string       `url:"milestone,omitempty" json:"milestone,omitempty"`
+	MergeAfter         *time.Time    `url:"merge_after,omitempty" json:"merge_after,omitempty"`
 	StateEvent         *string       `url:"state_event,omitempty" json:"state_event,omitempty"`
 	RemoveSourceBranch *bool         `url:"remove_source_branch,omitempty" json:"remove_source_branch,omitempty"`
 	Squash             *bool         `url:"squash,omitempty" json:"squash,omitempty"`
