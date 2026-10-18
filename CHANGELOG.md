@@ -1,3 +1,20 @@
+## 3.29.0
+
+### 🚀 Features
+
+- feat(issues): add milestone, severity and start_date to create and update issue options ([!3131](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3131)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(merge_requests): add milestone and merge_after to create and update options ([!3128](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3128)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.29.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.28.0...v3.29.0) (2026-10-18)
+
+
+### Features
+
+* **issues:** add milestone, severity and start_date to create and update issue options ([52fe1bf](https://gitlab.com/gitlab-org/api/client-go/commit/52fe1bfb3ee63517504daa06100f12a60015fb85))
+* **merge_requests:** add milestone and merge_after to create and update options ([85e2b01](https://gitlab.com/gitlab-org/api/client-go/commit/85e2b0106350dda78c795bfde738c94cf8d0779c))
+
 ## 3.28.0
 
 ### 🚀 Features
