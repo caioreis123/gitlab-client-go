@@ -30,19 +30,54 @@ var (
 
 type (
 	ProjectMembersServiceInterface interface {
+		// ListProjectMembers gets a list of a project's team members viewable by the
+		// authenticated user. Returns only direct members and not inherited members
+		// through ancestors groups.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#list-all-direct-members-of-a-project
 		ListProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error)
+		// ListAllProjectMembers gets a list of a project's team members viewable by the
+		// authenticated user. Returns a list including inherited members through
+		// ancestor groups.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#list-all-members-of-a-project
 		ListAllProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error)
+		// GetProjectMember gets a project team member.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#retrieve-a-direct-member-of-a-project
 		GetProjectMember(pid any, user int64, options ...RequestOptionFunc) (*ProjectMember, *Response, error)
+		// GetInheritedProjectMember gets a project team member, including inherited
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#retrieve-a-member-of-a-project
 		GetInheritedProjectMember(pid any, user int64, options ...RequestOptionFunc) (*ProjectMember, *Response, error)
+		// AddProjectMember adds a user to a project team. This is an idempotent
+		// method and can be called multiple times with the same parameters. Adding
+		// team membership to a user that is already a member does not affect the
+		// existing membership.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#add-a-member-to-a-project
 		AddProjectMember(pid any, opt *AddProjectMemberOptions, options ...RequestOptionFunc) (*ProjectMember, *Response, error)
+		// EditProjectMember updates a project team member to a specified access level.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#update-a-member-of-a-project
 		EditProjectMember(pid any, user int64, opt *EditProjectMemberOptions, options ...RequestOptionFunc) (*ProjectMember, *Response, error)
+		// DeleteProjectMember removes a user from a project team.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/project_members/#remove-a-direct-member-of-a-project
 		DeleteProjectMember(pid any, user int64, options ...RequestOptionFunc) (*Response, error)
 	}
 
 	// ProjectMembersService handles communication with the project members
 	// related methods of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/api/members/
+	// GitLab API docs: https://docs.gitlab.com/api/project_members/
 	ProjectMembersService struct {
 		client *Client
 	}
@@ -53,7 +88,7 @@ var _ ProjectMembersServiceInterface = (*ProjectMembersService)(nil)
 // ProjectMember represents a project member.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/
+// https://docs.gitlab.com/api/project_members/
 type ProjectMember struct {
 	ID          int64            `json:"id"`
 	Username    string           `json:"username"`
@@ -83,7 +118,7 @@ type MemberCreatedBy struct {
 // ListAllProjectMembers() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
+// https://docs.gitlab.com/api/project_members/#list-all-direct-members-of-a-project
 type ListProjectMembersOptions struct {
 	ListOptions
 	Query        *string  `url:"query,omitempty" json:"query,omitempty"`
@@ -91,12 +126,6 @@ type ListProjectMembersOptions struct {
 	ShowSeatInfo *bool    `url:"show_seat_info,omitempty" json:"show_seat_info,omitempty"`
 }
 
-// ListProjectMembers gets a list of a project's team members viewable by the
-// authenticated user. Returns only direct members and not inherited members
-// through ancestors groups.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
 func (s *ProjectMembersService) ListProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error) {
 	return do[[]*ProjectMember](s.client,
 		withPath(routeProjectsIDMembers, ProjectID{pid}),
@@ -105,12 +134,6 @@ func (s *ProjectMembersService) ListProjectMembers(pid any, opt *ListProjectMemb
 	)
 }
 
-// ListAllProjectMembers gets a list of a project's team members viewable by the
-// authenticated user. Returns a list including inherited members through
-// ancestor groups.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project-including-inherited-and-invited-members
 func (s *ProjectMembersService) ListAllProjectMembers(pid any, opt *ListProjectMembersOptions, options ...RequestOptionFunc) ([]*ProjectMember, *Response, error) {
 	return do[[]*ProjectMember](s.client,
 		withPath(routeProjectsIDMembersAll, ProjectID{pid}),
@@ -119,10 +142,6 @@ func (s *ProjectMembersService) ListAllProjectMembers(pid any, opt *ListProjectM
 	)
 }
 
-// GetProjectMember gets a project team member.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#get-a-member-of-a-group-or-project
 func (s *ProjectMembersService) GetProjectMember(pid any, user int64, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
 		withPath(routeProjectsIDMembersID, ProjectID{pid}, user),
@@ -130,10 +149,6 @@ func (s *ProjectMembersService) GetProjectMember(pid any, user int64, options ..
 	)
 }
 
-// GetInheritedProjectMember gets a project team member, including inherited
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#get-a-member-of-a-group-or-project-including-inherited-and-invited-members
 func (s *ProjectMembersService) GetInheritedProjectMember(pid any, user int64, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
 		withPath(routeProjectsIDMembersAllID, ProjectID{pid}, user),
@@ -144,7 +159,7 @@ func (s *ProjectMembersService) GetInheritedProjectMember(pid any, user int64, o
 // AddProjectMemberOptions represents the available AddProjectMember() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#add-a-member-to-a-group-or-project
+// https://docs.gitlab.com/api/project_members/#add-a-member-to-a-project
 type AddProjectMemberOptions struct {
 	UserID       any               `url:"user_id,omitempty" json:"user_id,omitempty"`
 	Username     *string           `url:"username,omitempty" json:"username,omitempty"`
@@ -153,13 +168,6 @@ type AddProjectMemberOptions struct {
 	MemberRoleID *int64            `url:"member_role_id,omitempty" json:"member_role_id,omitempty"`
 }
 
-// AddProjectMember adds a user to a project team. This is an idempotent
-// method and can be called multiple times with the same parameters. Adding
-// team membership to a user that is already a member does not affect the
-// existing membership.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#add-a-member-to-a-group-or-project
 func (s *ProjectMembersService) AddProjectMember(pid any, opt *AddProjectMemberOptions, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
 		withMethod(http.MethodPost),
@@ -172,17 +180,13 @@ func (s *ProjectMembersService) AddProjectMember(pid any, opt *AddProjectMemberO
 // EditProjectMemberOptions represents the available EditProjectMember() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#edit-a-member-of-a-group-or-project
+// https://docs.gitlab.com/api/project_members/#update-a-member-of-a-project
 type EditProjectMemberOptions struct {
 	AccessLevel  *AccessLevelValue `url:"access_level,omitempty" json:"access_level,omitempty"`
 	ExpiresAt    *string           `url:"expires_at,omitempty" json:"expires_at,omitempty"`
 	MemberRoleID *int64            `url:"member_role_id,omitempty" json:"member_role_id,omitempty"`
 }
 
-// EditProjectMember updates a project team member to a specified access level..
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#edit-a-member-of-a-group-or-project
 func (s *ProjectMembersService) EditProjectMember(pid any, user int64, opt *EditProjectMemberOptions, options ...RequestOptionFunc) (*ProjectMember, *Response, error) {
 	return do[*ProjectMember](s.client,
 		withMethod(http.MethodPut),
@@ -192,10 +196,6 @@ func (s *ProjectMembersService) EditProjectMember(pid any, user int64, opt *Edit
 	)
 }
 
-// DeleteProjectMember removes a user from a project team.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/members/#remove-a-member-from-a-group-or-project
 func (s *ProjectMembersService) DeleteProjectMember(pid any, user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
