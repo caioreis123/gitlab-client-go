@@ -1,3 +1,22 @@
+## 3.28.0
+
+### 🚀 Features
+
+- feat(packages): add package_version filter to ListGroupPackagesOptions ([!3132](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3132)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- docs(members): point member doc links at the group and project members pages ([!3086](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3086)) by [Anish Kumar](https://gitlab.com/anishisbusy)
+
+
+
+# [3.28.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.27.0...v3.28.0) (2026-10-18)
+
+
+### Features
+
+* **packages:** add package_version filter to ListGroupPackagesOptions ([b4794f9](https://gitlab.com/gitlab-org/api/client-go/commit/b4794f9f4e4442f600cb83202336bd30c47d0de9))
+
 ## 3.27.0
 
 ### 🚀 Features
