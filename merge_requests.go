@@ -51,39 +51,201 @@ var (
 
 type (
 	MergeRequestsServiceInterface interface {
+		// ListMergeRequests gets all merge requests. The state parameter can be used
+		// to get only merge requests with a given state (opened, closed, or merged)
+		// or all of them (all). The pagination parameters page and per_page can be
+		// used to restrict the list of merge requests.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-merge-requests
 		ListMergeRequests(opt *ListMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error)
+		// ListProjectMergeRequests gets all merge requests for this project.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests
 		ListProjectMergeRequests(pid any, opt *ListProjectMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error)
+		// ListGroupMergeRequests gets all merge requests for this group.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-group-merge-requests
 		ListGroupMergeRequests(gid any, opt *ListGroupMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error)
+		// GetMergeRequest shows information about a single merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-a-merge-request
 		GetMergeRequest(pid any, mergeRequest int64, opt *GetMergeRequestsOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// GetMergeRequestApprovals gets information about a merge requests approvals
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_request_approvals/#retrieve-approval-state-for-a-merge-request
 		GetMergeRequestApprovals(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequestApprovals, *Response, error)
+		// GetMergeRequestCommits gets a list of merge request commits.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-commits
 		GetMergeRequestCommits(pid any, mergeRequest int64, opt *GetMergeRequestCommitsOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error)
+		// GetMergeRequestChanges shows information about the merge request including
+		// its files and changes.
+		//
+		// Deprecated: This endpoint has been replaced by
+		// MergeRequestsService.ListMergeRequestDiffs()
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-changes
 		GetMergeRequestChanges(pid any, mergeRequest int64, opt *GetMergeRequestChangesOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// ListMergeRequestDiffs List diffs of the files changed in a merge request
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-merge-request-diffs
 		ListMergeRequestDiffs(pid any, mergeRequest int64, opt *ListMergeRequestDiffsOptions, options ...RequestOptionFunc) ([]*MergeRequestDiff, *Response, error)
+		// ShowMergeRequestRawDiffs Show raw diffs of the files changed in a merge request
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#show-merge-request-raw-diffs
 		ShowMergeRequestRawDiffs(pid any, mergeRequest int64, opt *ShowMergeRequestRawDiffsOptions, options ...RequestOptionFunc) ([]byte, *Response, error)
+		// GetMergeRequestParticipants gets a list of merge request participants.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-participants
 		GetMergeRequestParticipants(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*BasicUser, *Response, error)
+		// GetMergeRequestReviewers gets a list of merge request reviewers.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-reviewers
 		GetMergeRequestReviewers(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*MergeRequestReviewer, *Response, error)
+		// ListMergeRequestPipelines gets all pipelines for the provided merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-merge-request-pipelines
 		ListMergeRequestPipelines(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*PipelineInfo, *Response, error)
+		// CreateMergeRequestPipeline creates a new pipeline for a merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#create-merge-request-pipeline
 		CreateMergeRequestPipeline(pid any, mergeRequest int64, options ...RequestOptionFunc) (*PipelineInfo, *Response, error)
+		// GetIssuesClosedOnMerge gets all the issues that would be closed by merging the
+		// provided merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-issues-that-close-on-merge
 		GetIssuesClosedOnMerge(pid any, mergeRequest int64, opt *GetIssuesClosedOnMergeOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error)
+		// ListRelatedIssues gets all the issues related to provided merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#list-issues-related-to-the-merge-request
 		ListRelatedIssues(pid any, mergeRequest int64, opt *ListRelatedIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error)
+		// CreateMergeRequest creates a new merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#create-a-merge-request
 		CreateMergeRequest(pid any, opt *CreateMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// UpdateMergeRequest updates an existing project milestone.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#update-a-merge-request
 		UpdateMergeRequest(pid any, mergeRequest int64, opt *UpdateMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// DeleteMergeRequest deletes a merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#delete-a-merge-request
 		DeleteMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Response, error)
+		// AcceptMergeRequest merges changes submitted with MR using this API. If merge
+		// success you get 200 OK. If it has some conflicts and can not be merged - you
+		// get 405 and error message 'Branch cannot be merged'. If merge request is
+		// already merged or closed - you get 405 and error message 'Method Not Allowed'
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#merge-a-merge-request
 		AcceptMergeRequest(pid any, mergeRequest int64, opt *AcceptMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// CancelMergeWhenPipelineSucceeds cancels a merge when pipeline succeeds. If
+		// you don't have permissions to accept this merge request - you'll get a 401.
+		// If the merge request is already merged or closed - you get 405 and error
+		// message 'Method Not Allowed'. In case the merge request is not set to be
+		// merged when the pipeline succeeds, you'll also get a 406 error.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#cancel-merge-when-pipeline-succeeds-deprecated
 		CancelMergeWhenPipelineSucceeds(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// RebaseMergeRequest automatically rebases the source_branch of the merge
+		// request against its target_branch. If you don’t have permissions to push
+		// to the merge request’s source branch, you’ll get a 403 Forbidden response.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#rebase-a-merge-request
 		RebaseMergeRequest(pid any, mergeRequest int64, opt *RebaseMergeRequestOptions, options ...RequestOptionFunc) (*Response, error)
+		// GetMergeRequestDiffVersions get a list of merge request diff versions.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-diff-versions
 		GetMergeRequestDiffVersions(pid any, mergeRequest int64, opt *GetMergeRequestDiffVersionsOptions, options ...RequestOptionFunc) ([]*MergeRequestDiffVersion, *Response, error)
+		// GetSingleMergeRequestDiffVersion get a single MR diff version
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-a-merge-request-diff-version
 		GetSingleMergeRequestDiffVersion(pid any, mergeRequest, version int64, opt *GetSingleMergeRequestDiffVersionOptions, options ...RequestOptionFunc) (*MergeRequestDiffVersion, *Response, error)
+		// SubscribeToMergeRequest subscribes the authenticated user to the given merge
+		// request to receive notifications. If the user is already subscribed to the
+		// merge request, the status code 304 is returned.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#subscribe-to-a-merge-request
 		SubscribeToMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// UnsubscribeFromMergeRequest unsubscribes the authenticated user from the
+		// given merge request to not receive notifications from that merge request.
+		// If the user is not subscribed to the merge request, status code 304 is
+		// returned.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#unsubscribe-from-a-merge-request
 		UnsubscribeFromMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error)
+		// CreateTodo manually creates a todo for the current user on a merge request.
+		// If there already exists a todo for the user on that merge request,
+		// status code 304 is returned.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#create-a-to-do-item
 		CreateTodo(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Todo, *Response, error)
+		// SetTimeEstimate sets the time estimate for a single project merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#set-a-time-estimate-for-a-merge-request
 		SetTimeEstimate(pid any, mergeRequest int64, opt *SetTimeEstimateOptions, options ...RequestOptionFunc) (*TimeStats, *Response, error)
+		// ResetTimeEstimate resets the time estimate for a single project merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#reset-the-time-estimate-for-a-merge-request
 		ResetTimeEstimate(pid any, mergeRequest int64, options ...RequestOptionFunc) (*TimeStats, *Response, error)
+		// AddSpentTime adds spent time for a single project merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#add-spent-time-for-a-merge-request
 		AddSpentTime(pid any, mergeRequest int64, opt *AddSpentTimeOptions, options ...RequestOptionFunc) (*TimeStats, *Response, error)
+		// ResetSpentTime resets the spent time for a single project merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#reset-spent-time-for-a-merge-request
 		ResetSpentTime(pid any, mergeRequest int64, options ...RequestOptionFunc) (*TimeStats, *Response, error)
+		// GetTimeSpent gets the spent time for a single project merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-time-tracking-statistics
 		GetTimeSpent(pid any, mergeRequest int64, options ...RequestOptionFunc) (*TimeStats, *Response, error)
+		// CreateMergeRequestDependency creates a new merge request dependency for a given
+		// merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#create-a-merge-request-dependency
 		CreateMergeRequestDependency(pid any, mergeRequest int64, opts CreateMergeRequestDependencyOptions, options ...RequestOptionFunc) (*MergeRequestDependency, *Response, error)
+		// DeleteMergeRequestDependency deletes a merge request dependency for a given
+		// merge request.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#delete-a-merge-request-dependency
 		DeleteMergeRequestDependency(pid any, mergeRequest int64, blockingMergeRequest int64, options ...RequestOptionFunc) (*Response, error)
+		// GetMergeRequestDependencies gets a list of merge request dependencies.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-dependencies
 		GetMergeRequestDependencies(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]MergeRequestDependency, *Response, error)
 	}
 
@@ -270,7 +432,7 @@ type MergeRequestDiff struct {
 // MergeRequestDiffVersion represents GitLab merge request version.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-merge-request-diff-versions
+// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-diff-versions
 type MergeRequestDiffVersion struct {
 	ID             int64      `json:"id"`
 	HeadCommitSHA  string     `json:"head_commit_sha,omitempty"`
@@ -337,13 +499,6 @@ type ListMergeRequestsOptions struct {
 	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
 }
 
-// ListMergeRequests gets all merge requests. The state parameter can be used
-// to get only merge requests with a given state (opened, closed, or merged)
-// or all of them (all). The pagination parameters page and per_page can be
-// used to restrict the list of merge requests.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-merge-requests
 func (s *MergeRequestsService) ListMergeRequests(opt *ListMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	mrs, resp, err := do[[]*MergeRequest](s.client,
 		withMethod(http.MethodGet),
@@ -401,10 +556,6 @@ type ListProjectMergeRequestsOptions struct {
 	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
 }
 
-// ListProjectMergeRequests gets all merge requests for this project.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests
 func (s *MergeRequestsService) ListProjectMergeRequests(pid any, opt *ListProjectMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	mrs, resp, err := do[[]*MergeRequest](s.client,
 		withMethod(http.MethodGet),
@@ -459,10 +610,6 @@ type ListGroupMergeRequestsOptions struct {
 	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
 }
 
-// ListGroupMergeRequests gets all merge requests for this group.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-group-merge-requests
 func (s *MergeRequestsService) ListGroupMergeRequests(gid any, opt *ListGroupMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error) {
 	mrs, resp, err := do[[]*MergeRequest](s.client,
 		withMethod(http.MethodGet),
@@ -481,17 +628,13 @@ func (s *MergeRequestsService) ListGroupMergeRequests(gid any, opt *ListGroupMer
 // options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-mr
+// https://docs.gitlab.com/api/merge_requests/#retrieve-a-merge-request
 type GetMergeRequestsOptions struct {
 	RenderHTML                  *bool `url:"render_html,omitempty" json:"render_html,omitempty"`
 	IncludeDivergedCommitsCount *bool `url:"include_diverged_commits_count,omitempty" json:"include_diverged_commits_count,omitempty"`
 	IncludeRebaseInProgress     *bool `url:"include_rebase_in_progress,omitempty" json:"include_rebase_in_progress,omitempty"`
 }
 
-// GetMergeRequest shows information about a single merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-mr
 func (s *MergeRequestsService) GetMergeRequest(pid any, mergeRequest int64, opt *GetMergeRequestsOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodGet),
@@ -501,10 +644,6 @@ func (s *MergeRequestsService) GetMergeRequest(pid any, mergeRequest int64, opt 
 	)
 }
 
-// GetMergeRequestApprovals gets information about a merge requests approvals
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_request_approvals/#single-merge-request-approval
 func (s *MergeRequestsService) GetMergeRequestApprovals(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequestApprovals, *Response, error) {
 	return do[*MergeRequestApprovals](s.client,
 		withMethod(http.MethodGet),
@@ -518,15 +657,11 @@ func (s *MergeRequestsService) GetMergeRequestApprovals(pid any, mergeRequest in
 // options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-merge-request-commits
+// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-commits
 type GetMergeRequestCommitsOptions struct {
 	ListOptions
 }
 
-// GetMergeRequestCommits gets a list of merge request commits.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-merge-request-commits
 func (s *MergeRequestsService) GetMergeRequestCommits(pid any, mergeRequest int64, opt *GetMergeRequestCommitsOptions, options ...RequestOptionFunc) ([]*Commit, *Response, error) {
 	return do[[]*Commit](s.client,
 		withMethod(http.MethodGet),
@@ -542,20 +677,14 @@ func (s *MergeRequestsService) GetMergeRequestCommits(pid any, mergeRequest int6
 // MergeRequestsService.ListMergeRequestDiffs()
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-merge-request-changes
+// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-changes
 type GetMergeRequestChangesOptions struct {
 	AccessRawDiffs *bool `url:"access_raw_diffs,omitempty" json:"access_raw_diffs,omitempty"`
 	Unidiff        *bool `url:"unidiff,omitempty" json:"unidiff,omitempty"`
 }
 
-// GetMergeRequestChanges shows information about the merge request including
-// its files and changes.
-//
 // Deprecated: This endpoint has been replaced by
 // MergeRequestsService.ListMergeRequestDiffs()
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-merge-request-changes
 func (s *MergeRequestsService) GetMergeRequestChanges(pid any, mergeRequest int64, opt *GetMergeRequestChangesOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodGet),
@@ -575,10 +704,6 @@ type ListMergeRequestDiffsOptions struct {
 	Unidiff *bool `url:"unidiff,omitempty" json:"unidiff,omitempty"`
 }
 
-// ListMergeRequestDiffs List diffs of the files changed in a merge request
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-merge-request-diffs
 func (s *MergeRequestsService) ListMergeRequestDiffs(pid any, mergeRequest int64, opt *ListMergeRequestDiffsOptions, options ...RequestOptionFunc) ([]*MergeRequestDiff, *Response, error) {
 	return do[[]*MergeRequestDiff](s.client,
 		withMethod(http.MethodGet),
@@ -595,10 +720,6 @@ func (s *MergeRequestsService) ListMergeRequestDiffs(pid any, mergeRequest int64
 // https://docs.gitlab.com/api/merge_requests/#show-merge-request-raw-diffs
 type ShowMergeRequestRawDiffsOptions struct{}
 
-// ShowMergeRequestRawDiffs Show raw diffs of the files changed in a merge request
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#show-merge-request-raw-diffs
 func (s *MergeRequestsService) ShowMergeRequestRawDiffs(pid any, mergeRequest int64, opt *ShowMergeRequestRawDiffsOptions, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	b, resp, err := do[bytes.Buffer](s.client,
 		withPath(routeProjectsIDMergeRequestsIDRawDiffs, ProjectID{pid}, mergeRequest),
@@ -609,10 +730,6 @@ func (s *MergeRequestsService) ShowMergeRequestRawDiffs(pid any, mergeRequest in
 	return b.Bytes(), resp, err
 }
 
-// GetMergeRequestParticipants gets a list of merge request participants.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-merge-request-participants
 func (s *MergeRequestsService) GetMergeRequestParticipants(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*BasicUser, *Response, error) {
 	return do[[]*BasicUser](s.client,
 		withMethod(http.MethodGet),
@@ -622,10 +739,6 @@ func (s *MergeRequestsService) GetMergeRequestParticipants(pid any, mergeRequest
 	)
 }
 
-// GetMergeRequestReviewers gets a list of merge request reviewers.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-single-merge-request-reviewers
 func (s *MergeRequestsService) GetMergeRequestReviewers(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*MergeRequestReviewer, *Response, error) {
 	return do[[]*MergeRequestReviewer](s.client,
 		withMethod(http.MethodGet),
@@ -635,10 +748,6 @@ func (s *MergeRequestsService) GetMergeRequestReviewers(pid any, mergeRequest in
 	)
 }
 
-// ListMergeRequestPipelines gets all pipelines for the provided merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-merge-request-pipelines
 func (s *MergeRequestsService) ListMergeRequestPipelines(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]*PipelineInfo, *Response, error) {
 	return do[[]*PipelineInfo](s.client,
 		withMethod(http.MethodGet),
@@ -648,10 +757,6 @@ func (s *MergeRequestsService) ListMergeRequestPipelines(pid any, mergeRequest i
 	)
 }
 
-// CreateMergeRequestPipeline creates a new pipeline for a merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#create-merge-request-pipeline
 func (s *MergeRequestsService) CreateMergeRequestPipeline(pid any, mergeRequest int64, options ...RequestOptionFunc) (*PipelineInfo, *Response, error) {
 	return do[*PipelineInfo](s.client,
 		withMethod(http.MethodPost),
@@ -670,11 +775,6 @@ type GetIssuesClosedOnMergeOptions struct {
 	ListOptions
 }
 
-// GetIssuesClosedOnMerge gets all the issues that would be closed by merging the
-// provided merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-issues-that-close-on-merge
 func (s *MergeRequestsService) GetIssuesClosedOnMerge(pid any, mergeRequest int64, opt *GetIssuesClosedOnMergeOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withMethod(http.MethodGet),
@@ -692,10 +792,6 @@ type ListRelatedIssuesOptions struct {
 	ListOptions
 }
 
-// ListRelatedIssues gets all the issues related to provided merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#list-issues-related-to-the-merge-request
 func (s *MergeRequestsService) ListRelatedIssues(pid any, mergeRequest int64, opt *ListRelatedIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error) {
 	return do[[]*Issue](s.client,
 		withMethod(http.MethodGet),
@@ -709,7 +805,7 @@ func (s *MergeRequestsService) ListRelatedIssues(pid any, mergeRequest int64, op
 // options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#create-mr
+// https://docs.gitlab.com/api/merge_requests/#create-a-merge-request
 type CreateMergeRequestOptions struct {
 	Title              *string       `url:"title,omitempty" json:"title,omitempty"`
 	Description        *string       `url:"description,omitempty" json:"description,omitempty"`
@@ -731,10 +827,6 @@ type CreateMergeRequestOptions struct {
 	ApprovalsBeforeMerge *int64 `url:"approvals_before_merge,omitempty" json:"approvals_before_merge,omitempty"`
 }
 
-// CreateMergeRequest creates a new merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#create-mr
 func (s *MergeRequestsService) CreateMergeRequest(pid any, opt *CreateMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
@@ -748,7 +840,7 @@ func (s *MergeRequestsService) CreateMergeRequest(pid any, opt *CreateMergeReque
 // options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#update-mr
+// https://docs.gitlab.com/api/merge_requests/#update-a-merge-request
 type UpdateMergeRequestOptions struct {
 	Title              *string       `url:"title,omitempty" json:"title,omitempty"`
 	Description        *string       `url:"description,omitempty" json:"description,omitempty"`
@@ -769,10 +861,6 @@ type UpdateMergeRequestOptions struct {
 	AllowCollaboration *bool         `url:"allow_collaboration,omitempty" json:"allow_collaboration,omitempty"`
 }
 
-// UpdateMergeRequest updates an existing project milestone.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#update-mr
 func (s *MergeRequestsService) UpdateMergeRequest(pid any, mergeRequest int64, opt *UpdateMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPut),
@@ -782,10 +870,6 @@ func (s *MergeRequestsService) UpdateMergeRequest(pid any, mergeRequest int64, o
 	)
 }
 
-// DeleteMergeRequest deletes a merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#delete-a-merge-request
 func (s *MergeRequestsService) DeleteMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
@@ -813,13 +897,6 @@ type AcceptMergeRequestOptions struct {
 	MergeWhenPipelineSucceeds *bool `url:"merge_when_pipeline_succeeds,omitempty" json:"merge_when_pipeline_succeeds,omitempty"`
 }
 
-// AcceptMergeRequest merges changes submitted with MR using this API. If merge
-// success you get 200 OK. If it has some conflicts and can not be merged - you
-// get 405 and error message 'Branch cannot be merged'. If merge request is
-// already merged or closed - you get 405 and error message 'Method Not Allowed'
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#merge-a-merge-request
 func (s *MergeRequestsService) AcceptMergeRequest(pid any, mergeRequest int64, opt *AcceptMergeRequestOptions, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPut),
@@ -829,14 +906,6 @@ func (s *MergeRequestsService) AcceptMergeRequest(pid any, mergeRequest int64, o
 	)
 }
 
-// CancelMergeWhenPipelineSucceeds cancels a merge when pipeline succeeds. If
-// you don't have permissions to accept this merge request - you'll get a 401.
-// If the merge request is already merged or closed - you get 405 and error
-// message 'Method Not Allowed'. In case the merge request is not set to be
-// merged when the pipeline succeeds, you'll also get a 406 error.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#cancel-merge-when-pipeline-succeeds
 func (s *MergeRequestsService) CancelMergeWhenPipelineSucceeds(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
@@ -855,12 +924,6 @@ type RebaseMergeRequestOptions struct {
 	SkipCI *bool `url:"skip_ci,omitempty" json:"skip_ci,omitempty"`
 }
 
-// RebaseMergeRequest automatically rebases the source_branch of the merge
-// request against its target_branch. If you don’t have permissions to push
-// to the merge request’s source branch, you’ll get a 403 Forbidden response.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#rebase-a-merge-request
 func (s *MergeRequestsService) RebaseMergeRequest(pid any, mergeRequest int64, opt *RebaseMergeRequestOptions, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPut),
@@ -875,15 +938,11 @@ func (s *MergeRequestsService) RebaseMergeRequest(pid any, mergeRequest int64, o
 // GetMergeRequestDiffVersions() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-merge-request-diff-versions
+// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-diff-versions
 type GetMergeRequestDiffVersionsOptions struct {
 	ListOptions
 }
 
-// GetMergeRequestDiffVersions get a list of merge request diff versions.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-merge-request-diff-versions
 func (s *MergeRequestsService) GetMergeRequestDiffVersions(pid any, mergeRequest int64, opt *GetMergeRequestDiffVersionsOptions, options ...RequestOptionFunc) ([]*MergeRequestDiffVersion, *Response, error) {
 	return do[[]*MergeRequestDiffVersion](s.client,
 		withMethod(http.MethodGet),
@@ -897,15 +956,11 @@ func (s *MergeRequestsService) GetMergeRequestDiffVersions(pid any, mergeRequest
 // GetSingleMergeRequestDiffVersion() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-a-single-merge-request-diff-version
+// https://docs.gitlab.com/api/merge_requests/#retrieve-a-merge-request-diff-version
 type GetSingleMergeRequestDiffVersionOptions struct {
 	Unidiff *bool `url:"unidiff,omitempty" json:"unidiff,omitempty"`
 }
 
-// GetSingleMergeRequestDiffVersion get a single MR diff version
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-a-single-merge-request-diff-version
 func (s *MergeRequestsService) GetSingleMergeRequestDiffVersion(pid any, mergeRequest, version int64, opt *GetSingleMergeRequestDiffVersionOptions, options ...RequestOptionFunc) (*MergeRequestDiffVersion, *Response, error) {
 	return do[*MergeRequestDiffVersion](s.client,
 		withMethod(http.MethodGet),
@@ -915,12 +970,6 @@ func (s *MergeRequestsService) GetSingleMergeRequestDiffVersion(pid any, mergeRe
 	)
 }
 
-// SubscribeToMergeRequest subscribes the authenticated user to the given merge
-// request to receive notifications. If the user is already subscribed to the
-// merge request, the status code 304 is returned.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#subscribe-to-a-merge-request
 func (s *MergeRequestsService) SubscribeToMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
@@ -930,13 +979,6 @@ func (s *MergeRequestsService) SubscribeToMergeRequest(pid any, mergeRequest int
 	)
 }
 
-// UnsubscribeFromMergeRequest unsubscribes the authenticated user from the
-// given merge request to not receive notifications from that merge request.
-// If the user is not subscribed to the merge request, status code 304 is
-// returned.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#unsubscribe-from-a-merge-request
 func (s *MergeRequestsService) UnsubscribeFromMergeRequest(pid any, mergeRequest int64, options ...RequestOptionFunc) (*MergeRequest, *Response, error) {
 	return do[*MergeRequest](s.client,
 		withMethod(http.MethodPost),
@@ -946,12 +988,6 @@ func (s *MergeRequestsService) UnsubscribeFromMergeRequest(pid any, mergeRequest
 	)
 }
 
-// CreateTodo manually creates a todo for the current user on a merge request.
-// If there already exists a todo for the user on that merge request,
-// status code 304 is returned.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#create-a-to-do-item
 func (s *MergeRequestsService) CreateTodo(pid any, mergeRequest int64, options ...RequestOptionFunc) (*Todo, *Response, error) {
 	return do[*Todo](s.client,
 		withMethod(http.MethodPost),
@@ -961,42 +997,22 @@ func (s *MergeRequestsService) CreateTodo(pid any, mergeRequest int64, options .
 	)
 }
 
-// SetTimeEstimate sets the time estimate for a single project merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#set-a-time-estimate-for-a-merge-request
 func (s *MergeRequestsService) SetTimeEstimate(pid any, mergeRequest int64, opt *SetTimeEstimateOptions, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return s.timeStats.setTimeEstimate(pid, "merge_requests", mergeRequest, opt, options...)
 }
 
-// ResetTimeEstimate resets the time estimate for a single project merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#reset-the-time-estimate-for-a-merge-request
 func (s *MergeRequestsService) ResetTimeEstimate(pid any, mergeRequest int64, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return s.timeStats.resetTimeEstimate(pid, "merge_requests", mergeRequest, options...)
 }
 
-// AddSpentTime adds spent time for a single project merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#add-spent-time-for-a-merge-request
 func (s *MergeRequestsService) AddSpentTime(pid any, mergeRequest int64, opt *AddSpentTimeOptions, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return s.timeStats.addSpentTime(pid, "merge_requests", mergeRequest, opt, options...)
 }
 
-// ResetSpentTime resets the spent time for a single project merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#reset-spent-time-for-a-merge-request
 func (s *MergeRequestsService) ResetSpentTime(pid any, mergeRequest int64, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return s.timeStats.resetSpentTime(pid, "merge_requests", mergeRequest, options...)
 }
 
-// GetTimeSpent gets the spent time for a single project merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-time-tracking-stats
 func (s *MergeRequestsService) GetTimeSpent(pid any, mergeRequest int64, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
 	return s.timeStats.getTimeSpent(pid, "merge_requests", mergeRequest, options...)
 }
@@ -1098,11 +1114,6 @@ type CreateMergeRequestDependencyOptions struct {
 	BlockingProjectID       any    `url:"blocking_project_id,omitempty" json:"blocking_project_id,omitempty"`
 }
 
-// CreateMergeRequestDependency creates a new merge request dependency for a given
-// merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#create-a-merge-request-dependency
 func (s *MergeRequestsService) CreateMergeRequestDependency(pid any, mergeRequest int64, opts CreateMergeRequestDependencyOptions, options ...RequestOptionFunc) (*MergeRequestDependency, *Response, error) {
 	return do[*MergeRequestDependency](s.client,
 		withMethod(http.MethodPost),
@@ -1112,11 +1123,6 @@ func (s *MergeRequestsService) CreateMergeRequestDependency(pid any, mergeReques
 	)
 }
 
-// DeleteMergeRequestDependency deletes a merge request dependency for a given
-// merge request.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#delete-a-merge-request-dependency
 func (s *MergeRequestsService) DeleteMergeRequestDependency(pid any, mergeRequest int64, blockingMergeRequest int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
@@ -1127,10 +1133,6 @@ func (s *MergeRequestsService) DeleteMergeRequestDependency(pid any, mergeReques
 	return resp, err
 }
 
-// GetMergeRequestDependencies gets a list of merge request dependencies.
-//
-// GitLab API docs:
-// https://docs.gitlab.com/api/merge_requests/#get-merge-request-dependencies
 func (s *MergeRequestsService) GetMergeRequestDependencies(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]MergeRequestDependency, *Response, error) {
 	return do[[]MergeRequestDependency](s.client,
 		withMethod(http.MethodGet),
