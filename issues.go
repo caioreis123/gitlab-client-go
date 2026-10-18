@@ -416,6 +416,7 @@ type CreateIssueOptions struct {
 	// AssigneeIDs is a EE-only attribute. For CE, use AssigneeID instead.
 	AssigneeIDs                        *[]int64      `url:"assignee_ids,omitempty" json:"assignee_ids,omitempty"`
 	MilestoneID                        *int64        `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
+	Milestone                          *string       `url:"milestone,omitempty" json:"milestone,omitempty"`
 	Labels                             *LabelOptions `url:"labels,comma,omitempty" json:"labels,omitempty"`
 	CreatedAt                          *time.Time    `url:"created_at,omitempty" json:"created_at,omitempty"`
 	DueDate                            *ISOTime      `url:"due_date,omitempty" json:"due_date,omitempty"`
@@ -424,6 +425,8 @@ type CreateIssueOptions struct {
 	DiscussionToResolve                *string       `url:"discussion_to_resolve,omitempty" json:"discussion_to_resolve,omitempty"`
 	Weight                             *int64        `url:"weight,omitempty" json:"weight,omitempty"`
 	IssueType                          *string       `url:"issue_type,omitempty" json:"issue_type,omitempty"`
+	Severity                           *string       `url:"severity,omitempty" json:"severity,omitempty"`
+	StartDate                          *ISOTime      `url:"start_date,omitempty" json:"start_date,omitempty"`
 }
 
 // CreateIssue creates a new project issue.
@@ -440,8 +443,9 @@ func (s *IssuesService) CreateIssue(pid any, opt *CreateIssueOptions, options ..
 
 // UpdateIssueOptions represents the available UpdateIssue() options.
 //
-// To reset the due date, epic, milestone, or weight of the issue, set the
-// ResetDueDate, ResetEpic, ResetMilestone, or ResetWeight field to true.
+// To reset the due date, epic, milestone, start date, or weight of the issue,
+// set the ResetDueDate, ResetEpicID, ResetMilestoneID, ResetStartDate, or
+// ResetWeight field to true.
 //
 // GitLab API docs: https://docs.gitlab.com/api/issues/#edit-an-issue
 type UpdateIssueOptions struct {
@@ -453,6 +457,7 @@ type UpdateIssueOptions struct {
 	// AssigneeIDs is a EE-only attribute. For CE, use AssigneeID instead.
 	AssigneeIDs      *[]int64      `url:"assignee_ids,omitempty" json:"assignee_ids,omitempty"`
 	MilestoneID      *int64        `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
+	Milestone        *string       `url:"milestone,omitempty" json:"milestone,omitempty"`
 	Labels           *LabelOptions `url:"labels,comma,omitempty" json:"labels,omitempty"`
 	AddLabels        *LabelOptions `url:"add_labels,comma,omitempty" json:"add_labels,omitempty"`
 	RemoveLabels     *LabelOptions `url:"remove_labels,comma,omitempty" json:"remove_labels,omitempty"`
@@ -463,10 +468,13 @@ type UpdateIssueOptions struct {
 	Weight           *int64        `url:"weight,omitempty" json:"weight,omitempty"`
 	DiscussionLocked *bool         `url:"discussion_locked,omitempty" json:"discussion_locked,omitempty"`
 	IssueType        *string       `url:"issue_type,omitempty" json:"issue_type,omitempty"`
+	Severity         *string       `url:"severity,omitempty" json:"severity,omitempty"`
+	StartDate        *ISOTime      `url:"start_date,omitempty" json:"start_date,omitempty"`
 
 	ResetDueDate     bool `url:"-" json:"-"`
 	ResetEpicID      bool `url:"-" json:"-"`
 	ResetMilestoneID bool `url:"-" json:"-"`
+	ResetStartDate   bool `url:"-" json:"-"`
 	ResetWeight      bool `url:"-" json:"-"`
 }
 
@@ -513,6 +521,10 @@ func (o UpdateIssueOptions) MarshalJSON() ([]byte, error) {
 
 	if o.ResetMilestoneID {
 		data["milestone_id"] = nil
+	}
+
+	if o.ResetStartDate {
+		data["start_date"] = nil
 	}
 
 	if o.ResetWeight {

@@ -579,6 +579,40 @@ func TestCreateIssue(t *testing.T) {
 	assert.Equal(t, want, issue)
 }
 
+func TestCreateIssue_milestoneSeverityStartDate(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/issues", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"title":      "Incident",
+			"issue_type": "incident",
+			"milestone":  "v1.0",
+			"severity":   "high",
+			"start_date": "2025-05-12",
+		})
+		mustWriteJSONResponse(t, w, map[string]any{"id": 1, "title": "Incident"})
+	})
+
+	// GIVEN options with milestone title, severity and start date
+	opt := &CreateIssueOptions{
+		Title:     new("Incident"),
+		IssueType: new("incident"),
+		Milestone: new("v1.0"),
+		Severity:  new("high"),
+		StartDate: new(ISOTime(time.Date(2025, time.May, 12, 0, 0, 0, 0, time.UTC))),
+	}
+
+	// WHEN creating the issue
+	issue, resp, err := client.Issues.CreateIssue(1, opt)
+
+	// THEN all three attributes are sent
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(1), issue.ID)
+}
+
 func TestUpdateIssue(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -668,6 +702,26 @@ func TestUpdateIssue_ResetFields(t *testing.T) {
 			name:     "unset weight",
 			opts:     UpdateIssueOptions{ResetWeight: true},
 			wantBody: map[string]any{"weight": nil},
+		},
+		{
+			name:     "set start date",
+			opts:     UpdateIssueOptions{StartDate: new(ISOTime(time.Date(2025, time.May, 12, 0, 0, 0, 0, time.UTC)))},
+			wantBody: map[string]any{"start_date": "2025-05-12"},
+		},
+		{
+			name:     "unset start date",
+			opts:     UpdateIssueOptions{ResetStartDate: true},
+			wantBody: map[string]any{"start_date": nil},
+		},
+		{
+			name:     "set milestone title",
+			opts:     UpdateIssueOptions{Milestone: new("v1.0")},
+			wantBody: map[string]any{"milestone": "v1.0"},
+		},
+		{
+			name:     "set severity",
+			opts:     UpdateIssueOptions{Severity: new("critical")},
+			wantBody: map[string]any{"severity": "critical"},
 		},
 	}
 
