@@ -38,18 +38,18 @@ type (
 		// GetGroupMember gets a member of a group.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/members/#get-a-member-of-a-group-or-project
+		// https://docs.gitlab.com/api/group_members/#retrieve-a-group-member
 		GetGroupMember(gid any, user int64, options ...RequestOptionFunc) (*GroupMember, *Response, error)
 		// GetInheritedGroupMember gets a member of a group or project, including
 		// inherited and invited members
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/members/#get-a-member-of-a-group-or-project-including-inherited-and-invited-members
+		// https://docs.gitlab.com/api/group_members/#retrieve-a-group-member-including-inherited-and-invited-members
 		GetInheritedGroupMember(gid any, user int64, options ...RequestOptionFunc) (*GroupMember, *Response, error)
 		// AddGroupMember adds a user to the list of group members.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/members/#add-a-member-to-a-group-or-project
+		// https://docs.gitlab.com/api/group_members/#add-a-group-member
 		AddGroupMember(gid any, opt *AddGroupMemberOptions, options ...RequestOptionFunc) (*GroupMember, *Response, error)
 		// ShareWithGroup shares a group with the group.
 		//
@@ -64,19 +64,19 @@ type (
 		// EditGroupMember updates a member of a group.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/members/#edit-a-member-of-a-group-or-project
+		// https://docs.gitlab.com/api/group_members/#update-a-group-member
 		EditGroupMember(gid any, user int64, opt *EditGroupMemberOptions, options ...RequestOptionFunc) (*GroupMember, *Response, error)
 		// RemoveGroupMember removes user from user team.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/members/#remove-a-member-from-a-group-or-project
+		// https://docs.gitlab.com/api/group_members/#remove-a-group-member
 		RemoveGroupMember(gid any, user int64, opt *RemoveGroupMemberOptions, options ...RequestOptionFunc) (*Response, error)
 	}
 
 	// GroupMembersService handles communication with the group members
 	// related methods of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/api/members/
+	// GitLab API docs: https://docs.gitlab.com/api/group_members/
 	GroupMembersService struct {
 		client *Client
 	}
@@ -86,7 +86,7 @@ var _ GroupMembersServiceInterface = (*GroupMembersService)(nil)
 
 // GroupMember represents a GitLab group member.
 //
-// GitLab API docs: https://docs.gitlab.com/api/members/
+// GitLab API docs: https://docs.gitlab.com/api/group_members/
 type GroupMember struct {
 	ID                int64                    `json:"id"`
 	Username          string                   `json:"username"`
@@ -108,7 +108,7 @@ type GroupMember struct {
 // GroupMemberSAMLIdentity represents the SAML Identity link for the group member.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
+// https://docs.gitlab.com/api/group_members/#list-all-group-members
 type GroupMemberSAMLIdentity struct {
 	ExternUID      string `json:"extern_uid"`
 	Provider       string `json:"provider"`
@@ -118,7 +118,7 @@ type GroupMemberSAMLIdentity struct {
 // BillableGroupMember represents a GitLab billable group member.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-billable-members-of-a-group
+// https://docs.gitlab.com/api/group_members/#list-all-billable-group-members
 type BillableGroupMember struct {
 	ID             int64      `json:"id"`
 	Username       string     `json:"username"`
@@ -138,7 +138,7 @@ type BillableGroupMember struct {
 // BillableUserMembership represents a Membership of a billable user of a group
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-memberships-for-a-billable-member-of-a-group
+// https://docs.gitlab.com/api/group_members/#list-all-memberships-for-a-billable-group-member
 type BillableUserMembership struct {
 	ID               int64               `json:"id"`
 	SourceID         int64               `json:"source_id"`
@@ -153,7 +153,7 @@ type BillableUserMembership struct {
 // ListAllGroupMembers() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
+// https://docs.gitlab.com/api/group_members/#list-all-group-members
 type ListGroupMembersOptions struct {
 	ListOptions
 	Query        *string  `url:"query,omitempty" json:"query,omitempty"`
@@ -165,7 +165,7 @@ type ListGroupMembersOptions struct {
 // user. Inherited members through ancestor groups are not included.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project
+// https://docs.gitlab.com/api/group_members/#list-all-group-members
 func (s *GroupsService) ListGroupMembers(gid any, opt *ListGroupMembersOptions, options ...RequestOptionFunc) ([]*GroupMember, *Response, error) {
 	return do[[]*GroupMember](s.client,
 		withPath(routeGroupsIDMembers, GroupID{gid}),
@@ -178,7 +178,7 @@ func (s *GroupsService) ListGroupMembers(gid any, opt *ListGroupMembersOptions, 
 // user. Returns a list including inherited members through ancestor groups.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-members-of-a-group-or-project-including-inherited-and-invited-members
+// https://docs.gitlab.com/api/group_members/#list-all-group-members-including-inherited-and-invited-members
 func (s *GroupsService) ListAllGroupMembers(gid any, opt *ListGroupMembersOptions, options ...RequestOptionFunc) ([]*GroupMember, *Response, error) {
 	return do[[]*GroupMember](s.client,
 		withPath(routeGroupsIDMembersAll, GroupID{gid}),
@@ -190,7 +190,7 @@ func (s *GroupsService) ListAllGroupMembers(gid any, opt *ListGroupMembersOption
 // AddGroupMemberOptions represents the available AddGroupMember() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#add-a-member-to-a-group-or-project
+// https://docs.gitlab.com/api/group_members/#add-a-group-member
 type AddGroupMemberOptions struct {
 	UserID       *int64            `url:"user_id,omitempty" json:"user_id,omitempty"`
 	Username     *string           `url:"username,omitempty" json:"username,omitempty"`
@@ -217,7 +217,7 @@ func (s *GroupMembersService) GetInheritedGroupMember(gid any, user int64, optio
 // ListBillableGroupMembers() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-billable-members-of-a-group
+// https://docs.gitlab.com/api/group_members/#list-all-billable-group-members
 type ListBillableGroupMembersOptions struct {
 	ListOptions
 	Search *string `url:"search,omitempty" json:"search,omitempty"`
@@ -228,7 +228,7 @@ type ListBillableGroupMembersOptions struct {
 // The list includes members in the subgroup or subproject.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-all-billable-members-of-a-group
+// https://docs.gitlab.com/api/group_members/#list-all-billable-group-members
 func (s *GroupsService) ListBillableGroupMembers(gid any, opt *ListBillableGroupMembersOptions, options ...RequestOptionFunc) ([]*BillableGroupMember, *Response, error) {
 	return do[[]*BillableGroupMember](s.client,
 		withPath(routeGroupsIDBillableMembers, GroupID{gid}),
@@ -241,7 +241,7 @@ func (s *GroupsService) ListBillableGroupMembers(gid any, opt *ListBillableGroup
 // ListMembershipsForBillableGroupMember() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-memberships-for-a-billable-member-of-a-group
+// https://docs.gitlab.com/api/group_members/#list-all-memberships-for-a-billable-group-member
 type ListMembershipsForBillableGroupMemberOptions struct {
 	ListOptions
 }
@@ -250,7 +250,7 @@ type ListMembershipsForBillableGroupMemberOptions struct {
 // billable member of a group.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#list-memberships-for-a-billable-member-of-a-group
+// https://docs.gitlab.com/api/group_members/#list-all-memberships-for-a-billable-group-member
 func (s *GroupsService) ListMembershipsForBillableGroupMember(gid any, user int64, opt *ListMembershipsForBillableGroupMemberOptions, options ...RequestOptionFunc) ([]*BillableUserMembership, *Response, error) {
 	return do[[]*BillableUserMembership](s.client,
 		withPath(routeGroupsIDBillableMembersIDMemberships, GroupID{gid}, user),
@@ -262,7 +262,7 @@ func (s *GroupsService) ListMembershipsForBillableGroupMember(gid any, user int6
 // RemoveBillableGroupMember removes a given group members that count as billable.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#remove-a-billable-member-from-a-group
+// https://docs.gitlab.com/api/group_members/#remove-a-billable-group-member
 func (s *GroupsService) RemoveBillableGroupMember(gid any, user int64, options ...RequestOptionFunc) (*Response, error) {
 	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
@@ -303,7 +303,7 @@ func (s *GroupMembersService) DeleteShareWithGroup(gid any, groupID int64, optio
 // options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#edit-a-member-of-a-group-or-project
+// https://docs.gitlab.com/api/group_members/#update-a-group-member
 type EditGroupMemberOptions struct {
 	AccessLevel  *AccessLevelValue `url:"access_level,omitempty" json:"access_level,omitempty"`
 	ExpiresAt    *string           `url:"expires_at,omitempty" json:"expires_at,omitempty"`
@@ -322,7 +322,7 @@ func (s *GroupMembersService) EditGroupMember(gid any, user int64, opt *EditGrou
 // RemoveGroupMemberOptions represents the available options to remove a group member.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/members/#remove-a-member-from-a-group-or-project
+// https://docs.gitlab.com/api/group_members/#remove-a-group-member
 type RemoveGroupMemberOptions struct {
 	SkipSubresources  *bool `url:"skip_subresources,omitempty" json:"skip_subresources,omitempty"`
 	UnassignIssuables *bool `url:"unassign_issuables,omitempty" json:"unassign_issuables,omitempty"`
