@@ -33,41 +33,37 @@ type (
 		// ListAgents returns a list of agents registered for the project.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#list-the-agents-for-a-project
-		// ListAgents returns a list of agents registered for the project.
-		//
-		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#list-the-agents-for-a-project
+		// https://docs.gitlab.com/api/cluster_agents/#list-all-agents
 		ListAgents(pid any, opt *ListAgentsOptions, options ...RequestOptionFunc) ([]*Agent, *Response, error)
 
 		// GetAgent gets a single agent details.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#get-details-about-an-agent
+		// https://docs.gitlab.com/api/cluster_agents/#retrieve-an-agent
 		GetAgent(pid any, id int64, options ...RequestOptionFunc) (*Agent, *Response, error)
 
 		// RegisterAgent registers an agent to the project.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#register-an-agent-with-a-project
+		// https://docs.gitlab.com/api/cluster_agents/#create-an-agent
 		RegisterAgent(pid any, opt *RegisterAgentOptions, options ...RequestOptionFunc) (*Agent, *Response, error)
 
 		// DeleteAgent deletes an existing agent registration.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#delete-a-registered-agent
+		// https://docs.gitlab.com/api/cluster_agents/#delete-an-agent
 		DeleteAgent(pid any, id int64, options ...RequestOptionFunc) (*Response, error)
 
 		// ListAgentTokens returns a list of tokens for an agent.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#list-tokens-for-an-agent
+		// https://docs.gitlab.com/api/cluster_agents/#list-all-agent-tokens
 		ListAgentTokens(pid any, aid int64, opt *ListAgentTokensOptions, options ...RequestOptionFunc) ([]*AgentToken, *Response, error)
 
 		// GetAgentToken gets a single agent token.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/cluster_agents/#get-a-single-agent-token
+		// https://docs.gitlab.com/api/cluster_agents/#retrieve-an-agent-token
 		GetAgentToken(pid any, aid int64, id int64, options ...RequestOptionFunc) (*AgentToken, *Response, error)
 
 		// CreateAgentToken creates a new token for an agent.
@@ -123,7 +119,7 @@ func (a Agent) String() string {
 // AgentToken represents a GitLab agent token.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/cluster_agents/#list-tokens-for-an-agent
+// https://docs.gitlab.com/api/cluster_agents/#list-all-agent-tokens
 type AgentToken struct {
 	ID              int64      `json:"id"`
 	Name            string     `json:"name"`
@@ -143,7 +139,7 @@ func (a AgentToken) String() string {
 // ListAgentsOptions represents the available ListAgents() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/cluster_agents/#list-the-agents-for-a-project
+// https://docs.gitlab.com/api/cluster_agents/#list-all-agents
 type ListAgentsOptions struct {
 	ListOptions
 }
@@ -167,7 +163,7 @@ func (s *ClusterAgentsService) GetAgent(pid any, id int64, options ...RequestOpt
 // options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/cluster_agents/#register-an-agent-with-a-project
+// https://docs.gitlab.com/api/cluster_agents/#create-an-agent
 type RegisterAgentOptions struct {
 	Name *string `url:"name,omitempty" json:"name,omitempty"`
 }
@@ -193,7 +189,7 @@ func (s *ClusterAgentsService) DeleteAgent(pid any, id int64, options ...Request
 // ListAgentTokensOptions represents the available ListAgentTokens() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/cluster_agents/#list-tokens-for-an-agent
+// https://docs.gitlab.com/api/cluster_agents/#list-all-agent-tokens
 type ListAgentTokensOptions struct {
 	ListOptions
 }

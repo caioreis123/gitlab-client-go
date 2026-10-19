@@ -35,38 +35,38 @@ type (
 		// ListMilestones returns a list of project milestones.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#list-project-milestones
+		// https://docs.gitlab.com/api/milestones/#list-all-project-milestones
 		ListMilestones(pid any, opt *ListMilestonesOptions, options ...RequestOptionFunc) ([]*Milestone, *Response, error)
 		// GetMilestone gets a single project milestone.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#get-single-milestone
+		// https://docs.gitlab.com/api/milestones/#retrieve-a-milestone
 		GetMilestone(pid any, milestone int64, options ...RequestOptionFunc) (*Milestone, *Response, error)
 		// CreateMilestone creates a new project milestone.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#create-new-milestone
+		// https://docs.gitlab.com/api/milestones/#create-a-milestone
 		CreateMilestone(pid any, opt *CreateMilestoneOptions, options ...RequestOptionFunc) (*Milestone, *Response, error)
 		// UpdateMilestone updates an existing project milestone.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#edit-milestone
+		// https://docs.gitlab.com/api/milestones/#update-a-milestone
 		UpdateMilestone(pid any, milestone int64, opt *UpdateMilestoneOptions, options ...RequestOptionFunc) (*Milestone, *Response, error)
 		// DeleteMilestone deletes a specified project milestone.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#delete-project-milestone
+		// https://docs.gitlab.com/api/milestones/#delete-a-milestone
 		DeleteMilestone(pid any, milestone int64, options ...RequestOptionFunc) (*Response, error)
 		// GetMilestoneIssues gets all issues assigned to a single project milestone.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#get-all-issues-assigned-to-a-single-milestone
+		// https://docs.gitlab.com/api/milestones/#list-all-issues-for-a-milestone
 		GetMilestoneIssues(pid any, milestone int64, opt *GetMilestoneIssuesOptions, options ...RequestOptionFunc) ([]*Issue, *Response, error)
 		// GetMilestoneMergeRequests gets all merge requests assigned to a single
 		// project milestone.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/milestones/#get-all-merge-requests-assigned-to-a-single-milestone
+		// https://docs.gitlab.com/api/milestones/#list-all-merge-requests-for-a-milestone
 		GetMilestoneMergeRequests(pid any, milestone int64, opt *GetMilestoneMergeRequestsOptions, options ...RequestOptionFunc) ([]*BasicMergeRequest, *Response, error)
 		// PromoteMilestone promotes a project milestone to a group milestone.
 		//
@@ -118,7 +118,7 @@ func (m Milestone) String() string {
 // ListMilestonesOptions represents the available ListMilestones() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/milestones/#list-project-milestones
+// https://docs.gitlab.com/api/milestones/#list-all-project-milestones
 type ListMilestonesOptions struct {
 	ListOptions
 	IIDs             *[]int64 `url:"iids[],omitempty" json:"iids,omitempty"`
@@ -149,7 +149,7 @@ func (s *MilestonesService) GetMilestone(pid any, milestone int64, options ...Re
 // CreateMilestoneOptions represents the available CreateMilestone() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/milestones/#create-new-milestone
+// https://docs.gitlab.com/api/milestones/#create-a-milestone
 type CreateMilestoneOptions struct {
 	Title       *string  `url:"title,omitempty" json:"title,omitempty"`
 	Description *string  `url:"description,omitempty" json:"description,omitempty"`
@@ -169,7 +169,7 @@ func (s *MilestonesService) CreateMilestone(pid any, opt *CreateMilestoneOptions
 // UpdateMilestoneOptions represents the available UpdateMilestone() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/milestones/#edit-milestone
+// https://docs.gitlab.com/api/milestones/#update-a-milestone
 type UpdateMilestoneOptions struct {
 	Title       *string  `url:"title,omitempty" json:"title,omitempty"`
 	Description *string  `url:"description,omitempty" json:"description,omitempty"`
@@ -199,7 +199,7 @@ func (s *MilestonesService) DeleteMilestone(pid any, milestone int64, options ..
 // GetMilestoneIssuesOptions represents the available GetMilestoneIssues() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/milestones/#get-all-issues-assigned-to-a-single-milestone
+// https://docs.gitlab.com/api/milestones/#list-all-issues-for-a-milestone
 type GetMilestoneIssuesOptions struct {
 	ListOptions
 }
@@ -216,7 +216,7 @@ func (s *MilestonesService) GetMilestoneIssues(pid any, milestone int64, opt *Ge
 // GetMilestoneMergeRequests() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/milestones/#get-all-merge-requests-assigned-to-a-single-milestone
+// https://docs.gitlab.com/api/milestones/#list-all-merge-requests-for-a-milestone
 type GetMilestoneMergeRequestsOptions struct {
 	ListOptions
 }
