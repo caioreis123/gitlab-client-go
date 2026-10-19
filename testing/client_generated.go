@@ -180,7 +180,6 @@ type testClientMocks struct {
 	MockWikis                               *MockWikisServiceInterface
 	MockWorkItemSavedViews                  *MockWorkItemSavedViewsServiceInterface
 	MockWorkItems                           *MockWorkItemsServiceInterface
-	MockWorkItemsREST                       *MockWorkItemsRESTServiceInterface
 }
 
 func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOptionFunc) *TestClient {
@@ -353,7 +352,6 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	mockWikis := NewMockWikisServiceInterface(ctrl)
 	mockWorkItemSavedViews := NewMockWorkItemSavedViewsServiceInterface(ctrl)
 	mockWorkItems := NewMockWorkItemsServiceInterface(ctrl)
-	mockWorkItemsREST := NewMockWorkItemsRESTServiceInterface(ctrl)
 
 	c := &gitlab.Client{
 		GraphQL:                             mockGraphQL,
@@ -525,7 +523,6 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		Wikis:                               mockWikis,
 		WorkItemSavedViews:                  mockWorkItemSavedViews,
 		WorkItems:                           mockWorkItems,
-		WorkItemsREST:                       mockWorkItemsREST,
 	}
 	// Apply any given client options.
 	for _, fn := range options {
@@ -709,7 +706,6 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 			MockWikis:                               mockWikis,
 			MockWorkItemSavedViews:                  mockWorkItemSavedViews,
 			MockWorkItems:                           mockWorkItems,
-			MockWorkItemsREST:                       mockWorkItemsREST,
 		},
 	}
 }

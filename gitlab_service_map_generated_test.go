@@ -170,6 +170,5 @@ var serviceMap = map[any]any{
 	&VersionService{}:                             (*VersionServiceInterface)(nil),
 	&WikisService{}:                               (*WikisServiceInterface)(nil),
 	&WorkItemSavedViewsService{}:                  (*WorkItemSavedViewsServiceInterface)(nil),
-	&WorkItemsRESTService{}:                       (*WorkItemsRESTServiceInterface)(nil),
 	&WorkItemsService{}:                           (*WorkItemsServiceInterface)(nil),
 }

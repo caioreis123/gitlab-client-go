@@ -28,7 +28,7 @@ func TestWorkItemsREST_GetWorkItem(t *testing.T) {
 
 	// WHEN the work item is requested by full path and IID, with every
 	// modeled field and feature
-	wi, _, err := client.WorkItemsREST.GetWorkItem("my-group/my-project", 41, &GetWorkItemRESTOptions{
+	wi, _, err := (&workItemsRESTService{client: client}).GetWorkItem("my-group/my-project", 41, &GetWorkItemRESTOptions{
 		Fields:   AllWorkItemFields(),
 		Features: AllWorkItemFeatures(),
 	})
@@ -147,7 +147,7 @@ func TestWorkItemsREST_GetWorkItem_SelectedFields(t *testing.T) {
 	})
 
 	// WHEN the work item is requested with typed field and feature names
-	wi, _, err := client.WorkItemsREST.GetWorkItem("my-group/my-project", 41, &GetWorkItemRESTOptions{
+	wi, _, err := (&workItemsRESTService{client: client}).GetWorkItem("my-group/my-project", 41, &GetWorkItemRESTOptions{
 		Fields:   []WorkItemFieldValue{WorkItemFieldState, WorkItemFieldConfidential},
 		Features: []WorkItemFeatureValue{WorkItemFeatureAssignees},
 	})
@@ -238,7 +238,7 @@ func TestWorkItemsREST_GetWorkItem_DefaultFields(t *testing.T) {
 	})
 
 	// WHEN the work item is requested by numeric namespace ID
-	wi, _, err := client.WorkItemsREST.GetWorkItem(7, 3, nil)
+	wi, _, err := (&workItemsRESTService{client: client}).GetWorkItem(7, 3, nil)
 
 	// THEN only the default fields are set
 	require.NoError(t, err)
@@ -258,7 +258,7 @@ func TestWorkItemsREST_GetWorkItem_EmptyFeaturesAreNotSent(t *testing.T) {
 	})
 
 	// WHEN Features is an empty, non-nil slice
-	_, _, err := client.WorkItemsREST.GetWorkItem(7, 3, &GetWorkItemRESTOptions{
+	_, _, err := (&workItemsRESTService{client: client}).GetWorkItem(7, 3, &GetWorkItemRESTOptions{
 		Fields:   []WorkItemFieldValue{WorkItemFieldState},
 		Features: []WorkItemFeatureValue{},
 	})
@@ -279,7 +279,7 @@ func TestWorkItemsREST_GetWorkItem_NotFound(t *testing.T) {
 	})
 
 	// WHEN the work item is requested
-	wi, resp, err := client.WorkItemsREST.GetWorkItem("my-group/my-project", 41, nil)
+	wi, resp, err := (&workItemsRESTService{client: client}).GetWorkItem("my-group/my-project", 41, nil)
 
 	// THEN a 404 error is returned
 	require.Error(t, err)

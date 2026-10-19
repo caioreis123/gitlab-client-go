@@ -13,20 +13,26 @@ import "time"
 var routeNamespacesIDWorkItemsID = route("namespaces/%s/-/work_items/%d")
 
 type (
-	// WorkItemsRESTServiceInterface defines the work item methods that use the
-	// work items REST API. The GraphQL-based methods are in
-	// WorkItemsServiceInterface.
+	// WorkItemsRESTServiceInterface is commented out while work on the work
+	// items REST API is on hold, so the service isn't offered as part of the
+	// client. To restore it, uncomment it and Client.WorkItemsREST, and export
+	// workItemsRESTService again as WorkItemsRESTService. See
+	// https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3078.
 	//
-	// Experimental: The Work Items REST API is a work in progress and may
-	// introduce breaking changes even between minor versions.
-	WorkItemsRESTServiceInterface interface {
-		// GetWorkItem gets a single work item in a project or group namespace.
-		//
-		// GitLab API docs: not yet published
-		GetWorkItem(nid any, iid int64, opt *GetWorkItemRESTOptions, options ...RequestOptionFunc) (*WorkItemREST, *Response, error)
-	}
+	// // WorkItemsRESTServiceInterface defines the work item methods that use the
+	// // work items REST API. The GraphQL-based methods are in
+	// // WorkItemsServiceInterface.
+	// //
+	// // Experimental: The Work Items REST API is a work in progress and may
+	// // introduce breaking changes even between minor versions.
+	// WorkItemsRESTServiceInterface interface {
+	// 	// GetWorkItem gets a single work item in a project or group namespace.
+	// 	//
+	// 	// GitLab API docs: not yet published
+	// 	GetWorkItem(nid any, iid int64, opt *GetWorkItemRESTOptions, options ...RequestOptionFunc) (*WorkItemREST, *Response, error)
+	// }
 
-	// WorkItemsRESTService handles communication with the work items REST API.
+	// workItemsRESTService handles communication with the work items REST API.
 	// The API is behind the work_item_rest_api feature flag, and returns 404
 	// while the flag is disabled.
 	//
@@ -34,12 +40,12 @@ type (
 	//
 	// Experimental: The Work Items REST API is a work in progress and may
 	// introduce breaking changes even between minor versions.
-	WorkItemsRESTService struct {
+	workItemsRESTService struct {
 		client *Client
 	}
 )
 
-var _ WorkItemsRESTServiceInterface = (*WorkItemsRESTService)(nil)
+// var _ WorkItemsRESTServiceInterface = (*WorkItemsRESTService)(nil)
 
 // WorkItemFieldValue represents a work item field that can be requested with
 // GetWorkItemRESTOptions.Fields.
@@ -358,7 +364,7 @@ type GetWorkItemRESTOptions struct {
 // iid is the internal ID of the work item.
 //
 // GitLab API docs: not yet published
-func (s *WorkItemsRESTService) GetWorkItem(nid any, iid int64, opt *GetWorkItemRESTOptions, options ...RequestOptionFunc) (*WorkItemREST, *Response, error) {
+func (s *workItemsRESTService) GetWorkItem(nid any, iid int64, opt *GetWorkItemRESTOptions, options ...RequestOptionFunc) (*WorkItemREST, *Response, error) {
 	namespace, err := parseID(nid)
 	if err != nil {
 		return nil, nil, err

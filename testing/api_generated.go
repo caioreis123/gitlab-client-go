@@ -171,4 +171,3 @@ package testing
 //go:generate go run go.uber.org/mock/mockgen@v0.6.0 -typed -destination=wikis_mock.go -write_package_comment=false -package=testing gitlab.com/gitlab-org/api/client-go/v3 WikisServiceInterface
 //go:generate go run go.uber.org/mock/mockgen@v0.6.0 -typed -destination=work_item_saved_views_mock.go -write_package_comment=false -package=testing gitlab.com/gitlab-org/api/client-go/v3 WorkItemSavedViewsServiceInterface
 //go:generate go run go.uber.org/mock/mockgen@v0.6.0 -typed -destination=workitems_mock.go -write_package_comment=false -package=testing gitlab.com/gitlab-org/api/client-go/v3 WorkItemsServiceInterface
-//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -typed -destination=workitems_rest_mock.go -write_package_comment=false -package=testing gitlab.com/gitlab-org/api/client-go/v3 WorkItemsRESTServiceInterface
