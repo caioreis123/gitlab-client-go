@@ -332,7 +332,10 @@ type Client struct {
 	Wikis                               WikisServiceInterface
 	WorkItemSavedViews                  WorkItemSavedViewsServiceInterface
 	WorkItems                           WorkItemsServiceInterface
-	WorkItemsREST                       WorkItemsRESTServiceInterface
+	// WorkItemsREST is commented out while work on the work items REST API is
+	// on hold, so it isn't offered as part of the client. See
+	// https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3078.
+	// WorkItemsREST WorkItemsRESTServiceInterface
 }
 
 // Interceptor is used to build a *http.Client request pipeline,
@@ -664,7 +667,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Wikis = &WikisService{client: c}
 	c.WorkItemSavedViews = &WorkItemSavedViewsService{client: c}
 	c.WorkItems = &WorkItemsService{client: c}
-	c.WorkItemsREST = &WorkItemsRESTService{client: c}
+	// c.WorkItemsREST = &WorkItemsRESTService{client: c}
 
 	return c, nil
 }
