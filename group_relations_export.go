@@ -77,7 +77,7 @@ type (
 	// GroupRelationsExportService handles communication with the group relations export related methods
 	// of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/api/group_relations_export
+	// GitLab API docs: https://docs.gitlab.com/api/group_relations_export/
 	GroupRelationsExportService struct {
 		client *Client
 	}

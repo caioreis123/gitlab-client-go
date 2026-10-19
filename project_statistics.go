@@ -13,7 +13,7 @@ type (
 	// ProjectStatisticsService handles communication with the project statistics related methods
 	// of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/api/project_statistics
+	// GitLab API docs: https://docs.gitlab.com/api/project_statistics/
 	ProjectStatisticsService struct {
 		client *Client
 	}
@@ -21,7 +21,7 @@ type (
 
 // ProjectStatistics represents the Project Statistics.
 //
-// GitLab API docs: https://docs.gitlab.com/api/project_statistics
+// GitLab API docs: https://docs.gitlab.com/api/project_statistics/
 type ProjectStatistics struct {
 	Fetches FetchStats `json:"fetches"`
 }
