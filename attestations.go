@@ -27,7 +27,7 @@ type (
 	// AttestationsService handles communication with the keys related methods
 	// of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/api/attestations
+	// GitLab API docs: https://docs.gitlab.com/api/attestations/
 	AttestationsService struct {
 		client *Client
 	}

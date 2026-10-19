@@ -24,7 +24,7 @@ type (
 	// releases related methods of the GitLab API.
 	//
 	// GitLab API docs:
-	// https://docs.gitlab.com/api/group_releases.html
+	// https://docs.gitlab.com/api/group_releases/
 	GroupReleasesService struct {
 		client *Client
 	}
@@ -35,7 +35,7 @@ var _ GroupReleasesServiceInterface = (*GroupReleasesService)(nil)
 // ListGroupReleasesOptions represents the available ListGroupReleases() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/group_releases.html#list-group-releases
+// https://docs.gitlab.com/api/group_releases/#list-group-releases
 type ListGroupReleasesOptions struct {
 	ListOptions
 	Simple *bool `url:"simple,omitempty" json:"simple,omitempty"`

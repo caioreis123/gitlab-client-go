@@ -924,7 +924,7 @@ func (s *WorkItemsService) ListWorkItemTypes(
 // CreateWorkItemOptions represents the available CreateWorkItem() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/ee/api/graphql/reference/#workitemcreateinput
+// https://docs.gitlab.com/api/graphql/reference/#workitemcreateinput
 //
 // Experimental: The Work Items API is a work in progress and may introduce breaking changes even between minor versions.
 type CreateWorkItemOptions struct {
@@ -1250,7 +1250,7 @@ var createWorkItemTemplate = template.Must(template.Must(workItemTemplate.Clone(
 // opt contains the options for creating the work item.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/ee/api/graphql/reference/#workitemcreateinput
+// https://docs.gitlab.com/api/graphql/reference/#workitemcreateinput
 //
 // Experimental: The Work Items API is a work in progress and may introduce breaking changes even between minor versions.
 func (s *WorkItemsService) CreateWorkItem(fullPath string, workItemTypeID WorkItemTypeID, opt *CreateWorkItemOptions, options ...RequestOptionFunc) (*WorkItem, *Response, error) {

@@ -324,12 +324,12 @@ type (
 		// CreateServiceAccountUser creates a new service account user.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/user_service_accounts/#create-a-service-account-user
+		// https://docs.gitlab.com/api/service_accounts/#create-an-instance-service-account
 		CreateServiceAccountUser(opts *CreateServiceAccountUserOptions, options ...RequestOptionFunc) (*User, *Response, error)
 		// ListServiceAccounts lists all service accounts.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/user_service_accounts/#list-all-service-account-users
+		// https://docs.gitlab.com/api/service_accounts/#list-all-instance-service-accounts
 		ListServiceAccounts(opt *ListServiceAccountsOptions, options ...RequestOptionFunc) ([]*ServiceAccount, *Response, error)
 		// UpdateInstanceServiceAccount updates an instance service account.
 		//
@@ -1410,7 +1410,7 @@ func (s *UsersService) CreateUserRunner(opts *CreateUserRunnerOptions, options .
 // CreateServiceAccountUserOptions represents the available CreateServiceAccountUser() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/user_service_accounts/#create-a-service-account-user
+// https://docs.gitlab.com/api/service_accounts/#create-an-instance-service-account
 type CreateServiceAccountUserOptions struct {
 	Name     *string `url:"name,omitempty" json:"name,omitempty"`
 	Username *string `url:"username,omitempty" json:"username,omitempty"`

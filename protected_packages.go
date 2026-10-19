@@ -48,7 +48,7 @@ var _ ProtectedPackagesServiceInterface = (*ProtectedPackagesService)(nil)
 // PackageProtectionRule represents a GitLab package protection rule.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/project_packages_protection_rules
+// https://docs.gitlab.com/api/project_packages_protection_rules/
 type PackageProtectionRule struct {
 	ID                          int64  `json:"id"`
 	ProjectID                   int64  `json:"project_id"`

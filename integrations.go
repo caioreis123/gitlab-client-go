@@ -243,7 +243,7 @@ type (
 	// IntegrationsService handles communication with the group
 	// integrations related methods of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/ee/api/group_integrations.html
+	// GitLab API docs: https://docs.gitlab.com/api/group_integrations/
 	IntegrationsService struct {
 		client *Client
 	}
