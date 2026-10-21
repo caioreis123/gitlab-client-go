@@ -402,6 +402,47 @@ func TestCreateGroup(t *testing.T) {
 	assert.Equal(t, want, group)
 }
 
+func TestCreateGroup_NilOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPost)
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	// GIVEN nil options
+	// WHEN creating a group
+	group, _, err := client.Groups.CreateGroup(nil)
+
+	// THEN no panic and the request is sent
+	require.NoError(t, err)
+	assert.Equal(t, &Group{ID: 1}, group)
+}
+
+func TestCreateGroup_EmptyAvatar(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPost)
+			assert.NotContains(t, r.Header.Get("Content-Type"), "multipart")
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	// GIVEN an avatar without image or filename
+	opt := &CreateGroupOptions{Name: new("g"), Path: new("g"), Avatar: &GroupAvatar{}}
+
+	// WHEN creating a group
+	group, _, err := client.Groups.CreateGroup(opt)
+
+	// THEN no panic and no upload is attempted
+	require.NoError(t, err)
+	assert.Equal(t, &Group{ID: 1}, group)
+}
+
 func TestCreateGroup_FullAttributes(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -741,6 +782,25 @@ func TestUpdateGroup(t *testing.T) {
 
 	want := &Group{ID: 1}
 	assert.Equal(t, want, group)
+}
+
+func TestUpdateGroup_NilOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	// GIVEN nil options
+	// WHEN updating a group
+	group, _, err := client.Groups.UpdateGroup(1, nil)
+
+	// THEN no panic and the request is sent
+	require.NoError(t, err)
+	assert.Equal(t, &Group{ID: 1}, group)
 }
 
 func TestUpdateGroupWithDefaultBranch(t *testing.T) {

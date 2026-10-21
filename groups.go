@@ -720,7 +720,7 @@ func (s *GroupsService) CreateGroup(opt *CreateGroupOptions, options ...RequestO
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
-	if opt.Avatar != nil {
+	if opt != nil && opt.Avatar != nil && (opt.Avatar.Filename != "" || opt.Avatar.Image != nil) {
 		if opt.DefaultBranchProtectionDefaults != nil && (len(opt.DefaultBranchProtectionDefaults.AllowedToMerge) > 1 || len(opt.DefaultBranchProtectionDefaults.AllowedToPush) > 1) {
 			return nil, nil, errors.New("multiple access levels for allowed_to_merge or allowed_to_push are not permitted when an Avatar is also specified as it will result in unexpected behavior")
 		}
@@ -825,7 +825,7 @@ func (s *GroupsService) UpdateGroup(gid any, opt *UpdateGroupOptions, options ..
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	}
-	if opt.Avatar != nil && (opt.Avatar.Filename != "" || opt.Avatar.Image != nil) {
+	if opt != nil && opt.Avatar != nil && (opt.Avatar.Filename != "" || opt.Avatar.Image != nil) {
 		if opt.DefaultBranchProtectionDefaults != nil && (len(opt.DefaultBranchProtectionDefaults.AllowedToMerge) > 1 || len(opt.DefaultBranchProtectionDefaults.AllowedToPush) > 1) {
 			return nil, nil, errors.New("multiple access levels for allowed_to_merge or allowed_to_push are not permitted when an Avatar is also specified as it will result in unexpected behavior")
 		}
