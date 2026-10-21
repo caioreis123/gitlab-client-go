@@ -80,6 +80,7 @@ type GroupBranchAccessDescription struct {
 	DeployKeyID            int64            `json:"deploy_key_id"`
 	UserID                 int64            `json:"user_id"`
 	GroupID                int64            `json:"group_id"`
+	MemberRoleID           int64            `json:"member_role_id"`
 }
 
 // ListGroupProtectedBranchesOptions represents the available ListProtectedBranches()
@@ -131,12 +132,13 @@ type ProtectGroupRepositoryBranchesOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/group_protected_branches/#protect-repository-branches
 type GroupBranchPermissionOptions struct {
-	ID          *int64            `url:"id,omitempty" json:"id,omitempty"`
-	UserID      *int64            `url:"user_id,omitempty" json:"user_id,omitempty"`
-	GroupID     *int64            `url:"group_id,omitempty" json:"group_id,omitempty"`
-	DeployKeyID *int64            `url:"deploy_key_id,omitempty" json:"deploy_key_id,omitempty"`
-	AccessLevel *AccessLevelValue `url:"access_level,omitempty" json:"access_level,omitempty"`
-	Destroy     *bool             `url:"_destroy,omitempty" json:"_destroy,omitempty"`
+	ID           *int64            `url:"id,omitempty" json:"id,omitempty"`
+	UserID       *int64            `url:"user_id,omitempty" json:"user_id,omitempty"`
+	GroupID      *int64            `url:"group_id,omitempty" json:"group_id,omitempty"`
+	MemberRoleID *int64            `url:"member_role_id,omitempty" json:"member_role_id,omitempty"`
+	DeployKeyID  *int64            `url:"deploy_key_id,omitempty" json:"deploy_key_id,omitempty"`
+	AccessLevel  *AccessLevelValue `url:"access_level,omitempty" json:"access_level,omitempty"`
+	Destroy      *bool             `url:"_destroy,omitempty" json:"_destroy,omitempty"`
 }
 
 func (s *GroupProtectedBranchesService) ProtectRepositoryBranches(gid any, opt *ProtectGroupRepositoryBranchesOptions, options ...RequestOptionFunc) (*GroupProtectedBranch, *Response, error) {
