@@ -1,3 +1,18 @@
+## 3.30.1
+
+### 🐛 Bug Fixes
+
+- fix(groups): avoid panic on nil options and empty avatar in CreateGroup/UpdateGroup ([!3135](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3135)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+## [3.30.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.30.0...v3.30.1) (2026-10-21)
+
+
+### Bug Fixes
+
+* **groups:** avoid panic on nil options and empty avatar in CreateGroup/UpdateGroup ([1860eef](https://gitlab.com/gitlab-org/api/client-go/commit/1860eef2ec4c5df7b460a9d64b5905ec37aa67be))
+
 ## 3.30.0
 
 ### 🚀 Features
