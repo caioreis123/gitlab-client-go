@@ -1,3 +1,25 @@
+## 3.30.0
+
+### 🚀 Features
+
+- feat(protected_branches): add member_role_id to branch access levels ([!3149](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3149)) by [Manuel Ristoff Tusset](https://gitlab.com/manueltusset)
+
+### 🔄 Other Changes
+
+- docs: update API documentation links to canonical format ([!3099](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3099)) by [sai krishna chowdary](https://gitlab.com/kittusontineni)
+- refactor(workitems): hide WorkItemsRESTService from the client ([!3146](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3146)) by [Phil Wong](https://gitlab.com/phil-wong)
+- docs: fix broken API doc anchors in milestones and cluster_agents ([!3121](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3121)) by [Anish Kumar](https://gitlab.com/anishisbusy)
+- refactor(merge_requests): move method comments to the interface ([!3140](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3140)) by [Hamza Hassanain](https://gitlab.com/HamzaHassanain)
+
+
+
+# [3.30.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.29.0...v3.30.0) (2026-10-21)
+
+
+### Features
+
+* **protected_branches:** add member_role_id to branch access levels ([b523ab3](https://gitlab.com/gitlab-org/api/client-go/commit/b523ab37dc06c60bb22835b373e5c804bfb8e69a))
+
 ## 3.29.0
 
 ### 🚀 Features
