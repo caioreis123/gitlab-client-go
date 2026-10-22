@@ -86,6 +86,7 @@ type ProjectRepositoryStorageMove struct {
 	State                  string             `json:"state"`
 	SourceStorageName      string             `json:"source_storage_name"`
 	DestinationStorageName string             `json:"destination_storage_name"`
+	ErrorMessage           string             `json:"error_message"`
 	Project                *RepositoryProject `json:"project"`
 }
 

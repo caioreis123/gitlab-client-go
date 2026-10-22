@@ -137,7 +137,8 @@ func TestGroupRepositoryStorageMove_GetStorageMove(t *testing.T) {
 		fmt.Fprint(w, `
 		{
 		  "id":123,
-		  "state":"scheduled",
+		  "state":"failed",
+		  "error_message":"Failed to move repository",
 		  "group":{
 			"id":283,
 			"Name":"Test Group",
@@ -150,8 +151,9 @@ func TestGroupRepositoryStorageMove_GetStorageMove(t *testing.T) {
 	require.NoError(t, err)
 
 	want := &GroupRepositoryStorageMove{
-		ID:    123,
-		State: "scheduled",
+		ID:           123,
+		State:        "failed",
+		ErrorMessage: "Failed to move repository",
 		Group: &RepositoryGroup{
 			ID:     283,
 			Name:   "Test Group",
