@@ -1,3 +1,22 @@
+## 3.31.0
+
+### 🚀 Features
+
+- feat(storage_moves): add error_message to project and snippet repository storage moves ([!3129](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3129)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- Fix danger for forks ([!3088](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3088)) by [Niklas van Schrick](https://gitlab.com/Taucher2003)
+
+
+
+# [3.31.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.30.1...v3.31.0) (2026-10-23)
+
+
+### Features
+
+* **storage_moves:** add error_message to project and snippet repository storage moves ([0d9b1b0](https://gitlab.com/gitlab-org/api/client-go/commit/0d9b1b0bdd650070c3eb0a8edb0e5929170249ab))
+
 ## 3.30.1
 
 ### 🐛 Bug Fixes
