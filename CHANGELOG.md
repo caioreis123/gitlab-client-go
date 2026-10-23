@@ -1,3 +1,18 @@
+## 3.32.0
+
+### 🚀 Features
+
+- feat(users): add external to instance service account create and update ([!3102](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3102)) by [Hamza Hassanain](https://gitlab.com/HamzaHassanain)
+
+
+
+# [3.32.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.31.0...v3.32.0) (2026-10-23)
+
+
+### Features
+
+* **users:** add external to instance service account create and update ([c5508ab](https://gitlab.com/gitlab-org/api/client-go/commit/c5508aba711dacc6d5c1549cc139c6c6addf5e60))
+
 ## 3.31.0
 
 ### 🚀 Features
