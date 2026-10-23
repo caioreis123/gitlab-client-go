@@ -820,6 +820,12 @@ func TestCreateServiceAccountUser(t *testing.T) {
 		testMethod(t, r, http.MethodPost)
 		assert.Contains(t, r.Header.Get("Content-Type"), "application/json")
 		assert.NotEqual(t, -1, r.ContentLength)
+		testBodyJSON(t, r, map[string]any{
+			"name":     "Test Service Account",
+			"username": "serviceaccount",
+			"email":    "serviceaccount@test.com",
+			"external": false,
+		})
 		mustWriteHTTPResponse(t, w, "testdata/create_service_account_user.json")
 	})
 
@@ -827,6 +833,7 @@ func TestCreateServiceAccountUser(t *testing.T) {
 		Name:     new("Test Service Account"),
 		Username: new("serviceaccount"),
 		Email:    new("serviceaccount@test.com"),
+		External: new(false),
 	})
 	assert.NoError(t, err)
 
@@ -1034,6 +1041,38 @@ func TestUpdateInstanceServiceAccount(t *testing.T) {
 		UnconfirmedEmail: "custom_email@example.com",
 	}
 	assert.Equal(t, want, serviceAccount)
+}
+
+func TestUpdateInstanceServiceAccount_External(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		external bool
+	}{
+		{name: "external true", external: true},
+		{name: "external false", external: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			mux, client := setup(t)
+
+			mux.HandleFunc("/api/v4/service_accounts/57", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPatch)
+				testBodyJSON(t, r, map[string]any{"external": tt.external})
+				mustWriteJSONResponse(t, w, map[string]any{"id": 57, "external": tt.external})
+			})
+
+			serviceAccount, _, err := client.Users.UpdateInstanceServiceAccount(57, &UpdateServiceAccountOptions{
+				External: new(tt.external),
+			})
+			require.NoError(t, err)
+			assert.Equal(t, tt.external, serviceAccount.External)
+		})
+	}
 }
 
 func TestDeleteUserIdentity(t *testing.T) {

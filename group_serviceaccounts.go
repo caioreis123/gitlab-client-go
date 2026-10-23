@@ -108,6 +108,8 @@ type UpdateServiceAccountOptions struct {
 	Name     *string `url:"name,omitempty" json:"name,omitempty"`
 	Username *string `url:"username,omitempty" json:"username,omitempty"`
 	Email    *string `url:"email,omitempty" json:"email,omitempty"`
+	// External is only used by UpdateInstanceServiceAccount.
+	External *bool `url:"external,omitempty" json:"external,omitempty"`
 }
 
 // UpdateServiceAccount updates a service account user.

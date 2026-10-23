@@ -404,6 +404,7 @@ type ServiceAccount struct {
 	Username         string `json:"username"`
 	Name             string `json:"name"`
 	Email            string `json:"email,omitempty"`
+	External         bool   `json:"external"`
 	UnconfirmedEmail string `json:"unconfirmed_email,omitempty"`
 }
 
@@ -1410,6 +1411,7 @@ type CreateServiceAccountUserOptions struct {
 	Name     *string `url:"name,omitempty" json:"name,omitempty"`
 	Username *string `url:"username,omitempty" json:"username,omitempty"`
 	Email    *string `url:"email,omitempty" json:"email,omitempty"`
+	External *bool   `url:"external,omitempty" json:"external,omitempty"`
 }
 
 func (s *UsersService) CreateServiceAccountUser(opts *CreateServiceAccountUserOptions, options ...RequestOptionFunc) (*User, *Response, error) {
