@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -56,21 +57,31 @@ func SkipIfNotLicensed(t *testing.T, client *gitlab.Client) {
 	}
 }
 
-// Global variable to cache the license check result for all tests
-var isLicensed *bool
+// Global state caching the license check result for all tests. licenseMu
+// serializes the check so that tests calling the helper in parallel do not
+// race on the cached pointer.
+var (
+	licenseMu  sync.Mutex
+	isLicensed *bool
+)
 
 // HasPremiumOrUltimateLicense calls the GitLab License API once and caches
 // the result to determine if the instance has a Premium or Ultimate plan.
 func HasPremiumOrUltimateLicense(t *testing.T, client *gitlab.Client) (bool, error) {
 	t.Helper()
 
+	licenseMu.Lock()
+	defer licenseMu.Unlock()
+
 	if isLicensed != nil {
 		return *isLicensed, nil
 	}
 
 	license, _, err := client.License.GetLicense()
-	if err != nil {
-		// If we can't get the license (e.g., no license installed), treat as unlicensed
+	if err != nil || license == nil {
+		// If we can't get the license, treat as unlicensed. An instance with
+		// no license installed answers GET /license with null, which
+		// GetLicense returns as a nil license and no error.
 		isLicensed = new(false)
 		return false, nil
 	}
