@@ -1,3 +1,22 @@
+## 3.33.0
+
+### 🚀 Features
+
+- feat(merge_requests): add missing list filters to merge request list options ([!3127](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3127)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- chore(deps): update dependency golangci-lint to v2.15.0 ([!3152](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3152)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.33.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.32.0...v3.33.0) (2026-10-24)
+
+
+### Features
+
+* **merge_requests:** add missing list filters to merge request list options ([08dd6e2](https://gitlab.com/gitlab-org/api/client-go/commit/08dd6e297db748bddb1d4e509432c52b0d8ada88))
+
 ## 3.32.0
 
 ### 🚀 Features
