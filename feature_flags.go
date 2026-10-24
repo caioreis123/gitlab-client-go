@@ -114,14 +114,14 @@ func (s *FeaturesService) ListFeatureDefinitions(options ...RequestOptionFunc) (
 // https://docs.gitlab.com/api/features/#set-or-create-a-feature
 type SetFeatureFlagOptions struct {
 	Value        any    `url:"value" json:"value"`
-	Key          string `url:"key" json:"key"`
-	FeatureGroup string `url:"feature_group" json:"feature_group"`
-	User         string `url:"user" json:"user"`
-	Group        string `url:"group" json:"group"`
-	Namespace    string `url:"namespace" json:"namespace"`
-	Project      string `url:"project" json:"project"`
-	Repository   string `url:"repository" json:"repository"`
-	Force        bool   `url:"force" json:"force"`
+	Key          string `url:"key,omitempty" json:"key,omitempty"`
+	FeatureGroup string `url:"feature_group,omitempty" json:"feature_group,omitempty"`
+	User         string `url:"user,omitempty" json:"user,omitempty"`
+	Group        string `url:"group,omitempty" json:"group,omitempty"`
+	Namespace    string `url:"namespace,omitempty" json:"namespace,omitempty"`
+	Project      string `url:"project,omitempty" json:"project,omitempty"`
+	Repository   string `url:"repository,omitempty" json:"repository,omitempty"`
+	Force        bool   `url:"force,omitempty" json:"force,omitempty"`
 }
 
 // SetFeatureFlag sets or creates a feature flag gate

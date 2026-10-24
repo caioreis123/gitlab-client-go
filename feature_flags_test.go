@@ -147,6 +147,55 @@ func TestSetFeatureFlag(t *testing.T) {
 	assert.Equal(t, want, feature)
 }
 
+func TestSetFeatureFlagOmitsUnsetGates(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/features/new_library", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN: The body carries the value alone. An empty key beside an
+		// empty feature_group, user or group is refused by GitLab as
+		// mutually exclusive, whatever the caller asked for
+		testBodyJSON(t, r, map[string]any{
+			"value": false,
+		})
+		fmt.Fprint(w, `{"name": "new_library", "state": "off", "gates": [{"key": "boolean", "value": false}]}`)
+	})
+
+	// GIVEN: An instance-wide boolean gate and no other option
+	opt := &SetFeatureFlagOptions{Value: false}
+
+	// WHEN: The flag is set
+	feature, _, err := client.Features.SetFeatureFlag("new_library", opt)
+	assert.NoError(t, err)
+	assert.Equal(t, "off", feature.State)
+}
+
+func TestSetFeatureFlagSendsTheOptionsItIsGiven(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/features/new_library", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN: Every option the caller set is in the body, so omitempty
+		// drops only what was left unset
+		testBodyJSON(t, r, map[string]any{
+			"value": float64(30),
+			"key":   "percentage_of_actors",
+			"force": true,
+		})
+		fmt.Fprint(w, `{"name": "new_library", "state": "conditional", "gates": [{"key": "percentage_of_actors", "value": 30}]}`)
+	})
+
+	// GIVEN: A percentage of actors gate, forced past validation
+	opt := &SetFeatureFlagOptions{Value: 30, Key: "percentage_of_actors", Force: true}
+
+	// WHEN: The flag is set
+	feature, _, err := client.Features.SetFeatureFlag("new_library", opt)
+	assert.NoError(t, err)
+	assert.Equal(t, "conditional", feature.State)
+}
+
 func TestDeleteFeatureFlag(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
