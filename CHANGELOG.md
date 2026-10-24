@@ -1,3 +1,33 @@
+## 3.34.0
+
+### 🚀 Features
+
+- feat(container_registry): add size option and size, delete_api_path fields to registry repository ([!3133](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3133)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🐛 Bug Fixes
+
+- fix(events): trim leading @ from username in ListUserContributionEvents ([!3136](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3136)) by [Zubeen](https://gitlab.com/syedzubeen)
+- fix(feature_flags): omit unset gates from SetFeatureFlagOptions ([!3150](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3150)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- test: run the integration suite on an unlicensed instance ([!3148](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3148)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.34.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.33.0...v3.34.0) (2026-10-24)
+
+
+### Bug Fixes
+
+* **events:** trim leading @ from username in ListUserContributionEvents ([bc1cd7b](https://gitlab.com/gitlab-org/api/client-go/commit/bc1cd7bb54bb8d36f71d20aac9c45dbbdf1078b4))
+* **feature_flags:** omit unset gates from SetFeatureFlagOptions ([b168670](https://gitlab.com/gitlab-org/api/client-go/commit/b168670fe5431751bcac7bcf11d2e96bec28f512))
+
+
+### Features
+
+* **container_registry:** add size option and size, delete_api_path fields to registry repository ([e4d6494](https://gitlab.com/gitlab-org/api/client-go/commit/e4d64945f7a0141856044314fdb6897269cb2bb7))
+
 ## 3.33.0
 
 ### 🚀 Features
