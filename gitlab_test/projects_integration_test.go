@@ -164,8 +164,10 @@ func Test_ProjectsMaxArtifactsSize_Integration(t *testing.T) {
 func TestCreateProjectWithMergeRequestTitleRegex_Integration(t *testing.T) {
 	t.Parallel()
 
-	// GIVEN a GitLab client
+	// GIVEN a licensed GitLab instance (an unlicensed instance ignores the
+	// merge request title regex)
 	client := SetupIntegrationClient(t)
+	SkipIfNotLicensed(t, client)
 
 	suffix := time.Now().UnixNano()
 	projectName := fmt.Sprintf("test-project-%d", suffix)
@@ -195,8 +197,10 @@ func TestCreateProjectWithMergeRequestTitleRegex_Integration(t *testing.T) {
 func TestEditMergeRequestTitleRegex_Integration(t *testing.T) {
 	t.Parallel()
 
-	// GIVEN a GitLab client and a test project
+	// GIVEN a licensed GitLab instance and a test project (an unlicensed
+	// instance ignores the merge request title regex)
 	client := SetupIntegrationClient(t)
+	SkipIfNotLicensed(t, client)
 	project := CreateTestProject(t, client)
 
 	suffix := time.Now().UnixNano()

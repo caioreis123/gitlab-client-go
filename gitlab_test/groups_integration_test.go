@@ -37,8 +37,10 @@ func Test_GroupsGetGroup_MergeSettings_Integration(t *testing.T) {
 }
 
 func Test_GroupsUpdateGroup_MergeSettings_Integration(t *testing.T) {
-	// GIVEN a GitLab client and a test group
+	// GIVEN a licensed GitLab instance and a test group (an unlicensed
+	// instance ignores the group-level merge settings)
 	client := SetupIntegrationClient(t)
+	SkipIfNotLicensed(t, client)
 	group := CreateTestGroup(t, client)
 
 	// WHEN updating the group with merge settings enabled
@@ -435,6 +437,13 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 		"ip_restriction_ranges":      {},
 		"allowed_email_domains_list": {},
 		"file_template_project_id":   {},
+
+		// Forking protection and the group-level merge checks are Premium
+		// features too: an unlicensed instance drops them from the update.
+		"prevent_forking_outside_group":                    {},
+		"only_allow_merge_if_pipeline_succeeds":            {},
+		"allow_merge_on_skipped_pipeline":                  {},
+		"only_allow_merge_if_all_discussions_are_resolved": {},
 	}
 
 	overrides := map[string]any{
