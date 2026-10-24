@@ -479,11 +479,26 @@ type ListMergeRequestsOptions struct {
 	CreatedBefore          *time.Time        `url:"created_before,omitempty" json:"created_before,omitempty"`
 	UpdatedAfter           *time.Time        `url:"updated_after,omitempty" json:"updated_after,omitempty"`
 	UpdatedBefore          *time.Time        `url:"updated_before,omitempty" json:"updated_before,omitempty"`
+	DeployedBefore         *time.Time        `url:"deployed_before,omitempty" json:"deployed_before,omitempty"`
+	DeployedAfter          *time.Time        `url:"deployed_after,omitempty" json:"deployed_after,omitempty"`
+	Environment            *string           `url:"environment,omitempty" json:"environment,omitempty"`
+	MergedAfter            *time.Time        `url:"merged_after,omitempty" json:"merged_after,omitempty"`
+	MergedBefore           *time.Time        `url:"merged_before,omitempty" json:"merged_before,omitempty"`
+	MergeUserID            *int64            `url:"merge_user_id,omitempty" json:"merge_user_id,omitempty"`
+	MergeUserUsername      *string           `url:"merge_user_username,omitempty" json:"merge_user_username,omitempty"`
 	Scope                  *string           `url:"scope,omitempty" json:"scope,omitempty"`
 	AuthorID               *int64            `url:"author_id,omitempty" json:"author_id,omitempty"`
 	AuthorUsername         *string           `url:"author_username,omitempty" json:"author_username,omitempty"`
 	NotAuthorUsername      *string           `url:"not[author_username],omitempty" json:"not[author_username],omitempty"`
+	NotAssigneeID          *AssigneeIDValue  `url:"not[assignee_id],omitempty" json:"not[assignee_id],omitempty"`
+	NotAssigneeUsername    *[]string         `url:"not[assignee_username][],omitempty" json:"not[assignee_username],omitempty"`
+	NotAuthorID            *int64            `url:"not[author_id],omitempty" json:"not[author_id],omitempty"`
+	NotMilestone           *string           `url:"not[milestone],omitempty" json:"not[milestone],omitempty"`
+	NotMyReactionEmoji     *string           `url:"not[my_reaction_emoji],omitempty" json:"not[my_reaction_emoji],omitempty"`
+	NotReviewerID          *int64            `url:"not[reviewer_id],omitempty" json:"not[reviewer_id],omitempty"`
+	NotReviewerUsername    *string           `url:"not[reviewer_username],omitempty" json:"not[reviewer_username],omitempty"`
 	AssigneeID             *AssigneeIDValue  `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
+	AssigneeUsername       *[]string         `url:"assignee_username[],omitempty" json:"assignee_username,omitempty"`
 	ApproverIDs            *ApproverIDsValue `url:"approver_ids,omitempty" json:"approver_ids,omitempty"`
 	ApprovedByUsernames    *[]string         `url:"approved_by_usernames,omitempty" json:"approved_by_usernames,omitempty"`
 	ApprovedByIDs          *ApproverIDsValue `url:"approved_by_ids,omitempty" json:"approved_by_ids,omitempty"`
@@ -535,13 +550,25 @@ type ListProjectMergeRequestsOptions struct {
 	CreatedBefore          *time.Time        `url:"created_before,omitempty" json:"created_before,omitempty"`
 	UpdatedAfter           *time.Time        `url:"updated_after,omitempty" json:"updated_after,omitempty"`
 	UpdatedBefore          *time.Time        `url:"updated_before,omitempty" json:"updated_before,omitempty"`
+	MergedAfter            *time.Time        `url:"merged_after,omitempty" json:"merged_after,omitempty"`
+	MergedBefore           *time.Time        `url:"merged_before,omitempty" json:"merged_before,omitempty"`
+	MergeUserID            *int64            `url:"merge_user_id,omitempty" json:"merge_user_id,omitempty"`
+	MergeUserUsername      *string           `url:"merge_user_username,omitempty" json:"merge_user_username,omitempty"`
 	DeployedBefore         *time.Time        `url:"deployed_before,omitempty" json:"deployed_before,omitempty"`
 	DeployedAfter          *time.Time        `url:"deployed_after,omitempty" json:"deployed_after,omitempty"`
 	Scope                  *string           `url:"scope,omitempty" json:"scope,omitempty"`
 	AuthorID               *int64            `url:"author_id,omitempty" json:"author_id,omitempty"`
 	AuthorUsername         *string           `url:"author_username,omitempty" json:"author_username,omitempty"`
 	NotAuthorUsername      *string           `url:"not[author_username],omitempty" json:"not[author_username],omitempty"`
+	NotAssigneeID          *AssigneeIDValue  `url:"not[assignee_id],omitempty" json:"not[assignee_id],omitempty"`
+	NotAssigneeUsername    *[]string         `url:"not[assignee_username][],omitempty" json:"not[assignee_username],omitempty"`
+	NotAuthorID            *int64            `url:"not[author_id],omitempty" json:"not[author_id],omitempty"`
+	NotMilestone           *string           `url:"not[milestone],omitempty" json:"not[milestone],omitempty"`
+	NotMyReactionEmoji     *string           `url:"not[my_reaction_emoji],omitempty" json:"not[my_reaction_emoji],omitempty"`
+	NotReviewerID          *int64            `url:"not[reviewer_id],omitempty" json:"not[reviewer_id],omitempty"`
+	NotReviewerUsername    *string           `url:"not[reviewer_username],omitempty" json:"not[reviewer_username],omitempty"`
 	AssigneeID             *AssigneeIDValue  `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
+	AssigneeUsername       *[]string         `url:"assignee_username[],omitempty" json:"assignee_username,omitempty"`
 	ApproverIDs            *ApproverIDsValue `url:"approver_ids,omitempty" json:"approver_ids,omitempty"`
 	ApprovedByUsernames    *[]string         `url:"approved_by_usernames,omitempty" json:"approved_by_usernames,omitempty"`
 	ApprovedByIDs          *ApproverIDsValue `url:"approved_by_ids,omitempty" json:"approved_by_ids,omitempty"`
@@ -551,6 +578,7 @@ type ListProjectMergeRequestsOptions struct {
 	SourceBranch           *string           `url:"source_branch,omitempty" json:"source_branch,omitempty"`
 	TargetBranch           *string           `url:"target_branch,omitempty" json:"target_branch,omitempty"`
 	Search                 *string           `url:"search,omitempty" json:"search,omitempty"`
+	In                     *string           `url:"in,omitempty" json:"in,omitempty"`
 	Draft                  *bool             `url:"draft,omitempty" json:"draft,omitempty"`
 	WIP                    *string           `url:"wip,omitempty" json:"wip,omitempty"`
 	NonArchived            *bool             `url:"non_archived,omitempty" json:"non_archived,omitempty"`
@@ -590,11 +618,26 @@ type ListGroupMergeRequestsOptions struct {
 	CreatedBefore          *time.Time        `url:"created_before,omitempty" json:"created_before,omitempty"`
 	UpdatedAfter           *time.Time        `url:"updated_after,omitempty" json:"updated_after,omitempty"`
 	UpdatedBefore          *time.Time        `url:"updated_before,omitempty" json:"updated_before,omitempty"`
+	DeployedBefore         *time.Time        `url:"deployed_before,omitempty" json:"deployed_before,omitempty"`
+	DeployedAfter          *time.Time        `url:"deployed_after,omitempty" json:"deployed_after,omitempty"`
+	Environment            *string           `url:"environment,omitempty" json:"environment,omitempty"`
+	MergedAfter            *time.Time        `url:"merged_after,omitempty" json:"merged_after,omitempty"`
+	MergedBefore           *time.Time        `url:"merged_before,omitempty" json:"merged_before,omitempty"`
+	MergeUserID            *int64            `url:"merge_user_id,omitempty" json:"merge_user_id,omitempty"`
+	MergeUserUsername      *string           `url:"merge_user_username,omitempty" json:"merge_user_username,omitempty"`
 	Scope                  *string           `url:"scope,omitempty" json:"scope,omitempty"`
 	AuthorID               *int64            `url:"author_id,omitempty" json:"author_id,omitempty"`
 	AuthorUsername         *string           `url:"author_username,omitempty" json:"author_username,omitempty"`
 	NotAuthorUsername      *string           `url:"not[author_username],omitempty" json:"not[author_username],omitempty"`
+	NotAssigneeID          *AssigneeIDValue  `url:"not[assignee_id],omitempty" json:"not[assignee_id],omitempty"`
+	NotAssigneeUsername    *[]string         `url:"not[assignee_username][],omitempty" json:"not[assignee_username],omitempty"`
+	NotAuthorID            *int64            `url:"not[author_id],omitempty" json:"not[author_id],omitempty"`
+	NotMilestone           *string           `url:"not[milestone],omitempty" json:"not[milestone],omitempty"`
+	NotMyReactionEmoji     *string           `url:"not[my_reaction_emoji],omitempty" json:"not[my_reaction_emoji],omitempty"`
+	NotReviewerID          *int64            `url:"not[reviewer_id],omitempty" json:"not[reviewer_id],omitempty"`
+	NotReviewerUsername    *string           `url:"not[reviewer_username],omitempty" json:"not[reviewer_username],omitempty"`
 	AssigneeID             *AssigneeIDValue  `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
+	AssigneeUsername       *[]string         `url:"assignee_username[],omitempty" json:"assignee_username,omitempty"`
 	ApproverIDs            *ApproverIDsValue `url:"approver_ids,omitempty" json:"approver_ids,omitempty"`
 	ApprovedByUsernames    *[]string         `url:"approved_by_usernames,omitempty" json:"approved_by_usernames,omitempty"`
 	ApprovedByIDs          *ApproverIDsValue `url:"approved_by_ids,omitempty" json:"approved_by_ids,omitempty"`
@@ -602,6 +645,7 @@ type ListGroupMergeRequestsOptions struct {
 	ReviewerUsername       *string           `url:"reviewer_username,omitempty" json:"reviewer_username,omitempty"`
 	MyReactionEmoji        *string           `url:"my_reaction_emoji,omitempty" json:"my_reaction_emoji,omitempty"`
 	SourceBranch           *string           `url:"source_branch,omitempty" json:"source_branch,omitempty"`
+	SourceProjectID        *int64            `url:"source_project_id,omitempty" json:"source_project_id,omitempty"`
 	TargetBranch           *string           `url:"target_branch,omitempty" json:"target_branch,omitempty"`
 	Search                 *string           `url:"search,omitempty" json:"search,omitempty"`
 	In                     *string           `url:"in,omitempty" json:"in,omitempty"`

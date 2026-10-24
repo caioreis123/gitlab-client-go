@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"testing"
 	"time"
 
@@ -858,6 +859,161 @@ func TestListGroupMergeRequests_search(t *testing.T) {
 	mr := mrs[0]
 
 	assert.Contains(t, mr.Description, "Renovate")
+}
+
+func TestListMergeRequests_filters(t *testing.T) {
+	t.Parallel()
+
+	mergedAfter := mustParseTime("2019-03-15T08:00:00Z")
+	mergedBefore := mustParseTime("2019-03-16T08:00:00Z")
+
+	tests := []struct {
+		name string
+		path string
+		want url.Values
+		call func(client *Client) ([]*BasicMergeRequest, *Response, error)
+	}{
+		{
+			name: "global",
+			path: "/api/v4/merge_requests",
+			want: url.Values{
+				"assignee_username[]":      {"alice", "bob"},
+				"deployed_after":           {"2019-03-15T08:00:00Z"},
+				"deployed_before":          {"2019-03-16T08:00:00Z"},
+				"environment":              {"production"},
+				"merged_after":             {"2019-03-15T08:00:00Z"},
+				"merged_before":            {"2019-03-16T08:00:00Z"},
+				"merge_user_id":            {"7"},
+				"merge_user_username":      {"carol"},
+				"not[assignee_id]":         {"None"},
+				"not[assignee_username][]": {"dave"},
+				"not[author_id]":           {"8"},
+				"not[milestone]":           {"v1"},
+				"not[my_reaction_emoji]":   {"thumbsup"},
+				"not[reviewer_id]":         {"9"},
+				"not[reviewer_username]":   {"erin"},
+			},
+			call: func(client *Client) ([]*BasicMergeRequest, *Response, error) {
+				return client.MergeRequests.ListMergeRequests(&ListMergeRequestsOptions{
+					AssigneeUsername:    &[]string{"alice", "bob"},
+					DeployedAfter:       mergedAfter,
+					DeployedBefore:      mergedBefore,
+					Environment:         new("production"),
+					MergedAfter:         mergedAfter,
+					MergedBefore:        mergedBefore,
+					MergeUserID:         new(int64(7)),
+					MergeUserUsername:   new("carol"),
+					NotAssigneeID:       AssigneeID(UserIDNone),
+					NotAssigneeUsername: &[]string{"dave"},
+					NotAuthorID:         new(int64(8)),
+					NotMilestone:        new("v1"),
+					NotMyReactionEmoji:  new("thumbsup"),
+					NotReviewerID:       new(int64(9)),
+					NotReviewerUsername: new("erin"),
+				})
+			},
+		},
+		{
+			name: "project",
+			path: "/api/v4/projects/1/merge_requests",
+			want: url.Values{
+				"assignee_username[]":      {"alice", "bob"},
+				"in":                       {"title"},
+				"merged_after":             {"2019-03-15T08:00:00Z"},
+				"merged_before":            {"2019-03-16T08:00:00Z"},
+				"merge_user_id":            {"7"},
+				"merge_user_username":      {"carol"},
+				"not[assignee_id]":         {"None"},
+				"not[assignee_username][]": {"dave"},
+				"not[author_id]":           {"8"},
+				"not[milestone]":           {"v1"},
+				"not[my_reaction_emoji]":   {"thumbsup"},
+				"not[reviewer_id]":         {"9"},
+				"not[reviewer_username]":   {"erin"},
+			},
+			call: func(client *Client) ([]*BasicMergeRequest, *Response, error) {
+				return client.MergeRequests.ListProjectMergeRequests(1, &ListProjectMergeRequestsOptions{
+					AssigneeUsername:    &[]string{"alice", "bob"},
+					In:                  new("title"),
+					MergedAfter:         mergedAfter,
+					MergedBefore:        mergedBefore,
+					MergeUserID:         new(int64(7)),
+					MergeUserUsername:   new("carol"),
+					NotAssigneeID:       AssigneeID(UserIDNone),
+					NotAssigneeUsername: &[]string{"dave"},
+					NotAuthorID:         new(int64(8)),
+					NotMilestone:        new("v1"),
+					NotMyReactionEmoji:  new("thumbsup"),
+					NotReviewerID:       new(int64(9)),
+					NotReviewerUsername: new("erin"),
+				})
+			},
+		},
+		{
+			name: "group",
+			path: "/api/v4/groups/1/merge_requests",
+			want: url.Values{
+				"assignee_username[]":      {"alice", "bob"},
+				"deployed_after":           {"2019-03-15T08:00:00Z"},
+				"deployed_before":          {"2019-03-16T08:00:00Z"},
+				"environment":              {"production"},
+				"merged_after":             {"2019-03-15T08:00:00Z"},
+				"merged_before":            {"2019-03-16T08:00:00Z"},
+				"merge_user_id":            {"7"},
+				"merge_user_username":      {"carol"},
+				"not[assignee_id]":         {"None"},
+				"not[assignee_username][]": {"dave"},
+				"not[author_id]":           {"8"},
+				"not[milestone]":           {"v1"},
+				"not[my_reaction_emoji]":   {"thumbsup"},
+				"not[reviewer_id]":         {"9"},
+				"not[reviewer_username]":   {"erin"},
+				"source_project_id":        {"10"},
+			},
+			call: func(client *Client) ([]*BasicMergeRequest, *Response, error) {
+				return client.MergeRequests.ListGroupMergeRequests(1, &ListGroupMergeRequestsOptions{
+					AssigneeUsername:    &[]string{"alice", "bob"},
+					DeployedAfter:       mergedAfter,
+					DeployedBefore:      mergedBefore,
+					Environment:         new("production"),
+					MergedAfter:         mergedAfter,
+					MergedBefore:        mergedBefore,
+					MergeUserID:         new(int64(7)),
+					MergeUserUsername:   new("carol"),
+					NotAssigneeID:       AssigneeID(UserIDNone),
+					NotAssigneeUsername: &[]string{"dave"},
+					NotAuthorID:         new(int64(8)),
+					NotMilestone:        new("v1"),
+					NotMyReactionEmoji:  new("thumbsup"),
+					NotReviewerID:       new(int64(9)),
+					NotReviewerUsername: new("erin"),
+					SourceProjectID:     new(int64(10)),
+				})
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			// GIVEN a list endpoint that only answers when all filters are sent
+			mux.HandleFunc(tt.path, func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodGet)
+				assert.Equal(t, tt.want, r.URL.Query())
+				mustWriteHTTPResponse(t, w, "testdata/list_group_merge_requests.json")
+			})
+
+			// WHEN listing with the new filters
+			mrs, resp, err := tt.call(client)
+
+			// THEN the request carries every filter
+			require.NoError(t, err)
+			require.NotNil(t, resp)
+			assert.Len(t, mrs, 1)
+		})
+	}
 }
 
 func TestCreateMergeRequest_milestoneAndMergeAfter(t *testing.T) {
