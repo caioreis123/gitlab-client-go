@@ -106,6 +106,8 @@ type RegistryRepository struct {
 	Status                 *ContainerRegistryStatus `json:"status"`
 	TagsCount              int64                    `json:"tags_count"`
 	Tags                   []*RegistryRepositoryTag `json:"tags"`
+	DeleteAPIPath          string                   `json:"delete_api_path"`
+	Size                   int64                    `json:"size"`
 }
 
 func (s RegistryRepository) String() string {
@@ -177,6 +179,7 @@ func (s *ContainerRegistryService) ListGroupRegistryRepositories(gid any, opt *L
 type GetSingleRegistryRepositoryOptions struct {
 	Tags      *bool `url:"tags,omitempty" json:"tags,omitempty"`
 	TagsCount *bool `url:"tags_count,omitempty" json:"tags_count,omitempty"`
+	Size      *bool `url:"size,omitempty" json:"size,omitempty"`
 }
 
 func (s *ContainerRegistryService) GetSingleRegistryRepository(pid any, opt *GetSingleRegistryRepositoryOptions, options ...RequestOptionFunc) (*RegistryRepository, *Response, error) {
