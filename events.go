@@ -126,13 +126,8 @@ type ListContributionEventsOptions struct {
 }
 
 func (s *UsersService) ListUserContributionEvents(uid any, opt *ListContributionEventsOptions, options ...RequestOptionFunc) ([]*ContributionEvent, *Response, error) {
-	user, err := parseID(uid)
-	if err != nil {
-		return nil, nil, err
-	}
-
 	return do[[]*ContributionEvent](s.client,
-		withPath(routeUsersIDEvents, user),
+		withPath(routeUsersIDEvents, UserID{uid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)

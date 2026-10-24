@@ -348,7 +348,11 @@ type (
 		// https://docs.gitlab.com/api/users/#delete-authentication-identity-from-a-user
 		DeleteUserIdentity(user int64, provider string, options ...RequestOptionFunc) (*Response, error)
 
-		// events.go
+		// ListUserContributionEvents retrieves the contribution events for the
+		// specified user, sorted from newest to oldest.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/events/#retrieve-contribution-events-for-a-user
 		ListUserContributionEvents(uid any, opt *ListContributionEventsOptions, options ...RequestOptionFunc) ([]*ContributionEvent, *Response, error)
 	}
 
