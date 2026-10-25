@@ -1,3 +1,18 @@
+## 3.35.0
+
+### 🚀 Features
+
+- feat(plan_limits): add the limits and history GitLab sends and accepts ([!3154](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3154)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.35.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.34.0...v3.35.0) (2026-10-25)
+
+
+### Features
+
+* **plan_limits:** add the limits and history GitLab sends and accepts ([4851d61](https://gitlab.com/gitlab-org/api/client-go/commit/4851d6128332dd8ed4bdc6749e7d60335b20bda4))
+
 ## 3.34.0
 
 ### 🚀 Features
