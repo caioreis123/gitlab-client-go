@@ -1,0 +1,71 @@
+{
+  "cargo_max_file_size": 5368709120,
+  "ci_instance_level_variables": 25,
+  "ci_pipeline_size": 2000,
+  "ci_active_jobs": 600,
+  "ci_project_subscriptions": 2,
+  "ci_pipeline_schedules": 10,
+  "ci_needs_size_limit": 50,
+  "ci_registered_group_runners": 1000,
+  "ci_registered_project_runners": 1100,
+  "conan_max_file_size": 3221225472,
+  "dotenv_variables": 20,
+  "dotenv_size": 5120,
+  "enforcement_limit": 15000,
+  "generic_packages_max_file_size": 5368709121,
+  "helm_max_file_size": 5242880,
+  "limits_history": {
+    "enforcement_limit": [
+      {
+        "user_id": 1,
+        "username": "root",
+        "timestamp": 1686909124,
+        "value": 5
+      },
+      {
+        "user_id": 2,
+        "username": "admin",
+        "timestamp": 1686909200,
+        "value": 15000
+      }
+    ],
+    "notification_limit": [
+      {
+        "user_id": 2,
+        "username": "admin",
+        "timestamp": 1686909300,
+        "value": 14000
+      }
+    ],
+    "storage_size_limit": [
+      {
+        "user_id": 1,
+        "username": "root",
+        "timestamp": 1686909400,
+        "value": 13000
+      }
+    ],
+    "dashboard_limit_enabled_at": [
+      {
+        "user_id": 1,
+        "username": "root",
+        "timestamp": 1686909500,
+        "value": 1686909500
+      }
+    ]
+  },
+  "maven_max_file_size": 3221225473,
+  "notification_limit": 14000,
+  "npm_max_file_size": 524288000,
+  "nuget_max_file_size": 524288001,
+  "pipeline_hierarchy_size": 900,
+  "pypi_max_file_size": 3221225474,
+  "service_desk_outbound_emails_per_hour": 100,
+  "service_desk_outbound_emails_per_day": 700,
+  "terraform_module_max_file_size": 1073741824,
+  "storage_size_limit": 13000,
+  "web_hook_calls": 500,
+  "web_hook_calls_low": 400,
+  "web_hook_calls_mid": 450,
+  "max_pipelines_per_merge_train": 15
+}
