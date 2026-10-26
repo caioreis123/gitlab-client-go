@@ -74,6 +74,7 @@ type testClientMocks struct {
 	MockGroupMarkdownUploads                *MockGroupMarkdownUploadsServiceInterface
 	MockGroupMembers                        *MockGroupMembersServiceInterface
 	MockGroupMilestones                     *MockGroupMilestonesServiceInterface
+	MockGroupPlaceholderReassignments       *MockGroupPlaceholderReassignmentsServiceInterface
 	MockGroupProtectedEnvironments          *MockGroupProtectedEnvironmentsServiceInterface
 	MockGroupProtectedBranches              *MockGroupProtectedBranchesServiceInterface
 	MockGroupRelationsExport                *MockGroupRelationsExportServiceInterface
@@ -246,6 +247,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	mockGroupMarkdownUploads := NewMockGroupMarkdownUploadsServiceInterface(ctrl)
 	mockGroupMembers := NewMockGroupMembersServiceInterface(ctrl)
 	mockGroupMilestones := NewMockGroupMilestonesServiceInterface(ctrl)
+	mockGroupPlaceholderReassignments := NewMockGroupPlaceholderReassignmentsServiceInterface(ctrl)
 	mockGroupProtectedEnvironments := NewMockGroupProtectedEnvironmentsServiceInterface(ctrl)
 	mockGroupProtectedBranches := NewMockGroupProtectedBranchesServiceInterface(ctrl)
 	mockGroupRelationsExport := NewMockGroupRelationsExportServiceInterface(ctrl)
@@ -417,6 +419,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		GroupMarkdownUploads:                mockGroupMarkdownUploads,
 		GroupMembers:                        mockGroupMembers,
 		GroupMilestones:                     mockGroupMilestones,
+		GroupPlaceholderReassignments:       mockGroupPlaceholderReassignments,
 		GroupProtectedEnvironments:          mockGroupProtectedEnvironments,
 		GroupProtectedBranches:              mockGroupProtectedBranches,
 		GroupRelationsExport:                mockGroupRelationsExport,
@@ -600,6 +603,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 			MockGroupMarkdownUploads:                mockGroupMarkdownUploads,
 			MockGroupMembers:                        mockGroupMembers,
 			MockGroupMilestones:                     mockGroupMilestones,
+			MockGroupPlaceholderReassignments:       mockGroupPlaceholderReassignments,
 			MockGroupProtectedEnvironments:          mockGroupProtectedEnvironments,
 			MockGroupProtectedBranches:              mockGroupProtectedBranches,
 			MockGroupRelationsExport:                mockGroupRelationsExport,
