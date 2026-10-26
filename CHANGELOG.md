@@ -1,3 +1,18 @@
+## 3.38.1
+
+### 🐛 Bug Fixes
+
+- fix(client): skip a Link entry whose first parameter has no value ([!3143](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3143)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+## [3.38.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.38.0...v3.38.1) (2026-10-26)
+
+
+### Bug Fixes
+
+* **client:** skip a Link entry whose first parameter has no value ([c57acd2](https://gitlab.com/gitlab-org/api/client-go/commit/c57acd2a1632098f1f0869ee8994341abc1b3e2a))
+
 ## 3.38.0
 
 ### 🚀 Features
