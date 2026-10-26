@@ -2219,6 +2219,51 @@ func TestEditProject_DuoReviewEnabledSetting(t *testing.T) {
 	assert.True(t, project.AutoDuoCodeReviewEnabled)
 }
 
+func TestEditProject_DuoFlows(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	opt := &EditProjectOptions{
+		DuoSASTFPDetectionEnabled:   new(true),
+		DuoSASTVRWorkflowEnabled:    new(true),
+		DuoSecretDetectionFPEnabled: new(true),
+	}
+
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"duo_sast_fp_detection_enabled":   true,
+			"duo_sast_vr_workflow_enabled":    true,
+			"duo_secret_detection_fp_enabled": true,
+		})
+
+		// Print the start of the mock example from https://docs.gitlab.com/api/projects/#edit-a-project
+		// including the attribute we edited
+		fmt.Fprint(w, `
+		{
+			"id": 1,
+			"description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+			"description_html": "<p data-sourcepos=\"1:1-1:56\" dir=\"auto\">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>",
+			"default_branch": "main",
+			"visibility": "private",
+			"ssh_url_to_repo": "git@example.com:diaspora/diaspora-project-site.git",
+			"http_url_to_repo": "http://example.com/diaspora/diaspora-project-site.git",
+			"web_url": "http://example.com/diaspora/diaspora-project-site",
+			"readme_url": "http://example.com/diaspora/diaspora-project-site/blob/main/README.md",
+			"duo_sast_fp_detection_enabled": true,
+			"duo_sast_vr_workflow_enabled": true,
+			"duo_secret_detection_fp_enabled": true
+		}`)
+	})
+
+	project, resp, err := client.Projects.EditProject(1, opt)
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.True(t, project.DuoSASTFPDetectionEnabled)
+	assert.True(t, project.DuoSASTVRWorkflowEnabled)
+	assert.True(t, project.DuoSecretDetectionFPEnabled)
+}
+
 func TestEditProject_ResourceGroupDefaultProcessModeSetting(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
