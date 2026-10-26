@@ -515,6 +515,136 @@ func TestPaginationPopulatePageValuesKeyset(t *testing.T) {
 	assert.Equal(t, wantPageHeaders, gotPageHeaders)
 }
 
+func TestPaginationPopulateLinkValues(t *testing.T) {
+	t.Parallel()
+
+	const (
+		prevURL  = "https://gitlab.example.com/api/v4/projects?page=2&per_page=20"
+		nextURL  = "https://gitlab.example.com/api/v4/projects?page=4&per_page=20"
+		firstURL = "https://gitlab.example.com/api/v4/projects?page=1&per_page=20"
+		lastURL  = "https://gitlab.example.com/api/v4/projects?page=5&per_page=20"
+	)
+
+	type links struct {
+		prev, next, first, last string
+	}
+
+	tests := map[string]struct {
+		header string
+		want   links
+	}{
+		// A first parameter without a value used to make newResponse
+		// panic with an index out of range. Such a link is skipped and
+		// the other links still count.
+		"parameter without a value before rel": {
+			header: "<" + nextURL + `>; anchor; rel="next"`,
+		},
+		"rel without a value": {
+			header: "<" + nextURL + ">; rel",
+		},
+		"parameter without a value in one of two links": {
+			header: "<" + prevURL + `>; anchor; rel="prev", <` + nextURL + `>; rel="next"`,
+			want:   links{next: nextURL},
+		},
+
+		// The relation type is the value of the first parameter after
+		// the URL, whatever its name. These cases pin that reading,
+		// including where RFC 8288 reads a header differently.
+		"offset links in the format GitLab sends": {
+			header: "<" + prevURL + `>; rel="prev", <` + nextURL + `>; rel="next", <` +
+				firstURL + `>; rel="first", <` + lastURL + `>; rel="last"`,
+			want: links{prev: prevURL, next: nextURL, first: firstURL, last: lastURL},
+		},
+		"keyset link in the format GitLab sends": {
+			header: "<" + nextURL + `>; rel="next"`,
+			want:   links{next: nextURL},
+		},
+		"unquoted value and a name in another case": {
+			header: "<" + nextURL + ">; REL=next",
+			want:   links{next: nextURL},
+		},
+		"two rel parameters": {
+			header: "<" + nextURL + `>; rel="next"; rel="last"`,
+			want:   links{next: nextURL},
+		},
+		"another parameter before rel": {
+			header: "<" + nextURL + `>; type="application/json"; rel="next"`,
+		},
+		"another parameter whose value is a relation type": {
+			header: "<" + nextURL + `>; title="next"`,
+			want:   links{next: nextURL},
+		},
+		"whitespace around the equals sign": {
+			header: "<" + nextURL + `>; rel = "next"`,
+		},
+		"whitespace after the value": {
+			header: "<" + prevURL + `>; rel="prev" , <` + nextURL + `>; rel="next"`,
+			want:   links{next: nextURL},
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			h := http.Header{}
+			h.Add("Link", tc.header)
+
+			var r *Response
+			require.NotPanics(t, func() {
+				r = newResponse(&http.Response{Header: h})
+			})
+			got := links{prev: r.PreviousLink, next: r.NextLink, first: r.FirstLink, last: r.LastLink}
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestClientDo_LinkParameterWithoutValue(t *testing.T) {
+	t.Parallel()
+
+	const nextURL = "https://gitlab.example.com/api/v4/projects?id_before=2"
+
+	tests := map[string]string{
+		"parameter without a value before rel": "<" + nextURL + `>; anchor; rel="next"`,
+		"rel without a value":                  "<" + nextURL + ">; rel",
+	}
+
+	for name, link := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			// GIVEN: A keyset page whose Link header has a first parameter
+			// without a value
+			mux.HandleFunc("GET /api/v4/projects", func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Add("Link", link)
+				fmt.Fprint(w, `[{"id":1}]`)
+			})
+
+			// WHEN: The page is listed
+			opt := &ListProjectsOptions{
+				ListOptions: ListOptions{
+					Pagination: "keyset",
+					OrderBy:    "id",
+				},
+			}
+			var projects []*Project
+			var resp *Response
+			var err error
+			require.NotPanics(t, func() {
+				projects, resp, err = client.Projects.ListProjects(opt)
+			})
+
+			// THEN: The page is returned and the link is skipped
+			require.NoError(t, err)
+			require.Len(t, projects, 1)
+			assert.Equal(t, int64(1), projects[0].ID)
+			assert.Empty(t, resp.NextLink)
+		})
+	}
+}
+
 func TestNewRetryableHTTPClientWithRetryCheck(t *testing.T) {
 	t.Parallel()
 

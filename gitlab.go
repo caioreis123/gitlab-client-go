@@ -1214,7 +1214,16 @@ func (r *Response) populateLinkValues() {
 				continue
 			}
 
-			linkType := strings.Trim(strings.Split(parts[1], "=")[1], "\"")
+			// The relation type is read from the first parameter,
+			// which may have no value (RFC 8288, section 3), as in
+			// `<url>; anchor; rel="next"`. Skip such a link instead
+			// of indexing past the end.
+			kv := strings.Split(parts[1], "=")
+			if len(kv) < 2 {
+				continue
+			}
+
+			linkType := strings.Trim(kv[1], "\"")
 			linkValue := strings.Trim(parts[0], "< >")
 
 			switch linkType {
