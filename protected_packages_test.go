@@ -168,6 +168,42 @@ func TestProtectedPackagesService_UpdatePackageProtectionRulesWithNullValues(t *
 	require.Equal(t, want, rule)
 }
 
+func TestProtectedPackagesService_UpdatePackageProtectionRulesOmitsUnsetFields(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN: An update that changes only the minimum access level for push
+	opts := &UpdatePackageProtectionRulesOptions{
+		MinimumAccessLevelForPush: NewNullableWithValue(ProtectionRuleAccessLevelOwner),
+	}
+
+	mux.HandleFunc("/api/v4/projects/1/packages/protection/rules/123", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPatch)
+		// THEN: The body carries that field alone, and neither the pattern
+		// nor the type as null, which GitLab would read as blank
+		testBodyJSON(t, r, map[string]any{
+			"minimum_access_level_for_push": "owner",
+		})
+
+		fmt.Fprint(w, `
+			{
+				"id": 123,
+				"project_id": 1,
+				"package_name_pattern": "@my-scope/my-package-*",
+				"package_type": "npm",
+				"minimum_access_level_for_delete": "owner",
+				"minimum_access_level_for_push": "owner"
+			}
+		`)
+	})
+
+	// WHEN: The rule is updated
+	rule, resp, err := client.ProtectedPackages.UpdatePackageProtectionRules(1, int64(123), opts)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, "@my-scope/my-package-*", rule.PackageNamePattern)
+}
+
 func TestProtectedPackagesService_DeletePackageProtectionRules(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
