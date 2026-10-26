@@ -553,3 +553,99 @@ func TestDeleteProjectWebhookHeader(t *testing.T) {
 	assert.NotNil(t, resp)
 	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
 }
+
+// Test that "URLVariables" serializes properly when adding a project hook, so a URL
+// with `{key}` placeholders can be sent together with the variables they reference.
+func TestAddProjectHook_URLVariables(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/hooks",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPost)
+			testBodyJSON(t, r, map[string]any{
+				"url": "https://example.com/hook?token={token}",
+				"url_variables": []any{
+					map[string]any{
+						"key":   "token",
+						"value": "secret",
+					},
+				},
+			})
+
+			w.WriteHeader(http.StatusCreated)
+
+			fmt.Fprint(w, `{
+				"url": "https://example.com/hook?token={token}",
+				"url_variables": [
+					{
+						"key": "token"
+					}
+				]
+			}`)
+		},
+	)
+
+	hook, resp, err := client.Projects.AddProjectHook(1, &AddProjectHookOptions{
+		URL: new("https://example.com/hook?token={token}"),
+		URLVariables: []HookURLVariable{
+			{
+				Key:   "token",
+				Value: "secret",
+			},
+		},
+	})
+
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusCreated, resp.StatusCode)
+	assert.Equal(t, "https://example.com/hook?token={token}", hook.URL)
+	assert.Equal(t, []HookURLVariable{{Key: "token"}}, hook.URLVariables)
+}
+
+// Test that "URLVariables" serializes properly when editing a project hook, so a URL
+// with `{key}` placeholders can be sent together with the variables they reference.
+func TestEditProjectHook_URLVariables(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/hooks/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			testBodyJSON(t, r, map[string]any{
+				"url": "https://example.com/hook?token={token}",
+				"url_variables": []any{
+					map[string]any{
+						"key":   "token",
+						"value": "secret",
+					},
+				},
+			})
+
+			w.WriteHeader(http.StatusOK)
+
+			fmt.Fprint(w, `{
+				"url": "https://example.com/hook?token={token}",
+				"url_variables": [
+					{
+						"key": "token"
+					}
+				]
+			}`)
+		},
+	)
+
+	hook, resp, err := client.Projects.EditProjectHook(1, 1, &EditProjectHookOptions{
+		URL: new("https://example.com/hook?token={token}"),
+		URLVariables: []HookURLVariable{
+			{
+				Key:   "token",
+				Value: "secret",
+			},
+		},
+	})
+
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, "https://example.com/hook?token={token}", hook.URL)
+	assert.Equal(t, []HookURLVariable{{Key: "token"}}, hook.URLVariables)
+}
