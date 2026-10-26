@@ -61,6 +61,24 @@ func TestGetPipeline(t *testing.T) {
 	assert.Equal(t, want, pipeline)
 }
 
+func TestGetPipeline_Archived(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns an archived pipeline
+	mux.HandleFunc("/api/v4/projects/1/pipelines/5949167", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteJSONResponse(t, w, map[string]any{"id": 1, "archived": true})
+	})
+
+	// WHEN getting the pipeline
+	pipeline, _, err := client.Pipelines.GetPipeline(1, 5949167)
+
+	// THEN the archived flag is decoded
+	require.NoError(t, err)
+	assert.Equal(t, &Pipeline{ID: 1, Archived: true}, pipeline)
+}
+
 func TestGetPipelineVariables(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

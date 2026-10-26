@@ -127,6 +127,7 @@ type Pipeline struct {
 	Coverage       string          `json:"coverage"`
 	WebURL         string          `json:"web_url"`
 	DetailedStatus *DetailedStatus `json:"detailed_status"`
+	Archived       bool            `json:"archived"`
 }
 
 func (p Pipeline) String() string {
