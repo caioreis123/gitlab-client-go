@@ -443,6 +443,51 @@ func (c *MockPipelinesServiceInterfaceListProjectPipelinesCall) DoAndReturn(f fu
 	return c
 }
 
+// ListUserPipelines mocks base method.
+func (m *MockPipelinesServiceInterface) ListUserPipelines(opt *gitlab.ListUserPipelinesOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.UserPipeline, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListUserPipelines", varargs...)
+	ret0, _ := ret[0].([]*gitlab.UserPipeline)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListUserPipelines indicates an expected call of ListUserPipelines.
+func (mr *MockPipelinesServiceInterfaceMockRecorder) ListUserPipelines(opt any, options ...any) *MockPipelinesServiceInterfaceListUserPipelinesCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListUserPipelines", reflect.TypeOf((*MockPipelinesServiceInterface)(nil).ListUserPipelines), varargs...)
+	return &MockPipelinesServiceInterfaceListUserPipelinesCall{Call: call}
+}
+
+// MockPipelinesServiceInterfaceListUserPipelinesCall wrap *gomock.Call
+type MockPipelinesServiceInterfaceListUserPipelinesCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockPipelinesServiceInterfaceListUserPipelinesCall) Return(arg0 []*gitlab.UserPipeline, arg1 *gitlab.Response, arg2 error) *MockPipelinesServiceInterfaceListUserPipelinesCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockPipelinesServiceInterfaceListUserPipelinesCall) Do(f func(*gitlab.ListUserPipelinesOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.UserPipeline, *gitlab.Response, error)) *MockPipelinesServiceInterfaceListUserPipelinesCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockPipelinesServiceInterfaceListUserPipelinesCall) DoAndReturn(f func(*gitlab.ListUserPipelinesOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.UserPipeline, *gitlab.Response, error)) *MockPipelinesServiceInterfaceListUserPipelinesCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // RetryPipelineBuild mocks base method.
 func (m *MockPipelinesServiceInterface) RetryPipelineBuild(pid any, pipeline int64, options ...gitlab.RequestOptionFunc) (*gitlab.Pipeline, *gitlab.Response, error) {
 	m.ctrl.T.Helper()

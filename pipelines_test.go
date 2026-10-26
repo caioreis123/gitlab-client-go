@@ -45,6 +45,113 @@ func TestListProjectPipelines(t *testing.T) {
 	assert.Equal(t, want, pipelines)
 }
 
+func TestListUserPipelines(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that lists the pipelines of the authenticated user
+	mux.HandleFunc("/api/v4/pipelines", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "source", "merge_request_event")
+		testParam(t, r, "created_after", "2016-08-11T00:00:00Z")
+		testParam(t, r, "created_before", "2016-08-12T00:00:00Z")
+		testParam(t, r, "cursor", "eyJpZCI6IjE0In0")
+		testParam(t, r, "order_by", "created_at")
+		testParam(t, r, "sort", "desc")
+		testParam(t, r, "per_page", "50")
+		w.Header().Set("Link", `<https://gitlab.example.com/api/v4/pipelines?cursor=next>; rel="next"`)
+		mustWriteJSONResponse(t, w, []map[string]any{{
+			"id":              47,
+			"iid":             12,
+			"project_id":      1,
+			"status":          "running",
+			"source":          "merge_request_event",
+			"ref":             "refs/merge-requests/14/merge",
+			"sha":             "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+			"name":            "Build pipeline",
+			"web_url":         "https://example.com/foo/bar/pipelines/47",
+			"created_at":      "2016-08-11T11:28:34.085Z",
+			"updated_at":      "2016-08-11T11:32:35.169Z",
+			"started_at":      "2016-08-11T11:28:54.085Z",
+			"finished_at":     nil,
+			"duration":        nil,
+			"queued_duration": 20,
+			"detailed_status": map[string]any{"icon": "status_running", "text": "Running", "label": "running", "group": "running", "has_details": true},
+			"merge_request":   map[string]any{"iid": 14, "title": "Add rate limiting", "web_url": "https://example.com/foo/bar/-/merge_requests/14"},
+			"project":         map[string]any{"id": 1, "name": "Bar", "path_with_namespace": "foo/bar"},
+		}})
+	})
+
+	// WHEN listing the pipelines with every option set
+	opt := &ListUserPipelinesOptions{
+		CreatedAfter:  mustParseTime("2016-08-11T00:00:00Z"),
+		CreatedBefore: mustParseTime("2016-08-12T00:00:00Z"),
+		Cursor:        new("eyJpZCI6IjE0In0"),
+		OrderBy:       new("created_at"),
+		Sort:          new("desc"),
+		Source:        new(PipelineSourceMergeRequestEvent),
+		PerPage:       new(int64(50)),
+	}
+	pipelines, resp, err := client.Pipelines.ListUserPipelines(opt)
+
+	// THEN the pipelines and the next page link are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, "https://gitlab.example.com/api/v4/pipelines?cursor=next", resp.NextLink)
+	want := []*UserPipeline{{
+		ID:             47,
+		IID:            12,
+		ProjectID:      1,
+		Status:         "running",
+		Source:         PipelineSourceMergeRequestEvent,
+		Ref:            "refs/merge-requests/14/merge",
+		SHA:            "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+		Name:           "Build pipeline",
+		WebURL:         "https://example.com/foo/bar/pipelines/47",
+		CreatedAt:      mustParseTime("2016-08-11T11:28:34.085Z"),
+		UpdatedAt:      mustParseTime("2016-08-11T11:32:35.169Z"),
+		StartedAt:      mustParseTime("2016-08-11T11:28:54.085Z"),
+		QueuedDuration: 20,
+		DetailedStatus: &DetailedStatus{Icon: "status_running", Text: "Running", Label: "running", Group: "running", HasDetails: true},
+		MergeRequest:   &UserPipelineMergeRequest{IID: 14, Title: "Add rate limiting", WebURL: "https://example.com/foo/bar/-/merge_requests/14"},
+		Project:        &BasicProject{ID: 1, Name: "Bar", PathWithNamespace: "foo/bar"},
+	}}
+	assert.Equal(t, want, pipelines)
+}
+
+func TestListUserPipelines_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN listing the pipelines
+	pipelines, resp, err := client.Pipelines.ListUserPipelines(nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, pipelines)
+}
+
+func TestListUserPipelines_Unauthorized(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that rejects the request
+	mux.HandleFunc("/api/v4/pipelines", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		w.WriteHeader(http.StatusUnauthorized)
+	})
+
+	// WHEN listing the pipelines without options
+	pipelines, resp, err := client.Pipelines.ListUserPipelines(nil)
+
+	// THEN a 401 error is returned
+	require.Error(t, err)
+	assert.Nil(t, pipelines)
+	assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+}
+
 func TestGetPipeline(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
