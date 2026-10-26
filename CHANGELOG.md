@@ -1,3 +1,23 @@
+## 3.36.0
+
+### 🚀 Features
+
+- feat(pipelines): add archived field to Pipeline ([!3125](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3125)) by [Zubeen](https://gitlab.com/syedzubeen)
+- Add Duo False Detection flows ([!3157](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3157)) by [Heidi Berry](https://gitlab.com/heidi.berry)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.9.2 ([!3158](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3158)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.36.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.35.0...v3.36.0) (2026-10-26)
+
+
+### Features
+
+* **pipelines:** add archived field to Pipeline ([6c69148](https://gitlab.com/gitlab-org/api/client-go/commit/6c69148609fa7c4adbbdea5b2e991b7287e03f89))
+
 ## 3.35.0
 
 ### 🚀 Features
