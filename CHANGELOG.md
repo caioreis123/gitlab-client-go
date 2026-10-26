@@ -1,3 +1,27 @@
+## 3.38.0
+
+### 🚀 Features
+
+- feat(hooks): add url_variables to the add and edit hook options ([!3151](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3151)) by [Nils Diefenbach](https://gitlab.com/deepbrook)
+
+### 🐛 Bug Fixes
+
+- fix(protected_packages): omit unset fields from a rule update ([!3153](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3153)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.38.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.37.0...v3.38.0) (2026-10-26)
+
+
+### Bug Fixes
+
+* **protected_packages:** omit unset fields from a rule update ([b21e5e4](https://gitlab.com/gitlab-org/api/client-go/commit/b21e5e4707159714b244c720867abe3a1ec523d9))
+
+
+### Features
+
+* **hooks:** add url_variables to the add and edit hook options ([7791724](https://gitlab.com/gitlab-org/api/client-go/commit/7791724266a58e98f465491fcf895d67aba8e0fc))
+
 ## 3.37.0
 
 ### 🚀 Features
