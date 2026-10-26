@@ -226,6 +226,7 @@ type Client struct {
 	GroupMarkdownUploads                GroupMarkdownUploadsServiceInterface
 	GroupMembers                        GroupMembersServiceInterface
 	GroupMilestones                     GroupMilestonesServiceInterface
+	GroupPlaceholderReassignments       GroupPlaceholderReassignmentsServiceInterface
 	GroupProtectedEnvironments          GroupProtectedEnvironmentsServiceInterface
 	GroupProtectedBranches              GroupProtectedBranchesServiceInterface
 	GroupRelationsExport                GroupRelationsExportServiceInterface
@@ -561,6 +562,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.GroupMarkdownUploads = &GroupMarkdownUploadsService{client: c}
 	c.GroupMembers = &GroupMembersService{client: c}
 	c.GroupMilestones = &GroupMilestonesService{client: c}
+	c.GroupPlaceholderReassignments = &GroupPlaceholderReassignmentsService{client: c}
 	c.GroupProtectedEnvironments = &GroupProtectedEnvironmentsService{client: c}
 	c.GroupProtectedBranches = &GroupProtectedBranchesService{client: c}
 	c.GroupRelationsExport = &GroupRelationsExportService{client: c}

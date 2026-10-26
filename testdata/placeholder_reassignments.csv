@@ -1,0 +1,2 @@
+Source host,Import type,Source user identifier,Source user name,Source username,GitLab username,GitLab public email
+http://gitlab.example,gitlab_migration,11,Bob,bob,"",""
