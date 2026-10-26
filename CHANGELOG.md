@@ -1,3 +1,20 @@
+## 3.37.0
+
+### 🚀 Features
+
+- feat(group_placeholder_reassignments): add group placeholder reassignments API ([!3130](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3130)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(pipelines): add list pipelines of the current user ([!3123](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3123)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.37.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.36.0...v3.37.0) (2026-10-26)
+
+
+### Features
+
+* **group_placeholder_reassignments:** add group placeholder reassignments API ([9b8872f](https://gitlab.com/gitlab-org/api/client-go/commit/9b8872f0fded64dd9c2f610373468ce2912e5211))
+* **pipelines:** add list pipelines of the current user ([075e443](https://gitlab.com/gitlab-org/api/client-go/commit/075e443b262e08f78a7c6d0d3a1f02708de50e83))
+
 ## 3.36.0
 
 ### 🚀 Features
