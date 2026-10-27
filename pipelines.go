@@ -98,6 +98,9 @@ type PipelineVariable struct {
 	Key          string            `json:"key"`
 	Value        string            `json:"value"`
 	VariableType VariableTypeValue `json:"variable_type"`
+	// Raw reports whether the value is used as is, without expanding the
+	// variables it references.
+	Raw bool `json:"raw"`
 }
 
 // PipelineInput represents a pipeline input.

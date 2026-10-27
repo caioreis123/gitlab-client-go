@@ -220,3 +220,103 @@ func TestProjectImportExportService_ImportStatus(t *testing.T) {
 	require.Nil(t, es)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
+
+func TestProjectImportExportService_ImportStatus_CreatedAtFailedRelationsAndStats(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// A GitHub import, the one kind GitLab sends stats for, shaped as the
+	// API page's example. exception_message is always null: the entity
+	// renders it from a block that returns nil.
+	mux.HandleFunc("/api/v4/projects/1/import", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `
+			{
+			  "id": 1,
+			  "description": "Itaque perspiciatis minima aspernatur corporis consequatur.",
+			  "name": "GitLab Test",
+			  "name_with_namespace": "GitLab Org / GitLab Test",
+			  "path": "gitlab-test",
+			  "path_with_namespace": "gitlab-org/gitlab-test",
+			  "created_at": "2017-08-29T04:36:44.383Z",
+			  "import_status": "started",
+			  "import_type": "github",
+			  "correlation_id": "mezklWso3Za",
+			  "failed_relations": [
+			    {
+			      "id": 42,
+			      "created_at": "2020-04-02T14:48:59.526Z",
+			      "exception_class": "RuntimeError",
+			      "exception_message": null,
+			      "source": "custom error context",
+			      "relation_name": "merge_requests",
+			      "line_number": 0
+			    }
+			  ],
+			  "import_error": null,
+			  "stats": {
+			    "fetched": {"issue": 3, "label": 1, "pull_request": 2},
+			    "imported": {"issue": 3, "label": 1, "pull_request": 1}
+			  }
+			}
+		`)
+	})
+
+	// Any other import: no failed relation, and stats null.
+	mux.HandleFunc("/api/v4/projects/2/import", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `
+			{
+			  "id": 2,
+			  "created_at": "2018-02-13T09:05:58.023Z",
+			  "import_status": "finished",
+			  "import_type": "gitlab_project",
+			  "failed_relations": [],
+			  "import_error": null,
+			  "stats": null
+			}
+		`)
+	})
+
+	want := &ImportStatus{
+		ID:                1,
+		Description:       "Itaque perspiciatis minima aspernatur corporis consequatur.",
+		Name:              "GitLab Test",
+		NameWithNamespace: "GitLab Org / GitLab Test",
+		Path:              "gitlab-test",
+		PathWithNamespace: "gitlab-org/gitlab-test",
+		CreatedAt:         mustParseTime("2017-08-29T04:36:44.383Z"),
+		ImportStatus:      "started",
+		ImportType:        "github",
+		CorrelationID:     "mezklWso3Za",
+		FailedRelations: []*ProjectImportFailedRelation{{
+			ID:             42,
+			CreatedAt:      mustParseTime("2020-04-02T14:48:59.526Z"),
+			ExceptionClass: "RuntimeError",
+			Source:         "custom error context",
+			RelationName:   "merge_requests",
+			LineNumber:     0,
+		}},
+		Stats: &ProjectImportStats{
+			Fetched:  map[string]int64{"issue": 3, "label": 1, "pull_request": 2},
+			Imported: map[string]int64{"issue": 3, "label": 1, "pull_request": 1},
+		},
+	}
+
+	es, resp, err := client.ProjectImportExport.ImportStatus(1)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, want, es)
+	require.Nil(t, es.CreateAt, "GitLab sends no create_at")
+
+	es, resp, err = client.ProjectImportExport.ImportStatus(2)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, &ImportStatus{
+		ID:              2,
+		CreatedAt:       mustParseTime("2018-02-13T09:05:58.023Z"),
+		ImportStatus:    "finished",
+		ImportType:      "gitlab_project",
+		FailedRelations: []*ProjectImportFailedRelation{},
+	}, es)
+}

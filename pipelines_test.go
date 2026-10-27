@@ -205,6 +205,28 @@ func TestGetPipelineVariables(t *testing.T) {
 	assert.Equal(t, want, variables)
 }
 
+func TestGetPipelineVariables_Raw(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/pipelines/5949167/variables", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteJSONResponse(t, w, []map[string]any{
+			{"variable_type": "env_var", "key": "RUN_NIGHTLY_BUILD", "value": "true", "raw": false},
+			{"variable_type": "env_var", "key": "LITERAL", "value": "$NOT_EXPANDED", "raw": true},
+		})
+	})
+
+	variables, _, err := client.Pipelines.GetPipelineVariables(1, 5949167)
+	require.NoError(t, err)
+
+	want := []*PipelineVariable{
+		{Key: "RUN_NIGHTLY_BUILD", Value: "true", VariableType: "env_var", Raw: false},
+		{Key: "LITERAL", Value: "$NOT_EXPANDED", VariableType: "env_var", Raw: true},
+	}
+	assert.Equal(t, want, variables)
+}
+
 func TestGetPipelineTestReport(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
