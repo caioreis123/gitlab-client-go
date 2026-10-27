@@ -1,3 +1,18 @@
+## 3.39.0
+
+### 🚀 Features
+
+- feat: add the fields GitLab sends and accepts that nine structs miss ([!3085](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3085)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.39.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.38.1...v3.39.0) (2026-10-27)
+
+
+### Features
+
+* add the fields GitLab sends and accepts that nine structs miss ([52a2658](https://gitlab.com/gitlab-org/api/client-go/commit/52a2658342f24763dcce835751b712f61513237d))
+
 ## 3.38.1
 
 ### 🐛 Bug Fixes
