@@ -71,6 +71,68 @@ func TestRepositoriesService_ListTree(t *testing.T) {
 	require.Equal(t, want, tns)
 }
 
+func TestRepositoriesService_ListTree_WithLastCommit(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/projects/1/repository/tree", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "with_last_commit", "true")
+		fmt.Fprint(w, `
+			[
+			  {
+				"id": "a1e8f8d745cc87e3a9248358d9352bb7f9a0aeba",
+				"name": "html",
+				"type": "tree",
+				"path": "files/html",
+				"mode": "040000",
+				"last_commit": {
+				  "id": "913c66a37b4a45b9769037c55c2d238bd0942d2e",
+				  "short_id": "913c66a3",
+				  "created_at": "2014-02-27T10:14:56.000+02:00",
+				  "parent_ids": ["cfe32cf61b73a0d5e9f13e774abde7ff789b1660"],
+				  "title": "Files, encoding and much more",
+				  "message": "Files, encoding and much more\n",
+				  "author_name": "Example User",
+				  "author_email": "user@example.com",
+				  "authored_date": "2014-02-27T10:14:56.000+02:00",
+				  "committer_name": "Example User",
+				  "committer_email": "user@example.com",
+				  "committed_date": "2014-02-27T10:14:56.000+02:00",
+				  "trailers": {},
+				  "extended_trailers": {},
+				  "web_url": "https://gitlab.example.com/group/project/-/commit/913c66a37b4a45b9769037c55c2d238bd0942d2e"
+				}
+			  },
+			  {
+				"id": "4535904260b1082e14f867f7a24fd8c21495bde3",
+				"name": "README.md",
+				"type": "blob",
+				"path": "README.md",
+				"mode": "100644"
+			  }
+			]
+		`)
+	})
+
+	tns, resp, err := client.Repositories.ListTree(1, &ListTreeOptions{WithLastCommit: new(true)})
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, tns, 2)
+
+	lc := tns[0].LastCommit
+	require.NotNil(t, lc)
+	assert.Equal(t, "913c66a37b4a45b9769037c55c2d238bd0942d2e", lc.ID)
+	assert.Equal(t, "913c66a3", lc.ShortID)
+	assert.Equal(t, "Files, encoding and much more", lc.Title)
+	assert.Equal(t, "Example User", lc.AuthorName)
+	assert.Equal(t, []string{"cfe32cf61b73a0d5e9f13e774abde7ff789b1660"}, lc.ParentIDs)
+	require.NotNil(t, lc.CommittedDate)
+	assert.Equal(t, "https://gitlab.example.com/group/project/-/commit/913c66a37b4a45b9769037c55c2d238bd0942d2e", lc.WebURL)
+
+	assert.Nil(t, tns[1].LastCommit, "an entry the answer carries no last_commit for")
+}
+
 func TestRepositoriesService_Blob(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

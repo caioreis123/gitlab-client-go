@@ -27,7 +27,28 @@ func TestRepositorySubmodulesService_UpdateSubmodule(t *testing.T) {
 			  "parent_ids": [
 			    "ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"
 			  ],
-			  "status": "running"
+			  "trailers": {
+			    "Signed-off-by": "Jane Doe <jane@example.com>"
+			  },
+			  "extended_trailers": {
+			    "Signed-off-by": [
+			      "John Doe <john@example.com>",
+			      "Jane Doe <jane@example.com>"
+			    ]
+			  },
+			  "web_url": "https://gitlab.example.com/group/project/-/commit/6104942438c14ec7bd21c6cd5bd995272b3faff6",
+			  "status": "running",
+			  "project_id": 13083,
+			  "last_pipeline": {
+			    "id": 8,
+			    "iid": 3,
+			    "project_id": 13083,
+			    "status": "running",
+			    "source": "push",
+			    "ref": "main",
+			    "sha": "6104942438c14ec7bd21c6cd5bd995272b3faff6",
+			    "web_url": "https://gitlab.example.com/group/project/-/pipelines/8"
+			  }
 			}
 		`)
 	})
@@ -42,7 +63,23 @@ func TestRepositorySubmodulesService_UpdateSubmodule(t *testing.T) {
 		CommitterEmail: "noty@gmail.com",
 		Message:        "Update my submodule",
 		ParentIDs:      []string{"ae1d9fb46aa2b07ee9836d49862ec4e2c46fbbba"},
-		Status:         new(Running),
+		Trailers:       map[string]string{"Signed-off-by": "Jane Doe <jane@example.com>"},
+		ExtendedTrailerValues: map[string][]string{
+			"Signed-off-by": {"John Doe <john@example.com>", "Jane Doe <jane@example.com>"},
+		},
+		WebURL:    "https://gitlab.example.com/group/project/-/commit/6104942438c14ec7bd21c6cd5bd995272b3faff6",
+		Status:    new(Running),
+		ProjectID: 13083,
+		LastPipeline: &PipelineInfo{
+			ID:        8,
+			IID:       3,
+			ProjectID: 13083,
+			Status:    "running",
+			Source:    "push",
+			Ref:       "main",
+			SHA:       "6104942438c14ec7bd21c6cd5bd995272b3faff6",
+			WebURL:    "https://gitlab.example.com/group/project/-/pipelines/8",
+		},
 	}
 
 	sc, resp, err := client.RepositorySubmodules.UpdateSubmodule(13083, "app/project", nil)

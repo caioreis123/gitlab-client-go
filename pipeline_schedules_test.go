@@ -532,7 +532,8 @@ func TestPipelineSchedules_CreatePipelineScheduleVariable(t *testing.T) {
 		{
 			"key": "NEW_VARIABLE",
 			"variable_type": "env_var",
-			"value": "new value"
+			"value": "new value",
+			"raw": true
 		}
 		`)
 	})
@@ -548,6 +549,7 @@ func TestPipelineSchedules_CreatePipelineScheduleVariable(t *testing.T) {
 		Key:          "NEW_VARIABLE",
 		Value:        "new value",
 		VariableType: "env_var",
+		Raw:          true,
 	}
 	assert.Equal(t, want, variable)
 }

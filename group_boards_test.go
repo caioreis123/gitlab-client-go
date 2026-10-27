@@ -339,6 +339,80 @@ func TestGroupIssueBoardsService_GetGroupIssueBoard(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
 
+func TestGroupIssueBoardsService_GetGroupIssueBoard_ListSwitchesScopeAndLimits(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// A group board as a licensed instance sends it: both list switches,
+	// the scoped assignee and weight, and each list's limits with the
+	// metric they are counted by.
+	mux.HandleFunc("/api/v4/groups/5/boards/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `
+		  {
+			"id": 1,
+			"name": "group issue board",
+			"hide_backlog_list": true,
+			"hide_closed_list": false,
+			"project": null,
+			"lists": [
+			  {
+				"id": 1,
+				"label": {"id": 10, "name": "Doing"},
+				"position": 0,
+				"max_issue_count": 5,
+				"max_issue_weight": 0,
+				"limit_metric": "issue_count"
+			  },
+			  {
+				"id": 2,
+				"label": {"id": 11, "name": "Review"},
+				"position": 1,
+				"max_issue_count": 0,
+				"max_issue_weight": 0,
+				"limit_metric": null
+			  }
+			],
+			"group": {"id": 5, "name": "Documentcloud"},
+			"milestone": null,
+			"assignee": {"id": 1, "username": "root", "name": "Administrator"},
+			"labels": [],
+			"weight": 3
+		  }
+		`)
+	})
+
+	want := &GroupIssueBoard{
+		ID:              1,
+		Name:            "group issue board",
+		HideBacklogList: true,
+		HideClosedList:  false,
+		Group:           &Group{ID: 5, Name: "Documentcloud"},
+		Assignee:        &BasicUser{ID: 1, Username: "root", Name: "Administrator"},
+		Labels:          []*GroupLabel{},
+		Weight:          3,
+		Lists: []*BoardList{
+			{
+				ID:            1,
+				Label:         &Label{ID: 10, Name: "Doing"},
+				Position:      0,
+				MaxIssueCount: 5,
+				LimitMetric:   "issue_count",
+			},
+			{
+				ID:       2,
+				Label:    &Label{ID: 11, Name: "Review"},
+				Position: 1,
+			},
+		},
+	}
+
+	gib, resp, err := client.GroupIssueBoards.GetGroupIssueBoard(5, 1)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, want, gib)
+}
+
 func TestGroupIssueBoardsService_UpdateIssueBoard(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -401,6 +475,14 @@ func TestGroupIssueBoardsService_UpdateIssueBoard(t *testing.T) {
 			State:       "active",
 			WebURL:      "http://example.com/groups/documentcloud/-/milestones/1",
 		},
+		Assignee: &BasicUser{
+			ID:        1,
+			Name:      "Administrator",
+			Username:  "root",
+			State:     "active",
+			AvatarURL: "https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
+			WebURL:    "http://example.com/root",
+		},
 		Labels: []*GroupLabel{
 			{
 				ID:          11,
@@ -409,7 +491,8 @@ func TestGroupIssueBoardsService_UpdateIssueBoard(t *testing.T) {
 				Description: "",
 			},
 		},
-		Lists: []*BoardList{},
+		Weight: 4,
+		Lists:  []*BoardList{},
 	}
 
 	gib, resp, err := client.GroupIssueBoards.UpdateIssueBoard(5, 1, nil, nil)
@@ -431,6 +514,45 @@ func TestGroupIssueBoardsService_UpdateIssueBoard(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, gib)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestGroupIssueBoardsService_UpdateIssueBoard_ListSwitches(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		opt  *UpdateGroupIssueBoardOptions
+		want map[string]any
+	}{
+		{
+			name: "both switches set",
+			opt:  &UpdateGroupIssueBoardOptions{HideBacklogList: new(true), HideClosedList: new(false)},
+			want: map[string]any{"hide_backlog_list": true, "hide_closed_list": false},
+		},
+		{
+			name: "switches left unset are not sent",
+			opt:  &UpdateGroupIssueBoardOptions{Name: new("renamed")},
+			want: map[string]any{"name": "renamed"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			mux.HandleFunc("/api/v4/groups/5/boards/1", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPut)
+				testBodyJSON(t, r, tt.want)
+				fmt.Fprint(w, `{"id": 1, "name": "renamed", "hide_backlog_list": true, "hide_closed_list": false}`)
+			})
+
+			gib, _, err := client.GroupIssueBoards.UpdateIssueBoard(5, 1, tt.opt)
+			require.NoError(t, err)
+			require.True(t, gib.HideBacklogList)
+			require.False(t, gib.HideClosedList)
+		})
+	}
 }
 
 func TestGroupIssueBoardsService_DeleteIssueBoard(t *testing.T) {
@@ -706,6 +828,57 @@ func TestGroupIssueBoardsService_UpdateIssueBoardList(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, bl)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestGroupIssueBoardsService_CreateGroupIssueBoardList_EachListType(t *testing.T) {
+	t.Parallel()
+
+	// GitLab takes exactly one of the four, and counts a key present
+	// whatever its value, so the body must carry the one that is set and
+	// nothing else.
+	tests := []struct {
+		name string
+		opt  *CreateGroupIssueBoardListOptions
+		want map[string]any
+	}{
+		{
+			name: "label list",
+			opt:  &CreateGroupIssueBoardListOptions{LabelID: new(int64(10))},
+			want: map[string]any{"label_id": float64(10)},
+		},
+		{
+			name: "assignee list",
+			opt:  &CreateGroupIssueBoardListOptions{AssigneeID: new(int64(3))},
+			want: map[string]any{"assignee_id": float64(3)},
+		},
+		{
+			name: "milestone list",
+			opt:  &CreateGroupIssueBoardListOptions{MilestoneID: new(int64(7))},
+			want: map[string]any{"milestone_id": float64(7)},
+		},
+		{
+			name: "iteration list",
+			opt:  &CreateGroupIssueBoardListOptions{IterationID: new(int64(4))},
+			want: map[string]any{"iteration_id": float64(4)},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mux, client := setup(t)
+
+			mux.HandleFunc("/api/v4/groups/5/boards/1/lists", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodPost)
+				testBodyJSON(t, r, tt.want)
+				fmt.Fprint(w, `{"id": 9, "position": 0}`)
+			})
+
+			bl, _, err := client.GroupIssueBoards.CreateGroupIssueBoardList(5, 1, tt.opt)
+			require.NoError(t, err)
+			require.Equal(t, int64(9), bl.ID)
+		})
+	}
 }
 
 func TestGroupIssueBoardsService_DeleteGroupIssueBoardList(t *testing.T) {
