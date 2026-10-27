@@ -1,3 +1,18 @@
+## 3.39.1
+
+### 🐛 Bug Fixes
+
+- fix(types): decode the user ID values that MarshalJSON writes ([!3155](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3155)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+## [3.39.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.39.0...v3.39.1) (2026-10-27)
+
+
+### Bug Fixes
+
+* **types:** decode the user ID values that MarshalJSON writes ([1bcfb60](https://gitlab.com/gitlab-org/api/client-go/commit/1bcfb605a5f64ce481eeb5415f9087b7903e01c5))
+
 ## 3.39.0
 
 ### 🚀 Features
