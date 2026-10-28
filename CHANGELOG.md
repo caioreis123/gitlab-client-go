@@ -1,3 +1,18 @@
+## 3.39.2
+
+### 🐛 Bug Fixes
+
+- fix(oauth2): stop closing result channels and blocking on sends ([!3008](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3008)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+
+
+## [3.39.2](https://gitlab.com/gitlab-org/api/client-go/compare/v3.39.1...v3.39.2) (2026-10-28)
+
+
+### Bug Fixes
+
+* **oauth2:** stop closing result channels and blocking on sends ([a7bf26f](https://gitlab.com/gitlab-org/api/client-go/commit/a7bf26f0e48655befbe5f9a49d3c70ad0c4773b9))
+
 ## 3.39.1
 
 ### 🐛 Bug Fixes
