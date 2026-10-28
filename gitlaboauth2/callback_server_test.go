@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -730,4 +731,187 @@ func TestCallbackServer_ErrorHandling(t *testing.T) { //nolint:paralleltest
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
+}
+
+func singleUseTokenProvider(t *testing.T, accessToken string) (*httptest.Server, *atomic.Int32) {
+	t.Helper()
+
+	var exchanges atomic.Int32
+
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/oauth/token" {
+			return
+		}
+
+		if exchanges.Add(1) > 1 {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprint(w, `{"error": "invalid_grant"}`)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintf(w, `{
+			"access_token": %q,
+			"token_type": "Bearer",
+			"expires_in": 3600
+		}`, accessToken)
+	}))
+	t.Cleanup(provider.Close)
+
+	return provider, &exchanges
+}
+
+func TestCallbackServer_DuplicateCallback(t *testing.T) { //nolint:paralleltest
+	t.Run("second delivery surfaces the provider's invalid_grant", func(t *testing.T) { //nolint:paralleltest
+		// GIVEN a provider that rejects a second exchange of the same code
+		mockProvider, exchanges := singleUseTokenProvider(t, "test-access-token")
+
+		config := &oauth2.Config{
+			ClientID:    "test-client-id",
+			RedirectURL: "http://localhost:7171/auth/redirect",
+			Endpoint: oauth2.Endpoint{
+				TokenURL: mockProvider.URL + "/oauth/token",
+			},
+		}
+
+		server := NewCallbackServer(config, ":9999", func(url string) error { return nil })
+
+		tokenChan := make(chan *oauth2.Token, 1)
+		errorChan := make(chan error, 1)
+
+		handler := server.callbackHandler(t.Context(), tokenChan, errorChan, "test-state", "test-verifier")
+
+		// WHEN the same callback URL is delivered twice, as a browser reload does
+		first := httptest.NewRecorder()
+		handler(first, httptest.NewRequest("GET", "/auth/redirect?code=test-code&state=test-state", nil))
+
+		second := httptest.NewRecorder()
+		handler(second, httptest.NewRequest("GET", "/auth/redirect?code=test-code&state=test-state", nil))
+
+		// THEN the replay is not masked: it is exchanged again and the provider's
+		// error is reported as-is, per RFC 6749 section 5.2
+		assert.Equal(t, int32(2), exchanges.Load())
+
+		assert.Equal(t, http.StatusOK, first.Code)
+		assert.Contains(t, first.Body.String(), "Authentication Successful!")
+
+		assert.Equal(t, http.StatusInternalServerError, second.Code)
+		assert.Contains(t, second.Body.String(), "invalid_grant")
+
+		select {
+		case err := <-errorChan:
+			require.ErrorContains(t, err, "invalid_grant")
+		default:
+			require.Fail(t, "Expected the failed exchange to be reported")
+		}
+
+		// THEN the token from the first exchange is still available to the flow
+		select {
+		case token := <-tokenChan:
+			assert.Equal(t, "test-access-token", token.AccessToken)
+		default:
+			require.Fail(t, "Expected a token")
+		}
+	})
+
+	t.Run("second failed delivery does not block the handler", func(t *testing.T) { //nolint:paralleltest
+		// GIVEN a handler whose result channels can hold a single value each
+		config := &oauth2.Config{
+			ClientID:    "test-client-id",
+			RedirectURL: "http://localhost:7171/auth/redirect",
+		}
+
+		server := NewCallbackServer(config, ":9999", func(url string) error { return nil })
+
+		tokenChan := make(chan *oauth2.Token, 1)
+		errorChan := make(chan error, 1)
+
+		handler := server.callbackHandler(t.Context(), tokenChan, errorChan, "test-state", "test-verifier")
+
+		first := httptest.NewRecorder()
+		second := httptest.NewRecorder()
+
+		// WHEN a failed callback is delivered twice
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			handler(first, httptest.NewRequest("GET", "/auth/redirect?error=access_denied&state=test-state", nil))
+			handler(second, httptest.NewRequest("GET", "/auth/redirect?error=access_denied&state=test-state", nil))
+		}()
+
+		// THEN both deliveries are answered instead of the second one blocking
+		// on the full error channel
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			require.Fail(t, "Expected the second delivery not to block")
+		}
+
+		assert.Equal(t, http.StatusBadRequest, first.Code)
+		assert.Equal(t, http.StatusBadRequest, second.Code)
+
+		// THEN the first failure is the one reported to the flow
+		select {
+		case err := <-errorChan:
+			require.ErrorContains(t, err, "authorization error: access_denied")
+		default:
+			require.Fail(t, "Expected the failure to be reported")
+		}
+	})
+}
+
+func TestCallbackServer_CallbackAfterGetTokenReturns(t *testing.T) { //nolint:paralleltest
+	// GIVEN a flow that has already completed with a token
+	mockProvider, _ := singleUseTokenProvider(t, "test-access-token")
+
+	config := &oauth2.Config{
+		ClientID:    "test-client-id",
+		RedirectURL: "http://localhost:0/auth/redirect",
+		Endpoint: oauth2.Endpoint{
+			TokenURL: mockProvider.URL + "/oauth/token",
+		},
+		Scopes: []string{"read_user"},
+	}
+
+	browserFunc := func(authURL string) error {
+		go func() {
+			parsedURL, err := url.Parse(authURL)
+			if err != nil {
+				return
+			}
+
+			callbackURL := fmt.Sprintf("%s?code=test-code&state=%s",
+				parsedURL.Query().Get("redirect_uri"), parsedURL.Query().Get("state"))
+
+			client := &http.Client{Timeout: 5 * time.Second}
+			resp, err := client.Get(callbackURL)
+			if err != nil {
+				return
+			}
+			resp.Body.Close()
+		}()
+		return nil
+	}
+
+	server := NewLocalCallbackServer(config, browserFunc)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	token, err := server.GetToken(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, token)
+
+	// WHEN the callback handler runs after GetToken has returned, as an
+	// exchange that outlives the shutdown timeout does
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/auth/redirect?error=access_denied", nil)
+
+	// THEN reporting its result does not panic on a closed channel
+	assert.NotPanics(t, func() {
+		server.server.Handler.ServeHTTP(w, req)
+	})
+	assert.Equal(t, http.StatusBadRequest, w.Code)
 }

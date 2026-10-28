@@ -165,9 +165,7 @@ func NewLocalCallbackServer(config *oauth2.Config, browser BrowserFunc) *Callbac
 func (s *CallbackServer) GetToken(ctx context.Context) (*oauth2.Token, error) {
 	// Channel to receive the result
 	tokenChan := make(chan *oauth2.Token, 1)
-	defer close(tokenChan)
 	errorChan := make(chan error, 1)
-	defer close(errorChan)
 
 	u, err := url.Parse(s.config.RedirectURL)
 	if err != nil {
@@ -214,12 +212,12 @@ func (s *CallbackServer) GetToken(ctx context.Context) (*oauth2.Token, error) {
 	// Start server
 	wg.Go(func() {
 		if err := s.server.Serve(ln); err != nil && err != http.ErrServerClosed {
-			errorChan <- fmt.Errorf("server failed: %w", err)
+			sendResult(errorChan, fmt.Errorf("server failed: %w", err))
 		}
 	})
 
 	if err := s.browser(authURL); err != nil {
-		errorChan <- fmt.Errorf("failed to open browser: %w", err)
+		sendResult(errorChan, fmt.Errorf("failed to open browser: %w", err))
 	}
 
 	var token *oauth2.Token
@@ -254,7 +252,7 @@ func (s *CallbackServer) callbackHandler(ctx context.Context, tokenChan chan *oa
 		// Check for errors
 		if errorParam := r.URL.Query().Get("error"); errorParam != "" {
 			err := fmt.Errorf("authorization error: %s", errorParam)
-			errorChan <- err
+			sendResult(errorChan, err)
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -263,7 +261,7 @@ func (s *CallbackServer) callbackHandler(ctx context.Context, tokenChan chan *oa
 		state := r.URL.Query().Get("state")
 		if state != expectedState {
 			err := errors.New("invalid state")
-			errorChan <- err
+			sendResult(errorChan, err)
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -272,7 +270,7 @@ func (s *CallbackServer) callbackHandler(ctx context.Context, tokenChan chan *oa
 		code := r.URL.Query().Get("code")
 		if code == "" {
 			err := errors.New("no authorization code received")
-			errorChan <- err
+			sendResult(errorChan, err)
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -280,15 +278,23 @@ func (s *CallbackServer) callbackHandler(ctx context.Context, tokenChan chan *oa
 		// Exchange code for token
 		token, err := s.config.Exchange(ctx, code, oauth2.VerifierOption(verifier))
 		if err != nil {
-			errorChan <- err
+			sendResult(errorChan, err)
 			http.Error(w, fmt.Sprintf("Token exchange failed: %v", err), http.StatusInternalServerError)
 			return
 		}
 
 		// Send success response
-		tokenChan <- token
+		sendResult(tokenChan, token)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(successHTML)
+	}
+}
+
+// sendResult reports the outcome of the flow without ever blocking the caller.
+func sendResult[T any](ch chan T, result T) {
+	select {
+	case ch <- result:
+	default:
 	}
 }
 
