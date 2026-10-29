@@ -25,7 +25,7 @@ type (
 		// ListGroupMarkdownUploads gets all markdown uploads for a group.
 		//
 		// GitLab API Docs:
-		// https://docs.gitlab.com/api/group_markdown_uploads/#list-uploads
+		// https://docs.gitlab.com/api/group_markdown_uploads/#list-all-uploads-for-a-group
 		ListGroupMarkdownUploads(gid any, opt *ListMarkdownUploadsOptions, options ...RequestOptionFunc) ([]*GroupMarkdownUpload, *Response, error)
 		// DownloadGroupMarkdownUploadByID downloads a specific upload by ID.
 		//
