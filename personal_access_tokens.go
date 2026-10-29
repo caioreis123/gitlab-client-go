@@ -116,7 +116,7 @@ func (s *PersonalAccessTokensService) ListPersonalAccessTokens(opt *ListPersonal
 // GetSinglePersonalAccessTokenByID get a single personal access token by its ID.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/personal_access_tokens/#get-details-on-a-personal-access-token
+// https://docs.gitlab.com/api/personal_access_tokens/#retrieve-a-personal-access-token
 func (s *PersonalAccessTokensService) GetSinglePersonalAccessTokenByID(token int64, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
 	return do[*PersonalAccessToken](s.client,
 		withPath(routePersonalAccessTokensID, token),

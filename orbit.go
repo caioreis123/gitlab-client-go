@@ -52,7 +52,7 @@ type (
 		// removed in client-go v4.0.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/orbit/#get-status
+		// https://docs.gitlab.com/api/orbit/#access-and-cluster-health
 		GetStatus(opt *GetOrbitStatusOptions, options ...RequestOptionFunc) (*OrbitStatus, *Response, error)
 
 		// GetSchema returns the Orbit graph ontology (domains, nodes,
@@ -171,7 +171,7 @@ var _ OrbitServiceInterface = (*OrbitService)(nil)
 // Deprecated: used only by the deprecated GetStatus. To be removed in
 // client-go v4.0.
 //
-// GitLab API docs: https://docs.gitlab.com/api/orbit/#get-status
+// GitLab API docs: https://docs.gitlab.com/api/orbit/#access-and-cluster-health
 type GetOrbitStatusOptions struct {
 	// ResponseFormat selects the response shape: "raw" (structured
 	// JSON, default) or "llm" (compact text for LLM consumption).
@@ -493,7 +493,7 @@ type OrbitQueryResult struct {
 // GraphQL field Query.orbit.serviceStatus instead. To be removed in
 // client-go v4.0.
 //
-// GitLab API docs: https://docs.gitlab.com/api/orbit/#get-status
+// GitLab API docs: https://docs.gitlab.com/api/orbit/#access-and-cluster-health
 func (s *OrbitService) GetStatus(opt *GetOrbitStatusOptions, options ...RequestOptionFunc) (*OrbitStatus, *Response, error) {
 	return do[*OrbitStatus](
 		s.client,
