@@ -765,7 +765,8 @@ func TestGetProjectByID(t *testing.T) {
 			"build_coverage_regex": "Total.*([0-9]{1,3})%",
 			"ci_delete_pipelines_in_seconds": 14,
 			"resource_group_default_process_mode": "oldest_first",
-			"cicd_catalog_enabled": true
+			"cicd_catalog_enabled": true,
+			"only_allow_merge_if_all_status_checks_passed": true
 		  }`)
 	})
 
@@ -788,6 +789,7 @@ func TestGetProjectByID(t *testing.T) {
 		CIDeletePipelinesInSeconds:             14,
 		ResourceGroupDefaultProcessMode:        OldestFirst,
 		CICDCatalogEnabled:                     true,
+		OnlyAllowMergeIfAllStatusChecksPassed:  true,
 	}
 
 	project, resp, err := client.Projects.GetProject(1, nil)
