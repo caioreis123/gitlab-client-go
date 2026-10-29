@@ -440,6 +440,7 @@ type Project struct {
 	AllowPipelineTriggerApproveDeployment     bool                                        `json:"allow_pipeline_trigger_approve_deployment"`
 	OnlyAllowMergeIfPipelineSucceeds          bool                                        `json:"only_allow_merge_if_pipeline_succeeds"`
 	OnlyAllowMergeIfAllDiscussionsAreResolved bool                                        `json:"only_allow_merge_if_all_discussions_are_resolved"`
+	OnlyAllowMergeIfAllStatusChecksPassed     bool                                        `json:"only_allow_merge_if_all_status_checks_passed"`
 	RemoveSourceBranchAfterMerge              bool                                        `json:"remove_source_branch_after_merge"`
 	PreventMergeWithoutJiraIssue              bool                                        `json:"prevent_merge_without_jira_issue"`
 	PrintingMergeRequestLinkEnabled           bool                                        `json:"printing_merge_request_link_enabled"`
