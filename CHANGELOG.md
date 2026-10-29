@@ -1,3 +1,18 @@
+## 3.40.0
+
+### 🚀 Features
+
+- feat(merge_requests): add CancelAutoMerge ([!3101](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3101)) by [Hamza Hassanain](https://gitlab.com/HamzaHassanain)
+
+
+
+# [3.40.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.39.2...v3.40.0) (2026-10-29)
+
+
+### Features
+
+* **merge_requests:** add CancelAutoMerge ([28c27c7](https://gitlab.com/gitlab-org/api/client-go/commit/28c27c7623621ab535bceabe0b599aba3838fe3d))
+
 ## 3.39.2
 
 ### 🐛 Bug Fixes
