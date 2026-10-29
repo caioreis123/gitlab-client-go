@@ -755,6 +755,84 @@ func TestAcceptMergeRequest(t *testing.T) {
 	assert.Equal(t, want, mr)
 }
 
+func TestCancelMergeWhenPipelineSucceeds_ErrorStatus(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a merge request that is not set to auto-merge
+	mux, client := setup(t)
+
+	path := "/api/v4/projects/12345/merge_requests/1/cancel_merge_when_pipeline_succeeds"
+	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"status":"error"}`)
+	})
+
+	// WHEN CancelMergeWhenPipelineSucceeds is called
+	mr, resp, err := client.MergeRequests.CancelMergeWhenPipelineSucceeds("12345", 1)
+
+	// THEN no error and an empty merge request are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusCreated, resp.StatusCode)
+	assert.Equal(t, &MergeRequest{}, mr)
+}
+
+func TestCancelAutoMerge(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a merge request with an active auto-merge
+	mux, client := setup(t)
+
+	path := "/api/v4/projects/12345/merge_requests/1/cancel_auto_merge"
+	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"id":1,"iid":1,"state":"opened","title":"Test MR"}`)
+	})
+
+	// WHEN CancelAutoMerge is called
+	mr, resp, err := client.MergeRequests.CancelAutoMerge("12345", 1)
+
+	// THEN the merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+
+	want := &MergeRequest{
+		BasicMergeRequest: BasicMergeRequest{
+			ID:    1,
+			IID:   1,
+			State: "opened",
+			Title: "Test MR",
+		},
+	}
+	assert.Equal(t, want, mr)
+}
+
+func TestCancelAutoMerge_Conflict(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a merge request that is not set to auto-merge
+	mux, client := setup(t)
+
+	path := "/api/v4/projects/12345/merge_requests/1/cancel_auto_merge"
+	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusConflict)
+		fmt.Fprint(w, `{"message":"Can't cancel the automatic merge"}`)
+	})
+
+	// WHEN CancelAutoMerge is called
+	mr, resp, err := client.MergeRequests.CancelAutoMerge("12345", 1)
+
+	// THEN a 409 error is returned
+	require.Error(t, err)
+	assert.Nil(t, mr)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusConflict, resp.StatusCode)
+	assert.True(t, HasStatusCode(err, http.StatusConflict))
+}
+
 func TestListGroupMergeRequests(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
