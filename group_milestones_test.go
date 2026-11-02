@@ -62,6 +62,67 @@ func TestGroupMilestonesService_ListGroupMilestones(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
 
+func TestGroupMilestonesService_ListGroupMilestones_IncludeDescendants(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a group whose milestones, listed with its descendants, are one
+	// milestone of the group and one of a project in it, each carrying only
+	// the ID of its own parent
+	mux.HandleFunc("/api/v4/groups/5/milestones", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testURL(t, r, "/api/v4/groups/5/milestones?include_descendants=true")
+		fmt.Fprint(w, `
+			[
+			  {
+				"id": 12,
+				"iid": 3,
+				"group_id": 5,
+				"title": "10.0",
+				"state": "active",
+				"web_url": "https://gitlab.com/groups/gitlab-org/-/milestones/3"
+			  },
+			  {
+				"id": 13,
+				"iid": 1,
+				"project_id": 9,
+				"title": "10.1",
+				"state": "active",
+				"web_url": "https://gitlab.com/gitlab-org/gitlab/-/milestones/1"
+			  }
+			]
+		`)
+	})
+
+	// WHEN the milestones are listed with IncludeDescendents set
+	gms, _, err := client.GroupMilestones.ListGroupMilestones(5, &ListGroupMilestonesOptions{
+		IncludeDescendents: new(true),
+	})
+
+	// THEN the option is sent as include_descendants, and each milestone
+	// keeps the ID of its parent
+	require.NoError(t, err)
+	want := []*GroupMilestone{
+		{
+			ID:      12,
+			IID:     3,
+			GroupID: 5,
+			Title:   "10.0",
+			State:   "active",
+			WebURL:  "https://gitlab.com/groups/gitlab-org/-/milestones/3",
+		},
+		{
+			ID:        13,
+			IID:       1,
+			ProjectID: 9,
+			Title:     "10.1",
+			State:     "active",
+			WebURL:    "https://gitlab.com/gitlab-org/gitlab/-/milestones/1",
+		},
+	}
+	require.Equal(t, want, gms)
+}
+
 func TestGroupMilestonesService_GetGroupMilestone(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
