@@ -671,13 +671,28 @@ func (l *LabelOptions) MarshalJSON() ([]byte, error) {
 	return json.Marshal(strings.Join(*l, ","))
 }
 
-// UnmarshalJSON implements the json.Unmarshaler interface.
+// UnmarshalJSON implements the json.Unmarshaler interface. It accepts a JSON
+// array of labels as well as the comma-separated string that MarshalJSON
+// writes, so that a LabelOptions value survives a JSON round trip.
 func (l *LabelOptions) UnmarshalJSON(data []byte) error {
 	type alias LabelOptions
-	if !bytes.HasPrefix(data, []byte("[")) {
-		data = fmt.Appendf(nil, "[%s]", string(data))
+	if bytes.HasPrefix(data, []byte("[")) {
+		return json.Unmarshal(data, (*alias)(l))
 	}
-	return json.Unmarshal(data, (*alias)(l))
+	if bytes.Equal(data, []byte("null")) {
+		return nil
+	}
+
+	var s string
+	if err := json.Unmarshal(data, &s); err != nil {
+		return err
+	}
+	if s == "" {
+		*l = LabelOptions{}
+		return nil
+	}
+	*l = strings.Split(s, ",")
+	return nil
 }
 
 // EncodeValues implements the query.EncodeValues interface.
