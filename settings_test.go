@@ -186,6 +186,42 @@ func TestGetSettings_AnonymousSearchesAllowed(t *testing.T) {
 	assert.True(t, settings.AnonymousSearchesAllowed)
 }
 
+func TestUpdateSettings_SearchRateLimitAllowlistRaw(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"search_rate_limit_allowlist_raw": "root,foo.bar",
+		})
+
+		fmt.Fprint(w, `{"id":1, "search_rate_limit_allowlist_raw": "root,foo.bar"}`)
+	})
+
+	settings, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
+		SearchRateLimitAllowlistRaw: new("root,foo.bar"),
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, "root,foo.bar", settings.SearchRateLimitAllowlistRaw)
+}
+
+func TestGetSettings_SearchRateLimitAllowlistRaw(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{"id":1, "search_rate_limit_allowlist_raw": "root\nfoo.bar"}`)
+	})
+
+	settings, _, err := client.Settings.GetSettings()
+
+	require.NoError(t, err)
+	assert.Equal(t, "root\nfoo.bar", settings.SearchRateLimitAllowlistRaw)
+}
+
 func TestSettings_SentryEnabled(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
