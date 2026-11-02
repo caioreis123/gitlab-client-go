@@ -19,6 +19,7 @@ package gitlab
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -383,6 +384,116 @@ func TestUserIDValueOptions_JSONRoundTripRejectsNullApproverID(t *testing.T) {
 
 			// THEN decoding fails instead of filtering on approver ID 0
 			require.ErrorContains(t, err, "element 1 is null or 0", "decoding %s", data)
+		})
+	}
+}
+
+func TestLabelOptions_UnmarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name     string
+		data     string
+		initial  LabelOptions
+		expected LabelOptions
+		wantErr  bool
+	}{
+		{
+			name:     "should unmarshal a list of labels",
+			data:     `["bug","ui"]`,
+			expected: LabelOptions{"bug", "ui"},
+		},
+		{
+			name:     "should unmarshal an empty list",
+			data:     `[]`,
+			expected: LabelOptions{},
+		},
+		{
+			name:     "should unmarshal a string with one label",
+			data:     `"bug"`,
+			expected: LabelOptions{"bug"},
+		},
+		{
+			name:     "should split a comma-separated string into labels",
+			data:     `"bug,ui,scope::value"`,
+			expected: LabelOptions{"bug", "ui", "scope::value"},
+		},
+		{
+			name:     "should unmarshal an empty string as no labels",
+			data:     `""`,
+			expected: LabelOptions{},
+		},
+		{
+			name:     "should replace labels that are already set",
+			data:     `"ui"`,
+			initial:  LabelOptions{"bug", "backend"},
+			expected: LabelOptions{"ui"},
+		},
+		{
+			name:     "should leave the value unchanged on null",
+			data:     `null`,
+			initial:  LabelOptions{"bug", "ui"},
+			expected: LabelOptions{"bug", "ui"},
+		},
+		{
+			name:     "should leave a nil value nil on null",
+			data:     `null`,
+			expected: nil,
+		},
+		{
+			name:    "should reject a number",
+			data:    `42`,
+			wantErr: true,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := slices.Clone(tc.initial)
+			err := json.Unmarshal([]byte(tc.data), &got)
+			if tc.wantErr {
+				require.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.expected, got)
+		})
+	}
+}
+
+func TestLabelOptions_JSONRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name   string
+		labels *LabelOptions
+	}{
+		{name: "should keep nil labels", labels: nil},
+		{name: "should keep no labels", labels: &LabelOptions{}},
+		{name: "should keep one label", labels: &LabelOptions{"bug"}},
+		{name: "should keep several labels", labels: &LabelOptions{"bug", "ui", "scope::value"}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN issue options whose label fields hold the labels
+			in := UpdateIssueOptions{Labels: tc.labels, AddLabels: tc.labels}
+
+			// WHEN they are marshaled and unmarshaled again
+			data, err := json.Marshal(in)
+			require.NoError(t, err)
+
+			var out UpdateIssueOptions
+			err = json.Unmarshal(data, &out)
+
+			// THEN the labels equal the original ones
+			require.NoError(t, err, "decoding %s", data)
+			assert.Equal(t, in.Labels, out.Labels, "labels, JSON: %s", data)
+			assert.Equal(t, in.AddLabels, out.AddLabels, "add_labels, JSON: %s", data)
 		})
 	}
 }
