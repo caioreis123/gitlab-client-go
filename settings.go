@@ -373,6 +373,7 @@ type Settings struct {
 	ScanExecutionPoliciesActionLimit                       int64                     `json:"scan_execution_policies_action_limit"`
 	ScanExecutionPoliciesScheduleLimit                     int64                     `json:"scan_execution_policies_schedule_limit"`
 	SearchRateLimit                                        int64                     `json:"search_rate_limit"`
+	SearchRateLimitAllowlistRaw                            string                    `json:"search_rate_limit_allowlist_raw"`
 	SearchRateLimitUnauthenticated                         int64                     `json:"search_rate_limit_unauthenticated"`
 	SecretDetectionRevocationTokenTypesURL                 string                    `json:"secret_detection_revocation_token_types_url"`
 	SecretDetectionTokenRevocationEnabled                  bool                      `json:"secret_detection_token_revocation_enabled"`
@@ -912,6 +913,7 @@ type UpdateSettingsOptions struct {
 	ScanExecutionPoliciesActionLimit                       *int64                                  `url:"scan_execution_policies_action_limit,omitempty" json:"scan_execution_policies_action_limit,omitempty"`
 	ScanExecutionPoliciesScheduleLimit                     *int64                                  `url:"scan_execution_policies_schedule_limit,omitempty" json:"scan_execution_policies_schedule_limit,omitempty"`
 	SearchRateLimit                                        *int64                                  `url:"search_rate_limit,omitempty" json:"search_rate_limit,omitempty"`
+	SearchRateLimitAllowlistRaw                            *string                                 `url:"search_rate_limit_allowlist_raw,omitempty" json:"search_rate_limit_allowlist_raw,omitempty"`
 	SearchRateLimitUnauthenticated                         *int64                                  `url:"search_rate_limit_unauthenticated,omitempty" json:"search_rate_limit_unauthenticated,omitempty"`
 	SecretDetectionRevocationTokenTypesURL                 *string                                 `url:"secret_detection_revocation_token_types_url,omitempty" json:"secret_detection_revocation_token_types_url,omitempty"`
 	SecretDetectionTokenRevocationEnabled                  *bool                                   `url:"secret_detection_token_revocation_enabled,omitempty" json:"secret_detection_token_revocation_enabled,omitempty"`
