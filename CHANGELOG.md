@@ -1,3 +1,22 @@
+## 3.40.3
+
+### 🐛 Bug Fixes
+
+- fix(commits): decode the lists GitLab sends in extended_trailers ([!3082](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3082)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v3.0.6 ([!3165](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3165)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+## [3.40.3](https://gitlab.com/gitlab-org/api/client-go/compare/v3.40.2...v3.40.3) (2026-11-02)
+
+
+### Bug Fixes
+
+* **commits:** decode the lists GitLab sends in extended_trailers ([7fb50da](https://gitlab.com/gitlab-org/api/client-go/commit/7fb50da6b64813921ef6d0dc5574f27681af7ae5))
+
 ## 3.40.2
 
 ### 🐛 Bug Fixes
