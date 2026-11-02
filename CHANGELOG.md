@@ -1,3 +1,18 @@
+## 3.40.2
+
+### 🐛 Bug Fixes
+
+- fix(types): split comma-separated labels when decoding LabelOptions ([!3163](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3163)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+## [3.40.2](https://gitlab.com/gitlab-org/api/client-go/compare/v3.40.1...v3.40.2) (2026-11-02)
+
+
+### Bug Fixes
+
+* **types:** split comma-separated labels when decoding LabelOptions ([ed411eb](https://gitlab.com/gitlab-org/api/client-go/commit/ed411eb60aaf8a604859bf40910df5ce8a8eb705))
+
 ## 3.40.1
 
 ### 🐛 Bug Fixes
