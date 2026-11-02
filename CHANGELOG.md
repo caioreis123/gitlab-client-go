@@ -1,3 +1,18 @@
+## 3.41.0
+
+### 🚀 Features
+
+- feat: support search rate limit allowlist setting ([!3156](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3156)) by [Lorenz Vonlanthen](https://gitlab.com/loelu)
+
+
+
+# [3.41.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.40.3...v3.41.0) (2026-11-02)
+
+
+### Features
+
+* support search rate limit allowlist setting ([8f85d2b](https://gitlab.com/gitlab-org/api/client-go/commit/8f85d2ba58158ed8db0ed54a8e3c2c2ced92b721))
+
 ## 3.40.3
 
 ### 🐛 Bug Fixes
