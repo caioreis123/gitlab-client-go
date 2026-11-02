@@ -1,3 +1,30 @@
+## 3.40.1
+
+### 🐛 Bug Fixes
+
+- fix(group_milestones): send include_descendants, decode project_id ([!3164](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3164)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- feat(project): add OnlyAllowMergeIfAllStatusChecksPassed to Project response ([!3162](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3162)) by [Robér Hinz](https://gitlab.com/rhinz-lb)
+- docs: fix stale GitLab API doc anchors in code comments ([!3089](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3089)) by [Zubeen](https://gitlab.com/syedzubeen)
+- fix(orbit): deprecate the methods whose endpoints GitLab removed ([!3161](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3161)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+## [3.40.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.40.0...v3.40.1) (2026-11-02)
+
+
+### Bug Fixes
+
+* **group_milestones:** send include_descendants, decode project_id ([1695961](https://gitlab.com/gitlab-org/api/client-go/commit/169596195bf1d3bd47a30b139e113f46444a8005))
+* **orbit:** deprecate the methods whose endpoints GitLab removed ([08c37bc](https://gitlab.com/gitlab-org/api/client-go/commit/08c37bcbd3ed4fe16e73e506bd997b406f8f54ca))
+
+
+### Features
+
+* **project:** add OnlyAllowMergeIfAllStatusChecksPassed to Project response ([95e0352](https://gitlab.com/gitlab-org/api/client-go/commit/95e03523c43b0e947c0e0d0b794b448afc0532a0))
+
 ## 3.40.0
 
 ### 🚀 Features
