@@ -346,6 +346,56 @@ func TestCommitsService_ListCommits(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
 
+func TestCommitsService_ListCommits_ExtendedTrailers(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a commit list that, asked for trailers, answers as GitLab's
+	// documentation shows: extended_trailers maps each trailer to the list
+	// of its values, and trailers keeps the last one
+	mux.HandleFunc("/api/v4/projects/1/repository/commits", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "trailers", "true")
+		fmt.Fprint(w, `
+			[
+				{
+					"id": "ed899a2f4b50b4370feeea94676502b42383c746",
+					"title": "Replace sanitize with escape once",
+					"trailers": {},
+					"extended_trailers": {}
+				},
+				{
+					"id": "6104942438c14ec7bd21c6cd5bd995272b3faff6",
+					"title": "Sanitize for network graph",
+					"message": "Sanitize for network graph\n\nCc: John Doe <johndoe@gitlab.com>\nCc: Jane Doe <janedoe@gitlab.com>",
+					"trailers": {
+						"Cc": "Jane Doe <janedoe@gitlab.com>"
+					},
+					"extended_trailers": {
+						"Cc": [
+							"John Doe <johndoe@gitlab.com>",
+							"Jane Doe <janedoe@gitlab.com>"
+						]
+					}
+				}
+			]
+		`)
+	})
+
+	// WHEN the commits are listed with trailers
+	cs, resp, err := client.Commits.ListCommits(1, &ListCommitsOptions{Trailers: new(true)})
+
+	// THEN both commits decode, with every value of each trailer
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, cs, 2)
+	assert.Empty(t, cs[0].ExtendedTrailers)
+	assert.Equal(t, map[string]string{"Cc": "Jane Doe <janedoe@gitlab.com>"}, cs[1].Trailers)
+	assert.Equal(t, map[string][]string{
+		"Cc": {"John Doe <johndoe@gitlab.com>", "Jane Doe <janedoe@gitlab.com>"},
+	}, cs[1].ExtendedTrailers)
+}
+
 func TestCommitsService_GetCommitRefs(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
