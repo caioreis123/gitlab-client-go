@@ -266,6 +266,8 @@ func TestGetGroup_FullResponseFields(t *testing.T) {
 				"lock_duo_features_enabled": true,
 				"math_rendering_limits_enabled": true,
 				"lock_math_rendering_limits_enabled": true,
+				"require_sha_for_merge": true,
+				"lock_require_sha_for_merge": true,
 				"crm_enabled": true
 			}`)
 		})
@@ -288,6 +290,8 @@ func TestGetGroup_FullResponseFields(t *testing.T) {
 		LockDuoFeaturesEnabled:               true,
 		MathRenderingLimitsEnabled:           true,
 		LockMathRenderingLimitsEnabled:       true,
+		RequireSHAForMerge:                   true,
+		LockRequireSHAForMerge:               true,
 		CRMEnabled:                           true,
 	}
 	assert.Equal(t, want, group)
