@@ -474,6 +474,29 @@ func TestJobsService_CancelJob(t *testing.T) {
 	assert.Equal(t, "canceled", job.Status)
 }
 
+func TestJobsService_CancelJob_NilOptionsOmitted(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t, WithNilOptionsOmitted())
+
+	// GIVEN a job cancel endpoint, and a client built with WithNilOptionsOmitted
+	mux.HandleFunc("/api/v4/projects/1/jobs/1/cancel", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN the request carries no body, although it is delegated to
+		// CancelJobWithOptions with a nil options pointer
+		body, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+		assert.Empty(t, body)
+		assert.Zero(t, r.ContentLength)
+		fmt.Fprint(w, `{"id":1,"name":"test_job","status":"canceled"}`)
+	})
+
+	// WHEN canceling a job without force flag
+	_, _, err := client.Jobs.CancelJob(1, 1)
+
+	// THEN the request should succeed
+	assert.NoError(t, err)
+}
+
 func TestJobsService_CancelJobWithOptions(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
@@ -482,6 +505,8 @@ func TestJobsService_CancelJobWithOptions(t *testing.T) {
 	mux.HandleFunc("/api/v4/projects/1/jobs/1/cancel", func(w http.ResponseWriter, r *http.Request) {
 		// WHEN the cancel job request is made with force flag
 		testMethod(t, r, http.MethodPost)
+		// THEN the options are sent as the body
+		testBodyJSON(t, r, map[string]any{"force": true})
 		// THEN the response should contain the job details
 		fmt.Fprint(w, `{"id":1,"name":"test_job","status":"canceled"}`)
 	})

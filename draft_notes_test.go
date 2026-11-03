@@ -17,6 +17,7 @@
 package gitlab
 
 import (
+	"io"
 	"net/http"
 	"testing"
 
@@ -197,6 +198,26 @@ func TestPublishAllDraftNotes(t *testing.T) {
 		testBodyJSON(t, r, map[string]any(nil))
 	})
 
+	_, err := client.DraftNotes.PublishAllDraftNotes("1", 4329)
+	require.NoError(t, err)
+}
+
+func TestPublishAllDraftNotes_NilOptionsOmitted(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t, WithNilOptionsOmitted())
+
+	// GIVEN a bulk publish endpoint, and a client built with WithNilOptionsOmitted
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/4329/draft_notes/bulk_publish", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN the request carries no body, although it is delegated to
+		// PublishAllDraftNotesWithOptions with a nil options pointer
+		body, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+		assert.Empty(t, body)
+		assert.Zero(t, r.ContentLength)
+	})
+
+	// WHEN publishing all draft notes
 	_, err := client.DraftNotes.PublishAllDraftNotes("1", 4329)
 	require.NoError(t, err)
 }

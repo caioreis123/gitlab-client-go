@@ -159,6 +159,24 @@ func WithOnlyIdempotentRetries() ClientOptionFunc {
 	}
 }
 
+// WithNilOptionsOmitted makes the client treat an options argument that holds
+// a nil pointer as no options at all, the way it treats an untyped nil. By
+// default a nil *SomeOptions is not equal to nil once held in an any, so a
+// POST, PUT or PATCH request carries the JSON literal null as its body, and a
+// request with any other method has a query already on the URL given to
+// NewRequestToURL replaced with an empty one. Methods that delegate to their
+// WithOptions sibling with a nil options pointer, such as Jobs.CancelJob and
+// DraftNotes.PublishAllDraftNotes, send null that way.
+//
+// This is expected to become the default behavior in 4.0, where this option
+// will have no effect, and the option to be removed in 5.0.
+func WithNilOptionsOmitted() ClientOptionFunc {
+	return func(c *Client) error {
+		c.omitNilOptions = true
+		return nil
+	}
+}
+
 // WithRequestOptions can be used to configure default request options applied to every request.
 func WithRequestOptions(options ...RequestOptionFunc) ClientOptionFunc {
 	return func(c *Client) error {

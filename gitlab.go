@@ -32,6 +32,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 	"sort"
 	"strconv"
@@ -127,6 +128,10 @@ type Client struct {
 	// onlyIdempotentRetries restricts automatic retries to safe or idempotent
 	// HTTP methods. Set via WithOnlyIdempotentRetries.
 	onlyIdempotentRetries bool
+
+	// omitNilOptions makes an options argument holding a nil pointer mean no
+	// options, as an untyped nil does. Set via WithNilOptionsOmitted.
+	omitNilOptions bool
 
 	// configureLimiterOnce is used to make sure the limiter is configured exactly
 	// once and block all other calls until the initial (one) call is done.
@@ -1006,6 +1011,18 @@ func (c *Client) NewRequest(method, path string, opt any, options []RequestOptio
 	return c.NewRequestToURL(method, &u, opt, options)
 }
 
+// isNonNilOptions reports whether opt carries options: it is not nil, and it
+// does not hold a nil pointer. A nil *SomeOptions passed as an any is not
+// equal to nil, so without WithNilOptionsOmitted it is marshaled into the
+// JSON literal null as a body, or encoded into an empty query.
+func isNonNilOptions(opt any) bool {
+	if opt == nil {
+		return false
+	}
+	v := reflect.ValueOf(opt)
+	return v.Kind() != reflect.Pointer || !v.IsNil()
+}
+
 func (c *Client) NewRequestToURL(method string, u *url.URL, opt any, options []RequestOptionFunc) (*retryablehttp.Request, error) {
 	if u.Scheme != c.baseURL.Scheme || u.Host != c.baseURL.Host {
 		return nil, fmt.Errorf("client only allows requests to URLs matching the clients configured base URL. Got %q, base URL is %q", u.String(), c.baseURL.String())
@@ -1019,19 +1036,27 @@ func (c *Client) NewRequestToURL(method string, u *url.URL, opt any, options []R
 		reqHeaders.Set("User-Agent", c.UserAgent)
 	}
 
+	// If the input `opt` is nil and the `WithNilOptionsOmitted` builder
+	// function is used, then we want an empty body instead of string
+	// literal "null"
+	hasOpt := opt != nil
+	if c.omitNilOptions {
+		hasOpt = isNonNilOptions(opt)
+	}
+
 	var body any
 	switch {
 	case method == http.MethodPatch || method == http.MethodPost || method == http.MethodPut:
 		reqHeaders.Set("Content-Type", "application/json")
 
-		if opt != nil {
+		if hasOpt {
 			b, err := json.Marshal(opt)
 			if err != nil {
 				return nil, err
 			}
 			body = b
 		}
-	case opt != nil:
+	case hasOpt:
 		q, err := query.Values(opt)
 		if err != nil {
 			return nil, err
