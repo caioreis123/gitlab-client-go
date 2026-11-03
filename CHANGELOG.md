@@ -1,3 +1,18 @@
+## 3.43.0
+
+### 🚀 Features
+
+- feat(client): add option to treat nil options pointers as no options ([!3065](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3065)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.43.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.42.0...v3.43.0) (2026-11-03)
+
+
+### Features
+
+* **client:** add option to treat nil options pointers as no options ([2d4c2dc](https://gitlab.com/gitlab-org/api/client-go/commit/2d4c2dca2fc226fd79cda82b5e0ef49621996fc5))
+
 ## 3.42.0
 
 ### 🚀 Features
