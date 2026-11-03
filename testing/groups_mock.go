@@ -796,6 +796,50 @@ func (c *MockGroupsServiceInterfaceDeleteGroupSAMLLinkCall) DoAndReturn(f func(a
 	return c
 }
 
+// DeleteGroupSharedProject mocks base method.
+func (m *MockGroupsServiceInterface) DeleteGroupSharedProject(gid any, project int64, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{gid, project}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteGroupSharedProject", varargs...)
+	ret0, _ := ret[0].(*gitlab.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteGroupSharedProject indicates an expected call of DeleteGroupSharedProject.
+func (mr *MockGroupsServiceInterfaceMockRecorder) DeleteGroupSharedProject(gid, project any, options ...any) *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{gid, project}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteGroupSharedProject", reflect.TypeOf((*MockGroupsServiceInterface)(nil).DeleteGroupSharedProject), varargs...)
+	return &MockGroupsServiceInterfaceDeleteGroupSharedProjectCall{Call: call}
+}
+
+// MockGroupsServiceInterfaceDeleteGroupSharedProjectCall wrap *gomock.Call
+type MockGroupsServiceInterfaceDeleteGroupSharedProjectCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall) Return(arg0 *gitlab.Response, arg1 error) *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall) Do(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall) DoAndReturn(f func(any, int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockGroupsServiceInterfaceDeleteGroupSharedProjectCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // DeleteServiceAccount mocks base method.
 func (m *MockGroupsServiceInterface) DeleteServiceAccount(gid any, serviceAccount int64, opt *gitlab.DeleteServiceAccountOptions, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
 	m.ctrl.T.Helper()

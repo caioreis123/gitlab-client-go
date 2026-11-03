@@ -1339,6 +1339,70 @@ func TestUnshareGroupFromGroup(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, r.StatusCode)
 }
 
+func TestDeleteGroupSharedProject(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that unshares project 2 from group 1
+	mux.HandleFunc("/api/v4/groups/1/shared_projects/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	// WHEN deleting the shared project
+	resp, err := client.Groups.DeleteGroupSharedProject(1, 2)
+
+	// THEN no error is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
+}
+
+func TestDeleteGroupSharedProject_InvalidGroupID(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN an invalid group ID type
+	// WHEN deleting the shared project
+	resp, err := client.Groups.DeleteGroupSharedProject(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+}
+
+func TestDeleteGroupSharedProject_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN deleting the shared project
+	resp, err := client.Groups.DeleteGroupSharedProject(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+}
+
+func TestDeleteGroupSharedProject_NotFound(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that does not know the shared project
+	mux.HandleFunc("/api/v4/groups/1/shared_projects/3", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+		w.WriteHeader(http.StatusNotFound)
+	})
+
+	// WHEN deleting the shared project
+	resp, err := client.Groups.DeleteGroupSharedProject(1, 3)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
 func TestUpdateGroupWithIPRestrictionRanges(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
