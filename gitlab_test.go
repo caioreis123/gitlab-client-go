@@ -1133,6 +1133,233 @@ func TestNewRequestToURL_allowedURL(t *testing.T) {
 	}
 }
 
+func TestNewRequest_NilOptionsPointer_Post_SendsNull(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client, and options that are a nil pointer to an options
+	// struct, which is not equal to nil once held in an any
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"))
+	require.NoError(t, err)
+	var opt *CreateProjectOptions
+
+	// WHEN building a POST request, whose options would be its body
+	req, err := c.NewRequest(http.MethodPost, "projects", opt, nil)
+	require.NoError(t, err)
+
+	// THEN the body is the JSON literal null, a default expected to change
+	// in 4.0
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Equal(t, "null", string(body))
+	assert.Equal(t, "application/json", req.Header.Get("Content-Type"))
+}
+
+func TestNewRequest_NilOptionsPointer_Put_SendsNull(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client, and options that are a nil pointer to an options
+	// struct, which is not equal to nil once held in an any
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"))
+	require.NoError(t, err)
+	var opt *CreateProjectOptions
+
+	// WHEN building a PUT request, whose options would be its body
+	req, err := c.NewRequest(http.MethodPut, "projects", opt, nil)
+	require.NoError(t, err)
+
+	// THEN the body is the JSON literal null, a default expected to change
+	// in 4.0
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Equal(t, "null", string(body))
+	assert.Equal(t, "application/json", req.Header.Get("Content-Type"))
+}
+
+func TestNewRequest_NilOptionsPointer_Patch_SendsNull(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client, and options that are a nil pointer to an options
+	// struct, which is not equal to nil once held in an any
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"))
+	require.NoError(t, err)
+	var opt *CreateProjectOptions
+
+	// WHEN building a PATCH request, whose options would be its body
+	req, err := c.NewRequest(http.MethodPatch, "projects", opt, nil)
+	require.NoError(t, err)
+
+	// THEN the body is the JSON literal null, a default expected to change
+	// in 4.0
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Equal(t, "null", string(body))
+	assert.Equal(t, "application/json", req.Header.Get("Content-Type"))
+}
+
+func TestNewRequest_NilOptionsPointer_Post_NilOptionsOmitted_SendsNoBody(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, and options that are
+	// a nil pointer to an options struct
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	var opt *CreateProjectOptions
+
+	// WHEN building a POST request, whose options would be its body
+	req, err := c.NewRequest(http.MethodPost, "projects", opt, nil)
+	require.NoError(t, err)
+
+	// THEN the body is empty, as it is for an untyped nil
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Empty(t, body)
+	assert.Equal(t, "application/json", req.Header.Get("Content-Type"))
+}
+
+func TestNewRequest_NilOptionsPointer_Put_NilOptionsOmitted_SendsNoBody(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, and options that are
+	// a nil pointer to an options struct
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	var opt *CreateProjectOptions
+
+	// WHEN building a PUT request, whose options would be its body
+	req, err := c.NewRequest(http.MethodPut, "projects", opt, nil)
+	require.NoError(t, err)
+
+	// THEN the body is empty, as it is for an untyped nil
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Empty(t, body)
+	assert.Equal(t, "application/json", req.Header.Get("Content-Type"))
+}
+
+func TestNewRequest_NilOptionsPointer_Patch_NilOptionsOmitted_SendsNoBody(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, and options that are
+	// a nil pointer to an options struct
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	var opt *CreateProjectOptions
+
+	// WHEN building a PATCH request, whose options would be its body
+	req, err := c.NewRequest(http.MethodPatch, "projects", opt, nil)
+	require.NoError(t, err)
+
+	// THEN the body is empty, as it is for an untyped nil
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Empty(t, body)
+	assert.Equal(t, "application/json", req.Header.Get("Content-Type"))
+}
+
+func TestNewRequestToURL_NilOptionsPointer_Get_ClearsQuery(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client, a URL that already carries a query, and options that
+	// are a nil pointer to an options struct
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"))
+	require.NoError(t, err)
+	u, err := url.Parse("https://gitlab.example.com/api/v4/projects?page=2")
+	require.NoError(t, err)
+	var opt *ListProjectsOptions
+
+	// WHEN building a GET request, whose options would be its query
+	req, err := c.NewRequestToURL(http.MethodGet, u, opt, nil)
+	require.NoError(t, err)
+
+	// THEN the query is replaced with an empty one, a default expected to
+	// change in 4.0
+	assert.Empty(t, req.URL.RawQuery)
+}
+
+func TestNewRequestToURL_NilOptionsPointer_Get_NilOptionsOmitted_KeepsQuery(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, a URL that already
+	// carries a query, and options that are a nil pointer to an options struct
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	u, err := url.Parse("https://gitlab.example.com/api/v4/projects?page=2")
+	require.NoError(t, err)
+	var opt *ListProjectsOptions
+
+	// WHEN building a GET request, whose options would be its query
+	req, err := c.NewRequestToURL(http.MethodGet, u, opt, nil)
+	require.NoError(t, err)
+
+	// THEN the query is kept, as it is for an untyped nil
+	assert.Equal(t, "page=2", req.URL.RawQuery)
+}
+
+func TestNewRequestToURL_NilOptionsOmitted_UntypedNil_SendsNoBody(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, and a URL that
+	// already carries a query
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	u, err := url.Parse("https://gitlab.example.com/api/v4/projects?page=2")
+	require.NoError(t, err)
+
+	// WHEN building a POST request with untyped nil options
+	req, err := c.NewRequestToURL(http.MethodPost, u, nil, nil)
+	require.NoError(t, err)
+
+	// THEN there is no body and the query is kept, as without the option
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Empty(t, body)
+	assert.Equal(t, "page=2", req.URL.RawQuery)
+}
+
+func TestNewRequestToURL_NilOptionsOmitted_Options_SentAsBody(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, and a URL that
+	// already carries a query
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	u, err := url.Parse("https://gitlab.example.com/api/v4/projects?page=2")
+	require.NoError(t, err)
+	opt := &CancelJobOptions{Force: new(true)}
+
+	// WHEN building a POST request with options that are not a nil pointer
+	req, err := c.NewRequestToURL(http.MethodPost, u, opt, nil)
+	require.NoError(t, err)
+
+	// THEN the options are still sent as the body, as without the option
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Equal(t, `{"force":true}`, string(body))
+	assert.Equal(t, "page=2", req.URL.RawQuery)
+}
+
+func TestNewRequestToURL_NilOptionsOmitted_Options_SentAsQuery(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithNilOptionsOmitted, and a URL that
+	// already carries a query
+	c, err := NewClient("", WithBaseURL("https://gitlab.example.com"), WithNilOptionsOmitted())
+	require.NoError(t, err)
+	u, err := url.Parse("https://gitlab.example.com/api/v4/projects?page=2")
+	require.NoError(t, err)
+	opt := &ListProjectsOptions{ListOptions: ListOptions{Page: 3}}
+
+	// WHEN building a GET request with options that are not a nil pointer
+	req, err := c.NewRequestToURL(http.MethodGet, u, opt, nil)
+	require.NoError(t, err)
+
+	// THEN the options are still sent as the query, as without the option
+	body, err := req.BodyBytes()
+	require.NoError(t, err)
+	assert.Empty(t, body)
+	assert.Equal(t, "page=3", req.URL.RawQuery)
+}
+
 func TestClient_CookieJar(t *testing.T) {
 	t.Parallel()
 
