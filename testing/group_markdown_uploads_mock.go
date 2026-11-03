@@ -262,3 +262,48 @@ func (c *MockGroupMarkdownUploadsServiceInterfaceListGroupMarkdownUploadsCall) D
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
+
+// UploadGroupMarkdown mocks base method.
+func (m *MockGroupMarkdownUploadsServiceInterface) UploadGroupMarkdown(gid any, content io.Reader, filename string, options ...gitlab.RequestOptionFunc) (*gitlab.GroupMarkdownUploadedFile, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{gid, content, filename}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UploadGroupMarkdown", varargs...)
+	ret0, _ := ret[0].(*gitlab.GroupMarkdownUploadedFile)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// UploadGroupMarkdown indicates an expected call of UploadGroupMarkdown.
+func (mr *MockGroupMarkdownUploadsServiceInterfaceMockRecorder) UploadGroupMarkdown(gid, content, filename any, options ...any) *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{gid, content, filename}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UploadGroupMarkdown", reflect.TypeOf((*MockGroupMarkdownUploadsServiceInterface)(nil).UploadGroupMarkdown), varargs...)
+	return &MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall{Call: call}
+}
+
+// MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall wrap *gomock.Call
+type MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall) Return(arg0 *gitlab.GroupMarkdownUploadedFile, arg1 *gitlab.Response, arg2 error) *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall) Do(f func(any, io.Reader, string, ...gitlab.RequestOptionFunc) (*gitlab.GroupMarkdownUploadedFile, *gitlab.Response, error)) *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall) DoAndReturn(f func(any, io.Reader, string, ...gitlab.RequestOptionFunc) (*gitlab.GroupMarkdownUploadedFile, *gitlab.Response, error)) *MockGroupMarkdownUploadsServiceInterfaceUploadGroupMarkdownCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
