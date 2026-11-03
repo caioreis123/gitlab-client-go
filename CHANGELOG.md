@@ -1,3 +1,22 @@
+## 3.42.0
+
+### 🚀 Features
+
+- feat(groups): add delete a [secure] project from a group ([!3116](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3116)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(group_markdown_uploads): add upload a file to a group ([!3115](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3115)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(groups): add require_sha_for_merge fields to Group ([!3117](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3117)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.42.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.41.0...v3.42.0) (2026-11-03)
+
+
+### Features
+
+* **group_markdown_uploads:** add upload a file to a group ([3cffccd](https://gitlab.com/gitlab-org/api/client-go/commit/3cffccdec1eaccb2a0da50ea843ee8fa0e84be82))
+* **groups:** add delete a [secure] project from a group ([c1f0b89](https://gitlab.com/gitlab-org/api/client-go/commit/c1f0b89476960bf2f25025afc1154017b07ccb6f))
+* **groups:** add require_sha_for_merge fields to Group ([781df99](https://gitlab.com/gitlab-org/api/client-go/commit/781df99368404704d30e751f6c0ad035b9fe5328))
+
 ## 3.41.0
 
 ### 🚀 Features
