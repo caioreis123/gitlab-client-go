@@ -379,6 +379,10 @@ type Group struct {
 	MathRenderingLimitsEnabled     bool `json:"math_rendering_limits_enabled"`
 	LockMathRenderingLimitsEnabled bool `json:"lock_math_rendering_limits_enabled"`
 
+	// Merge request merge settings
+	RequireSHAForMerge     bool `json:"require_sha_for_merge"`
+	LockRequireSHAForMerge bool `json:"lock_require_sha_for_merge"`
+
 	// Customer relations management
 	CRMEnabled bool `json:"crm_enabled"`
 
