@@ -123,6 +123,33 @@ func TestListProjects(t *testing.T) {
 	}
 }
 
+func TestListProjects_TopicIDAndUpdatedFilters(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects the topic ID and updated time filters
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "topic_id", "42")
+		testParam(t, r, "updated_after", "2026-01-01T00:00:00Z")
+		testParam(t, r, "updated_before", "2026-02-01T00:00:00Z")
+		testParam(t, r, "order_by", "updated_at")
+		mustWriteJSONResponse(t, w, []map[string]any{{"id": 1}})
+	})
+
+	// WHEN listing projects with those filters
+	projects, _, err := client.Projects.ListProjects(&ListProjectsOptions{
+		OrderBy:       new("updated_at"),
+		TopicID:       new(int64(42)),
+		UpdatedAfter:  mustParseTime("2026-01-01T00:00:00Z"),
+		UpdatedBefore: mustParseTime("2026-02-01T00:00:00Z"),
+	})
+
+	// THEN the filters are sent and the projects are returned
+	require.NoError(t, err)
+	assert.Equal(t, []*Project{{ID: 1}}, projects)
+}
+
 func TestListProjects_CustomAttributesFiltering(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

@@ -757,6 +757,9 @@ type ListProjectsOptions struct {
 	Starred                  *bool             `url:"starred,omitempty" json:"starred,omitempty"`
 	Statistics               *bool             `url:"statistics,omitempty" json:"statistics,omitempty"`
 	Topic                    *string           `url:"topic,omitempty" json:"topic,omitempty"`
+	TopicID                  *int64            `url:"topic_id,omitempty" json:"topic_id,omitempty"`
+	UpdatedAfter             *time.Time        `url:"updated_after,omitempty" json:"updated_after,omitempty"`
+	UpdatedBefore            *time.Time        `url:"updated_before,omitempty" json:"updated_before,omitempty"`
 	Visibility               *VisibilityValue  `url:"visibility,omitempty" json:"visibility,omitempty"`
 	WikiChecksumFailed       *bool             `url:"wiki_checksum_failed,omitempty" json:"wiki_checksum_failed,omitempty"`
 	WithCustomAttributes     *bool             `url:"with_custom_attributes,omitempty" json:"with_custom_attributes,omitempty"`
