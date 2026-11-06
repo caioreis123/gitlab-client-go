@@ -1,3 +1,22 @@
+## 3.44.0
+
+### 🚀 Features
+
+- feat(projects): add topic_id, updated_after and updated_before to ListProjectsOptions ([!3084](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3084)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.9.3 ([!3167](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3167)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.44.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.43.0...v3.44.0) (2026-11-06)
+
+
+### Features
+
+* **projects:** add topic_id, updated_after and updated_before to ListProjectsOptions ([92dd2ba](https://gitlab.com/gitlab-org/api/client-go/commit/92dd2ba6c975a43e185150021e933f9759679157))
+
 ## 3.43.0
 
 ### 🚀 Features
