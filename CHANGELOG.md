@@ -1,3 +1,24 @@
+## 3.45.0
+
+### 🚀 Features
+
+- feat(types): add canceling and waiting_for_callback build states ([!3124](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3124)) by [Zubeen](https://gitlab.com/syedzubeen)
+- feat(environments): add StopStaleEnvironments to Environments ([!3108](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3108)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+### 🔄 Other Changes
+
+- test(merge_requests): cover untested merge request methods ([!3111](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3111)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.45.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.44.0...v3.45.0) (2026-11-08)
+
+
+### Features
+
+* **environments:** add StopStaleEnvironments to Environments ([48c1ef3](https://gitlab.com/gitlab-org/api/client-go/commit/48c1ef36ce1bf8ad1af39c335e9cc98666681272))
+* **types:** add canceling and waiting_for_callback build states ([224bfc5](https://gitlab.com/gitlab-org/api/client-go/commit/224bfc5197156c8688779a4eba32ae1b76bc3fc4))
+
 ## 3.44.0
 
 ### 🚀 Features
