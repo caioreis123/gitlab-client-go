@@ -1155,3 +1155,1085 @@ func TestUpdateMergeRequest_milestoneAndMergeAfter(t *testing.T) {
 	require.NotNil(t, resp)
 	require.NotNil(t, mr)
 }
+
+func TestListMergeRequests(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns merge requests for the state filter
+	mux.HandleFunc("/api/v4/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "state", "opened")
+		fmt.Fprint(w, `[{"id": 1, "iid": 11, "title": "First"}, {"id": 2, "iid": 12, "title": "Second"}]`)
+	})
+
+	// WHEN listing merge requests
+	mrs, resp, err := client.MergeRequests.ListMergeRequests(&ListMergeRequestsOptions{State: new("opened")})
+
+	// THEN the basic merge requests are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, []*BasicMergeRequest{
+		{ID: 1, IID: 11, Title: "First"},
+		{ID: 2, IID: 12, Title: "Second"},
+	}, mrs)
+}
+
+func TestListMergeRequests_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN listing merge requests
+	mrs, resp, err := client.MergeRequests.ListMergeRequests(nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mrs)
+}
+
+func TestGetMergeRequestCommits(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns the commits of merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/commits", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "per_page", "5")
+		fmt.Fprint(w, `[{"id": "abc123", "short_id": "abc", "title": "Fix bug"}]`)
+	})
+
+	// WHEN getting the commits
+	opt := &GetMergeRequestCommitsOptions{ListOptions: ListOptions{PerPage: 5}}
+	commits, resp, err := client.MergeRequests.GetMergeRequestCommits(1, 2, opt)
+
+	// THEN the commits are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, []*Commit{{ID: "abc123", ShortID: "abc", Title: "Fix bug"}}, commits)
+}
+
+func TestGetMergeRequestCommits_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN getting the commits
+	commits, resp, err := client.MergeRequests.GetMergeRequestCommits(1.01, 2, nil)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, commits)
+}
+
+func TestGetMergeRequestCommits_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN getting the commits
+	commits, resp, err := client.MergeRequests.GetMergeRequestCommits(1, 2, nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, commits)
+}
+
+func TestGetMergeRequestCommits_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN getting the commits
+	commits, resp, err := client.MergeRequests.GetMergeRequestCommits(3, 2, nil)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, commits)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestGetMergeRequestChanges(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns the merge request with its changes
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/changes", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "access_raw_diffs", "true")
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "title": "With changes", "changes_count": "1"}`)
+	})
+
+	// WHEN getting the changes
+	mr, resp, err := client.MergeRequests.GetMergeRequestChanges(1, 2, &GetMergeRequestChangesOptions{AccessRawDiffs: new(true)})
+
+	// THEN the merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(5), mr.ID)
+	assert.Equal(t, int64(2), mr.IID)
+	assert.Equal(t, "With changes", mr.Title)
+	assert.Equal(t, "1", mr.ChangesCount)
+}
+
+func TestGetMergeRequestChanges_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN getting the changes
+	mr, resp, err := client.MergeRequests.GetMergeRequestChanges(1.01, 2, nil)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestGetMergeRequestChanges_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN getting the changes
+	mr, resp, err := client.MergeRequests.GetMergeRequestChanges(1, 2, nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestGetMergeRequestChanges_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN getting the changes
+	mr, resp, err := client.MergeRequests.GetMergeRequestChanges(3, 2, nil)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, mr)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestListMergeRequestPipelines(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns the pipelines of merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/pipelines", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `[{"id": 77, "status": "success", "ref": "feature", "sha": "deadbeef"}]`)
+	})
+
+	// WHEN listing the pipelines
+	pipelines, resp, err := client.MergeRequests.ListMergeRequestPipelines(1, 2)
+
+	// THEN the pipelines are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, []*PipelineInfo{{ID: 77, Status: "success", Ref: "feature", SHA: "deadbeef"}}, pipelines)
+}
+
+func TestListMergeRequestPipelines_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN listing the pipelines
+	pipelines, resp, err := client.MergeRequests.ListMergeRequestPipelines(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, pipelines)
+}
+
+func TestListMergeRequestPipelines_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN listing the pipelines
+	pipelines, resp, err := client.MergeRequests.ListMergeRequestPipelines(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, pipelines)
+}
+
+func TestListMergeRequestPipelines_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN listing the pipelines
+	pipelines, resp, err := client.MergeRequests.ListMergeRequestPipelines(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, pipelines)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestCreateMergeRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects the merge request fields in the body
+	mux.HandleFunc("/api/v4/projects/1/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"title":         "New feature",
+			"source_branch": "feature",
+			"target_branch": "main",
+			"assignee_ids":  []any{float64(3), float64(4)},
+			"squash":        true,
+		})
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"id": 9, "iid": 4, "title": "New feature", "source_branch": "feature", "target_branch": "main", "state": "opened"}`)
+	})
+
+	opt := &CreateMergeRequestOptions{
+		Title:        new("New feature"),
+		SourceBranch: new("feature"),
+		TargetBranch: new("main"),
+		AssigneeIDs:  &[]int64{3, 4},
+		Squash:       new(true),
+	}
+
+	// WHEN creating the merge request
+	mr, resp, err := client.MergeRequests.CreateMergeRequest(1, opt)
+
+	// THEN the created merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(9), mr.ID)
+	assert.Equal(t, int64(4), mr.IID)
+	assert.Equal(t, "New feature", mr.Title)
+	assert.Equal(t, "opened", mr.State)
+}
+
+func TestCreateMergeRequest_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &CreateMergeRequestOptions{
+		Title:        new("New feature"),
+		SourceBranch: new("feature"),
+		TargetBranch: new("main"),
+		AssigneeIDs:  &[]int64{3, 4},
+		Squash:       new(true),
+	}
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN creating the merge request
+	mr, resp, err := client.MergeRequests.CreateMergeRequest(1.01, opt)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestCreateMergeRequest_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &CreateMergeRequestOptions{
+		Title:        new("New feature"),
+		SourceBranch: new("feature"),
+		TargetBranch: new("main"),
+		AssigneeIDs:  &[]int64{3, 4},
+		Squash:       new(true),
+	}
+
+	// GIVEN a request option that fails
+	// WHEN creating the merge request
+	mr, resp, err := client.MergeRequests.CreateMergeRequest(1, opt, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestCreateMergeRequest_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &CreateMergeRequestOptions{
+		Title:        new("New feature"),
+		SourceBranch: new("feature"),
+		TargetBranch: new("main"),
+		AssigneeIDs:  &[]int64{3, 4},
+		Squash:       new(true),
+	}
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN creating the merge request
+	mr, resp, err := client.MergeRequests.CreateMergeRequest(3, opt)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, mr)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestUpdateMergeRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects the updated fields in the body
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"title":       "Renamed",
+			"state_event": "close",
+		})
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "title": "Renamed", "state": "closed"}`)
+	})
+
+	opt := &UpdateMergeRequestOptions{Title: new("Renamed"), StateEvent: new("close")}
+
+	// WHEN updating the merge request
+	mr, resp, err := client.MergeRequests.UpdateMergeRequest(1, 2, opt)
+
+	// THEN the updated merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, "Renamed", mr.Title)
+	assert.Equal(t, "closed", mr.State)
+}
+
+func TestUpdateMergeRequest_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &UpdateMergeRequestOptions{Title: new("Renamed"), StateEvent: new("close")}
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN updating the merge request
+	mr, resp, err := client.MergeRequests.UpdateMergeRequest(1.01, 2, opt)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestUpdateMergeRequest_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &UpdateMergeRequestOptions{Title: new("Renamed"), StateEvent: new("close")}
+
+	// GIVEN a request option that fails
+	// WHEN updating the merge request
+	mr, resp, err := client.MergeRequests.UpdateMergeRequest(1, 2, opt, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestUpdateMergeRequest_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &UpdateMergeRequestOptions{Title: new("Renamed"), StateEvent: new("close")}
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN updating the merge request
+	mr, resp, err := client.MergeRequests.UpdateMergeRequest(3, 2, opt)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, mr)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestDeleteMergeRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that accepts deletion of merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	// WHEN deleting the merge request
+	resp, err := client.MergeRequests.DeleteMergeRequest(1, 2)
+
+	// THEN it succeeds
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
+}
+
+func TestDeleteMergeRequest_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN deleting the merge request
+	resp, err := client.MergeRequests.DeleteMergeRequest(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+}
+
+func TestDeleteMergeRequest_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN deleting the merge request
+	resp, err := client.MergeRequests.DeleteMergeRequest(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+}
+
+func TestDeleteMergeRequest_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN deleting the merge request
+	resp, err := client.MergeRequests.DeleteMergeRequest(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestCancelMergeWhenPipelineSucceeds(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that cancels the auto merge of merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/cancel_merge_when_pipeline_succeeds", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "state": "opened", "merge_when_pipeline_succeeds": false}`)
+	})
+
+	// WHEN canceling merge when pipeline succeeds
+	mr, resp, err := client.MergeRequests.CancelMergeWhenPipelineSucceeds(1, 2)
+
+	// THEN the merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(2), mr.IID)
+	assert.False(t, mr.MergeWhenPipelineSucceeds)
+}
+
+func TestCancelMergeWhenPipelineSucceeds_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN canceling merge when pipeline succeeds
+	mr, resp, err := client.MergeRequests.CancelMergeWhenPipelineSucceeds(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestCancelMergeWhenPipelineSucceeds_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN canceling merge when pipeline succeeds
+	mr, resp, err := client.MergeRequests.CancelMergeWhenPipelineSucceeds(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestCancelMergeWhenPipelineSucceeds_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN canceling merge when pipeline succeeds
+	mr, resp, err := client.MergeRequests.CancelMergeWhenPipelineSucceeds(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, mr)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestRebaseMergeRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that accepts the rebase request
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/rebase", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{"skip_ci": true})
+		w.WriteHeader(http.StatusAccepted)
+		fmt.Fprint(w, `{"rebase_in_progress": true}`)
+	})
+
+	opt := &RebaseMergeRequestOptions{SkipCI: new(true)}
+
+	// WHEN rebasing the merge request
+	resp, err := client.MergeRequests.RebaseMergeRequest(1, 2, opt)
+
+	// THEN the request is accepted
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusAccepted, resp.StatusCode)
+}
+
+func TestRebaseMergeRequest_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &RebaseMergeRequestOptions{SkipCI: new(true)}
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN rebasing the merge request
+	resp, err := client.MergeRequests.RebaseMergeRequest(1.01, 2, opt)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+}
+
+func TestRebaseMergeRequest_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &RebaseMergeRequestOptions{SkipCI: new(true)}
+
+	// GIVEN a request option that fails
+	// WHEN rebasing the merge request
+	resp, err := client.MergeRequests.RebaseMergeRequest(1, 2, opt, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+}
+
+func TestRebaseMergeRequest_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	opt := &RebaseMergeRequestOptions{SkipCI: new(true)}
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN rebasing the merge request
+	resp, err := client.MergeRequests.RebaseMergeRequest(3, 2, opt)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestGetMergeRequestDiffVersions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns the diff versions of merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/versions", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `[{
+			"id": 110,
+			"head_commit_sha": "33e2ee85",
+			"base_commit_sha": "eeb57dff",
+			"start_commit_sha": "eeb57dff",
+			"created_at": "2016-07-26T14:44:48.926Z",
+			"merge_request_id": 105,
+			"state": "collected",
+			"real_size": "1"
+		}]`)
+	})
+
+	// WHEN getting the diff versions
+	versions, resp, err := client.MergeRequests.GetMergeRequestDiffVersions(1, 2, nil)
+
+	// THEN the versions are returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, []*MergeRequestDiffVersion{{
+		ID:             110,
+		HeadCommitSHA:  "33e2ee85",
+		BaseCommitSHA:  "eeb57dff",
+		StartCommitSHA: "eeb57dff",
+		CreatedAt:      new(time.Date(2016, time.July, 26, 14, 44, 48, 926000000, time.UTC)),
+		MergeRequestID: 105,
+		State:          "collected",
+		RealSize:       "1",
+	}}, versions)
+}
+
+func TestGetMergeRequestDiffVersions_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN getting the diff versions
+	versions, resp, err := client.MergeRequests.GetMergeRequestDiffVersions(1.01, 2, nil)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, versions)
+}
+
+func TestGetMergeRequestDiffVersions_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN getting the diff versions
+	versions, resp, err := client.MergeRequests.GetMergeRequestDiffVersions(1, 2, nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, versions)
+}
+
+func TestGetMergeRequestDiffVersions_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN getting the diff versions
+	versions, resp, err := client.MergeRequests.GetMergeRequestDiffVersions(3, 2, nil)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, versions)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestGetSingleMergeRequestDiffVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that returns diff version 110 with a commit and a diff
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/versions/110", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "unidiff", "true")
+		fmt.Fprint(w, `{
+			"id": 110,
+			"head_commit_sha": "33e2ee85",
+			"state": "collected",
+			"commits": [{"id": "33e2ee85", "title": "Add feature"}],
+			"diffs": [{"old_path": "a.go", "new_path": "b.go", "diff": "@@ -1 +1 @@"}]
+		}`)
+	})
+
+	// WHEN getting the single diff version
+	version, resp, err := client.MergeRequests.GetSingleMergeRequestDiffVersion(1, 2, 110, &GetSingleMergeRequestDiffVersionOptions{Unidiff: new(true)})
+
+	// THEN the version with its commits and diffs is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(110), version.ID)
+	assert.Equal(t, "33e2ee85", version.HeadCommitSHA)
+	assert.Equal(t, []*Commit{{ID: "33e2ee85", Title: "Add feature"}}, version.Commits)
+	require.Len(t, version.Diffs, 1)
+	assert.Equal(t, "b.go", version.Diffs[0].NewPath)
+}
+
+func TestGetSingleMergeRequestDiffVersion_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN getting the single diff version
+	version, resp, err := client.MergeRequests.GetSingleMergeRequestDiffVersion(1.01, 2, 110, nil)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, version)
+}
+
+func TestGetSingleMergeRequestDiffVersion_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN getting the single diff version
+	version, resp, err := client.MergeRequests.GetSingleMergeRequestDiffVersion(1, 2, 110, nil, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, version)
+}
+
+func TestGetSingleMergeRequestDiffVersion_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a diff version that has no matching endpoint
+	// WHEN getting the single diff version
+	version, resp, err := client.MergeRequests.GetSingleMergeRequestDiffVersion(1, 2, 999, nil)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, version)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestSubscribeToMergeRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that subscribes the user to merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/subscribe", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "subscribed": true}`)
+	})
+
+	// WHEN subscribing to the merge request
+	mr, resp, err := client.MergeRequests.SubscribeToMergeRequest(1, 2)
+
+	// THEN the subscribed merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(2), mr.IID)
+	assert.True(t, mr.Subscribed)
+}
+
+func TestSubscribeToMergeRequest_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN subscribing to the merge request
+	mr, resp, err := client.MergeRequests.SubscribeToMergeRequest(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestSubscribeToMergeRequest_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN subscribing to the merge request
+	mr, resp, err := client.MergeRequests.SubscribeToMergeRequest(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestSubscribeToMergeRequest_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN subscribing to the merge request
+	mr, resp, err := client.MergeRequests.SubscribeToMergeRequest(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, mr)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestUnsubscribeFromMergeRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that unsubscribes the user from merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/unsubscribe", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "subscribed": false}`)
+	})
+
+	// WHEN unsubscribing from the merge request
+	mr, resp, err := client.MergeRequests.UnsubscribeFromMergeRequest(1, 2)
+
+	// THEN the unsubscribed merge request is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(2), mr.IID)
+	assert.False(t, mr.Subscribed)
+}
+
+func TestUnsubscribeFromMergeRequest_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN unsubscribing from the merge request
+	mr, resp, err := client.MergeRequests.UnsubscribeFromMergeRequest(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestUnsubscribeFromMergeRequest_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN unsubscribing from the merge request
+	mr, resp, err := client.MergeRequests.UnsubscribeFromMergeRequest(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, mr)
+}
+
+func TestUnsubscribeFromMergeRequest_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN unsubscribing from the merge request
+	mr, resp, err := client.MergeRequests.UnsubscribeFromMergeRequest(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, mr)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestMergeRequestsCreateTodo(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that creates a todo on merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/todo", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprint(w, `{"id": 42, "action_name": "marked", "target_type": "MergeRequest", "state": "pending", "body": "Fix it"}`)
+	})
+
+	// WHEN creating the todo
+	todo, resp, err := client.MergeRequests.CreateTodo(1, 2)
+
+	// THEN the todo is returned
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, int64(42), todo.ID)
+	assert.Equal(t, TodoAction("marked"), todo.ActionName)
+	assert.Equal(t, TodoTargetType("MergeRequest"), todo.TargetType)
+	assert.Equal(t, "pending", todo.State)
+}
+
+func TestMergeRequestsCreateTodo_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project ID of an unsupported type
+	// WHEN creating the todo
+	todo, resp, err := client.MergeRequests.CreateTodo(1.01, 2)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, todo)
+}
+
+func TestMergeRequestsCreateTodo_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	// WHEN creating the todo
+	todo, resp, err := client.MergeRequests.CreateTodo(1, 2, errorOption)
+
+	// THEN the error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, todo)
+}
+
+func TestMergeRequestsCreateTodo_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a project that has no matching endpoint
+	// WHEN creating the todo
+	todo, resp, err := client.MergeRequests.CreateTodo(3, 2)
+
+	// THEN a 404 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, todo)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+type mergeRequestTimeTrackingCall struct {
+	name string
+	call func(pid any, options ...RequestOptionFunc) (*TimeStats, *Response, error)
+}
+
+func mergeRequestTimeTrackingCalls(client *Client) []mergeRequestTimeTrackingCall {
+	return []mergeRequestTimeTrackingCall{
+		{"SetTimeEstimate", func(pid any, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
+			return client.MergeRequests.SetTimeEstimate(pid, 2, &SetTimeEstimateOptions{Duration: new("3h30m")}, options...)
+		}},
+		{"ResetTimeEstimate", func(pid any, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
+			return client.MergeRequests.ResetTimeEstimate(pid, 2, options...)
+		}},
+		{"AddSpentTime", func(pid any, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
+			return client.MergeRequests.AddSpentTime(pid, 2, &AddSpentTimeOptions{Duration: new("1h"), Summary: new("Review")}, options...)
+		}},
+		{"ResetSpentTime", func(pid any, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
+			return client.MergeRequests.ResetSpentTime(pid, 2, options...)
+		}},
+		{"GetTimeSpent", func(pid any, options ...RequestOptionFunc) (*TimeStats, *Response, error) {
+			return client.MergeRequests.GetTimeSpent(pid, 2, options...)
+		}},
+	}
+}
+
+func TestMergeRequestsTimeTracking(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	stats := `{"human_time_estimate": "3h 30m", "human_total_time_spent": "1h", "time_estimate": 12600, "total_time_spent": 3600}`
+	want := &TimeStats{
+		HumanTimeEstimate:   "3h 30m",
+		HumanTotalTimeSpent: "1h",
+		TimeEstimate:        12600,
+		TotalTimeSpent:      3600,
+	}
+
+	// GIVEN a server that implements the time tracking endpoints of merge request 2
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/time_estimate", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{"duration": "3h30m"})
+		fmt.Fprint(w, stats)
+	})
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/reset_time_estimate", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		fmt.Fprint(w, stats)
+	})
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/add_spent_time", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{"duration": "1h", "summary": "Review"})
+		fmt.Fprint(w, stats)
+	})
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/reset_spent_time", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		fmt.Fprint(w, stats)
+	})
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2/time_stats", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, stats)
+	})
+
+	for _, tc := range mergeRequestTimeTrackingCalls(client) {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// WHEN calling the time tracking method
+			got, resp, err := tc.call(1)
+
+			// THEN the time stats are returned
+			require.NoError(t, err)
+			require.NotNil(t, resp)
+			assert.Equal(t, want, got)
+		})
+	}
+}
+
+func TestMergeRequestsTimeTracking_InvalidIDType(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	for _, tc := range mergeRequestTimeTrackingCalls(client) {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a project ID of an unsupported type
+			// WHEN calling the time tracking method
+			got, resp, err := tc.call(1.01)
+
+			// THEN an invalid ID error is returned
+			require.ErrorIs(t, err, ErrInvalidIDType)
+			assert.Nil(t, resp)
+			assert.Nil(t, got)
+		})
+	}
+}
+
+func TestMergeRequestsTimeTracking_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	for _, tc := range mergeRequestTimeTrackingCalls(client) {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a request option that fails
+			// WHEN calling the time tracking method
+			got, resp, err := tc.call(1, errorOption)
+
+			// THEN the request option error is returned
+			require.ErrorIs(t, err, errRequestOptionFunc)
+			assert.Nil(t, resp)
+			assert.Nil(t, got)
+		})
+	}
+}
+
+func TestMergeRequestsTimeTracking_NotFound(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	for _, tc := range mergeRequestTimeTrackingCalls(client) {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a project that has no matching endpoint
+			// WHEN calling the time tracking method
+			got, resp, err := tc.call(3)
+
+			// THEN a 404 error is returned
+			require.Error(t, err)
+			require.NotNil(t, resp)
+			assert.Nil(t, got)
+			assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+		})
+	}
+}
