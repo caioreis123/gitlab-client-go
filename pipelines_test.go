@@ -45,6 +45,44 @@ func TestListProjectPipelines(t *testing.T) {
 	assert.Equal(t, want, pipelines)
 }
 
+func TestListProjectPipelines_StatusFilter_WaitingForCallback(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects the waiting_for_callback status filter
+	mux.HandleFunc("/api/v4/projects/1/pipelines", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "status", "waiting_for_callback")
+		mustWriteJSONResponse(t, w, []map[string]any{{"id": 1, "status": "waiting_for_callback"}})
+	})
+
+	// WHEN listing pipelines filtered by the state
+	pipelines, _, err := client.Pipelines.ListProjectPipelines(1, &ListProjectPipelinesOptions{Status: new(WaitingForCallback)})
+
+	// THEN the state is sent as its API value
+	require.NoError(t, err)
+	assert.Equal(t, []*PipelineInfo{{ID: 1, Status: "waiting_for_callback"}}, pipelines)
+}
+
+func TestListProjectPipelines_StatusFilter_Canceling(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects the canceling status filter
+	mux.HandleFunc("/api/v4/projects/1/pipelines", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "status", "canceling")
+		mustWriteJSONResponse(t, w, []map[string]any{{"id": 1, "status": "canceling"}})
+	})
+
+	// WHEN listing pipelines filtered by the state
+	pipelines, _, err := client.Pipelines.ListProjectPipelines(1, &ListProjectPipelinesOptions{Status: new(Canceling)})
+
+	// THEN the state is sent as its API value
+	require.NoError(t, err)
+	assert.Equal(t, []*PipelineInfo{{ID: 1, Status: "canceling"}}, pipelines)
+}
+
 func TestListUserPipelines(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
