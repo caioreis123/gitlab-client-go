@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -351,6 +352,82 @@ func TestStopEnvironment(t *testing.T) {
 	})
 	_, _, err := client.Environments.StopEnvironment(1, 1, &StopEnvironmentOptions{})
 	require.NoError(t, err)
+}
+
+func TestStopStaleEnvironments(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects the before time in the request body
+	mux.HandleFunc("/api/v4/projects/1/environments/stop_stale", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{"before": "2025-03-15T08:00:00Z"})
+		fmt.Fprint(w, `{"message": "Successfully requested stop for all stale environments"}`)
+	})
+
+	opt := &StopStaleEnvironmentsOptions{Before: new(time.Date(2025, time.March, 15, 8, 0, 0, 0, time.UTC))}
+
+	// WHEN stopping stale environments
+	result, _, err := client.Environments.StopStaleEnvironments(1, opt)
+
+	// THEN the message is returned
+	require.NoError(t, err)
+	assert.Equal(t, &StopStaleEnvironmentsResult{Message: "Successfully requested stop for all stale environments"}, result)
+}
+
+func TestStopStaleEnvironments_InvalidProjectID(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN an invalid project ID type
+	opt := &StopStaleEnvironmentsOptions{Before: new(time.Date(2025, time.March, 15, 8, 0, 0, 0, time.UTC))}
+
+	// WHEN stopping stale environments
+	result, resp, err := client.Environments.StopStaleEnvironments(1.01, opt)
+
+	// THEN an invalid ID error is returned
+	require.ErrorIs(t, err, ErrInvalidIDType)
+	assert.Nil(t, resp)
+	assert.Nil(t, result)
+}
+
+func TestStopStaleEnvironments_RequestOptionError(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// GIVEN a request option that fails
+	opt := &StopStaleEnvironmentsOptions{Before: new(time.Date(2025, time.March, 15, 8, 0, 0, 0, time.UTC))}
+
+	// WHEN stopping stale environments
+	result, resp, err := client.Environments.StopStaleEnvironments(1, opt, errorOption)
+
+	// THEN the option error is returned
+	require.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+	assert.Nil(t, result)
+}
+
+func TestStopStaleEnvironments_BadRequest(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that rejects the before time
+	mux.HandleFunc("/api/v4/projects/2/environments/stop_stale", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusBadRequest)
+		fmt.Fprint(w, `{"message": "400 Bad request - before must be between 10 years ago and 1 week ago"}`)
+	})
+
+	opt := &StopStaleEnvironmentsOptions{Before: new(time.Date(2025, time.March, 15, 8, 0, 0, 0, time.UTC))}
+
+	// WHEN stopping stale environments
+	result, resp, err := client.Environments.StopStaleEnvironments(2, opt)
+
+	// THEN a 400 error is returned
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	assert.Nil(t, result)
+	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
 
 func TestUnmarshal(t *testing.T) {
