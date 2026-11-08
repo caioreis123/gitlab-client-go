@@ -307,3 +307,48 @@ func (c *MockEnvironmentsServiceInterfaceStopEnvironmentCall) DoAndReturn(f func
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
+
+// StopStaleEnvironments mocks base method.
+func (m *MockEnvironmentsServiceInterface) StopStaleEnvironments(pid any, opt *gitlab.StopStaleEnvironmentsOptions, options ...gitlab.RequestOptionFunc) (*gitlab.StopStaleEnvironmentsResult, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "StopStaleEnvironments", varargs...)
+	ret0, _ := ret[0].(*gitlab.StopStaleEnvironmentsResult)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// StopStaleEnvironments indicates an expected call of StopStaleEnvironments.
+func (mr *MockEnvironmentsServiceInterfaceMockRecorder) StopStaleEnvironments(pid, opt any, options ...any) *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StopStaleEnvironments", reflect.TypeOf((*MockEnvironmentsServiceInterface)(nil).StopStaleEnvironments), varargs...)
+	return &MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall{Call: call}
+}
+
+// MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall wrap *gomock.Call
+type MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall) Return(arg0 *gitlab.StopStaleEnvironmentsResult, arg1 *gitlab.Response, arg2 error) *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall) Do(f func(any, *gitlab.StopStaleEnvironmentsOptions, ...gitlab.RequestOptionFunc) (*gitlab.StopStaleEnvironmentsResult, *gitlab.Response, error)) *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall) DoAndReturn(f func(any, *gitlab.StopStaleEnvironmentsOptions, ...gitlab.RequestOptionFunc) (*gitlab.StopStaleEnvironmentsResult, *gitlab.Response, error)) *MockEnvironmentsServiceInterfaceStopStaleEnvironmentsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
