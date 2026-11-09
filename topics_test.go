@@ -143,6 +143,86 @@ func TestTopicsService_GetTopic(t *testing.T) {
 	assert.Equal(t, want, release)
 }
 
+func TestTopicsService_ListTopics_OrganizationID(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that returns a topic of organization 2
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/topics", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testParam(t, r, "organization_id", "2")
+		fmt.Fprint(w, `[{"id": 5, "name": "org-topic", "organization_id": 2}]`)
+	})
+
+	// WHEN listing topics filtered by organization
+	opt := &ListTopicsOptions{OrganizationID: new(int64(2))}
+	topics, _, err := client.Topics.ListTopics(opt)
+
+	// THEN the filter is sent and the topic is returned
+	assert.NoError(t, err)
+	assert.Equal(t, []*Topic{{ID: 5, Name: "org-topic", OrganizationID: 2}}, topics)
+}
+
+func TestTopicsService_CreateTopic_OrganizationID(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that expects organization_id in the request body
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/topics", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testBodyJSON(t, r, map[string]any{
+			"name":            "topic1",
+			"title":           "Topic 1",
+			"organization_id": float64(2),
+		})
+		fmt.Fprint(w, `{"id": 1, "name": "topic1", "title": "Topic 1", "organization_id": 2}`)
+	})
+
+	// WHEN creating a topic in organization 2
+	opt := &CreateTopicOptions{
+		Name:           new("topic1"),
+		Title:          new("Topic 1"),
+		OrganizationID: new(int64(2)),
+	}
+	topic, _, err := client.Topics.CreateTopic(opt)
+
+	// THEN the organization is sent and returned
+	assert.NoError(t, err)
+	assert.Equal(t, &Topic{ID: 1, Name: "topic1", Title: "Topic 1", OrganizationID: 2}, topic)
+}
+
+func TestTopicsService_DeleteTopic(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that accepts deletion of topic 1 and 404s otherwise
+	mux.HandleFunc("/api/v4/topics/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	// WHEN deleting an existing topic
+	resp, err := client.Topics.DeleteTopic(1)
+
+	// THEN it succeeds
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
+
+	// WHEN a request option fails
+	resp, err = client.Topics.DeleteTopic(1, errorOption)
+
+	// THEN the error is returned and no request is made
+	assert.ErrorIs(t, err, errRequestOptionFunc)
+	assert.Nil(t, resp)
+
+	// WHEN deleting an unknown topic
+	resp, err = client.Topics.DeleteTopic(2)
+
+	// THEN a 404 error is returned
+	assert.Error(t, err)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
 func TestTopicsService_CreateTopic(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
