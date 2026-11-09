@@ -1,3 +1,18 @@
+## 3.46.0
+
+### 🚀 Features
+
+- feat(topics): add organization_id to ListTopics and CreateTopic options ([!3105](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3105)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.46.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.45.0...v3.46.0) (2026-11-09)
+
+
+### Features
+
+* **topics:** add organization_id to ListTopics and CreateTopic options ([cceb4c7](https://gitlab.com/gitlab-org/api/client-go/commit/cceb4c7b61c291460e4500b1e5f680f8aa792ad8))
+
 ## 3.45.0
 
 ### 🚀 Features
