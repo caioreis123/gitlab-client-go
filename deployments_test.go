@@ -75,18 +75,22 @@ func TestDeploymentsService_ListProjectDeployments(t *testing.T) {
 				  "state": "active",
 				  "username": "root",
 				  "web_url": "http://localhost:3000/root"
-				}
+				},
+				"pending_approval_count": 2
 			  }
 			]
 		`)
 	})
 
+	var pendingApprovalCount int64 = 2
+
 	want := []*Deployment{{
-		ID:     41,
-		IID:    1,
-		Ref:    "main",
-		SHA:    "99d03678b90d914dbb1b109132516d71a4a03ea8",
-		Status: "created",
+		ID:                   41,
+		IID:                  1,
+		Ref:                  "main",
+		SHA:                  "99d03678b90d914dbb1b109132516d71a4a03ea8",
+		Status:               "created",
+		PendingApprovalCount: &pendingApprovalCount,
 		User: &ProjectUser{
 			ID:        1,
 			Name:      "Administrator",
@@ -249,11 +253,12 @@ func TestDeploymentsService_GetProjectDeployment(t *testing.T) {
 	})
 
 	want := &Deployment{
-		ID:     41,
-		IID:    1,
-		Ref:    "main",
-		SHA:    "99d03678b90d914dbb1b109132516d71a4a03ea8",
-		Status: "created",
+		ID:                   41,
+		IID:                  1,
+		Ref:                  "main",
+		SHA:                  "99d03678b90d914dbb1b109132516d71a4a03ea8",
+		Status:               "created",
+		PendingApprovalCount: nil,
 		User: &ProjectUser{
 			ID:        1,
 			Name:      "Administrator",
@@ -416,11 +421,12 @@ func TestDeploymentsService_CreateProjectDeployment(t *testing.T) {
 	})
 
 	want := &Deployment{
-		ID:     41,
-		IID:    1,
-		Ref:    "main",
-		SHA:    "99d03678b90d914dbb1b109132516d71a4a03ea8",
-		Status: "created",
+		ID:                   41,
+		IID:                  1,
+		Ref:                  "main",
+		SHA:                  "99d03678b90d914dbb1b109132516d71a4a03ea8",
+		Status:               "created",
+		PendingApprovalCount: nil,
 		User: &ProjectUser{
 			ID:        1,
 			Name:      "Administrator",
@@ -583,11 +589,12 @@ func TestDeploymentsService_UpdateProjectDeployment(t *testing.T) {
 	})
 
 	want := &Deployment{
-		ID:     41,
-		IID:    1,
-		Ref:    "main",
-		SHA:    "99d03678b90d914dbb1b109132516d71a4a03ea8",
-		Status: "created",
+		ID:                   41,
+		IID:                  1,
+		Ref:                  "main",
+		SHA:                  "99d03678b90d914dbb1b109132516d71a4a03ea8",
+		Status:               "created",
+		PendingApprovalCount: nil,
 		User: &ProjectUser{
 			ID:        1,
 			Name:      "Administrator",
