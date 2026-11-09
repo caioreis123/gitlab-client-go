@@ -9,6 +9,42 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// securityResourceNotAvailable is the message GitLab puts in the top-level
+// errors array when a security attribute or category mutation is refused
+// before it runs, for example because the caller lacks the permission.
+const securityResourceNotAvailable = "The resource that you are attempting " +
+	"to access does not exist or you don't have permission to perform this action"
+
+// securityResourceNotAvailableBody returns the body GitLab answers such a
+// refusal with, under HTTP 200: a top-level errors array and a null
+// payload for the named mutation.
+func securityResourceNotAvailableBody(mutation string) string {
+	return fmt.Sprintf(`
+		{
+			"errors": [
+				{
+					"message": %q,
+					"locations": [{"line": 3, "column": 5}],
+					"path": [%q]
+				}
+			],
+			"data": {%q: null}
+		}
+	`, securityResourceNotAvailable, mutation, mutation)
+}
+
+// assertSecurityResourceNotAvailable asserts that err carries the
+// top-level GraphQL error written by securityResourceNotAvailableBody.
+func assertSecurityResourceNotAvailable(t *testing.T, err error) {
+	t.Helper()
+
+	var gqlErr *GraphQLResponseError
+	require.ErrorAs(t, err, &gqlErr)
+	require.Len(t, gqlErr.Errors.Errors, 1)
+	assert.Equal(t, securityResourceNotAvailable, gqlErr.Errors.Errors[0].Message)
+	assert.ErrorContains(t, err, securityResourceNotAvailable)
+}
+
 func TestSecurityAttributesService_CreateSecurityAttributes(t *testing.T) {
 	t.Parallel()
 
@@ -123,6 +159,32 @@ func TestSecurityAttributesService_CreateSecurityAttributes_errors(t *testing.T)
 	assert.ErrorContains(t, err, "Name has already been taken")
 }
 
+func TestSecurityAttributesService_CreateSecurityAttributes_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityAttributeCreate"))
+	})
+
+	// WHEN CreateSecurityAttributes is called
+	opt := &CreateSecurityAttributesOptions{
+		Attributes: new([]SecurityAttributeInput{
+			{Name: new("Internal"), Description: new("desc"), Color: new("#ff0000")},
+		}),
+	}
+	attrs, _, err := client.SecurityAttributes.CreateSecurityAttributes(1, 1, opt)
+
+	// THEN it returns the GraphQL error rather than an empty result
+	assertSecurityResourceNotAvailable(t, err)
+	assert.Nil(t, attrs)
+}
+
 func TestSecurityAttributesService_UpdateSecurityAttribute(t *testing.T) {
 	t.Parallel()
 
@@ -229,6 +291,29 @@ func TestSecurityAttributesService_UpdateSecurityAttribute_errors(t *testing.T) 
 	assert.ErrorContains(t, err, "Color is invalid")
 }
 
+func TestSecurityAttributesService_UpdateSecurityAttribute_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityAttributeUpdate"))
+	})
+
+	// WHEN UpdateSecurityAttribute is called
+	opt := &UpdateSecurityAttributeOptions{Name: new("Renamed")}
+	attr, _, err := client.SecurityAttributes.UpdateSecurityAttribute(1, opt)
+
+	// THEN it returns the GraphQL error, which still matches ErrNotFound
+	assertSecurityResourceNotAvailable(t, err)
+	assert.ErrorIs(t, err, ErrNotFound)
+	assert.Nil(t, attr)
+}
+
 func TestSecurityAttributesService_DestroySecurityAttribute(t *testing.T) {
 	t.Parallel()
 
@@ -265,6 +350,26 @@ func TestSecurityAttributesService_DestroySecurityAttribute_errors(t *testing.T)
 
 	// THEN it returns the mutation error
 	assert.ErrorContains(t, err, "Record not found")
+}
+
+func TestSecurityAttributesService_DestroySecurityAttribute_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityAttributeDestroy"))
+	})
+
+	// WHEN DestroySecurityAttribute is called
+	_, err := client.SecurityAttributes.DestroySecurityAttribute(1)
+
+	// THEN it returns the GraphQL error rather than reporting success
+	assertSecurityResourceNotAvailable(t, err)
 }
 
 func TestSecurityAttributesService_ProjectUpdateSecurityAttribute(t *testing.T) {
@@ -349,6 +454,28 @@ func TestSecurityAttributesService_ProjectUpdateSecurityAttribute_errors(t *test
 	assert.ErrorContains(t, err, "Project not found")
 }
 
+func TestSecurityAttributesService_ProjectUpdateSecurityAttribute_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityAttributeProjectUpdate"))
+	})
+
+	// WHEN ProjectUpdateSecurityAttribute is called
+	opt := &ProjectUpdateSecurityAttributeOptions{AddAttributeIDs: new([]int64{1})}
+	result, _, err := client.SecurityAttributes.ProjectUpdateSecurityAttribute(1, opt)
+
+	// THEN it returns the GraphQL error rather than zero counts
+	assertSecurityResourceNotAvailable(t, err)
+	assert.Nil(t, result)
+}
+
 func TestSecurityAttributesService_BulkUpdateSecurityAttributes(t *testing.T) {
 	t.Parallel()
 
@@ -409,4 +536,29 @@ func TestSecurityAttributesService_BulkUpdateSecurityAttributes_errors(t *testin
 
 	// THEN it returns the mutation error
 	assert.ErrorContains(t, err, "Insufficient permissions")
+}
+
+func TestSecurityAttributesService_BulkUpdateSecurityAttributes_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("bulkUpdateSecurityAttributes"))
+	})
+
+	// WHEN BulkUpdateSecurityAttributes is called
+	opt := &BulkUpdateSecurityAttributesOptions{
+		ProjectIDs:   new([]int64{2}),
+		AttributeIDs: new([]int64{1}),
+		Mode:         new(SecurityAttributeBulkUpdateModeAdd),
+	}
+	_, err := client.SecurityAttributes.BulkUpdateSecurityAttributes(opt)
+
+	// THEN it returns the GraphQL error rather than reporting success
+	assertSecurityResourceNotAvailable(t, err)
 }

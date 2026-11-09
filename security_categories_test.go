@@ -102,6 +102,29 @@ func TestSecurityCategoriesService_CreateSecurityCategory_errors(t *testing.T) {
 	assert.ErrorContains(t, err, "Name has already been taken")
 }
 
+func TestSecurityCategoriesService_CreateSecurityCategory_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityCategoryCreate"))
+	})
+
+	// WHEN CreateSecurityCategory is called
+	opt := &CreateSecurityCategoryOptions{Name: "Exposure"}
+	cat, _, err := client.SecurityCategories.CreateSecurityCategory(1, opt)
+
+	// THEN it returns the GraphQL error, which still matches ErrNotFound
+	assertSecurityResourceNotAvailable(t, err)
+	assert.ErrorIs(t, err, ErrNotFound)
+	assert.Nil(t, cat)
+}
+
 func TestSecurityCategoriesService_UpdateSecurityCategory(t *testing.T) {
 	t.Parallel()
 
@@ -208,6 +231,29 @@ func TestSecurityCategoriesService_UpdateSecurityCategory_errors(t *testing.T) {
 	assert.ErrorContains(t, err, "Name is too long")
 }
 
+func TestSecurityCategoriesService_UpdateSecurityCategory_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityCategoryUpdate"))
+	})
+
+	// WHEN UpdateSecurityCategory is called
+	opt := &UpdateSecurityCategoryOptions{Name: new("Renamed")}
+	cat, _, err := client.SecurityCategories.UpdateSecurityCategory(1, 2, opt)
+
+	// THEN it returns the GraphQL error, which still matches ErrNotFound
+	assertSecurityResourceNotAvailable(t, err)
+	assert.ErrorIs(t, err, ErrNotFound)
+	assert.Nil(t, cat)
+}
+
 func TestSecurityCategoriesService_DestroySecurityCategory(t *testing.T) {
 	t.Parallel()
 
@@ -244,4 +290,24 @@ func TestSecurityCategoriesService_DestroySecurityCategory_errors(t *testing.T) 
 
 	// THEN it returns the mutation error
 	assert.ErrorContains(t, err, "Record not found")
+}
+
+func TestSecurityCategoriesService_DestroySecurityCategory_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityCategoryDestroy"))
+	})
+
+	// WHEN DestroySecurityCategory is called
+	_, err := client.SecurityCategories.DestroySecurityCategory(1)
+
+	// THEN it returns the GraphQL error rather than reporting success
+	assertSecurityResourceNotAvailable(t, err)
 }
