@@ -57,6 +57,20 @@ func SkipIfNotLicensed(t *testing.T, client *gitlab.Client) {
 	}
 }
 
+// SkipIfNotUltimate skips the test if the GitLab instance doesn't have an
+// Ultimate license, for features that are not part of Premium. Like
+// HasPremiumOrUltimateLicense, it treats a license it cannot read as none.
+// It reads the license on every call rather than through the isLicensed
+// cache, which records only whether the plan is Premium or Ultimate.
+func SkipIfNotUltimate(t *testing.T, client *gitlab.Client) {
+	t.Helper()
+
+	license, _, err := client.License.GetLicense(gitlab.WithContext(t.Context()))
+	if err != nil || license == nil || !strings.EqualFold(license.Plan, "ultimate") {
+		t.Skip("Skipping test - requires GitLab Ultimate license")
+	}
+}
+
 // Global state caching the license check result for all tests. licenseMu
 // serializes the check so that tests calling the helper in parallel do not
 // race on the cached pointer.
@@ -379,4 +393,27 @@ func CreateTestEpicWithOptions(t *testing.T, client *gitlab.Client, gid any, opt
 	})
 
 	return epic, nil
+}
+
+// CreateTestSecurityCategory creates a test security category with a random
+// name in the given root group, allowing a project to carry more than one of
+// its attributes. The category, and every attribute in it, is automatically
+// cleaned up when the test finishes.
+func CreateTestSecurityCategory(t *testing.T, client *gitlab.Client, namespaceID int64) *gitlab.SecurityCategory {
+	t.Helper()
+
+	suffix := time.Now().UnixNano()
+	category, _, err := client.SecurityCategories.CreateSecurityCategory(namespaceID, &gitlab.CreateSecurityCategoryOptions{
+		Name:              fmt.Sprintf("Test Category %d", suffix),
+		Description:       new(fmt.Sprintf("Test security category created at %d", suffix)),
+		MultipleSelection: new(true),
+	}, gitlab.WithContext(t.Context()))
+	require.NoError(t, err, "Failed to create test security category")
+
+	t.Cleanup(func() {
+		_, err := client.SecurityCategories.DestroySecurityCategory(category.ID, gitlab.WithContext(context.Background()))
+		require.NoError(t, err, "Failed to delete test security category")
+	})
+
+	return category
 }
