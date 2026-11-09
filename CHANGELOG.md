@@ -1,3 +1,28 @@
+## 3.46.1
+
+### 🐛 Bug Fixes
+
+- fix: return the top-level GraphQL errors of eight security mutations ([!3066](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3066)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- feat(deployments): add pending_approval_count ([!3170](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3170)) by [markafarrell](https://gitlab.com/markafarrell)
+- docs: update glab owning group in README ([!3171](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3171)) by [Jay McCure](https://gitlab.com/jay_mccure)
+
+
+
+## [3.46.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.46.0...v3.46.1) (2026-11-09)
+
+
+### Bug Fixes
+
+* return the top-level GraphQL errors of eight security mutations ([ab3dc78](https://gitlab.com/gitlab-org/api/client-go/commit/ab3dc7870ead5612c57a95fcba428a8fd4d0e8dd))
+
+
+### Features
+
+* **deployments:** add pending_approval_count ([e0ecd46](https://gitlab.com/gitlab-org/api/client-go/commit/e0ecd46efdde0588af2eed6286c32dcdfd8233f3))
+
 ## 3.46.0
 
 ### 🚀 Features
