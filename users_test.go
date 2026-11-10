@@ -156,6 +156,7 @@ func TestGetUserAdmin(t *testing.T) {
 		LastSignInIP:     &lastSignInIP,
 		ConfirmedAt:      new(time.Date(2012, time.May, 23, 9, 5, 22, 0, time.UTC)),
 		TwoFactorEnabled: true,
+		CommitEmail:      "john-codes@example.com",
 		Note:             "DMCA Request: 2018-11-05 | DMCA Violation | Abuse | https://gitlab.zendesk.com/agent/tickets/123",
 		Identities:       []*UserIdentity{{Provider: "github", ExternUID: "2435223452345"}},
 		SCIMIdentities:   []*SCIMIdentity{{ExternUID: "be20d8dcc028677c931e04f387", GroupID: 1, Active: true}},
@@ -190,6 +191,7 @@ func TestCreatedBy(t *testing.T) {
 		CreatedAt:   new(time.Date(2012, time.May, 23, 8, 0, 58, 0, time.UTC)),
 		Bot:         true,
 		PublicEmail: "john@example.com",
+		CommitEmail: "project_1_bot_3cca1d029554e372cf8f39df76bf507d@example.com",
 		// Bio:          "Bio of John Smith",
 		// Location:     "USA",
 		// Skype:        "john_smith",
@@ -744,6 +746,37 @@ func TestDisableUser2FA(t *testing.T) {
 	resp, err := client.Users.DisableTwoFactor(1)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
+}
+
+func TestGetUser_ProfileFields(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server returning a user with the profile fields
+	mux.HandleFunc("/api/v4/users/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteHTTPResponse(t, w, "testdata/get_user_profile_fields.json")
+	})
+
+	// WHEN getting the user
+	user, _, err := client.Users.GetUser(1, &GetUserOptions{})
+
+	// THEN the profile fields are decoded
+	assert.NoError(t, err)
+	want := &User{
+		ID:                1,
+		Username:          "john_smith",
+		Name:              "John Smith",
+		State:             "active",
+		Discord:           "john#1234",
+		Github:            "john-smith",
+		Pronouns:          "he/him",
+		WorkInformation:   "Operations Specialist at Smith Inc",
+		LocalTime:         "3:38 PM",
+		CommitEmail:       "john@users.noreply.example.com",
+		PreferredLanguage: "en",
+	}
+	assert.Equal(t, want, user)
 }
 
 func TestGetSSHKey_LastUsedAt(t *testing.T) {
