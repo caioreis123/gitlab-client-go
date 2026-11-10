@@ -1,3 +1,18 @@
+## 3.47.0
+
+### 🚀 Features
+
+- feat(users): add profile fields to the User struct ([!3107](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3107)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.47.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.46.1...v3.47.0) (2026-11-10)
+
+
+### Features
+
+* **users:** add profile fields to the User struct ([515323d](https://gitlab.com/gitlab-org/api/client-go/commit/515323de40410e26e890a705693c48fc64057272))
+
 ## 3.46.1
 
 ### 🐛 Bug Fixes
