@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "username": "john_smith",
+  "name": "John Smith",
+  "state": "active",
+  "discord": "john#1234",
+  "github": "john-smith",
+  "pronouns": "he/him",
+  "work_information": "Operations Specialist at Smith Inc",
+  "local_time": "3:38 PM",
+  "commit_email": "john@users.noreply.example.com",
+  "preferred_language": "en"
+}

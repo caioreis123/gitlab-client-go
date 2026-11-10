@@ -425,9 +425,14 @@ type User struct {
 	Skype                          string             `json:"skype"`
 	Linkedin                       string             `json:"linkedin"`
 	Twitter                        string             `json:"twitter"`
+	Discord                        string             `json:"discord"`
 	WebsiteURL                     string             `json:"website_url"`
+	Github                         string             `json:"github"`
 	Organization                   string             `json:"organization"`
 	JobTitle                       string             `json:"job_title"`
+	Pronouns                       string             `json:"pronouns"`
+	WorkInformation                string             `json:"work_information"`
+	LocalTime                      string             `json:"local_time"`
 	ExternUID                      string             `json:"extern_uid"`
 	Provider                       string             `json:"provider"`
 	ThemeID                        int64              `json:"theme_id"`
@@ -451,6 +456,8 @@ type User struct {
 	SCIMIdentities                 []*SCIMIdentity    `json:"scim_identities"`
 	External                       bool               `json:"external"`
 	PrivateProfile                 bool               `json:"private_profile"`
+	CommitEmail                    string             `json:"commit_email"`
+	PreferredLanguage              string             `json:"preferred_language"`
 	SharedRunnersMinutesLimit      int64              `json:"shared_runners_minutes_limit"`
 	ExtraSharedRunnersMinutesLimit int64              `json:"extra_shared_runners_minutes_limit"`
 	UsingLicenseSeat               bool               `json:"using_license_seat"`

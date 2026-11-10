@@ -73,6 +73,7 @@ func TestEnterpriseUsers_ListEnterpriseUsers(t *testing.T) {
 			TwoFactorEnabled:      false,
 			External:              false,
 			PrivateProfile:        false,
+			CommitEmail:           "user22@example.org",
 		},
 	}
 
@@ -143,6 +144,7 @@ func TestEnterpriseUsers_GetEnterpriseUser(t *testing.T) {
 		TwoFactorEnabled: false,
 		External:         false,
 		PrivateProfile:   false,
+		CommitEmail:      "user22@example.org",
 	}
 
 	user, resp, err := client.EnterpriseUsers.GetEnterpriseUser(1, 66)
