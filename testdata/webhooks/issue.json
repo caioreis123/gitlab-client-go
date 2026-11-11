@@ -20,7 +20,7 @@
     "visibility_level":20,
     "path_with_namespace":"gitlabhq/gitlab-test",
     "default_branch":"master",
-    "ci_config_path": null,
+    "ci_config_path": ".gitlab-ci.yml",
     "homepage":"http://example.com/gitlabhq/gitlab-test",
     "url":"http://example.com/gitlabhq/gitlab-test.git",
     "ssh_url":"git@example.com:gitlabhq/gitlab-test.git",
@@ -55,6 +55,7 @@
     "human_time_estimate": null,
     "human_time_change": null,
     "weight": 10,
+    "type": "Issue",
     "iid": 23,
     "url": "http://example.com/diaspora/issues/23",
     "state": "opened",
@@ -65,6 +66,7 @@
       "id": 18,
       "name": "Engineering On-call"
     },
+    "health_status": "at_risk",
     "labels": [{
         "id": 206,
         "title": "API",

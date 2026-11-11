@@ -537,6 +537,8 @@ func TestIssueEventUnmarshal(t *testing.T) {
 			URL:               "http://example.com/gitlabhq/gitlab-test.git",
 			SSHURL:            "git@example.com:gitlabhq/gitlab-test.git",
 			HTTPURL:           "http://example.com/gitlabhq/gitlab-test.git",
+			VisibilityLevel:   20,
+			CIConfigPath:      ".gitlab-ci.yml",
 		},
 		Repository: &Repository{
 			Name:        "Gitlab Test",
@@ -559,6 +561,7 @@ func TestIssueEventUnmarshal(t *testing.T) {
 			DiscussionLocked: true,
 			StartDate:        &startDate,
 			Weight:           10,
+			Type:             "Issue",
 			IID:              23,
 			URL:              "http://example.com/diaspora/issues/23",
 			State:            "opened",
@@ -569,7 +572,8 @@ func TestIssueEventUnmarshal(t *testing.T) {
 				ID:   18,
 				Name: "Engineering On-call",
 			},
-			Labels: []*EventLabel{apiLabel},
+			Labels:       []*EventLabel{apiLabel},
+			HealthStatus: "at_risk",
 		},
 		Assignee: &EventUser{
 			Name:      "User1",
