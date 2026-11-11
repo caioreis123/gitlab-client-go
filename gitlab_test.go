@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"net"
 	"net/http"
 	"net/http/cookiejar"
@@ -32,6 +33,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -728,6 +730,748 @@ func TestExponentialBackoffLogic(t *testing.T) {
 	duration := end.Sub(start)
 	assert.GreaterOrEqual(t, duration, 3200*time.Millisecond)
 	assert.Equal(t, 429, resp.StatusCode)
+}
+
+// rateLimitTestMinWait and rateLimitTestMaxWait are the minimum and maximum
+// waits most of the rate limit backoff tests use. The jitter stays below
+// 50ms, so a fallback to the exponential backoff and a wait of the minimum
+// cannot be mistaken for each other.
+const (
+	rateLimitTestMinWait = 100 * time.Millisecond
+	rateLimitTestMaxWait = 150 * time.Millisecond
+)
+
+// newRateLimitedResponse returns a 429 response with header.
+func newRateLimitedResponse(header http.Header) *http.Response {
+	return &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     header,
+	}
+}
+
+// newRequestWithDeadline returns a request whose context has a deadline d
+// from now, which has passed already when d is negative.
+func newRequestWithDeadline(t *testing.T, d time.Duration) *http.Request {
+	t.Helper()
+
+	ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(d))
+	t.Cleanup(cancel)
+	return httptest.NewRequestWithContext(ctx, http.MethodGet, "/", nil)
+}
+
+// The tests that follow check the backoff from a 429 of a client with
+// WithRetryAfterBackoff. The jitter added on top of a wait lies between zero
+// and max-min, which is negative when max is below min, so each checks the
+// wait against a lower bound and, unless the wait can saturate at the longest
+// duration, an upper one.
+
+func TestRateLimitBackoff_RetryAfterInSeconds(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// of 30 seconds
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it waits for the Retry-After plus the jitter
+	assert.GreaterOrEqual(t, wait, 30*time.Second)
+	assert.Less(t, wait, 30*time.Second+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterAsHTTPDate(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// date 30 seconds away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	date := time.Now().Add(30 * time.Second).UTC().Format(http.TimeFormat)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{date}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it waits until that date plus the jitter. An HTTP date has a
+	// resolution of one second.
+	assert.GreaterOrEqual(t, wait, 28*time.Second)
+	assert.Less(t, wait, 30*time.Second+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterShorterThanMinimumKeepsMinimum(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// of 1 second, shorter than the minimum wait of 5 seconds
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"1"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(5*time.Second, 5*time.Second+300*time.Millisecond, 1, resp)
+
+	// THEN it waits for the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 5*time.Second)
+	assert.Less(t, wait, 5*time.Second+300*time.Millisecond)
+}
+
+func TestRateLimitBackoff_RetryAfterEndingBeforeDeadlineIsWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// of 30 seconds, for a request whose deadline is a minute away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = newRequestWithDeadline(t, time.Minute)
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it waits for the Retry-After plus the jitter
+	assert.GreaterOrEqual(t, wait, 30*time.Second)
+	assert.Less(t, wait, 30*time.Second+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterEndingAfterDeadlineFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// of 30 seconds, for a request whose deadline is 10 seconds away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = newRequestWithDeadline(t, 10*time.Second)
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterOfZeroFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// of zero
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"0"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_NegativeRetryAfterFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a negative
+	// Retry-After
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"-30"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_NegativeRetryAfterTooLargeForDurationFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a negative
+	// Retry-After too large for a duration: in nanoseconds this is -1e19,
+	// which wraps around to a positive wait of about 267 years if it is
+	// multiplied
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"-10000000000"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_UnparsableRetryAfterFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// that is neither a number nor a date
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"soon"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterTooLargeForDurationFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// too large for a duration
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"99999999999"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterDateInPastFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// date 30 seconds ago
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	date := time.Now().Add(-30 * time.Second).UTC().Format(http.TimeFormat)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{date}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterDateTooFarInFutureFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// date too far in the future for a duration: time.Until saturates at the
+	// longest duration for a date this far away, about 292 years
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"Fri, 31 Dec 9999 23:59:59 GMT"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RetryAfterDateTooFarInPastFallsBack(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// date too far in the past for a duration
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"Mon, 01 Jan 0001 00:00:00 GMT"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_NoRateLimitHeadersUseExponentialBackoff(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with no rate limit
+	// headers
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{})
+
+	// WHEN the client backs off from it on the third attempt
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 3, resp)
+
+	// THEN it takes the exponential backoff: eight times the minimum plus the
+	// jitter
+	assert.GreaterOrEqual(t, wait, 8*rateLimitTestMinWait)
+	assert.Less(t, wait, 8*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RatelimitResetTakesPrecedenceOverRetryAfter(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a
+	// Ratelimit-Reset 10 seconds away and a Retry-After of 30 seconds
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	reset := strconv.FormatInt(time.Now().Add(10*time.Second).Unix(), 10)
+	resp := newRateLimitedResponse(http.Header{
+		"Ratelimit-Reset": []string{reset},
+		"Retry-After":     []string{"30"},
+	})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it waits until the Ratelimit-Reset plus the jitter.
+	// Ratelimit-Reset is a Unix time with a resolution of one second.
+	assert.GreaterOrEqual(t, wait, 8*time.Second)
+	assert.Less(t, wait, 10*time.Second+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_RatelimitResetTooFarInFutureSaturates(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a
+	// Ratelimit-Reset too far in the future for the jitter to fit: time.Until
+	// saturates at the longest duration for a reset this far away, so any
+	// jitter added on top overflows
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	reset := time.Date(9999, time.December, 31, 23, 59, 59, 0, time.UTC).Unix()
+	resp := newRateLimitedResponse(http.Header{"Ratelimit-Reset": []string{strconv.FormatInt(reset, 10)}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN the wait saturates at the longest duration
+	assert.GreaterOrEqual(t, wait, time.Duration(math.MaxInt64))
+}
+
+func TestRateLimitBackoff_RetryAfterNearLongestDurationDoesNotWrapAround(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with a Retry-After
+	// of the most seconds a time.Duration holds, 0.85s short of the longest
+	// duration
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"9223372036"}})
+
+	// WHEN the client backs off from it, with a window wide enough to make a
+	// jitter above those 0.85s all but certain
+	wait := client.rateLimitBackoff(time.Second, 24*time.Hour, 1, resp)
+
+	// THEN, whether the jitter fits on top or the wait saturates, the wait is
+	// longer than the Retry-After; a wait that dropped the jitter would not be
+	assert.GreaterOrEqual(t, wait, 9223372036*time.Second+time.Nanosecond)
+}
+
+func TestRateLimitBackoff_MaximumBelowMinimumDoesNotSaturate(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 with no rate limit
+	// headers
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{})
+
+	// WHEN the client backs off from it with the minimum and maximum waits
+	// swapped, which WithCustomRetryWaitMinMax does not prevent, so the
+	// jitter is negative
+	wait := client.rateLimitBackoff(rateLimitTestMaxWait, rateLimitTestMinWait, 1, resp)
+
+	// THEN the wait is the doubled minimum, less up to the width of the
+	// window: the jitter is in (rateLimitTestMinWait-rateLimitTestMaxWait, 0]
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMaxWait-(rateLimitTestMaxWait-rateLimitTestMinWait))
+	assert.Less(t, wait, 2*rateLimitTestMaxWait+time.Nanosecond)
+}
+
+// The TestRateLimitBackoff_WithoutRetryAfterBackoff_ tests check that a
+// client without WithRetryAfterBackoff backs off from a 429 as it did before
+// the option: it waits for Ratelimit-Reset, and takes the exponential backoff
+// for a Retry-After without Ratelimit-Reset.
+
+func TestRateLimitBackoff_WithoutRetryAfterBackoff_RetryAfterInSecondsUsesExponentialBackoff(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client without WithRetryAfterBackoff and a 429 with a
+	// Retry-After of 30 seconds
+	client, err := NewClient("")
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_WithoutRetryAfterBackoff_RetryAfterAsHTTPDateUsesExponentialBackoff(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client without WithRetryAfterBackoff and a 429 with a
+	// Retry-After date 30 seconds away
+	client, err := NewClient("")
+	require.NoError(t, err)
+	date := time.Now().Add(30 * time.Second).UTC().Format(http.TimeFormat)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{date}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it takes the exponential backoff: twice the minimum plus the jitter
+	assert.GreaterOrEqual(t, wait, 2*rateLimitTestMinWait)
+	assert.Less(t, wait, 2*rateLimitTestMinWait+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_WithoutRetryAfterBackoff_RatelimitResetIsWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client without WithRetryAfterBackoff and a 429 with a
+	// Ratelimit-Reset 10 seconds away and a Retry-After of 30 seconds
+	client, err := NewClient("")
+	require.NoError(t, err)
+	reset := strconv.FormatInt(time.Now().Add(10*time.Second).Unix(), 10)
+	resp := newRateLimitedResponse(http.Header{
+		"Ratelimit-Reset": []string{reset},
+		"Retry-After":     []string{"30"},
+	})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN it waits until the Ratelimit-Reset plus the jitter.
+	// Ratelimit-Reset is a Unix time with a resolution of one second.
+	assert.GreaterOrEqual(t, wait, 8*time.Second)
+	assert.Less(t, wait, 10*time.Second+rateLimitTestMaxWait-rateLimitTestMinWait)
+}
+
+func TestRateLimitBackoff_WithoutRetryAfterBackoff_RatelimitResetTooFarInFutureSaturates(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client without WithRetryAfterBackoff and a 429 with a
+	// Ratelimit-Reset too far in the future for the jitter to fit
+	client, err := NewClient("")
+	require.NoError(t, err)
+	reset := time.Date(9999, time.December, 31, 23, 59, 59, 0, time.UTC).Unix()
+	resp := newRateLimitedResponse(http.Header{"Ratelimit-Reset": []string{strconv.FormatInt(reset, 10)}})
+
+	// WHEN the client backs off from it
+	wait := client.rateLimitBackoff(rateLimitTestMinWait, rateLimitTestMaxWait, 1, resp)
+
+	// THEN the wait saturates at the longest duration
+	assert.GreaterOrEqual(t, wait, time.Duration(math.MaxInt64))
+}
+
+// The TestRetryAfterWait_ tests check when a client waits for a Retry-After,
+// and how long before the jitter: only with WithRetryAfterBackoff, and only
+// when the wait with its jitter ends before the deadline of the request's
+// context.
+
+func TestRetryAfterWait_WithoutOptionIsNotWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client without WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, for a request with no deadline
+	client, err := NewClient("")
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+
+	// WHEN the client works out the wait
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, 0)
+
+	// THEN it does not wait for the Retry-After
+	assert.False(t, ok)
+	assert.Zero(t, wait)
+}
+
+func TestRetryAfterWait_WithoutDeadlineIsWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, for a request with no deadline
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+
+	// WHEN the client works out the wait with a jitter of 1 second
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, time.Second)
+
+	// THEN it waits for the Retry-After
+	assert.True(t, ok)
+	assert.Equal(t, 30*time.Second, wait)
+}
+
+func TestRetryAfterWait_ResponseWithoutRequestIsWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, with no request
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+
+	// WHEN the client works out the wait
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, 0)
+
+	// THEN it waits for the Retry-After
+	assert.True(t, ok)
+	assert.Equal(t, 30*time.Second, wait)
+}
+
+func TestRetryAfterWait_EndingBeforeDeadlineIsWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, for a request whose deadline is a minute away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = newRequestWithDeadline(t, time.Minute)
+
+	// WHEN the client works out the wait with a jitter of 1 second
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, time.Second)
+
+	// THEN it waits for the Retry-After
+	assert.True(t, ok)
+	assert.Equal(t, 30*time.Second, wait)
+}
+
+func TestRetryAfterWait_EndingAfterDeadlineIsNotWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, for a request whose deadline is 10 seconds
+	// away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = newRequestWithDeadline(t, 10*time.Second)
+
+	// WHEN the client works out the wait
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, 0)
+
+	// THEN it does not wait for the Retry-After
+	assert.False(t, ok)
+	assert.Zero(t, wait)
+}
+
+func TestRetryAfterWait_JitterEndingAfterDeadlineIsNotWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, for a request whose deadline is 30.5 seconds
+	// away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = newRequestWithDeadline(t, 30*time.Second+500*time.Millisecond)
+
+	// WHEN the client works out the wait with a jitter of 1 second
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, time.Second)
+
+	// THEN it does not wait for the Retry-After
+	assert.False(t, ok)
+	assert.Zero(t, wait)
+}
+
+func TestRetryAfterWait_PassedDeadlineIsNotWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 30 seconds, for a request whose deadline has passed
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"30"}})
+	resp.Request = newRequestWithDeadline(t, -time.Second)
+
+	// WHEN the client works out the wait
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, 0)
+
+	// THEN it does not wait for the Retry-After
+	assert.False(t, ok)
+	assert.Zero(t, wait)
+}
+
+func TestRetryAfterWait_NearLongestDurationEndsAfterAnyDeadline(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of the most seconds a time.Duration holds, 0.85s short of
+	// the longest duration, so the jitter saturates it, for a request whose
+	// deadline is an hour away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"9223372036"}})
+	resp.Request = newRequestWithDeadline(t, time.Hour)
+
+	// WHEN the client works out the wait with a jitter of 1 second
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, time.Second)
+
+	// THEN it does not wait for the Retry-After
+	assert.False(t, ok)
+	assert.Zero(t, wait)
+}
+
+func TestRetryAfterWait_ShorterThanMinimumWaitsForMinimum(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After of 1 second, for a request whose deadline is a minute away
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"1"}})
+	resp.Request = newRequestWithDeadline(t, time.Minute)
+
+	// WHEN the client works out the wait with a minimum wait of 5 seconds
+	wait, ok := client.retryAfterWait(resp, 5*time.Second, 0)
+
+	// THEN it waits for the minimum
+	assert.True(t, ok)
+	assert.Equal(t, 5*time.Second, wait)
+}
+
+func TestRetryAfterWait_UnusableValueIsNotWaitedFor(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterBackoff and a 429 carrying only a
+	// Retry-After that is neither a number nor a date, for a request with no
+	// deadline
+	client, err := NewClient("", WithRetryAfterBackoff())
+	require.NoError(t, err)
+	resp := newRateLimitedResponse(http.Header{"Retry-After": []string{"soon"}})
+	resp.Request = httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+
+	// WHEN the client works out the wait
+	wait, ok := client.retryAfterWait(resp, 100*time.Millisecond, 0)
+
+	// THEN it does not wait for the Retry-After
+	assert.False(t, ok)
+	assert.Zero(t, wait)
+}
+
+func TestRateLimitBackoff_RetryAfterDelaysTheRetry(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that answers the first request with a 429 carrying only
+	// Retry-After, as the application rate limiter of GitLab does, and the
+	// second with a 200, and a client with WithRetryAfterBackoff. The
+	// default `setup` cannot be used because it disables the backoff.
+	var calls atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		if calls.Add(1) == 1 {
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		fmt.Fprint(w, `{"id": 1}`)
+	})
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	client, err := NewClient("", WithBaseURL(server.URL), WithRetryAfterBackoff())
+	require.NoError(t, err)
+
+	// WHEN
+	start := time.Now()
+	_, resp, err := client.Projects.GetProject(1, nil)
+	duration := time.Since(start)
+
+	// THEN the retry waited for the Retry-After interval and succeeded
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, int32(2), calls.Load())
+	assert.GreaterOrEqual(t, duration, time.Second)
+}
+
+func TestRateLimitBackoff_RetryAfterNotWaitedForByDefault(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that answers the first request with a 429 carrying only
+	// Retry-After and the second with a 200, and a client without
+	// WithRetryAfterBackoff
+	var calls atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		if calls.Add(1) == 1 {
+			w.Header().Set("Retry-After", "10")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		fmt.Fprint(w, `{"id": 1}`)
+	})
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	client, err := NewClient("", WithBaseURL(server.URL))
+	require.NoError(t, err)
+
+	// WHEN
+	start := time.Now()
+	_, resp, err := client.Projects.GetProject(1, nil)
+	duration := time.Since(start)
+
+	// THEN the retry took the exponential backoff instead of the 10 seconds
+	// and succeeded
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, int32(2), calls.Load())
+	assert.Less(t, duration, 5*time.Second)
+}
+
+func TestRateLimitBackoff_RetryAfterPastTheDeadlineReturnsThe429(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that answers every request with a 429 carrying a
+	// Retry-After of a minute, and a client with WithRetryAfterBackoff and
+	// one retry
+	var calls atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		calls.Add(1)
+		w.Header().Set("Retry-After", "60")
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	client, err := NewClient("",
+		WithBaseURL(server.URL),
+		WithRetryAfterBackoff(),
+		WithCustomRetryMax(1),
+	)
+	require.NoError(t, err)
+
+	// WHEN the request's deadline comes before the end of the Retry-After
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	start := time.Now()
+	_, resp, err := client.Projects.GetProject(1, nil, WithContext(ctx))
+	duration := time.Since(start)
+
+	// THEN the retry took the exponential backoff, and the caller got the
+	// 429 back rather than the context error at its deadline
+	var errResp *ErrorResponse
+	require.ErrorAs(t, err, &errResp)
+	require.NotErrorIs(t, err, context.DeadlineExceeded)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusTooManyRequests, resp.StatusCode)
+	assert.Equal(t, int32(2), calls.Load())
+	assert.Less(t, duration, 5*time.Second)
 }
 
 func TestErrorResponsePreservesURLEncoding(t *testing.T) {

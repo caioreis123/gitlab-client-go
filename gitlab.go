@@ -53,8 +53,9 @@ const (
 	apiVersionPath = "api/v4/"
 	userAgent      = "go-gitlab"
 
-	headerRateLimit = "Ratelimit-Limit"
-	headerRateReset = "Ratelimit-Reset"
+	headerRateLimit  = "Ratelimit-Limit"
+	headerRateReset  = "Ratelimit-Reset"
+	headerRetryAfter = "Retry-After"
 
 	AccessTokenHeaderName = "Private-Token"
 	JobTokenHeaderName    = "Job-Token"
@@ -124,6 +125,10 @@ type Client struct {
 
 	// disableRetries is used to disable the default retry logic.
 	disableRetries bool
+
+	// retryAfterBackoff makes the backoff from a 429 without Ratelimit-Reset
+	// wait for its Retry-After header. Set via WithRetryAfterBackoff.
+	retryAfterBackoff bool
 
 	// onlyIdempotentRetries restricts automatic retries to safe or idempotent
 	// HTTP methods. Set via WithOnlyIdempotentRetries.
@@ -838,7 +843,7 @@ func isMethodIdempotent(method string) bool {
 func (c *Client) retryHTTPBackoff(min, max time.Duration, attemptNum int, resp *http.Response) time.Duration {
 	// Use the rate limit backoff function when we are rate limited.
 	if resp != nil && resp.StatusCode == http.StatusTooManyRequests {
-		return rateLimitBackoff(min, max, attemptNum, resp)
+		return c.rateLimitBackoff(min, max, attemptNum, resp)
 	}
 
 	// Set custom duration's when we experience a service interruption.
@@ -849,13 +854,14 @@ func (c *Client) retryHTTPBackoff(min, max time.Duration, attemptNum int, resp *
 }
 
 // rateLimitBackoff provides a callback for Client.Backoff which will use the
-// Ratelimit-Reset header to determine the time to wait. We add some jitter
-// to prevent a thundering herd.
+// Ratelimit-Reset header to determine the time to wait, or, with
+// WithRetryAfterBackoff, the Retry-After header when Ratelimit-Reset is not
+// set. We add some jitter to prevent a thundering herd.
 //
 // min and max are mainly used for bounding the jitter that will be added to
 // the reset time retrieved from the headers. But if the final wait time is
 // less than min, min will be used instead.
-func rateLimitBackoff(min, max time.Duration, attemptNum int, resp *http.Response) time.Duration {
+func (c *Client) rateLimitBackoff(min, max time.Duration, attemptNum int, resp *http.Response) time.Duration {
 	// First create some jitter bounded by the min and max durations.
 	jitter := time.Duration(rand.Float64() * float64(max-min))
 
@@ -867,15 +873,89 @@ func rateLimitBackoff(min, max time.Duration, attemptNum int, resp *http.Respons
 					min = wait
 				}
 			}
+		} else if wait, ok := c.retryAfterWait(resp, min, jitter); ok {
+			// GitLab's application rate limits answer with Retry-After only,
+			// without Ratelimit-Reset.
+			min = wait
 		} else {
-			// In case the Ratelimit-Reset header is not set, back off an additional
-			// 100% exponentially. With the default milliseconds being set to 100 for
-			// `min`, this makes the 5th retry wait 3.2 seconds (3,200 ms) by default.
+			// In case neither the Ratelimit-Reset header nor a Retry-After
+			// header the client waits for is set, back off an additional
+			// 100% exponentially. With the default milliseconds being set to
+			// 100 for `min`, this makes the 5th retry wait 3.2 seconds
+			// (3,200 ms) by default.
 			min = time.Duration(float64(min) * math.Pow(2, float64(attemptNum)))
 		}
 	}
 
-	return min + jitter
+	return addJitter(min, jitter)
+}
+
+// retryAfterWait returns the time to wait, without the jitter, that the
+// Retry-After header of a rate limited response gives, never less than
+// minWait, and whether the client waits for it. It does only with
+// WithRetryAfterBackoff, for a usable value, and when the wait with its
+// jitter ends before the deadline of the request's context. When the
+// context ends during a wait, go-retryablehttp returns only the context
+// error, so a caller whose deadline is too short for the wait keeps the
+// exponential backoff instead and gets the 429 back once its retries are
+// spent.
+func (c *Client) retryAfterWait(resp *http.Response, minWait, jitter time.Duration) (time.Duration, bool) {
+	if !c.retryAfterBackoff {
+		return 0, false
+	}
+
+	wait := retryAfter(resp.Header.Get(headerRetryAfter))
+	if wait <= 0 {
+		return 0, false
+	}
+	// Only use the Retry-After if the given time to wait is longer.
+	wait = max(wait, minWait)
+
+	if resp.Request != nil {
+		deadline, ok := resp.Request.Context().Deadline()
+		if ok && addJitter(wait, jitter) >= time.Until(deadline) {
+			return 0, false
+		}
+	}
+
+	return wait, true
+}
+
+// addJitter returns wait with jitter added on top. It saturates at the
+// longest duration when the jitter does not fit on top of the wait, instead
+// of wrapping around to a negative wait, which would retry at once. Only a
+// positive jitter is checked: a maximum wait below the minimum makes the
+// jitter negative, which always fits, and math.MaxInt64-jitter would
+// overflow for it.
+func addJitter(wait, jitter time.Duration) time.Duration {
+	if jitter > 0 && wait > math.MaxInt64-jitter {
+		return math.MaxInt64
+	}
+	return wait + jitter
+}
+
+// retryAfter returns the time to wait given by the value of a Retry-After
+// header, which is either a number of seconds or an HTTP date. It returns
+// zero for an empty or invalid value, a number of seconds that is not
+// positive, or a wait too long for a time.Duration. For a date that does not
+// lie in the future it returns a duration that is not positive.
+func retryAfter(v string) time.Duration {
+	if seconds, err := strconv.ParseInt(v, 10, 64); err == nil {
+		// Checked before multiplying, which would wrap around for a value
+		// out of range in either direction.
+		if seconds <= 0 || time.Duration(seconds) > math.MaxInt64/time.Second {
+			return 0
+		}
+		return time.Duration(seconds) * time.Second
+	}
+	if date, err := http.ParseTime(v); err == nil {
+		// time.Until saturates at the longest duration for a date further
+		// away than that.
+		if wait := time.Until(date); wait < math.MaxInt64 {
+			return wait
+		}
+	}
+	return 0
 }
 
 // configureLimiter configures the rate limiter.

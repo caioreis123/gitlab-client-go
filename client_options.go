@@ -135,6 +135,27 @@ func WithResponseLogHook(hook retryablehttp.ResponseLogHook) ClientOptionFunc {
 	}
 }
 
+// WithRetryAfterBackoff makes the client wait for the time the Retry-After
+// header of a 429 response gives before it retries, when the response has no
+// Ratelimit-Reset header. GitLab's application rate limits answer that way,
+// with the period of the limit: a minute for most of them, and up to a day
+// for some. Without this option such a 429 is retried with the exponential
+// backoff, and the caller gets it back within a few seconds once its retries
+// are spent. Ratelimit-Reset takes precedence over Retry-After either way.
+//
+// A wait that would end after the deadline of the request's context takes
+// the exponential backoff instead, so a caller whose deadline is too short
+// for the wait still gets the 429 back rather than the context error.
+//
+// Waiting for Retry-After is planned to become the default behavior in
+// client-go v5.0, with a call-out in v4.0.
+func WithRetryAfterBackoff() ClientOptionFunc {
+	return func(c *Client) error {
+		c.retryAfterBackoff = true
+		return nil
+	}
+}
+
 // WithoutRetries disables the default retry logic.
 func WithoutRetries() ClientOptionFunc {
 	return func(c *Client) error {

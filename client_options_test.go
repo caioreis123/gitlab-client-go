@@ -82,6 +82,24 @@ func TestWithoutRetries(t *testing.T) {
 	assert.True(t, client.disableRetries)
 }
 
+func TestWithRetryAfterBackoff(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a new GitLab client, which does not wait for Retry-After by
+	// default
+	client, err := NewClient("")
+	require.NoError(t, err)
+	assert.False(t, client.retryAfterBackoff, "Retry-After should not be waited for by default")
+
+	// WHEN the WithRetryAfterBackoff option is applied
+	opt := WithRetryAfterBackoff()
+	err = opt(client)
+	require.NoError(t, err)
+
+	// THEN the client waits for Retry-After
+	assert.True(t, client.retryAfterBackoff)
+}
+
 func TestWithCustomRetryMax(t *testing.T) {
 	t.Parallel()
 
