@@ -1,3 +1,20 @@
+## 3.48.0
+
+### 🚀 Features
+
+- feat(client): add option to honor Retry-After when backing off from a 429 ([!3147](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3147)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+- feat(webhooks): add missing fields to IssueEvent ([!3075](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3075)) by [Zubeen](https://gitlab.com/syedzubeen)
+
+
+
+# [3.48.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.47.0...v3.48.0) (2026-11-11)
+
+
+### Features
+
+* **client:** add option to honor Retry-After when backing off from a 429 ([f9389ee](https://gitlab.com/gitlab-org/api/client-go/commit/f9389eebd6d94f242adf44a665169b88e918fbfa))
+* **webhooks:** add missing fields to IssueEvent ([c600770](https://gitlab.com/gitlab-org/api/client-go/commit/c600770fc4d5cb7c95a65bafe72ca4ce7261425e))
+
 ## 3.47.0
 
 ### 🚀 Features
