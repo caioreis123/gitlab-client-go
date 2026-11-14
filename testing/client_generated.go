@@ -62,6 +62,7 @@ type testClientMocks struct {
 	MockGitIgnoreTemplates                  *MockGitIgnoreTemplatesServiceInterface
 	MockGroupAccessTokens                   *MockGroupAccessTokensServiceInterface
 	MockGroupActivityAnalytics              *MockGroupActivityAnalyticsServiceInterface
+	MockGroupApplications                   *MockGroupApplicationsServiceInterface
 	MockGroupBadges                         *MockGroupBadgesServiceInterface
 	MockGroupCluster                        *MockGroupClustersServiceInterface
 	MockGroupCredentials                    *MockGroupCredentialsServiceInterface
@@ -235,6 +236,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	mockGitIgnoreTemplates := NewMockGitIgnoreTemplatesServiceInterface(ctrl)
 	mockGroupAccessTokens := NewMockGroupAccessTokensServiceInterface(ctrl)
 	mockGroupActivityAnalytics := NewMockGroupActivityAnalyticsServiceInterface(ctrl)
+	mockGroupApplications := NewMockGroupApplicationsServiceInterface(ctrl)
 	mockGroupBadges := NewMockGroupBadgesServiceInterface(ctrl)
 	mockGroupCluster := NewMockGroupClustersServiceInterface(ctrl)
 	mockGroupCredentials := NewMockGroupCredentialsServiceInterface(ctrl)
@@ -407,6 +409,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		GitIgnoreTemplates:                  mockGitIgnoreTemplates,
 		GroupAccessTokens:                   mockGroupAccessTokens,
 		GroupActivityAnalytics:              mockGroupActivityAnalytics,
+		GroupApplications:                   mockGroupApplications,
 		GroupBadges:                         mockGroupBadges,
 		GroupCluster:                        mockGroupCluster,
 		GroupCredentials:                    mockGroupCredentials,
@@ -591,6 +594,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 			MockGitIgnoreTemplates:                  mockGitIgnoreTemplates,
 			MockGroupAccessTokens:                   mockGroupAccessTokens,
 			MockGroupActivityAnalytics:              mockGroupActivityAnalytics,
+			MockGroupApplications:                   mockGroupApplications,
 			MockGroupBadges:                         mockGroupBadges,
 			MockGroupCluster:                        mockGroupCluster,
 			MockGroupCredentials:                    mockGroupCredentials,
