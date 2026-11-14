@@ -1202,15 +1202,19 @@ func (s *UsersService) RejectUser(user int64, options ...RequestOptionFunc) (*Re
 // GitLab API docs:
 // https://docs.gitlab.com/api/user_tokens/#list-all-impersonation-tokens-for-a-user
 type ImpersonationToken struct {
-	ID         int64      `json:"id"`
-	Name       string     `json:"name"`
-	Active     bool       `json:"active"`
-	Token      string     `json:"token"`
-	Scopes     []string   `json:"scopes"`
-	Revoked    bool       `json:"revoked"`
-	CreatedAt  *time.Time `json:"created_at"`
-	ExpiresAt  *ISOTime   `json:"expires_at"`
-	LastUsedAt *time.Time `json:"last_used_at"`
+	ID          int64      `json:"id"`
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	Active      bool       `json:"active"`
+	Token       string     `json:"token"`
+	Scopes      []string   `json:"scopes"`
+	Revoked     bool       `json:"revoked"`
+	CreatedAt   *time.Time `json:"created_at"`
+	ExpiresAt   *ISOTime   `json:"expires_at"`
+	LastUsedAt  *time.Time `json:"last_used_at"`
+	// GranularScopes is only set for fine-grained tokens, which are created
+	// with granular scopes instead of Scopes.
+	GranularScopes []*GranularScope `json:"granular_scopes,omitempty"`
 }
 
 // GetAllImpersonationTokensOptions represents the available
@@ -1238,10 +1242,18 @@ func (s *UsersService) GetImpersonationToken(user, token int64, options ...Reque
 	)
 }
 
+// CreateImpersonationTokenOptions represents the available
+// CreateImpersonationToken() options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/user_tokens/#create-an-impersonation-token
 type CreateImpersonationTokenOptions struct {
-	Name      *string    `url:"name,omitempty" json:"name,omitempty"`
-	Scopes    *[]string  `url:"scopes,omitempty" json:"scopes,omitempty"`
-	ExpiresAt *time.Time `url:"expires_at,omitempty" json:"expires_at,omitempty"`
+	Name        *string    `url:"name,omitempty" json:"name,omitempty"`
+	Description *string    `url:"description,omitempty" json:"description,omitempty"`
+	Scopes      *[]string  `url:"scopes,omitempty" json:"scopes,omitempty"`
+	ExpiresAt   *time.Time `url:"expires_at,omitempty" json:"expires_at,omitempty"`
+	// GranularScopes creates a fine-grained token. Cannot be used with Scopes.
+	GranularScopes []*GranularScopeOptions `url:"granular_scopes,omitempty" json:"granular_scopes,omitempty"`
 }
 
 func (s *UsersService) CreateImpersonationToken(user int64, opt *CreateImpersonationTokenOptions, options ...RequestOptionFunc) (*ImpersonationToken, *Response, error) {
@@ -1272,6 +1284,8 @@ type CreatePersonalAccessTokenOptions struct {
 	Description *string   `url:"description,omitempty" json:"description,omitempty"`
 	ExpiresAt   *ISOTime  `url:"expires_at,omitempty" json:"expires_at,omitempty"`
 	Scopes      *[]string `url:"scopes,omitempty" json:"scopes,omitempty"`
+	// GranularScopes creates a fine-grained token. Cannot be used with Scopes.
+	GranularScopes []*GranularScopeOptions `url:"granular_scopes,omitempty" json:"granular_scopes,omitempty"`
 }
 
 func (s *UsersService) CreatePersonalAccessToken(user int64, opt *CreatePersonalAccessTokenOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {
@@ -1293,6 +1307,8 @@ type CreatePersonalAccessTokenForCurrentUserOptions struct {
 	Description *string   `url:"description,omitempty" json:"description,omitempty"`
 	Scopes      *[]string `url:"scopes,omitempty" json:"scopes,omitempty"`
 	ExpiresAt   *ISOTime  `url:"expires_at,omitempty" json:"expires_at,omitempty"`
+	// GranularScopes creates a fine-grained token. Cannot be used with Scopes.
+	GranularScopes []*GranularScopeOptions `url:"granular_scopes,omitempty" json:"granular_scopes,omitempty"`
 }
 
 func (s *UsersService) CreatePersonalAccessTokenForCurrentUser(opt *CreatePersonalAccessTokenForCurrentUserOptions, options ...RequestOptionFunc) (*PersonalAccessToken, *Response, error) {

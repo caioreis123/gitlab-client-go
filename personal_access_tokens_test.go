@@ -150,6 +150,55 @@ func TestGetSinglePersonalAccessTokenByID(t *testing.T) {
 	assert.Equal(t, want, token)
 }
 
+func TestGetSinglePersonalAccessTokenByID_WithGranularScopes(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a fine-grained personal access token with granular scopes
+	// targeting a project, a group, and the user
+	mux.HandleFunc("/api/v4/personal_access_tokens/4", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		mustWriteHTTPResponse(t, w, "testdata/get_personal_access_token_with_granular_scopes.json")
+	})
+
+	// WHEN retrieving the token by its ID
+	token, _, err := client.PersonalAccessTokens.GetSinglePersonalAccessTokenByID(4)
+
+	// THEN the granular scopes are unmarshaled with their targets
+	require.NoError(t, err)
+
+	expiresAt := ISOTime(time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC))
+	want := &PersonalAccessToken{
+		ID:          4,
+		Name:        "fine-grained-token",
+		Description: "Describe fine-grained token",
+		Revoked:     false,
+		CreatedAt:   mustParseTime("2026-07-23T14:31:47.729Z"),
+		UserID:      42,
+		LastUsedAt:  mustParseTime("2026-10-06T17:58:37.550Z"),
+		Active:      true,
+		ExpiresAt:   &expiresAt,
+		GranularScopes: []*GranularScope{
+			{
+				Access:      GranularScopeAccessSelectedMemberships,
+				Permissions: []string{"read_job"},
+				ProjectID:   new(int64(6)),
+			},
+			{
+				Access:      GranularScopeAccessSelectedMemberships,
+				Permissions: []string{"read_job", "read_pipeline"},
+				GroupID:     new(int64(7)),
+			},
+			{
+				Access:      GranularScopeAccessUser,
+				Permissions: []string{"read_user"},
+			},
+		},
+	}
+
+	assert.Equal(t, want, token)
+}
+
 func TestGetSinglePersonalAccessToken(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

@@ -1,0 +1,31 @@
+{
+  "id": 4,
+  "name": "fine-grained-token",
+  "description": "Describe fine-grained token",
+  "revoked": false,
+  "created_at": "2026-07-23T14:31:47.729Z",
+  "user_id": 42,
+  "last_used_at": "2026-10-06T17:58:37.550Z",
+  "active": true,
+  "expires_at": "2027-01-01",
+  "granular_scopes": [
+    {
+      "access": "selected_memberships",
+      "permissions": ["read_job"],
+      "project_id": 6,
+      "group_id": null
+    },
+    {
+      "access": "selected_memberships",
+      "permissions": ["read_job", "read_pipeline"],
+      "project_id": null,
+      "group_id": 7
+    },
+    {
+      "access": "user",
+      "permissions": ["read_user"],
+      "project_id": null,
+      "group_id": null
+    }
+  ]
+}

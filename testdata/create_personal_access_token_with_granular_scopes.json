@@ -1,0 +1,26 @@
+{
+  "id": 5,
+  "name": "mytoken",
+  "description": "Describe mytoken",
+  "revoked": false,
+  "created_at": "2026-11-12T10:00:00.000Z",
+  "user_id": 42,
+  "last_used_at": null,
+  "active": true,
+  "expires_at": "2027-01-01",
+  "token": "glpat-aaaaaaaa-bbbbbbbbb",
+  "granular_scopes": [
+    {
+      "access": "selected_memberships",
+      "permissions": ["read_job"],
+      "project_id": 6,
+      "group_id": null
+    },
+    {
+      "access": "user",
+      "permissions": ["read_user"],
+      "project_id": null,
+      "group_id": null
+    }
+  ]
+}

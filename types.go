@@ -573,6 +573,25 @@ const (
 	PackageHidden  GenericPackageStatusValue = "hidden"
 )
 
+// GranularScopeAccessValue represents the resources a granular scope of a
+// fine-grained access token grants access to.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/user_tokens/#create-a-personal-access-token-for-a-user
+type GranularScopeAccessValue string
+
+// List of available granular scope access values.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/user_tokens/#create-a-personal-access-token-for-a-user
+const (
+	GranularScopeAccessPersonalProjects    GranularScopeAccessValue = "personal_projects"
+	GranularScopeAccessAllMemberships      GranularScopeAccessValue = "all_memberships"
+	GranularScopeAccessSelectedMemberships GranularScopeAccessValue = "selected_memberships"
+	GranularScopeAccessUser                GranularScopeAccessValue = "user"
+	GranularScopeAccessInstance            GranularScopeAccessValue = "instance"
+)
+
 // GroupHookTrigger represents the type of event to trigger for a group
 // hook test.
 type GroupHookTrigger string
