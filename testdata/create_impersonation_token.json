@@ -1,0 +1,14 @@
+{
+  "id": 2,
+  "revoked": false,
+  "user_id": 42,
+  "scopes": ["api"],
+  "token": "glpat-aaaaaaaa-bbbbbbbbb",
+  "active": true,
+  "impersonation": true,
+  "name": "mytoken",
+  "description": "Test Token description",
+  "created_at": "2026-11-12T10:00:00.000Z",
+  "expires_at": "2027-01-01",
+  "last_used_ips": []
+}

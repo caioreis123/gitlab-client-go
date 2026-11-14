@@ -896,6 +896,232 @@ func TestCreatePersonalAccessTokenForCurrentUser(t *testing.T) {
 	assert.Equal(t, want, user)
 }
 
+// granularScopeOptionsForTest returns granular scopes for a project and the
+// user, as sent when creating a fine-grained token.
+func granularScopeOptionsForTest() []*GranularScopeOptions {
+	return []*GranularScopeOptions{
+		{
+			Access:      new(GranularScopeAccessSelectedMemberships),
+			Permissions: []string{"read_job"},
+			ProjectIDs:  []int64{6},
+		},
+		{
+			Access:      new(GranularScopeAccessUser),
+			Permissions: []string{"read_user"},
+		},
+	}
+}
+
+// granularScopesRequestBodyForTest returns the JSON request body encoding of
+// granularScopeOptionsForTest.
+func granularScopesRequestBodyForTest() []any {
+	return []any{
+		map[string]any{
+			"access":      "selected_memberships",
+			"permissions": []any{"read_job"},
+			"project_ids": []any{float64(6)},
+		},
+		map[string]any{
+			"access":      "user",
+			"permissions": []any{"read_user"},
+		},
+	}
+}
+
+// granularScopesForTest returns the granular scopes in
+// testdata/create_personal_access_token_with_granular_scopes.json.
+func granularScopesForTest() []*GranularScope {
+	return []*GranularScope{
+		{
+			Access:      GranularScopeAccessSelectedMemberships,
+			Permissions: []string{"read_job"},
+			ProjectID:   new(int64(6)),
+		},
+		{
+			Access:      GranularScopeAccessUser,
+			Permissions: []string{"read_user"},
+		},
+	}
+}
+
+func TestCreatePersonalAccessToken_WithGranularScopes(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN an administrator creating a fine-grained token for user 42
+	mux.HandleFunc("/api/v4/users/42/personal_access_tokens", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN the granular scopes are sent in the request body
+		testBodyJSON(t, r, map[string]any{
+			"name":            "mytoken",
+			"expires_at":      "2027-01-01",
+			"granular_scopes": granularScopesRequestBodyForTest(),
+		})
+		w.WriteHeader(http.StatusCreated)
+		mustWriteHTTPResponse(t, w, "testdata/create_personal_access_token_with_granular_scopes.json")
+	})
+
+	// WHEN creating the token with granular scopes
+	expiresAt := ISOTime(time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC))
+	token, _, err := client.Users.CreatePersonalAccessToken(42, &CreatePersonalAccessTokenOptions{
+		Name:           new("mytoken"),
+		ExpiresAt:      &expiresAt,
+		GranularScopes: granularScopeOptionsForTest(),
+	})
+
+	// AND the granular scopes of the created token are returned
+	require.NoError(t, err)
+
+	want := &PersonalAccessToken{
+		ID:             5,
+		Name:           "mytoken",
+		Description:    "Describe mytoken",
+		Revoked:        false,
+		CreatedAt:      mustParseTime("2026-11-12T10:00:00.000Z"),
+		UserID:         42,
+		Active:         true,
+		ExpiresAt:      &expiresAt,
+		GranularScopes: granularScopesForTest(),
+		Token:          "glpat-aaaaaaaa-bbbbbbbbb",
+	}
+	assert.Equal(t, want, token)
+}
+
+func TestCreatePersonalAccessTokenForCurrentUser_WithGranularScopes(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN the current user creating a fine-grained token for themselves
+	mux.HandleFunc("/api/v4/user/personal_access_tokens", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN the granular scopes are sent in the request body
+		testBodyJSON(t, r, map[string]any{
+			"name":            "mytoken",
+			"expires_at":      "2027-01-01",
+			"granular_scopes": granularScopesRequestBodyForTest(),
+		})
+		w.WriteHeader(http.StatusCreated)
+		mustWriteHTTPResponse(t, w, "testdata/create_personal_access_token_with_granular_scopes.json")
+	})
+
+	// WHEN creating the token with granular scopes
+	expiresAt := ISOTime(time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC))
+	token, _, err := client.Users.CreatePersonalAccessTokenForCurrentUser(
+		&CreatePersonalAccessTokenForCurrentUserOptions{
+			Name:           new("mytoken"),
+			ExpiresAt:      &expiresAt,
+			GranularScopes: granularScopeOptionsForTest(),
+		},
+	)
+
+	// AND the granular scopes of the created token are returned
+	require.NoError(t, err)
+
+	want := &PersonalAccessToken{
+		ID:             5,
+		Name:           "mytoken",
+		Description:    "Describe mytoken",
+		Revoked:        false,
+		CreatedAt:      mustParseTime("2026-11-12T10:00:00.000Z"),
+		UserID:         42,
+		Active:         true,
+		ExpiresAt:      &expiresAt,
+		GranularScopes: granularScopesForTest(),
+		Token:          "glpat-aaaaaaaa-bbbbbbbbb",
+	}
+	assert.Equal(t, want, token)
+}
+
+func TestCreateImpersonationToken_WithGranularScopes(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN an administrator creating a fine-grained impersonation token for
+	// user 42
+	mux.HandleFunc("/api/v4/users/42/impersonation_tokens", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN the granular scopes are sent in the request body
+		testBodyJSON(t, r, map[string]any{
+			"name":            "mytoken",
+			"expires_at":      "2027-01-01T00:00:00Z",
+			"granular_scopes": granularScopesRequestBodyForTest(),
+		})
+		w.WriteHeader(http.StatusCreated)
+		mustWriteHTTPResponse(t, w, "testdata/create_personal_access_token_with_granular_scopes.json")
+	})
+
+	// WHEN creating the impersonation token with granular scopes
+	expiresAt := time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC)
+	token, _, err := client.Users.CreateImpersonationToken(42, &CreateImpersonationTokenOptions{
+		Name:           new("mytoken"),
+		ExpiresAt:      &expiresAt,
+		GranularScopes: granularScopeOptionsForTest(),
+	})
+
+	// AND the granular scopes of the created token are returned
+	require.NoError(t, err)
+
+	wantExpiresAt := ISOTime(expiresAt)
+	want := &ImpersonationToken{
+		ID:             5,
+		Name:           "mytoken",
+		Description:    "Describe mytoken",
+		Active:         true,
+		Token:          "glpat-aaaaaaaa-bbbbbbbbb",
+		Revoked:        false,
+		CreatedAt:      mustParseTime("2026-11-12T10:00:00.000Z"),
+		ExpiresAt:      &wantExpiresAt,
+		GranularScopes: granularScopesForTest(),
+	}
+	assert.Equal(t, want, token)
+}
+
+func TestCreateImpersonationToken_WithDescription(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN an administrator creating an impersonation token with a
+	// description for user 42
+	mux.HandleFunc("/api/v4/users/42/impersonation_tokens", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		// THEN the description is sent in the request body
+		testBodyJSON(t, r, map[string]any{
+			"name":        "mytoken",
+			"description": "Test Token description",
+			"scopes":      []any{"api"},
+			"expires_at":  "2027-01-01T00:00:00Z",
+		})
+		w.WriteHeader(http.StatusCreated)
+		mustWriteHTTPResponse(t, w, "testdata/create_impersonation_token.json")
+	})
+
+	// WHEN creating the impersonation token with a description
+	expiresAt := time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC)
+	token, _, err := client.Users.CreateImpersonationToken(42, &CreateImpersonationTokenOptions{
+		Name:        new("mytoken"),
+		Description: new("Test Token description"),
+		Scopes:      &[]string{"api"},
+		ExpiresAt:   &expiresAt,
+	})
+
+	// AND the description of the created token is returned
+	require.NoError(t, err)
+
+	wantExpiresAt := ISOTime(expiresAt)
+	want := &ImpersonationToken{
+		ID:          2,
+		Name:        "mytoken",
+		Description: "Test Token description",
+		Active:      true,
+		Token:       "glpat-aaaaaaaa-bbbbbbbbb",
+		Scopes:      []string{"api"},
+		Revoked:     false,
+		CreatedAt:   mustParseTime("2026-11-12T10:00:00.000Z"),
+		ExpiresAt:   &wantExpiresAt,
+	}
+	assert.Equal(t, want, token)
+}
+
 func TestCreateServiceAccountUser(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
