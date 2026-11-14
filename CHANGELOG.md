@@ -1,3 +1,22 @@
+## 3.49.0
+
+### 🚀 Features
+
+- feat: add group applications service ([!2995](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/2995)) by [Miguel Sacristan](https://gitlab.com/miguel.sacristan1)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v4 ([!3175](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3175)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.49.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.48.0...v3.49.0) (2026-11-14)
+
+
+### Features
+
+* add group applications service ([cb0990b](https://gitlab.com/gitlab-org/api/client-go/commit/cb0990b2dff36231e4f1529b35e24069a9de31a8))
+
 ## 3.48.0
 
 ### 🚀 Features
