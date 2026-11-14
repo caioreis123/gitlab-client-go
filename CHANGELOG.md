@@ -1,3 +1,22 @@
+## 3.50.0
+
+### 🚀 Features
+
+- feat(users): add granular scopes support to personal access tokens ([!3178](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3178)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v3.0.6 ([!3176](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3176)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.50.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.49.0...v3.50.0) (2026-11-14)
+
+
+### Features
+
+* **users:** add granular scopes support to personal access tokens ([d7746ba](https://gitlab.com/gitlab-org/api/client-go/commit/d7746ba3aeef64724554a24d80da904912f41ca0))
+
 ## 3.49.0
 
 ### 🚀 Features
