@@ -52,6 +52,7 @@ var serviceMap = map[any]any{
 	&GitIgnoreTemplatesService{}:                  (*GitIgnoreTemplatesServiceInterface)(nil),
 	&GroupAccessTokensService{}:                   (*GroupAccessTokensServiceInterface)(nil),
 	&GroupActivityAnalyticsService{}:              (*GroupActivityAnalyticsServiceInterface)(nil),
+	&GroupApplicationsService{}:                   (*GroupApplicationsServiceInterface)(nil),
 	&GroupBadgesService{}:                         (*GroupBadgesServiceInterface)(nil),
 	&GroupClustersService{}:                       (*GroupClustersServiceInterface)(nil),
 	&GroupCredentialsService{}:                    (*GroupCredentialsServiceInterface)(nil),

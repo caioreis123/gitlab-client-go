@@ -224,6 +224,7 @@ type Client struct {
 	GitIgnoreTemplates                  GitIgnoreTemplatesServiceInterface
 	GroupAccessTokens                   GroupAccessTokensServiceInterface
 	GroupActivityAnalytics              GroupActivityAnalyticsServiceInterface
+	GroupApplications                   GroupApplicationsServiceInterface
 	GroupBadges                         GroupBadgesServiceInterface
 	GroupCluster                        GroupClustersServiceInterface
 	GroupCredentials                    GroupCredentialsServiceInterface
@@ -560,6 +561,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.GitIgnoreTemplates = &GitIgnoreTemplatesService{client: c}
 	c.GroupAccessTokens = &GroupAccessTokensService{client: c}
 	c.GroupActivityAnalytics = &GroupActivityAnalyticsService{client: c}
+	c.GroupApplications = &GroupApplicationsService{client: c}
 	c.GroupBadges = &GroupBadgesService{client: c}
 	c.GroupCluster = &GroupClustersService{client: c}
 	c.GroupCredentials = &GroupCredentialsService{client: c}
