@@ -137,7 +137,7 @@ type MergeRequestApprovalRule struct {
 // MergeRequestApprovalState represents a GitLab merge request approval state.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/merge_request_approvals/#retrieve-approval-state-for-a-merge-request
+// https://docs.gitlab.com/api/merge_request_approvals/#retrieve-approval-details-for-a-merge-request
 type MergeRequestApprovalState struct {
 	ApprovalRulesOverwritten bool                        `json:"approval_rules_overwritten"`
 	Rules                    []*MergeRequestApprovalRule `json:"rules"`
