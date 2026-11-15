@@ -1,3 +1,22 @@
+## 3.51.0
+
+### 🚀 Features
+
+- feat(settings): add o11y_provisioner_url and o11y_provisioner_api_key ([!3180](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3180)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- docs(merge_request_approvals): point MergeRequestApprovalState at the right docs section ([!3120](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3120)) by [Anish Kumar](https://gitlab.com/anishisbusy)
+
+
+
+# [3.51.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.50.0...v3.51.0) (2026-11-15)
+
+
+### Features
+
+* **settings:** add o11y_provisioner_url and o11y_provisioner_api_key ([ca3f779](https://gitlab.com/gitlab-org/api/client-go/commit/ca3f779988e30b25038600e4801646691cfe2f81))
+
 ## 3.50.0
 
 ### 🚀 Features
