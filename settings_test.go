@@ -222,6 +222,45 @@ func TestGetSettings_SearchRateLimitAllowlistRaw(t *testing.T) {
 	assert.Equal(t, "root\nfoo.bar", settings.SearchRateLimitAllowlistRaw)
 }
 
+func TestUpdateSettings_O11yProvisioner(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"o11y_provisioner_api_key": "provisioner-api-key",
+			"o11y_provisioner_url":     "https://provisioner.example.com",
+		})
+
+		// GitLab does not return the API key.
+		fmt.Fprint(w, `{"id":1, "o11y_provisioner_url": "https://provisioner.example.com"}`)
+	})
+
+	settings, _, err := client.Settings.UpdateSettings(&UpdateSettingsOptions{
+		O11yProvisionerAPIKey: new("provisioner-api-key"),
+		O11yProvisionerURL:    new("https://provisioner.example.com"),
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, "https://provisioner.example.com", settings.O11yProvisionerURL)
+}
+
+func TestGetSettings_O11yProvisionerURL(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{"id":1, "o11y_provisioner_url": "https://provisioner.example.com"}`)
+	})
+
+	settings, _, err := client.Settings.GetSettings()
+
+	require.NoError(t, err)
+	assert.Equal(t, "https://provisioner.example.com", settings.O11yProvisionerURL)
+}
+
 func TestSettings_SentryEnabled(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
