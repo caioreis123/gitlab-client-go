@@ -47,6 +47,7 @@ type Attestation struct {
 	PredicateKind string     `json:"predicate_kind"`
 	PredicateType string     `json:"predicate_type"`
 	SubjectDigest string     `json:"subject_digest"`
+	SigningMethod string     `json:"signing_method"`
 	DownloadURL   string     `json:"download_url"`
 }
 
