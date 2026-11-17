@@ -1,3 +1,22 @@
+## 3.52.0
+
+### 🚀 Features
+
+- feat(attestations): add SigningMethod to Attestation ([!3182](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3182)) by [Saahil Sabu Hameed](https://gitlab.com/shameed3)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.10.0 ([!3184](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3184)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.52.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.51.0...v3.52.0) (2026-11-17)
+
+
+### Features
+
+* **attestations:** add SigningMethod to Attestation ([15d300d](https://gitlab.com/gitlab-org/api/client-go/commit/15d300d801599f0f6317b4de64ae41c22ecc40ef))
+
 ## 3.51.0
 
 ### 🚀 Features
