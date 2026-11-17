@@ -25,6 +25,7 @@ func TestListAttestations(t *testing.T) {
 			"predicate_kind": "provenance",
 			"predicate_type": "https://slsa.dev/provenance/v1",
 			"project_id": 1337,
+			"signing_method": "sigstore",
 			"status": "success",
 			"subject_digest": "76c34666f719ef14bd2b124a7db51e9c05e4db2e12a84800296d559064eebe2c",
 			"updated_at": "2025-10-07T20:59:27.085Z"
@@ -48,6 +49,7 @@ func TestListAttestations(t *testing.T) {
 			PredicateKind: "provenance",
 			PredicateType: "https://slsa.dev/provenance/v1",
 			ProjectID:     1337,
+			SigningMethod: "sigstore",
 			Status:        "success",
 			SubjectDigest: "76c34666f719ef14bd2b124a7db51e9c05e4db2e12a84800296d559064eebe2c",
 		},
