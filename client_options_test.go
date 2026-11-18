@@ -100,6 +100,33 @@ func TestWithRetryAfterBackoff(t *testing.T) {
 	assert.True(t, client.retryAfterBackoff)
 }
 
+func TestWithRetryAfterMax(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a new GitLab client, which caps no Retry-After by default
+	client, err := NewClient("")
+	require.NoError(t, err)
+	assert.False(t, client.hasRetryAfterMax)
+
+	// WHEN the WithRetryAfterMax option is applied
+	err = WithRetryAfterMax(time.Minute)(client)
+	require.NoError(t, err)
+
+	// THEN the client caps Retry-After at that duration
+	assert.True(t, client.hasRetryAfterMax)
+	assert.Equal(t, time.Minute, client.retryAfterMax)
+}
+
+func TestWithRetryAfterMax_NegativeIsAnError(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN / WHEN a client is created with a negative WithRetryAfterMax
+	_, err := NewClient("", WithRetryAfterMax(-time.Second))
+
+	// THEN creating the client fails
+	assert.Error(t, err)
+}
+
 func TestWithCustomRetryMax(t *testing.T) {
 	t.Parallel()
 
