@@ -130,6 +130,11 @@ type Client struct {
 	// wait for its Retry-After header. Set via WithRetryAfterBackoff.
 	retryAfterBackoff bool
 
+	// retryAfterMax is the longest Retry-After of a 429 that is retried. It
+	// applies only if hasRetryAfterMax is true. Both set via WithRetryAfterMax.
+	retryAfterMax    time.Duration
+	hasRetryAfterMax bool
+
 	// onlyIdempotentRetries restricts automatic retries to safe or idempotent
 	// HTTP methods. Set via WithOnlyIdempotentRetries.
 	onlyIdempotentRetries bool
@@ -781,7 +786,7 @@ func (c *Client) retryHTTPCheck(ctx context.Context, resp *http.Response, err er
 	// a Retry-After response header to indicate when the server is
 	// available to start processing request from client.
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return true, nil
+		return !c.retryAfterExceedsMax(resp), nil
 	}
 
 	// Check the response code. We retry on 500-range responses to allow
@@ -906,8 +911,9 @@ func (c *Client) retryAfterWait(resp *http.Response, minWait, jitter time.Durati
 		return 0, false
 	}
 
+	// A wait too long for a duration would never end.
 	wait := retryAfter(resp.Header.Get(headerRetryAfter))
-	if wait <= 0 {
+	if wait <= 0 || wait == math.MaxInt64 {
 		return 0, false
 	}
 	// Only use the Retry-After if the given time to wait is longer.
@@ -921,6 +927,15 @@ func (c *Client) retryAfterWait(resp *http.Response, minWait, jitter time.Durati
 	}
 
 	return wait, true
+}
+
+// retryAfterExceedsMax reports whether a 429's Retry-After is longer than
+// WithRetryAfterMax allows. It is false when Ratelimit-Reset is set.
+func (c *Client) retryAfterExceedsMax(resp *http.Response) bool {
+	if !c.hasRetryAfterMax || resp.Header.Get(headerRateReset) != "" {
+		return false
+	}
+	return retryAfter(resp.Header.Get(headerRetryAfter)) > c.retryAfterMax
 }
 
 // addJitter returns wait with jitter added on top. It saturates at the
@@ -938,24 +953,26 @@ func addJitter(wait, jitter time.Duration) time.Duration {
 
 // retryAfter returns the time to wait given by the value of a Retry-After
 // header, which is either a number of seconds or an HTTP date. It returns
-// zero for an empty or invalid value, a number of seconds that is not
-// positive, or a wait too long for a time.Duration. For a date that does not
-// lie in the future it returns a duration that is not positive.
+// zero for an empty or invalid value or a number of seconds that is not
+// positive, and the longest duration for a wait too long for a
+// time.Duration. For a date that does not lie in the future it returns a
+// duration that is not positive.
 func retryAfter(v string) time.Duration {
-	if seconds, err := strconv.ParseInt(v, 10, 64); err == nil {
-		// Checked before multiplying, which would wrap around for a value
-		// out of range in either direction.
-		if seconds <= 0 || time.Duration(seconds) > math.MaxInt64/time.Second {
+	seconds, err := strconv.ParseInt(v, 10, 64)
+	// ParseInt returns the nearest int64 with ErrRange for a value out of range.
+	if err == nil || errors.Is(err, strconv.ErrRange) {
+		if seconds <= 0 {
 			return 0
+		}
+		// Checked before multiplying, which would wrap around.
+		if time.Duration(seconds) > math.MaxInt64/time.Second {
+			return math.MaxInt64
 		}
 		return time.Duration(seconds) * time.Second
 	}
 	if date, err := http.ParseTime(v); err == nil {
-		// time.Until saturates at the longest duration for a date further
-		// away than that.
-		if wait := time.Until(date); wait < math.MaxInt64 {
-			return wait
-		}
+		// time.Until saturates at the longest duration.
+		return time.Until(date)
 	}
 	return 0
 }

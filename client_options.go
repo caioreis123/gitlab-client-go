@@ -18,6 +18,7 @@ package gitlab
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -152,6 +153,25 @@ func WithResponseLogHook(hook retryablehttp.ResponseLogHook) ClientOptionFunc {
 func WithRetryAfterBackoff() ClientOptionFunc {
 	return func(c *Client) error {
 		c.retryAfterBackoff = true
+		return nil
+	}
+}
+
+// WithRetryAfterMax stops retrying a 429 whose Retry-After exceeds maxWait,
+// unless it has a Ratelimit-Reset header. GitLab's application rate limits
+// send the limit's period, up to a day. The cap is per retry, so the total
+// wait can reach maxWait times the retry count. An unparsable Retry-After
+// is ignored.
+//
+// It is checked by the default retry policy, so WithCustomRetry and
+// WithRequestRetry bypass it.
+func WithRetryAfterMax(maxWait time.Duration) ClientOptionFunc {
+	return func(c *Client) error {
+		if maxWait < 0 {
+			return fmt.Errorf("retry after max must not be negative, got %s", maxWait)
+		}
+		c.retryAfterMax = maxWait
+		c.hasRetryAfterMax = true
 		return nil
 	}
 }

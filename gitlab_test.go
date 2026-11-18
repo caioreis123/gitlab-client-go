@@ -2506,6 +2506,262 @@ func TestClient_DefaultRetryPolicy_RetryOnTooManyRequests_AnyMethod(t *testing.T
 	}
 }
 
+func TestClient_DefaultRetryPolicy_RetryAfterOverMaxIsNotRetried(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterMax of a minute and a 429 with a
+	// Retry-After of ten minutes and no Ratelimit-Reset
+	client, err := NewClient("", WithRetryAfterMax(time.Minute))
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{"600"}},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is not retried
+	assert.False(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterAtMaxIsRetried(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterMax of a minute and a 429 with a
+	// Retry-After of a minute
+	client, err := NewClient("", WithRetryAfterMax(time.Minute))
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{"60"}},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is retried
+	assert.True(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterOverMaxAsHTTPDateIsNotRetried(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterMax of a minute and a 429 with a
+	// Retry-After date an hour away
+	client, err := NewClient("", WithRetryAfterMax(time.Minute))
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{time.Now().Add(time.Hour).UTC().Format(http.TimeFormat)}},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is not retried
+	assert.False(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterTooLargeForDurationIsNotRetried(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]string{
+		"seconds over the longest duration": "99999999999",
+		"seconds over the largest int64":    "99999999999999999999",
+		"date over the longest duration":    "Fri, 31 Dec 9999 23:59:59 GMT",
+	}
+
+	for name, retryAfter := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a client with WithRetryAfterMax of a minute and a 429
+			// with a Retry-After too large for a duration
+			client, err := NewClient("", WithRetryAfterMax(time.Minute))
+			require.NoError(t, err)
+
+			resp := &http.Response{
+				StatusCode: http.StatusTooManyRequests,
+				Header:     http.Header{"Retry-After": []string{retryAfter}},
+			}
+
+			// WHEN
+			retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+			// THEN the 429 is not retried
+			assert.False(t, retry)
+			assert.NoError(t, err)
+		})
+	}
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterMaxIgnoredWithRatelimitReset(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterMax of a minute and a 429 with a
+	// Retry-After of ten minutes and a Ratelimit-Reset, which takes
+	// precedence over Retry-After
+	client, err := NewClient("", WithRetryAfterMax(time.Minute))
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header: http.Header{
+			"Retry-After":     []string{"600"},
+			"Ratelimit-Reset": []string{strconv.FormatInt(time.Now().Add(10*time.Minute).Unix(), 10)},
+		},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is retried
+	assert.True(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterMaxIgnoresUnparsableRetryAfter(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterMax of zero and a 429 with a
+	// Retry-After the client cannot parse
+	client, err := NewClient("", WithRetryAfterMax(0))
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{"soon"}},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is retried
+	assert.True(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterMaxZeroDoesNotRetryAnyRetryAfter(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client with WithRetryAfterMax of zero and a 429 with a
+	// Retry-After of one second
+	client, err := NewClient("", WithRetryAfterMax(0))
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{"1"}},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is not retried
+	assert.False(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestClient_DefaultRetryPolicy_RetryAfterNotCappedByDefault(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client without WithRetryAfterMax and a 429 with a Retry-After
+	// of a day
+	client, err := NewClient("")
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{"86400"}},
+	}
+
+	// WHEN
+	retry, err := client.retryHTTPCheck(t.Context(), resp, nil)
+
+	// THEN the 429 is retried
+	assert.True(t, retry)
+	assert.NoError(t, err)
+}
+
+func TestRetryAfterMax_IgnoredWithRequestRetry(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that answers the first request with a 429 carrying a
+	// Retry-After of a second and the next with a 200, and a client with
+	// WithRetryAfterMax of zero
+	var calls atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		if calls.Add(1) == 1 {
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		fmt.Fprint(w, `{"id":1}`)
+	})
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	client, err := NewClient("", WithBaseURL(server.URL), WithRetryAfterMax(0))
+	require.NoError(t, err)
+
+	// WHEN the request sets its own retry check with WithRequestRetry
+	project, _, err := client.Projects.GetProject(1, nil,
+		WithRequestRetry(retryablehttp.DefaultRetryPolicy))
+
+	// THEN the 429 is retried and the request succeeds
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), project.ID)
+	assert.Equal(t, int32(2), calls.Load())
+}
+
+func TestRetryAfterMax_ReturnsThe429WithoutWaiting(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a server that answers every request with a 429 carrying a
+	// Retry-After of a minute, and a client with WithRetryAfterBackoff and
+	// WithRetryAfterMax of ten seconds
+	var calls atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		calls.Add(1)
+		w.Header().Set("Retry-After", "60")
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	client, err := NewClient("",
+		WithBaseURL(server.URL),
+		WithRetryAfterBackoff(),
+		WithRetryAfterMax(10*time.Second),
+	)
+	require.NoError(t, err)
+
+	// WHEN
+	start := time.Now()
+	_, resp, err := client.Projects.GetProject(1, nil)
+	duration := time.Since(start)
+
+	// THEN the caller got the 429 back from the first request, without a
+	// retry or a wait
+	var errResp *ErrorResponse
+	require.ErrorAs(t, err, &errResp)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusTooManyRequests, resp.StatusCode)
+	assert.Equal(t, int32(1), calls.Load())
+	assert.Less(t, duration, 5*time.Second)
+}
+
 // TestClient_DefaultRetryPolicy_RetryOnZeroStatusCode tests retry for status code 0
 //
 // We test for this bogus status code because of AWS ALB, see:
