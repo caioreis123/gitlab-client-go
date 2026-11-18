@@ -1,3 +1,23 @@
+## 3.53.0
+
+### 🚀 Features
+
+- feat(client): add option to cap the Retry-After a 429 is retried for ([!3174](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3174)) by [Jay McCure](https://gitlab.com/jay_mccure)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v3.0.6 ([!3185](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3185)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- chore(deps): update module go.yaml.in/yaml/v3 to v4 ([!3177](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3177)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.53.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.52.0...v3.53.0) (2026-11-18)
+
+
+### Features
+
+* **client:** add option to cap the Retry-After a 429 is retried for ([4764293](https://gitlab.com/gitlab-org/api/client-go/commit/476429387b90072cef89b22c1fa273e2c5d79585))
+
 ## 3.52.0
 
 ### 🚀 Features
