@@ -3,6 +3,7 @@
 package gitlab_test
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -30,7 +31,7 @@ func createTestSystemHook(t *testing.T, client *gitlab.Client) *gitlab.Hook {
 
 	t.Cleanup(func() {
 		_, err := client.SystemHooks.DeleteHook(hook.ID)
-		if err != nil && err.Error() == "404 Not Found" {
+		if errors.Is(err, gitlab.ErrNotFound) {
 			t.Logf("System hook %d already deleted", hook.ID)
 			return
 		}

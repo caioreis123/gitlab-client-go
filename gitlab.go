@@ -78,7 +78,10 @@ const (
 )
 
 var (
-	// ErrNotFound is returned for 404 Not Found errors
+	// ErrNotFound is returned for 404 Not Found errors. A client built with
+	// WithDetailedNotFoundErrors returns a per-request *ErrorResponse that
+	// carries the request and the response body instead, which still
+	// matches errors.Is(err, ErrNotFound) but not err == ErrNotFound.
 	ErrNotFound = &ErrorResponse{
 		StatusCode: http.StatusNotFound,
 		Message:    "Not Found",
@@ -142,6 +145,10 @@ type Client struct {
 	// omitNilOptions makes an options argument holding a nil pointer mean no
 	// options, as an untyped nil does. Set via WithNilOptionsOmitted.
 	omitNilOptions bool
+
+	// detailedNotFoundErrors makes a 404 return a per-request *ErrorResponse
+	// instead of the shared ErrNotFound. Set via WithDetailedNotFoundErrors.
+	detailedNotFoundErrors bool
 
 	// configureLimiterOnce is used to make sure the limiter is configured exactly
 	// once and block all other calls until the initial (one) call is done.
@@ -1418,7 +1425,7 @@ func (c *Client) Do(req *retryablehttp.Request, v any) (*Response, error) {
 
 	response := newResponse(resp)
 
-	err = CheckResponse(resp)
+	err = checkResponse(resp, c.detailedNotFoundErrors)
 	if err != nil {
 		// Even though there was an error, we still return the response
 		// in case the caller wants to inspect it further.
@@ -1549,17 +1556,32 @@ func (e *ErrorResponse) Is(target error) bool {
 }
 
 // CheckResponse checks the API response for errors, and returns them if present.
+// A 404 Not Found response returns the shared ErrNotFound.
 func CheckResponse(r *http.Response) error {
+	return checkResponse(r, false)
+}
+
+// checkResponse checks the API response for errors, and returns them if
+// present. A 404 Not Found response returns the shared ErrNotFound, unless
+// detailedNotFound is set, in which case it returns a per-request
+// *ErrorResponse like any other error status.
+func checkResponse(r *http.Response, detailedNotFound bool) error {
 	switch r.StatusCode {
 	case http.StatusOK, http.StatusCreated, http.StatusAccepted, http.StatusNoContent, http.StatusNotModified:
 		return nil
 	case http.StatusNotFound:
-		return ErrNotFound
+		if !detailedNotFound {
+			return ErrNotFound
+		}
 	}
 
 	errorResponse := &ErrorResponse{
 		StatusCode: r.StatusCode,
 		Response:   r,
+	}
+
+	if r.Body == nil {
+		return errorResponse
 	}
 
 	data, err := io.ReadAll(r.Body)

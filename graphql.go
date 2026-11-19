@@ -129,6 +129,12 @@ func (e *GraphQLResponseError) Error() string {
 	return sb.String()
 }
 
+// Unwrap returns the underlying error, so that errors.Is and errors.As reach
+// the *ErrorResponse of a failed request, for example to match ErrNotFound.
+func (e *GraphQLResponseError) Unwrap() error {
+	return e.Err
+}
+
 // notFoundGraphQLResponseError carries a *GraphQLResponseError and matches
 // ErrNotFound as well. Methods that returned ErrNotFound when GitLab refused
 // them return one instead, so that errors.Is(err, ErrNotFound) still holds on

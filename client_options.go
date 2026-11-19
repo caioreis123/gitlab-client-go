@@ -104,6 +104,23 @@ func WithCustomRetryWaitMinMax(waitMin, waitMax time.Duration) ClientOptionFunc 
 	}
 }
 
+// WithDetailedNotFoundErrors makes a 404 Not Found response return a
+// per-request *ErrorResponse, as every other error status does, instead of
+// the shared ErrNotFound. The error then names the method and URL of the
+// request, and carries the response and its body.
+//
+// The error still matches errors.Is(err, ErrNotFound) and
+// HasStatusCode(err, http.StatusNotFound), but no longer err == ErrNotFound,
+// so switch such comparisons to errors.Is before enabling this option.
+//
+// This is expected to become the default behavior in 4.0.
+func WithDetailedNotFoundErrors() ClientOptionFunc {
+	return func(c *Client) error {
+		c.detailedNotFoundErrors = true
+		return nil
+	}
+}
+
 // WithErrorHandler can be used to configure a custom error handler.
 func WithErrorHandler(handler retryablehttp.ErrorHandler) ClientOptionFunc {
 	return func(c *Client) error {

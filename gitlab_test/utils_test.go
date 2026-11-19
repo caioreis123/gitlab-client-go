@@ -4,6 +4,7 @@ package gitlab_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -261,7 +262,7 @@ func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) (*gitla
 	// Clean up the project hook when the test finishes
 	t.Cleanup(func() {
 		_, err := client.Projects.DeleteProjectHook(pid, hook.ID)
-		if err != nil && err.Error() == "404 Not Found" {
+		if errors.Is(err, gitlab.ErrNotFound) {
 			t.Logf("Project hook %d already deleted", hook.ID)
 			return
 		}
@@ -292,7 +293,7 @@ func CreateTestGroupHook(t *testing.T, gid any, client *gitlab.Client) (*gitlab.
 	// Clean up the group hook when the test finishes
 	t.Cleanup(func() {
 		_, err := client.Groups.DeleteGroupHook(gid, hook.ID)
-		if err != nil && err.Error() == "404 Not Found" {
+		if errors.Is(err, gitlab.ErrNotFound) {
 			t.Logf("Group hook %d already deleted", hook.ID)
 			return
 		}
