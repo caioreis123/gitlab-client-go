@@ -290,6 +290,8 @@ func TestCheckResponseOnUnknownErrorFormat(t *testing.T) {
 
 func TestCheckResponseOnHeadRequestError(t *testing.T) {
 	t.Parallel()
+
+	// GIVEN a HEAD request that the server answers with a 404 and no body
 	c, err := NewClient("")
 	require.NoError(t, err)
 
@@ -302,13 +304,149 @@ func TestCheckResponseOnHeadRequestError(t *testing.T) {
 		Body:       nil,
 	}
 
+	// WHEN the response is checked
 	errResp := CheckResponse(resp)
 
-	assert.ErrorIs(t, errResp, ErrNotFound)
+	// THEN the shared ErrNotFound is returned, so == comparisons still match
+	assert.Same(t, ErrNotFound, errResp)
 	assert.True(t, HasStatusCode(errResp, http.StatusNotFound))
+	assert.EqualError(t, errResp, "404 Not Found")
+}
 
-	want := "404 Not Found"
-	assert.EqualError(t, errResp, want)
+func TestCheckResponseOnNotFoundReturnsErrNotFound(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GET request that the server answers with a 404 and a JSON body
+	c, err := NewClient("")
+	require.NoError(t, err)
+
+	req, err := c.NewRequest(http.MethodGet, "projects/mygroup%2Fmyproject", nil, nil)
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		Request:    req.Request,
+		StatusCode: http.StatusNotFound,
+		Body:       io.NopCloser(strings.NewReader(`{"message":"404 Project Not Found"}`)),
+	}
+
+	// WHEN the response is checked
+	err = CheckResponse(resp)
+
+	// THEN the shared ErrNotFound is returned, so == comparisons still match
+	assert.Same(t, ErrNotFound, err)
+	assert.EqualError(t, err, "404 Not Found")
+}
+
+func TestCheckResponseOnHeadRequestErrorWithDetailedNotFound(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a HEAD request that the server answers with a 404 and no body
+	c, err := NewClient("")
+	require.NoError(t, err)
+
+	req, err := c.NewRequest(http.MethodHead, "test", nil, nil)
+	require.NoError(t, err)
+
+	resp := &http.Response{
+		Request:    req.Request,
+		StatusCode: http.StatusNotFound,
+		Body:       nil,
+	}
+
+	// WHEN the response is checked with detailed 404 errors
+	errResp := checkResponse(resp, true)
+
+	// THEN the error names the request and still matches ErrNotFound
+	assert.NotSame(t, ErrNotFound, errResp)
+	require.ErrorIs(t, errResp, ErrNotFound)
+	assert.True(t, HasStatusCode(errResp, http.StatusNotFound))
+	assert.EqualError(t, errResp, "HEAD https://gitlab.com/api/v4/test: 404")
+}
+
+func TestCheckResponseOnNotFoundWithDetailedNotFoundKeepsRequest(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GET request that the server answers with a 404 and a JSON body
+	c, err := NewClient("")
+	require.NoError(t, err)
+
+	req, err := c.NewRequest(http.MethodGet, "projects/mygroup%2Fmyproject", nil, nil)
+	require.NoError(t, err)
+
+	body := `{"message":"404 Project Not Found"}`
+	resp := &http.Response{
+		Request:    req.Request,
+		StatusCode: http.StatusNotFound,
+		Body:       io.NopCloser(strings.NewReader(body)),
+	}
+
+	// WHEN the response is checked with detailed 404 errors
+	err = checkResponse(resp, true)
+
+	// THEN the error includes the method, URL, status and message
+	want := "GET https://gitlab.com/api/v4/projects/mygroup%2Fmyproject: " +
+		"404 {message: 404 Project Not Found}"
+	assert.EqualError(t, err, want)
+
+	// AND it still matches ErrNotFound and the 404 status code
+	require.ErrorIs(t, err, ErrNotFound)
+	assert.True(t, HasStatusCode(err, http.StatusNotFound))
+
+	// AND it is a per-request value that carries the response and body
+	assert.NotSame(t, ErrNotFound, err)
+	errResp, ok := errors.AsType[*ErrorResponse](err)
+	require.True(t, ok)
+	assert.Same(t, resp, errResp.Response)
+	assert.JSONEq(t, body, string(errResp.Body))
+	assert.Equal(t, "{message: 404 Project Not Found}", errResp.Message)
+
+	// AND the shared ErrNotFound value is left untouched
+	assert.Nil(t, ErrNotFound.Response)
+	assert.EqualError(t, ErrNotFound, "404 Not Found")
+}
+
+func TestClientDo_notFoundReturnsErrNotFound(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a default client and an endpoint that returns a 404
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/projects/mygroup%2Fmyproject", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		w.WriteHeader(http.StatusNotFound)
+		fmt.Fprint(w, `{"message":"404 Project Not Found"}`)
+	})
+
+	// WHEN the project is requested
+	_, resp, err := client.Projects.GetProject("mygroup/myproject", nil)
+
+	// THEN the shared ErrNotFound is returned, so == comparisons still match
+	assert.Same(t, ErrNotFound, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestClientDo_notFoundWithDetailedNotFoundKeepsRequestURL(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithDetailedNotFoundErrors and an endpoint
+	// that returns a 404 for a missing project
+	mux, client := setup(t, WithDetailedNotFoundErrors())
+	mux.HandleFunc("/api/v4/projects/mygroup%2Fmyproject", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		w.WriteHeader(http.StatusNotFound)
+		fmt.Fprint(w, `{"message":"404 Project Not Found"}`)
+	})
+
+	// WHEN the project is requested
+	_, resp, err := client.Projects.GetProject("mygroup/myproject", nil)
+
+	// THEN the error names the URL the request went to
+	require.ErrorIs(t, err, ErrNotFound)
+	assert.NotSame(t, ErrNotFound, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	assert.ErrorContains(t, err, "GET "+client.BaseURL().String()+"projects/mygroup%2Fmyproject: 404")
+	assert.ErrorContains(t, err, "404 Project Not Found")
 }
 
 func TestRequestWithContext(t *testing.T) {

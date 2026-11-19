@@ -554,6 +554,87 @@ func TestGraphQL_Do_ErrorNoMessages(t *testing.T) {
 	assert.ErrorContains(t, err, `{key: whuat} (no additional error messages)`)
 }
 
+func TestGraphQL_Do_NotFoundWithJSONBody(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a default client and a GraphQL endpoint that answers with a 404
+	// and a JSON body
+	mux, client := setup(t)
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusNotFound)
+		fmt.Fprint(w, `{"message":"404 Not Found"}`)
+	})
+
+	// WHEN a query is sent
+	var response struct{}
+	_, err := client.GraphQL.Do(GraphQLQuery{Query: `query { currentUser { id } }`}, &response)
+
+	// THEN the error wraps the shared ErrNotFound, as before
+	require.ErrorIs(t, err, ErrNotFound)
+	assert.True(t, HasStatusCode(err, http.StatusNotFound))
+	assert.Equal(t, http.StatusNotFound, StatusCode(err))
+	assert.EqualError(t, err, "failed to execute GraphQL query: 404 Not Found")
+}
+
+func TestGraphQL_Do_NotFoundWithJSONBodyAndDetailedNotFound(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client built with WithDetailedNotFoundErrors and a GraphQL
+	// endpoint that answers with a 404 and a JSON body
+	mux, client := setup(t, WithDetailedNotFoundErrors())
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusNotFound)
+		fmt.Fprint(w, `{"message":"404 Not Found"}`)
+	})
+
+	// WHEN a query is sent
+	var response struct{}
+	_, err := client.GraphQL.Do(GraphQLQuery{Query: `query { currentUser { id } }`}, &response)
+
+	// THEN the error is a *GraphQLResponseError
+	var gqlErr *GraphQLResponseError
+	require.ErrorAs(t, err, &gqlErr)
+
+	// AND it still matches ErrNotFound and the 404 status code
+	require.ErrorIs(t, err, ErrNotFound)
+	assert.True(t, HasStatusCode(err, http.StatusNotFound))
+	assert.Equal(t, http.StatusNotFound, StatusCode(err))
+
+	// AND it names the GraphQL URL the request went to
+	assert.ErrorContains(t, err, "POST "+client.BaseURL().Scheme+"://"+
+		client.BaseURL().Host+"/api/graphql: 404")
+}
+
+func TestGraphQL_Do_ErrorWithMessagesKeepsStatusCode(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQL endpoint that answers with a 400 and GraphQL errors
+	mux, client := setup(t)
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusBadRequest)
+		fmt.Fprint(w, `{"errors": [{"message": "bad request"}]}`)
+	})
+
+	// WHEN a query is sent
+	var response struct{}
+	_, err := client.GraphQL.Do(GraphQLQuery{Query: `query { currentUser { id } }`}, &response)
+
+	// THEN the GraphQL messages are kept
+	var gqlErr *GraphQLResponseError
+	require.ErrorAs(t, err, &gqlErr)
+	assert.Equal(t, "bad request", gqlErr.Errors.Errors[0].Message)
+
+	// AND the underlying *ErrorResponse is reachable through the chain
+	var errResp *ErrorResponse
+	require.ErrorAs(t, err, &errResp)
+	assert.Equal(t, http.StatusBadRequest, errResp.StatusCode)
+	assert.True(t, HasStatusCode(err, http.StatusBadRequest))
+	assert.NotErrorIs(t, err, ErrNotFound)
+}
+
 // graphQLUploadOpaqueInput marshals itself, so the position of an upload
 // held inside it cannot be derived from its Go type.
 type graphQLUploadOpaqueInput struct {

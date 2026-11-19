@@ -127,6 +127,24 @@ func TestWithRetryAfterMax_NegativeIsAnError(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestWithDetailedNotFoundErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a new GitLab client, which returns the shared ErrNotFound by
+	// default
+	client, err := NewClient("")
+	require.NoError(t, err)
+	assert.False(t, client.detailedNotFoundErrors, "404s should return ErrNotFound by default")
+
+	// WHEN the WithDetailedNotFoundErrors option is applied
+	opt := WithDetailedNotFoundErrors()
+	err = opt(client)
+	require.NoError(t, err)
+
+	// THEN the client returns a per-request error for 404s
+	assert.True(t, client.detailedNotFoundErrors)
+}
+
 func TestWithCustomRetryMax(t *testing.T) {
 	t.Parallel()
 
