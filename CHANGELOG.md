@@ -1,3 +1,18 @@
+## 3.53.1
+
+### 🐛 Bug Fixes
+
+- feat(client): add option to keep the request URL on 404 errors ([!3179](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3179)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+
+
+## [3.53.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.53.0...v3.53.1) (2026-11-19)
+
+
+### Features
+
+* **client:** add option to keep the request URL on 404 errors ([b52c8f9](https://gitlab.com/gitlab-org/api/client-go/commit/b52c8f9ea445e75c2f71fbf062acb241f6643b0b))
+
 ## 3.53.0
 
 ### 🚀 Features
