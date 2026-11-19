@@ -112,7 +112,7 @@ func TestUpdateProjectSettings(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
 
-	customLevel := notificationLevelTypes["custom"]
+	customLevel := CustomNotificationLevel
 	options := NotificationSettingsOptions{
 		Level:        &customLevel,
 		NewEpic:      new(true),
