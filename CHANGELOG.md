@@ -1,3 +1,18 @@
+## 3.54.1
+
+### 🐛 Bug Fixes
+
+- fix(types): avoid panic on unknown notification level ([!3190](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3190)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+
+
+
+## [3.54.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.54.0...v3.54.1) (2026-11-20)
+
+
+### Bug Fixes
+
+* **types:** avoid panic on unknown notification level ([dcfbdd4](https://gitlab.com/gitlab-org/api/client-go/commit/dcfbdd4ed1b194d08c9d9f43a0c115ab5ea1867b))
+
 ## 3.54.0
 
 ### 🚀 Features
