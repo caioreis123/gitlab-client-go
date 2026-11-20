@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestListAttestations(t *testing.T) {
@@ -73,4 +74,57 @@ func TestDownloadAttestation(t *testing.T) {
 	assert.NotNil(t, resp)
 
 	assert.Equal(t, []byte(expectedOut), outBytes)
+}
+
+func TestListSigningCertificates(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a project with an inactive and an active signing certificate
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/projects/1337/attestations/signing_certificates", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		testURL(t, r, "/api/v4/projects/1337/attestations/signing_certificates?page=1&per_page=2")
+		fmt.Fprint(w, `[
+		{
+			"id": 1,
+			"certificate": "-----BEGIN CERTIFICATE-----\nMIIBjTCCATSgAwIBAgIUVlaC...\n-----END CERTIFICATE-----\n",
+			"active": false,
+			"expires_at": "2036-09-15T10:00:00.000Z",
+			"created_at": "2026-09-15T10:00:00.123Z"
+		},
+		{
+			"id": 2,
+			"certificate": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVqgAwIBAgIUJ...\n-----END CERTIFICATE-----\n",
+			"active": true,
+			"expires_at": "2036-10-22T07:08:25.000Z",
+			"created_at": "2026-10-22T07:08:25.643Z"
+		}
+		]`)
+	})
+
+	// WHEN listing the first page of the project's signing certificates
+	certificates, resp, err := client.Attestations.ListSigningCertificates("1337", &ListSigningCertificatesOptions{
+		ListOptions: ListOptions{Page: 1, PerPage: 2},
+	})
+	require.NoError(t, err)
+	assert.NotNil(t, resp)
+
+	// THEN both certificates are returned, including the inactive one
+	want := []*SigningCertificate{
+		{
+			ID:          1,
+			Certificate: "-----BEGIN CERTIFICATE-----\nMIIBjTCCATSgAwIBAgIUVlaC...\n-----END CERTIFICATE-----\n",
+			Active:      false,
+			ExpiresAt:   mustParseTime("2036-09-15T10:00:00.000Z"),
+			CreatedAt:   mustParseTime("2026-09-15T10:00:00.123Z"),
+		},
+		{
+			ID:          2,
+			Certificate: "-----BEGIN CERTIFICATE-----\nMIIBszCCAVqgAwIBAgIUJ...\n-----END CERTIFICATE-----\n",
+			Active:      true,
+			ExpiresAt:   mustParseTime("2036-10-22T07:08:25.000Z"),
+			CreatedAt:   mustParseTime("2026-10-22T07:08:25.643Z"),
+		},
+	}
+	assert.Equal(t, want, certificates)
 }
