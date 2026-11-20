@@ -497,3 +497,59 @@ func TestLabelOptions_JSONRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+func TestNotificationLevelValue_UnmarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		input string
+		want  NotificationLevelValue
+	}{
+		"name":         {input: `"watch"`, want: WatchNotificationLevel},
+		"last name":    {input: `"custom"`, want: CustomNotificationLevel},
+		"number":       {input: `2`, want: WatchNotificationLevel},
+		"unknown name": {input: `"unknown"`, want: DisabledNotificationLevel},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a notification level encoded as JSON
+			var got NotificationLevelValue
+
+			// WHEN it is unmarshaled
+			err := json.Unmarshal([]byte(tt.input), &got)
+
+			// THEN it decodes to the matching level
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestNotificationLevelValue_String(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		level NotificationLevelValue
+		want  string
+	}{
+		"known":    {level: WatchNotificationLevel, want: "watch"},
+		"too big":  {level: 99, want: "disabled"},
+		"negative": {level: -1, want: "disabled"},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a notification level
+			// WHEN it is converted to a string
+			got := tt.level.String()
+
+			// THEN it returns its name, or "disabled" if it has no name
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

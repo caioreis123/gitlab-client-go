@@ -796,6 +796,9 @@ type NotificationLevelValue int
 
 // String implements the fmt.Stringer interface.
 func (l NotificationLevelValue) String() string {
+	if l < 0 || int(l) >= len(notificationLevelNames) {
+		return notificationLevelNames[DisabledNotificationLevel]
+	}
 	return notificationLevelNames[l]
 }
 
@@ -815,7 +818,8 @@ func (l *NotificationLevelValue) UnmarshalJSON(data []byte) error {
 	case float64:
 		*l = NotificationLevelValue(raw)
 	case string:
-		*l = notificationLevelTypes[raw]
+		// Unknown names fall back to DisabledNotificationLevel.
+		*l = NotificationLevelValue(max(slices.Index(notificationLevelNames[:], raw), 0))
 	case nil:
 		// No action needed.
 	default:
@@ -842,15 +846,6 @@ var notificationLevelNames = [...]string{
 	"global",
 	"mention",
 	"custom",
-}
-
-var notificationLevelTypes = map[string]NotificationLevelValue{
-	"disabled":      DisabledNotificationLevel,
-	"participating": ParticipatingNotificationLevel,
-	"watch":         WatchNotificationLevel,
-	"global":        GlobalNotificationLevel,
-	"mention":       MentionNotificationLevel,
-	"custom":        CustomNotificationLevel,
 }
 
 // DependencyPackageManagerValue represents a dependency package manager.
