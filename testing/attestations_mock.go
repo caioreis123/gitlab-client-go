@@ -128,3 +128,48 @@ func (c *MockAttestationsServiceInterfaceListAttestationsCall) DoAndReturn(f fun
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
+
+// ListSigningCertificates mocks base method.
+func (m *MockAttestationsServiceInterface) ListSigningCertificates(pid any, opt *gitlab.ListSigningCertificatesOptions, options ...gitlab.RequestOptionFunc) ([]*gitlab.SigningCertificate, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListSigningCertificates", varargs...)
+	ret0, _ := ret[0].([]*gitlab.SigningCertificate)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListSigningCertificates indicates an expected call of ListSigningCertificates.
+func (mr *MockAttestationsServiceInterfaceMockRecorder) ListSigningCertificates(pid, opt any, options ...any) *MockAttestationsServiceInterfaceListSigningCertificatesCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSigningCertificates", reflect.TypeOf((*MockAttestationsServiceInterface)(nil).ListSigningCertificates), varargs...)
+	return &MockAttestationsServiceInterfaceListSigningCertificatesCall{Call: call}
+}
+
+// MockAttestationsServiceInterfaceListSigningCertificatesCall wrap *gomock.Call
+type MockAttestationsServiceInterfaceListSigningCertificatesCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockAttestationsServiceInterfaceListSigningCertificatesCall) Return(arg0 []*gitlab.SigningCertificate, arg1 *gitlab.Response, arg2 error) *MockAttestationsServiceInterfaceListSigningCertificatesCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockAttestationsServiceInterfaceListSigningCertificatesCall) Do(f func(any, *gitlab.ListSigningCertificatesOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.SigningCertificate, *gitlab.Response, error)) *MockAttestationsServiceInterfaceListSigningCertificatesCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockAttestationsServiceInterfaceListSigningCertificatesCall) DoAndReturn(f func(any, *gitlab.ListSigningCertificatesOptions, ...gitlab.RequestOptionFunc) ([]*gitlab.SigningCertificate, *gitlab.Response, error)) *MockAttestationsServiceInterfaceListSigningCertificatesCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
