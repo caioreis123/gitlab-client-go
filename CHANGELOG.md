@@ -1,3 +1,22 @@
+## 3.54.0
+
+### 🚀 Features
+
+- feat(attestations): add ListSigningCertificates ([!3183](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3183)) by [Saahil Sabu Hameed](https://gitlab.com/shameed3)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v4 ([!3186](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3186)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.54.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.53.1...v3.54.0) (2026-11-20)
+
+
+### Features
+
+* **attestations:** add ListSigningCertificates ([e2966c8](https://gitlab.com/gitlab-org/api/client-go/commit/e2966c8204766ea065fd7a2abc54c728790c7d16))
+
 ## 3.53.1
 
 ### 🐛 Bug Fixes
