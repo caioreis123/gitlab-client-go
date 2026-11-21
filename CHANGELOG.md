@@ -1,3 +1,22 @@
+## 3.55.0
+
+### 🚀 Features
+
+- feat(boards): add status_id support to issue board lists ([!3083](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3083)) by [Daniel Ziegenberg](https://gitlab.com/ziegenberg)
+
+### 🔄 Other Changes
+
+- chore(deps): update module go.yaml.in/yaml/v3 to v3.0.6 ([!3191](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3191)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.55.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.54.1...v3.55.0) (2026-11-21)
+
+
+### Features
+
+* **boards:** add status_id support to issue board lists ([ee75dfc](https://gitlab.com/gitlab-org/api/client-go/commit/ee75dfce49e4dee3ae02e37c6abe59424f6218dd))
+
 ## 3.54.1
 
 ### 🐛 Bug Fixes
