@@ -1,10 +1,12 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -473,6 +475,22 @@ func TestIssueBoardsService_GetIssueBoardLists(t *testing.T) {
 				"max_issue_count": 0,
 				"max_issue_weight": 0,
 				"limit_metric":  null
+			  },
+			  {
+				"id" : 4,
+				"position" : 4,
+				"max_issue_count": 0,
+				"max_issue_weight": 0,
+				"limit_metric":  null,
+				"status" : {
+				  "id" : 1,
+				  "name" : "To do",
+				  "icon_name" : "status-waiting",
+				  "color" : "#737278",
+				  "position" : 0,
+				  "description" : "Issues that have not been started",
+				  "category" : "to_do"
+				}
 			  }
 			]
 		`)
@@ -502,6 +520,19 @@ func TestIssueBoardsService_GetIssueBoardLists(t *testing.T) {
 				Color: "#FF5F00",
 			},
 			Position: 3,
+		},
+		{
+			ID:       4,
+			Position: 4,
+			Status: &BoardListStatus{
+				ID:          1,
+				Name:        "To do",
+				IconName:    "status-waiting",
+				Color:       "#737278",
+				Position:    0,
+				Description: "Issues that have not been started",
+				Category:    "to_do",
+			},
 		},
 	}
 
@@ -628,6 +659,58 @@ func TestIssueBoardsService_CreateIssueBoardList(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, bl)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestIssueBoardsService_CreateIssueBoardList_WithStatus(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	got := &CreateIssueBoardListOptions{}
+	mux.HandleFunc("/api/v4/projects/5/boards/1/lists", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		err := json.NewDecoder(r.Body).Decode(got)
+		assert.NoError(t, err)
+
+		fmt.Fprintf(w, `
+		  {
+			"id" : 1,
+			"position" : 1,
+			"max_issue_count": 0,
+			"max_issue_weight": 0,
+			"limit_metric":  null,
+			"status" : {
+			  "id" : 1,
+			  "name" : "To do",
+			  "icon_name" : "status-waiting",
+			  "color" : "#737278",
+			  "position" : 0,
+			  "description" : "Issues that have not been started",
+			  "category" : "to_do"
+			}
+		  }
+		`)
+	})
+
+	want := &BoardList{
+		ID:       1,
+		Position: 1,
+		Status: &BoardListStatus{
+			ID:          1,
+			Name:        "To do",
+			IconName:    "status-waiting",
+			Color:       "#737278",
+			Position:    0,
+			Description: "Issues that have not been started",
+			Category:    "to_do",
+		},
+	}
+
+	statusID := int64(1)
+	bl, resp, err := client.Boards.CreateIssueBoardList(5, 1, &CreateIssueBoardListOptions{StatusID: &statusID}, nil)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, want, bl)
+	require.Equal(t, &statusID, got.StatusID)
 }
 
 func TestIssueBoardsService_UpdateIssueBoardList(t *testing.T) {
