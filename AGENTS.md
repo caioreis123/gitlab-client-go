@@ -82,6 +82,27 @@ func TestGetUser(t *testing.T) {
 }
 ```
 
+### Test Scenarios and Coverage
+
+Write one `Test*` function per scenario. Do not chain distinct scenarios
+(success, invalid ID, request-option error, 404) in one function, and do not use
+table-driven loops for them. A failed `require` in a chained test hides later
+cases, and `go test -run` cannot isolate them. Follow the split already used in
+the file.
+
+Assertions must exercise the new code path:
+
+- Send every new field in create and update tests, so a wrong struct tag is
+  caught. Include the field in list and get fixtures too.
+- Cover both marshal and unmarshal when a type is used in both directions.
+- Use inputs that the code transforms (for example, path values that
+  `PathEscape` changes, like `my-org/my-group`), not trivial ones.
+- Test boundaries: zero, negative, overflow and out-of-range values.
+- When code accepts several input forms (for example, a header as seconds or
+  as an HTTP date), cover each form or document the gap.
+- Add a test for every new error path, including JSON error responses and
+  GraphQL errors.
+
 ## Code Formatting and Linting
 
 ### Formatting
@@ -200,6 +221,17 @@ type CreateProjectOptions struct {
 }
 ```
 
+#### Match the Documented API
+
+- Only add fields and options that are documented in the public GitLab API
+  docs, or are explicitly documented as experimental. Do not add undocumented
+  attributes. If the docs are missing the attribute, open a docs MR first and
+  link it.
+- Compare the struct against the docs for documented attributes it lacks.
+- Mark fields that the docs call experimental as experimental in the comment.
+- Note whether an endpoint or field is CE or EE only.
+- Verify that each docs URL and `#anchor` points to the correct section.
+
 #### Parameter Validation
 
 - Use `any` type for project/group IDs to support both int64 and string. 
@@ -270,6 +302,29 @@ func (s *ServiceName) MethodName(opt *MethodOptions, options ...RequestOptionFun
 
 - Do not use `interface{}`, use the `any` alias instead!
 - Do not use `int`, use `int64` instead! This applies to both slices and maps.
+
+### Backward Compatibility
+
+Do not silently change default behavior for existing callers (error values,
+retry or blocking behavior, response handling).
+
+- Add an opt-in option instead of changing the default.
+- Keep existing error matching working (for example, `errors.Is` against an
+  existing sentinel error). Add `Unwrap` to new error types, like sibling
+  errors.
+- In the option or deprecation comment, name the major version plan, such as
+  "opt-in now, default in the next major release".
+- Call out behavior changes in the MR description so release notes include
+  them. Use a `feat` title (not `fix`) for user-visible behavior changes.
+
+### Naming and Idioms
+
+- Follow the naming and patterns already used in the same file and its
+  siblings, including spelling and capitalization of identifiers.
+- Name helpers positively. Avoid helpers that are only used negated; add the
+  positive form instead (for example, `isNonNilOptions` over `!isNilOptions`).
+- Do not use the deprecated `Ptr(...)` in new code or tests. Use `new(...)`.
+- Register new API path templates with `route()` from `route.go`.
 
 ## Pre-commit Checklist
 
