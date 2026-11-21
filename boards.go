@@ -140,9 +140,10 @@ type BoardList struct {
 	// LimitMetric names what the two limits above count: issue_count,
 	// issue_weights or all_metrics. It is empty when none is set, and GitLab
 	// sends it, with the limits, where the list has them available.
-	LimitMetric string     `json:"limit_metric"`
-	Milestone   *Milestone `json:"milestone"`
-	Position    int64      `json:"position"`
+	LimitMetric string           `json:"limit_metric"`
+	Milestone   *Milestone       `json:"milestone"`
+	Position    int64            `json:"position"`
+	Status      *BoardListStatus `json:"status"`
 }
 
 func (b BoardList) String() string {
@@ -160,6 +161,23 @@ type BoardListAssignee struct {
 
 func (a BoardListAssignee) String() string {
 	return Stringify(a)
+}
+
+// BoardListStatus represents a GitLab board list status.
+//
+// GitLab API docs: https://docs.gitlab.com/api/boards/
+type BoardListStatus struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	IconName    string `json:"icon_name"`
+	Color       string `json:"color"`
+	Position    int64  `json:"position"`
+	Description string `json:"description"`
+	Category    string `json:"category"`
+}
+
+func (s BoardListStatus) String() string {
+	return Stringify(s)
 }
 
 // CreateIssueBoardOptions represents the available CreateIssueBoard() options.
@@ -266,6 +284,7 @@ type CreateIssueBoardListOptions struct {
 	AssigneeID  *int64 `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
 	MilestoneID *int64 `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
 	IterationID *int64 `url:"iteration_id,omitempty" json:"iteration_id,omitempty"`
+	StatusID    *int64 `url:"status_id,omitempty" json:"status_id,omitempty"`
 }
 
 func (s *IssueBoardsService) CreateIssueBoardList(pid any, board int64, opt *CreateIssueBoardListOptions, options ...RequestOptionFunc) (*BoardList, *Response, error) {

@@ -218,9 +218,9 @@ func (s *GroupIssueBoardsService) GetGroupIssueBoardList(gid any, board, list in
 }
 
 // CreateGroupIssueBoardListOptions represents the available
-// CreateGroupIssueBoardList() options. GitLab takes exactly one of the four
-// list types; assignee, milestone, and iteration lists are Premium and
-// Ultimate only.
+// CreateGroupIssueBoardList() options. GitLab takes exactly one of the five
+// list types; assignee, milestone, iteration, and status lists are Premium
+// and Ultimate only.
 //
 // GitLab API docs:
 // https://docs.gitlab.com/api/group_boards/#new-group-issue-board-list
@@ -229,6 +229,7 @@ type CreateGroupIssueBoardListOptions struct {
 	AssigneeID  *int64 `url:"assignee_id,omitempty" json:"assignee_id,omitempty"`
 	MilestoneID *int64 `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
 	IterationID *int64 `url:"iteration_id,omitempty" json:"iteration_id,omitempty"`
+	StatusID    *int64 `url:"status_id,omitempty" json:"status_id,omitempty"`
 }
 
 func (s *GroupIssueBoardsService) CreateGroupIssueBoardList(gid any, board int64, opt *CreateGroupIssueBoardListOptions, options ...RequestOptionFunc) (*BoardList, *Response, error) {

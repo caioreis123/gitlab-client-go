@@ -1,10 +1,12 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -778,6 +780,58 @@ func TestGroupIssueBoardsService_CreateGroupIssueBoardList(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, bl)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestGroupIssueBoardsService_CreateGroupIssueBoardList_WithStatus(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	got := map[string]any{}
+	mux.HandleFunc("/api/v4/groups/5/boards/1/lists", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		err := json.NewDecoder(r.Body).Decode(&got)
+		assert.NoError(t, err)
+
+		fmt.Fprintf(w, `
+		  {
+			"id" : 9,
+			"label": null,
+			"position" : 0,
+			"status" : {
+			  "id" : 1,
+			  "name" : "To do",
+			  "icon_name" : "status-waiting",
+			  "color" : "#737278",
+			  "position" : 0,
+			  "description" : "Issues that have not been started",
+			  "category" : "to_do"
+			}
+		  }
+		`)
+	})
+
+	want := &BoardList{
+		ID:       9,
+		Label:    nil,
+		Position: 0,
+		Status: &BoardListStatus{
+			ID:          1,
+			Name:        "To do",
+			IconName:    "status-waiting",
+			Color:       "#737278",
+			Position:    0,
+			Description: "Issues that have not been started",
+			Category:    "to_do",
+		},
+	}
+
+	statusID := int64(1)
+	bl, resp, err := client.GroupIssueBoards.CreateGroupIssueBoardList(5, 1, &CreateGroupIssueBoardListOptions{StatusID: &statusID}, nil)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, want, bl)
+	assert.NotContains(t, got, "label_id")
+	assert.EqualValues(t, 1, got["status_id"])
 }
 
 func TestGroupIssueBoardsService_UpdateIssueBoardList(t *testing.T) {
