@@ -5,6 +5,7 @@ package gitlab_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -70,13 +71,9 @@ func TestWorkItemLifeCycle(t *testing.T) {
 	require.NoError(t, err, "ListWorkItems failed")
 
 	// THEN the created work item should appear in the list
-	var found bool
-	for _, wi := range workItems {
-		if wi.IID == createdWI.IID {
-			found = true
-			break
-		}
-	}
+	found := slices.ContainsFunc(workItems, func(wi *gitlab.WorkItem) bool {
+		return wi.IID == createdWI.IID
+	})
 	assert.True(t, found, "Created work item not found in ListWorkItems results")
 
 	// STEP 3: Update the work item

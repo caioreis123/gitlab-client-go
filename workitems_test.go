@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -1939,10 +1941,7 @@ func TestWorkItem_MarshalJSON_SnakeCaseKeys(t *testing.T) {
 	var raw map[string]any
 	require.NoError(t, json.Unmarshal(data, &raw))
 
-	keys := make([]string, 0, len(raw))
-	for k := range raw {
-		keys = append(keys, k)
-	}
+	keys := slices.Collect(maps.Keys(raw))
 	assert.ElementsMatch(t, []string{
 		"id", "iid", "type", "state", "status", "title", "description",
 		"created_at", "updated_at", "closed_at", "web_url", "author", "assignees",

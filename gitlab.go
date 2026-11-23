@@ -34,7 +34,6 @@ import (
 	"net/url"
 	"reflect"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -1635,7 +1634,7 @@ func parseError(raw any) string {
 		for k, v := range raw {
 			errs = append(errs, fmt.Sprintf("{%s: %s}", k, parseError(v)))
 		}
-		sort.Strings(errs)
+		slices.Sort(errs)
 		return strings.Join(errs, ", ")
 
 	default:

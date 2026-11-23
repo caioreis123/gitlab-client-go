@@ -1,6 +1,7 @@
 package gitlab
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -92,15 +93,9 @@ func Routes() []Route {
 	registryMu.Lock()
 	defer registryMu.Unlock()
 
-	routes := make([]Route, 0, len(registry))
-	for _, r := range registry {
-		routes = append(routes, r)
-	}
-
-	slices.SortFunc(routes, func(a, b Route) int {
+	return slices.SortedFunc(maps.Values(registry), func(a, b Route) int {
 		return strings.Compare(a.path, b.path)
 	})
-	return routes
 }
 
 // MatchRoute reports the route a concrete API path belongs to, for example
