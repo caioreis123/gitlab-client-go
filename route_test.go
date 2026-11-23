@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -146,12 +147,9 @@ func TestRouteRegistersAndReturnsTemplateUnchanged(t *testing.T) {
 	// AND it is reported by the registry in its normalized form. Routes reads
 	// the registry directly, so this does not freeze the matcher before the
 	// package's own routes have registered.
-	var registered bool
-	for _, r := range Routes() {
-		if r.String() == "/test_only/:id/registration_check" {
-			registered = true
-		}
-	}
+	registered := slices.ContainsFunc(Routes(), func(r Route) bool {
+		return r.String() == "/test_only/:id/registration_check"
+	})
 	assert.True(t, registered, "route must register the template")
 }
 

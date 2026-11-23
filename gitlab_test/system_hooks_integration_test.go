@@ -5,6 +5,7 @@ package gitlab_test
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -52,13 +53,7 @@ func Test_SystemHooksListHooks_Integration(t *testing.T) {
 	assert.NotNil(t, hooks)
 	assert.GreaterOrEqual(t, len(hooks), 1)
 
-	var found bool
-	for _, h := range hooks {
-		if h.ID == hook.ID {
-			found = true
-			break
-		}
-	}
+	found := slices.ContainsFunc(hooks, func(h *gitlab.Hook) bool { return h.ID == hook.ID })
 	assert.True(t, found, "Created hook not found in list")
 }
 

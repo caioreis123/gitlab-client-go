@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"fmt"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -424,16 +425,12 @@ func Test_UsersListServiceAccounts_Integration(t *testing.T) {
 	// THEN it should return a list of service accounts
 	// Verify the response contains our service account
 	assert.NotNil(t, serviceAccounts)
-	found := false
-	for _, sa := range serviceAccounts {
-		if sa.ID == serviceAccount.ID {
-			found = true
-			assert.Equal(t, username, sa.Username)
-			assert.Equal(t, name, sa.Name)
-			break
-		}
-	}
-	assert.True(t, found, "Created service account should be in the list")
+	i := slices.IndexFunc(serviceAccounts, func(sa *gitlab.ServiceAccount) bool {
+		return sa.ID == serviceAccount.ID
+	})
+	require.Greater(t, i, -1, "Created service account should be in the list")
+	assert.Equal(t, username, serviceAccounts[i].Username)
+	assert.Equal(t, name, serviceAccounts[i].Name)
 }
 
 // Test_UsersDeleteUserIdentity_Integration tests the DeleteUserIdentity function.

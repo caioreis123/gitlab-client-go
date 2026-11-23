@@ -5,7 +5,9 @@ package gitlab_test
 import (
 	"context"
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -139,13 +141,9 @@ func Test_GroupProtectedBranches_Integration(t *testing.T) {
 	require.NoError(t, err, "Failed to list protected branches")
 
 	// THEN the protected branch should be in the list
-	found := false
-	for _, b := range branches {
-		if b.Name == branchName {
-			found = true
-			break
-		}
-	}
+	found := slices.ContainsFunc(branches, func(b *gitlab.GroupProtectedBranch) bool {
+		return b.Name == branchName
+	})
 	assert.True(t, found, "Protected branch not found in list")
 
 	// WHEN getting the protected branch
@@ -489,10 +487,7 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 			subtestOverrides := overrides
 			if prereq, ok := prerequisiteUpdates[urlTag]; ok {
 				if v := prereq(t, client, group); v != nil {
-					m := make(map[string]any, len(overrides)+1)
-					for k, val := range overrides {
-						m[k] = val
-					}
+					m := maps.Clone(overrides)
 					m[urlTag] = v
 					subtestOverrides = m
 				}

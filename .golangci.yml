@@ -19,6 +19,7 @@ linters:
   enable:
     - asciicheck
     - canonicalheader
+    - depguard
     - dogsled
     - dupword
     - errorlint
@@ -43,6 +44,12 @@ linters:
   disable:
     - errcheck
   settings:
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: sort$
+              desc: "Use the `slices` package instead of `sort`"
     forbidigo:
       forbid:
         - pattern: ^reflect\.DeepEqual$
