@@ -117,6 +117,15 @@ func TestValidateProjectNamespace(t *testing.T) {
       					"context_project": "namespace/current-project",
       					"context_sha": "abcd1234"
     				}
+				],
+				"jobs": [
+					{
+						"name": "build",
+						"stage": "build",
+						"before_script": ["echo setup"],
+						"script": ["echo build"],
+						"after_script": ["echo cleanup"]
+					}
 				]
 			}`,
 			want: &ProjectLintResult{
@@ -136,6 +145,15 @@ func TestValidateProjectNamespace(t *testing.T) {
 						},
 						ContextProject: "namespace/current-project",
 						ContextSHA:     "abcd1234",
+					},
+				},
+				Jobs: []ProjectLintJob{
+					{
+						Name:         "build",
+						Stage:        "build",
+						BeforeScript: []string{"echo setup"},
+						Script:       []string{"echo build"},
+						AfterScript:  []string{"echo cleanup"},
 					},
 				},
 			},
@@ -213,6 +231,15 @@ func TestValidateProjectLint(t *testing.T) {
       					"context_project": "namespace/current-project",
       					"context_sha": "abcd1234"
     				}
+				],
+				"jobs": [
+					{
+						"name": "build",
+						"stage": "build",
+						"before_script": ["echo setup"],
+						"script": ["echo build"],
+						"after_script": ["echo cleanup"]
+					}
 				]
 			}`,
 			want: &ProjectLintResult{
@@ -232,6 +259,15 @@ func TestValidateProjectLint(t *testing.T) {
 						},
 						ContextProject: "namespace/current-project",
 						ContextSHA:     "abcd1234",
+					},
+				},
+				Jobs: []ProjectLintJob{
+					{
+						Name:         "build",
+						Stage:        "build",
+						BeforeScript: []string{"echo setup"},
+						Script:       []string{"echo build"},
+						AfterScript:  []string{"echo cleanup"},
 					},
 				},
 			},

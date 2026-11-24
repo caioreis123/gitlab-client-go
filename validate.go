@@ -60,11 +60,24 @@ type LintResult struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/lint/
 type ProjectLintResult struct {
-	Valid      bool      `json:"valid"`
-	Errors     []string  `json:"errors"`
-	Warnings   []string  `json:"warnings"`
-	MergedYaml string    `json:"merged_yaml"`
-	Includes   []Include `json:"includes"`
+	Valid      bool             `json:"valid"`
+	Errors     []string         `json:"errors"`
+	Warnings   []string         `json:"warnings"`
+	MergedYaml string           `json:"merged_yaml"`
+	Includes   []Include        `json:"includes"`
+	Jobs       []ProjectLintJob `json:"jobs"`
+}
+
+// ProjectLintJob represents a job in ProjectLintResult.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/lint/
+type ProjectLintJob struct {
+	Name         string   `json:"name"`
+	Stage        string   `json:"stage"`
+	BeforeScript []string `json:"before_script"`
+	Script       []string `json:"script"`
+	AfterScript  []string `json:"after_script"`
 }
 
 // Include contains the details about an include block in the .gitlab-ci.yml file.
