@@ -1,3 +1,17 @@
+## 3.57.0
+
+### 🚀 Features
+
+- feat: add Jobs field to ProjectLintResult ([!3201](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3201)) by [Zishan Ahmad](https://gitlab.com/Spiral-Memory)
+
+
+
+# [3.57.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.56.1...v3.57.0) (2026-11-24)
+
+### Features
+
+* add Jobs field to ProjectLintResult ([9da58e6](https://gitlab.com/gitlab-org/api/client-go/commit/9da58e668e41d18c5514f13d3dd065793b06196e))
+
 ## 3.56.1
 
 ### 🐛 Bug Fixes
