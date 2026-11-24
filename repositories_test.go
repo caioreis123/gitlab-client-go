@@ -2,6 +2,7 @@ package gitlab
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"testing"
 
@@ -277,6 +278,80 @@ func TestRepositoriesService_StreamArchive(t *testing.T) {
 	resp, err = client.Repositories.StreamArchive(2, w, opt, nil)
 	require.Error(t, err)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestRepositoriesService_Archive_Format(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/projects/group%2Fproj/repository/archive"
+	tests := []struct {
+		name    string
+		opt     *ArchiveOptions
+		wantURI string
+		wantErr error
+	}{
+		{name: "nil options", wantURI: prefix},
+		{name: "no format", opt: &ArchiveOptions{}, wantURI: prefix},
+		{name: "format with a dot", opt: &ArchiveOptions{Format: new("tar.gz")}, wantURI: prefix + ".tar.gz"},
+		{name: "empty format keeps the dot", opt: &ArchiveOptions{Format: new("")}, wantURI: prefix + "."},
+		{name: "space keeps the project path encoded", opt: &ArchiveOptions{Format: new("tar gz")}, wantURI: prefix + ".tar%20gz"},
+		{name: "double-dot segments", opt: &ArchiveOptions{Format: new("zip/../../../users")}, wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segments", opt: &ArchiveOptions{Format: new("zip/%2e%2e/%2e%2e/users")}, wantErr: ErrInvalidPathSegment},
+		{name: "dot", opt: &ArchiveOptions{Format: new(".")}, wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "content")
+
+			// WHEN the archive is requested with the options
+			_, _, err := client.Repositories.Archive("group/proj", tt.opt)
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
+}
+
+func TestRepositoriesService_StreamArchive_Format(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/projects/group%2Fproj/repository/archive"
+	tests := []struct {
+		name    string
+		opt     *ArchiveOptions
+		wantURI string
+		wantErr error
+	}{
+		{name: "nil options", wantURI: prefix},
+		{name: "no format", opt: &ArchiveOptions{}, wantURI: prefix},
+		{name: "format with a dot", opt: &ArchiveOptions{Format: new("tar.gz")}, wantURI: prefix + ".tar.gz"},
+		{name: "empty format keeps the dot", opt: &ArchiveOptions{Format: new("")}, wantURI: prefix + "."},
+		{name: "space keeps the project path encoded", opt: &ArchiveOptions{Format: new("tar gz")}, wantURI: prefix + ".tar%20gz"},
+		{name: "double-dot segments", opt: &ArchiveOptions{Format: new("zip/../../../users")}, wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segments", opt: &ArchiveOptions{Format: new("zip/%2e%2e/%2e%2e/users")}, wantErr: ErrInvalidPathSegment},
+		{name: "dot", opt: &ArchiveOptions{Format: new(".")}, wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "content")
+
+			// WHEN the archive is requested with the options
+			_, err := client.Repositories.StreamArchive("group/proj", io.Discard, tt.opt)
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
 }
 
 func TestRepositoriesService_Compare(t *testing.T) {

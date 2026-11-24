@@ -1491,6 +1491,11 @@ func PathEscape(s string) string {
 // a directory structure contains a segment that can't be used in an API path.
 var ErrInvalidFileName = errors.New(`the file name must not contain empty, "." or ".." segments`)
 
+// ErrInvalidPathSegment is returned when a value that keeps its "/"
+// characters in an API path, like a job artifact path, contains a "." or ".."
+// segment, before or after percent-decoding.
+var ErrInvalidPathSegment = errors.New(`the path value must not contain "." or ".." segments`)
+
 // PathEscapeFileName is a helper function to escape a file name that is
 // allowed to describe a directory structure, like in the generic packages
 // API. Contrary to PathEscape, the "/" characters are kept as path separators
