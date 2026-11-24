@@ -451,6 +451,114 @@ func TestDownloadSingleArtifactsFileByTagOrBranch(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 }
 
+func TestDownloadArtifactsFile_RefName(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/projects/group%2Fproj/jobs/artifacts/"
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "branch with slashes", value: "feature/x", wantURI: prefix + "feature/x/download?job=publish"},
+		{name: "dot at the end of a segment", value: "v1./x", wantURI: prefix + "v1./x/download?job=publish"},
+		{name: "space keeps the project path encoded", value: "feature/x y", wantURI: prefix + "feature/x%20y/download?job=publish"},
+		{name: "double-dot segment", value: "../x", wantErr: ErrInvalidPathSegment},
+		{name: "dot segment", value: "a/./b", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segment", value: "%2e%2e/x", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "content")
+
+			// WHEN the value is the ref name
+			_, _, err := client.Jobs.DownloadArtifactsFile("group/proj", tt.value, &DownloadArtifactsFileOptions{Job: new("publish")})
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
+}
+
+func TestDownloadSingleArtifactsFile_ArtifactPath(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/projects/group%2Fproj/jobs/7/artifacts/"
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "nested file", value: "dir/file.txt", wantURI: prefix + "dir/file.txt"},
+		{name: "two dots inside a name", value: "notes..txt", wantURI: prefix + "notes..txt"},
+		{name: "space keeps the project path encoded", value: "dir/my file.txt", wantURI: prefix + "dir/my%20file.txt"},
+		{name: "encoded value is kept", value: "dir/my%20file.txt", wantURI: prefix + "dir/my%20file.txt"},
+		{name: "double-dot segments", value: "a/../../../../users", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segments with a space", value: "a/%2e%2e/%2e%2e/x y", wantErr: ErrInvalidPathSegment},
+		{name: "upper case encoded double-dot", value: "%2E%2E/users", wantErr: ErrInvalidPathSegment},
+		{name: "encoded slashes around double-dot", value: "a%2F..%2Fusers", wantErr: ErrInvalidPathSegment},
+		{name: "dot segment", value: "./x", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "content")
+
+			// WHEN the value is the artifact path
+			_, _, err := client.Jobs.DownloadSingleArtifactsFile("group/proj", 7, tt.value)
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
+}
+
+func TestDownloadSingleArtifactsFileByTagOrBranch_ArtifactPath(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/projects/group%2Fproj/jobs/artifacts/main/raw/"
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "nested file", value: "dir/file.txt", wantURI: prefix + "dir/file.txt?job=publish"},
+		{name: "two dots inside a name", value: "notes..txt", wantURI: prefix + "notes..txt?job=publish"},
+		{name: "space keeps the project path encoded", value: "dir/my file.txt", wantURI: prefix + "dir/my%20file.txt?job=publish"},
+		{name: "double-dot segments", value: "a/../../../../users", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segments with a space", value: "a/%2e%2e/%2e%2e/x y", wantErr: ErrInvalidPathSegment},
+		{name: "dot segment", value: "dir/.", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "content")
+
+			// WHEN the value is the artifact path
+			_, _, err := client.Jobs.DownloadSingleArtifactsFileByTagOrBranch("group/proj", "main", tt.value, &DownloadArtifactsFileOptions{Job: new("publish")})
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
+}
+
 func TestJobsService_CancelJob(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

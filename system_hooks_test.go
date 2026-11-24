@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -267,4 +268,76 @@ func TestSystemHooksService_DeleteHookURLVariable(t *testing.T) {
 
 	_, err := client.SystemHooks.DeleteHookURLVariable(1, "abc")
 	require.NoError(t, err)
+}
+
+func TestSystemHooksService_SetHookURLVariable_Key(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/hooks/1/url_variables/"
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "plain name", value: "TOKEN", wantURI: prefix + "TOKEN"},
+		{name: "dots inside the name", value: "apache-2.0..x", wantURI: prefix + "apache-2.0..x"},
+		{name: "space is encoded", value: "my key", wantURI: prefix + "my%20key"},
+		{name: "double-dot", value: "..", wantErr: ErrInvalidPathSegment},
+		{name: "dot", value: ".", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot", value: "%2e%2e", wantErr: ErrInvalidPathSegment},
+		{name: "double-dot segments", value: "../../users", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "")
+
+			// WHEN the value is the key
+			_, err := client.SystemHooks.SetHookURLVariable(1, tt.value, &SetHookURLVariableOptions{Value: new("def")})
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
+}
+
+func TestSystemHooksService_DeleteHookURLVariable_Key(t *testing.T) {
+	t.Parallel()
+
+	prefix := "/api/v4/hooks/1/url_variables/"
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "plain name", value: "TOKEN", wantURI: prefix + "TOKEN"},
+		{name: "dots inside the name", value: "apache-2.0..x", wantURI: prefix + "apache-2.0..x"},
+		{name: "space is encoded", value: "my key", wantURI: prefix + "my%20key"},
+		{name: "double-dot", value: "..", wantErr: ErrInvalidPathSegment},
+		{name: "dot", value: ".", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot", value: "%2e%2e", wantErr: ErrInvalidPathSegment},
+		{name: "double-dot segments", value: "../../users", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "")
+
+			// WHEN the value is the key
+			_, err := client.SystemHooks.DeleteHookURLVariable(1, tt.value)
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
 }

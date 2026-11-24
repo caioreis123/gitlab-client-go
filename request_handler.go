@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strings"
 
@@ -96,12 +97,58 @@ func (f FileName) forPath() (string, error) {
 	return PathEscapeFileName(f.Value)
 }
 
+// NoEscape represents a value in an API path that is not escaped with
+// PathEscape, so it keeps its "/" characters, its dots and its
+// percent-encoding, like a job artifact path or a license key.
+//
+// A value holding a "." or ".." segment, before or after percent-decoding,
+// is rejected with ErrInvalidPathSegment. Bytes that net/url would encode
+// anyway, like a space, are percent-encoded, so the other values in the same
+// path keep their own escaping.
 type NoEscape struct {
 	Value string
 }
 
 func (n NoEscape) forPath() (string, error) {
-	return n.Value, nil
+	unescaped, err := url.PathUnescape(n.Value)
+	if err != nil {
+		return "", err
+	}
+	for segment := range strings.SplitSeq(unescaped, "/") {
+		if segment == "." || segment == ".." {
+			return "", fmt.Errorf("%w: %q", ErrInvalidPathSegment, n.Value)
+		}
+	}
+
+	return escapeInvalidPathBytes(n.Value), nil
+}
+
+// escapeInvalidPathBytes percent-encodes the bytes that net/url does not
+// accept in an encoded path, and keeps every other byte, "%" and "/"
+// included. A request whose encoded path holds such a byte is sent with its
+// decoded path encoded again, which turns every %2F of the path into "/".
+func escapeInvalidPathBytes(s string) string {
+	var b strings.Builder
+	for i := range len(s) {
+		c := s[i]
+		if validPathByte(c) {
+			b.WriteByte(c)
+			continue
+		}
+		fmt.Fprintf(&b, "%%%02X", c)
+	}
+
+	return b.String()
+}
+
+// validPathByte reports whether net/url keeps c as it is in an encoded path.
+func validPathByte(c byte) bool {
+	switch {
+	case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9':
+		return true
+	}
+
+	return strings.IndexByte("-._~!$&'()*+,;=:@[]%/", c) >= 0
 }
 
 type doConfig struct {

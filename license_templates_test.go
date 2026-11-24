@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -153,4 +154,37 @@ func TestLicenseTemplatesService_GetLicenseTemplate(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, lt)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestLicenseTemplatesService_GetLicenseTemplate_Template(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "key with a dot", value: "apache-2.0", wantURI: "/api/v4/templates/licenses/apache-2.0"},
+		{name: "space is encoded", value: "my license", wantURI: "/api/v4/templates/licenses/my%20license"},
+		{name: "double-dot segments", value: "../../users", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segments", value: "%2e%2e/%2e%2e/users", wantErr: ErrInvalidPathSegment},
+		{name: "dot", value: ".", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "{}")
+
+			// WHEN the value is the template
+			_, _, err := client.LicenseTemplates.GetLicenseTemplate(tt.value, nil)
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
 }

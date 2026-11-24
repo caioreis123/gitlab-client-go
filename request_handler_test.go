@@ -3,10 +3,13 @@ package gitlab
 import (
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type testUser struct {
@@ -463,6 +466,108 @@ func TestDoRequestFileNameInvalid(t *testing.T) {
 
 	// THEN
 	assert.ErrorIs(t, err, ErrInvalidFileName)
+}
+
+func TestDoRequestNoEscape(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		value   string
+		wantURI string
+		wantErr error
+	}{
+		{name: "slashes are kept", value: "dir/sub/file.txt", wantURI: "/api/v4/projects/group%2Fproject/files/dir/sub/file.txt"},
+		{name: "dots inside a segment are kept", value: "notes..txt/v1./.x", wantURI: "/api/v4/projects/group%2Fproject/files/notes..txt/v1./.x"},
+		{name: "percent-encoding is kept", value: "dir/my%20file.txt", wantURI: "/api/v4/projects/group%2Fproject/files/dir/my%20file.txt"},
+		{name: "space keeps the project path encoded", value: "dir/my file.txt", wantURI: "/api/v4/projects/group%2Fproject/files/dir/my%20file.txt"},
+		{name: "quote and non-ASCII bytes are encoded", value: "\"café\".txt", wantURI: "/api/v4/projects/group%2Fproject/files/%22caf%C3%A9%22.txt"},
+		{name: "query and fragment characters are encoded", value: "a?b#c", wantURI: "/api/v4/projects/group%2Fproject/files/a%3Fb%23c"},
+		{name: "sub-delimiters are kept", value: "a!$&'()*+,;=:@[]b", wantURI: "/api/v4/projects/group%2Fproject/files/a!$&'()*+,;=:@[]b"},
+		{name: "double-dot segments", value: "a/../../users", wantErr: ErrInvalidPathSegment},
+		{name: "dot segment", value: "a/./b", wantErr: ErrInvalidPathSegment},
+		{name: "whole double-dot", value: "..", wantErr: ErrInvalidPathSegment},
+		{name: "encoded double-dot segments", value: "a/%2e%2e/%2e%2e/x y", wantErr: ErrInvalidPathSegment},
+		{name: "upper case encoded double-dot", value: "%2E%2E/x", wantErr: ErrInvalidPathSegment},
+		{name: "encoded slash around double-dot", value: "a%2F..%2Fb", wantErr: ErrInvalidPathSegment},
+		{name: "encoded dot segment", value: "a/%2e/b", wantErr: ErrInvalidPathSegment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// GIVEN a server that records the URI of every request
+			client, requestURIs := setupURIRecorder(t, "")
+
+			// WHEN the value is a path argument
+			_, _, err := do[none](client, withPath("projects/%s/files/%s", ProjectID{"group/project"}, NoEscape{tt.value}))
+
+			// THEN it is sent as wanted, or rejected without a request
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.wantURI, requestURIs())
+		})
+	}
+}
+
+func TestEscapeInvalidPathBytes_MatchesNetURL(t *testing.T) {
+	t.Parallel()
+
+	for c := range 256 {
+		if c == '%' {
+			continue
+		}
+		s := "a" + string([]byte{byte(c)}) + "b"
+		escaped := escapeInvalidPathBytes(s)
+
+		// GIVEN the escaped value as the encoded path of a request
+		decoded, err := url.PathUnescape(escaped)
+		require.NoError(t, err)
+		require.Equal(t, s, decoded, "byte %#x", c)
+		u := url.URL{Path: decoded, RawPath: escaped}
+
+		// THEN net/url sends it as it is
+		assert.Equal(t, escaped, u.EscapedPath(), "byte %#x", c)
+
+		// AND only a byte net/url would encode again was escaped
+		raw := url.URL{Path: s, RawPath: s}
+		assert.Equal(t, escaped == s, raw.EscapedPath() == s, "byte %#x", c)
+	}
+}
+
+func TestDoRequestNoEscapeInvalidEscape(t *testing.T) {
+	t.Parallel()
+	_, client := setup(t)
+
+	// WHEN
+	_, _, err := do[none](client, withPath("files/%s", NoEscape{"100%"}))
+
+	// THEN
+	var escapeErr url.EscapeError
+	assert.ErrorAs(t, err, &escapeErr)
+}
+
+// setupURIRecorder returns a client for a new test server that answers every
+// request with body, and a function that returns the URIs of the requests the
+// server received, one per line.
+func setupURIRecorder(t *testing.T, body string) (*Client, func() string) {
+	t.Helper()
+	mux, client := setup(t)
+
+	var mu sync.Mutex
+	var uris []string
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		uris = append(uris, r.RequestURI)
+		w.Write([]byte(body))
+	})
+
+	return client, func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return strings.Join(uris, "\n")
+	}
 }
 
 func TestDoRequestUploadSuccess(t *testing.T) {

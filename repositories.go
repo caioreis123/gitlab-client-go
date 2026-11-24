@@ -174,14 +174,29 @@ type ArchiveOptions struct {
 	SHA    *string `url:"sha,omitempty" json:"sha,omitempty"`
 }
 
-func (s *RepositoriesService) Archive(pid any, opt *ArchiveOptions, options ...RequestOptionFunc) ([]byte, *Response, error) {
-	suffix := ""
-	if opt != nil && opt.Format != nil {
-		suffix = "." + *opt.Format
+// archiveFormat builds the optional ".format" suffix of the archive route.
+// The format is validated on its own rather than together with the dot, so
+// an empty or "." format is checked as the value the caller passed. The dot
+// is added after the check, so it is never read as a path segment.
+type archiveFormat struct {
+	opt *ArchiveOptions
+}
+
+func (a archiveFormat) forPath() (string, error) {
+	if a.opt == nil || a.opt.Format == nil {
+		return "", nil
+	}
+	format, err := NoEscape{*a.opt.Format}.forPath()
+	if err != nil {
+		return "", err
 	}
 
+	return "." + format, nil
+}
+
+func (s *RepositoriesService) Archive(pid any, opt *ArchiveOptions, options ...RequestOptionFunc) ([]byte, *Response, error) {
 	buf, resp, err := do[bytes.Buffer](s.client,
-		withPath(routeProjectsIDRepositoryArchiveFormat, ProjectID{pid}, NoEscape{suffix}),
+		withPath(routeProjectsIDRepositoryArchiveFormat, ProjectID{pid}, archiveFormat{opt}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
 	)
@@ -196,12 +211,12 @@ func (s *RepositoriesService) StreamArchive(pid any, w io.Writer, opt *ArchiveOp
 	if err != nil {
 		return nil, err
 	}
-	u := fmt.Sprintf("projects/%s/repository/archive", PathEscape(project))
-
 	// Set an optional format for the archive.
-	if opt != nil && opt.Format != nil {
-		u = fmt.Sprintf("%s.%s", u, *opt.Format)
+	suffix, err := archiveFormat{opt}.forPath()
+	if err != nil {
+		return nil, err
 	}
+	u := fmt.Sprintf("projects/%s/repository/archive%s", PathEscape(project), suffix)
 
 	req, err := s.client.NewRequest(http.MethodGet, u, opt, options)
 	if err != nil {
