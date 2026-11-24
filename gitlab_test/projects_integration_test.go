@@ -41,9 +41,9 @@ func Test_ProjectPullMirror_Integration(t *testing.T) {
 	require.NoError(t, err)
 
 	// Then the attributes are populated
-	assert.Equal(t, true, mirror.MirrorTriggerBuilds)
-	assert.Equal(t, true, mirror.OnlyMirrorProtectedBranches)
-	assert.Equal(t, true, mirror.MirrorOverwritesDivergedBranches)
+	assert.True(t, mirror.MirrorTriggerBuilds)
+	assert.True(t, mirror.OnlyMirrorProtectedBranches)
+	assert.True(t, mirror.MirrorOverwritesDivergedBranches)
 	assert.Equal(t, projectToMirror.HTTPURLToRepo, mirror.URL)
 }
 
@@ -53,8 +53,7 @@ func Test_ProjectListProjectHooks_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 
 	hooks, _, err := client.Projects.ListProjectHooks(project.ID, &gitlab.ListProjectHooksOptions{})
 	require.NoError(t, err, "Failed to list project hooks")
@@ -70,8 +69,7 @@ func Test_ProjectGetProjectHook_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 
 	retrievedHook, _, err := client.Projects.GetProjectHook(project.ID, hook.ID)
 	require.NoError(t, err, "Failed to get project hook")
@@ -115,8 +113,7 @@ func Test_ProjectEditProjectHook(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 	suffix := time.Now().UnixNano()
 	name := fmt.Sprintf("testhook%d", suffix)
 	description := fmt.Sprintf("Test Hook %d", suffix)

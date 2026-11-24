@@ -346,8 +346,7 @@ func Test_ProjectGetProjectHook_Integration(t *testing.T) {
 
     // The following two functions are reusable helper functions defined in the utils_test.go file in the same directory as the tests
     project := CreateTestProject(t, client)
-    hook, err := CreateTestProjectHook(t, project.ID, client)
-    require.NoError(t, err, "Failed to create test hook")
+    hook := CreateTestProjectHook(t, project.ID, client)
 
     // Call the function being tested
     retrievedHook, _, err := client.Projects.GetProjectHook(project.ID, hook.ID)

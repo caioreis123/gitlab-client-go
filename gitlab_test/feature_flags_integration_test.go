@@ -83,8 +83,7 @@ func Test_FeaturesSetFeatureFlag_User_Integration(t *testing.T) {
 
 	// GIVEN a feature flag no other test sets, and a user
 	name := testFeatureFlagName(t, client)
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err)
+	user := CreateTestUser(t, client)
 
 	// WHEN it is enabled for that user, which sets a gate and no key
 	feature, _, err := client.Features.SetFeatureFlag(name, &gitlab.SetFeatureFlagOptions{

@@ -21,8 +21,7 @@ func Test_ProjectHooksListProjectHooks_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 
 	hooks, _, err := client.Projects.ListProjectHooks(project.ID, nil)
 	require.NoError(t, err, "Failed to list project hooks")
@@ -37,8 +36,7 @@ func Test_ProjectHooksGetProjectHook_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 
 	retrievedHook, _, err := client.Projects.GetProjectHook(project.ID, hook.ID)
 	require.NoError(t, err, "Failed to get project hook")
@@ -115,8 +113,7 @@ func Test_ProjectHooksEditProjectHook_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 
 	suffix := time.Now().UnixNano()
 	hookURL := fmt.Sprintf("https://example.com/%d", suffix)
@@ -174,9 +171,8 @@ func Test_ProjectHooksDeleteProjectHook_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	project := CreateTestProject(t, client)
-	hook, err := CreateTestProjectHook(t, project.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestProjectHook(t, project.ID, client)
 
-	_, err = client.Projects.DeleteProjectHook(project.ID, hook.ID)
+	_, err := client.Projects.DeleteProjectHook(project.ID, hook.ID)
 	require.NoError(t, err, "Failed to delete project hook")
 }

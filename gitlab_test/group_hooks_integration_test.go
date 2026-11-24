@@ -20,8 +20,7 @@ func Test_GroupHooksListGroupHooks_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	group := CreateTestGroup(t, client)
-	hook, err := CreateTestGroupHook(t, group.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestGroupHook(t, group.ID, client)
 
 	hooks, _, err := client.Groups.ListGroupHooks(group.ID, &gitlab.ListGroupHooksOptions{})
 	require.NoError(t, err, "Failed to list group hooks")
@@ -35,8 +34,7 @@ func Test_GroupHooksGetGroupHook_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	group := CreateTestGroup(t, client)
-	hook, err := CreateTestGroupHook(t, group.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestGroupHook(t, group.ID, client)
 
 	retrievedHook, _, err := client.Groups.GetGroupHook(group.ID, hook.ID)
 	require.NoError(t, err, "Failed to get group hook")
@@ -121,8 +119,7 @@ func Test_GroupHooksEditGroupHook_Integration(t *testing.T) {
 
 	group := CreateTestGroup(t, client)
 
-	hook, err := CreateTestGroupHook(t, group.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestGroupHook(t, group.ID, client)
 	suffix := time.Now().UnixNano()
 	name := fmt.Sprintf("testhook%d", suffix)
 	description := fmt.Sprintf("Test Hook %d", suffix)
@@ -191,9 +188,8 @@ func Test_GroupHooksDeleteGroupHook_Integration(t *testing.T) {
 
 	group := CreateTestGroup(t, client)
 
-	hook, err := CreateTestGroupHook(t, group.ID, client)
-	require.NoError(t, err, "Failed to create test hook")
+	hook := CreateTestGroupHook(t, group.ID, client)
 
-	_, err = client.Groups.DeleteGroupHook(group.ID, hook.ID)
+	_, err := client.Groups.DeleteGroupHook(group.ID, hook.ID)
 	require.NoError(t, err, "Failed to delete group hook")
 }

@@ -23,11 +23,11 @@ func TestEpicTimeFieldParsing(t *testing.T) {
 	group := CreateTestGroup(t, client)
 
 	// AND date values set for the epic
-	startDate := gitlab.ISOTime(time.Date(2026, 6, 13, 0, 0, 0, 0, time.UTC))
-	dueDate := gitlab.ISOTime(time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC))
+	startDate := gitlab.ISOTime(time.Date(2026, time.June, 13, 0, 0, 0, 0, time.UTC))
+	dueDate := gitlab.ISOTime(time.Date(2026, time.December, 31, 0, 0, 0, 0, time.UTC))
 
 	// WHEN creating an epic with fixed start and due dates
-	epic, err := CreateTestEpicWithOptions(t, client, group.ID, &gitlab.CreateEpicOptions{
+	epic := CreateTestEpicWithOptions(t, client, group.ID, &gitlab.CreateEpicOptions{
 		Title:            new("Epic with datetime fields"),
 		Description:      new("Testing ISO 8601 datetime parsing"),
 		StartDateIsFixed: new(true),
@@ -35,7 +35,6 @@ func TestEpicTimeFieldParsing(t *testing.T) {
 		DueDateIsFixed:   new(true),
 		DueDateFixed:     &dueDate,
 	})
-	require.NoError(t, err, "Failed to create epic")
 
 	// THEN the epic should be created successfully
 	assert.NotNil(t, epic)

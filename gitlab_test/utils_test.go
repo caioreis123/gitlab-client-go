@@ -3,7 +3,6 @@
 package gitlab_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -111,7 +110,7 @@ func HasPremiumOrUltimateLicense(t *testing.T, client *gitlab.Client) (bool, err
 
 // CreateTestUser creates a test user with a random username and email.
 // The user is automatically cleaned up when the test finishes.
-func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
+func CreateTestUser(t *testing.T, client *gitlab.Client) *gitlab.User {
 	t.Helper()
 
 	// Generate random username and email
@@ -135,9 +134,7 @@ func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
 		// profile-scoped data such as achievements from other users.
 		PrivateProfile: new(false),
 	})
-	if err != nil {
-		return nil, fmt.Errorf("failed to create user: %w", err)
-	}
+	require.NoError(t, err, "failed to create user")
 
 	// Clean up the user when the test finishes
 	t.Cleanup(func() {
@@ -145,7 +142,7 @@ func CreateTestUser(t *testing.T, client *gitlab.Client) (*gitlab.User, error) {
 		require.NoError(t, err, "Failed to delete test user")
 	})
 
-	return user, nil
+	return user
 }
 
 // SetTestUserCustomAttribute sets a custom attribute on the given user.
@@ -161,7 +158,7 @@ func SetTestUserCustomAttribute(t *testing.T, client *gitlab.Client, uid int64, 
 	require.NoError(t, err, "Failed to set custom attribute on test user")
 
 	t.Cleanup(func() {
-		_, _ = client.CustomAttribute.DeleteCustomUserAttribute(uid, key, gitlab.WithContext(context.Background()))
+		_, _ = client.CustomAttribute.DeleteCustomUserAttribute(uid, key)
 	})
 }
 
@@ -216,7 +213,7 @@ func CreateTestProjectWithOptions(t *testing.T, client *gitlab.Client, opts *git
 
 	// Add a cleanup function
 	t.Cleanup(func() {
-		_, _ = client.Projects.DeleteProject(project.ID, nil, gitlab.WithContext(context.Background()))
+		_, _ = client.Projects.DeleteProject(project.ID, nil)
 	})
 
 	return project
@@ -237,13 +234,13 @@ func SetTestProjectCustomAttribute(t *testing.T, client *gitlab.Client, pid int6
 	// Ignoring the error on cleanup because depending on where the attributes are created (I.e., on a testing project)
 	// the project may be cleaned up before the custom attribute cleanup runs, which would cause an error.
 	t.Cleanup(func() {
-		_, _ = client.CustomAttribute.DeleteCustomProjectAttribute(pid, key, gitlab.WithContext(context.Background()))
+		_, _ = client.CustomAttribute.DeleteCustomProjectAttribute(pid, key)
 	})
 }
 
 // CreateTestProjectHook creates a test project hook with a random url.
 // The project hook is automatically cleaned up when the test finishes.
-func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) (*gitlab.ProjectHook, error) {
+func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) *gitlab.ProjectHook {
 	t.Helper()
 
 	// Generate random name
@@ -255,9 +252,7 @@ func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) (*gitla
 		URL:        &url,
 		PushEvents: new(true),
 	})
-	if err != nil {
-		return nil, fmt.Errorf("failed to create project hook: %w", err)
-	}
+	require.NoError(t, err, "Failed to create project hook")
 
 	// Clean up the project hook when the test finishes
 	t.Cleanup(func() {
@@ -269,12 +264,12 @@ func CreateTestProjectHook(t *testing.T, pid any, client *gitlab.Client) (*gitla
 		require.NoError(t, err, "Failed to delete test project hook")
 	})
 
-	return hook, nil
+	return hook
 }
 
 // CreateTestGroupHook creates a test group hook with a random url.
 // The group hook is automatically cleaned up when the test finishes.
-func CreateTestGroupHook(t *testing.T, gid any, client *gitlab.Client) (*gitlab.GroupHook, error) {
+func CreateTestGroupHook(t *testing.T, gid any, client *gitlab.Client) *gitlab.GroupHook {
 	t.Helper()
 
 	// Generate random name
@@ -286,9 +281,7 @@ func CreateTestGroupHook(t *testing.T, gid any, client *gitlab.Client) (*gitlab.
 		URL:        &url,
 		PushEvents: new(true),
 	})
-	if err != nil {
-		return nil, fmt.Errorf("failed to create group hook: %w", err)
-	}
+	require.NoError(t, err, "Failed to create group hook")
 
 	// Clean up the group hook when the test finishes
 	t.Cleanup(func() {
@@ -300,7 +293,7 @@ func CreateTestGroupHook(t *testing.T, gid any, client *gitlab.Client) (*gitlab.
 		require.NoError(t, err, "Failed to delete test group hook")
 	})
 
-	return hook, nil
+	return hook
 }
 
 // CreateTestGroup creates a test group with a random name and path.
@@ -326,7 +319,7 @@ func CreateTestGroupWithOptions(t *testing.T, client *gitlab.Client, opts *gitla
 
 	// Add a cleanup function
 	t.Cleanup(func() {
-		_, err := client.Groups.DeleteGroup(group.ID, nil, gitlab.WithContext(context.Background()))
+		_, err := client.Groups.DeleteGroup(group.ID, nil)
 		require.NoError(t, err, "Failed to delete test group")
 	})
 
@@ -361,39 +354,25 @@ func SetTestGroupCustomAttribute(t *testing.T, client *gitlab.Client, gid int64,
 	require.NoError(t, err, "Failed to set custom attribute on test group")
 
 	t.Cleanup(func() {
-		_, _ = client.CustomAttribute.DeleteCustomGroupAttribute(gid, key, gitlab.WithContext(context.Background()))
-	})
-}
-
-// CreateTestEpic creates a test epic with a random title in the specified
-// group. The epic is automatically cleaned up when the test finishes.
-func CreateTestEpic(t *testing.T, client *gitlab.Client, gid any) (*gitlab.Epic, error) {
-	t.Helper()
-
-	suffix := time.Now().UnixNano()
-	return CreateTestEpicWithOptions(t, client, gid, &gitlab.CreateEpicOptions{
-		Title:       new(fmt.Sprintf("Test Epic %d", suffix)),
-		Description: new(fmt.Sprintf("Test epic created at %d", suffix)),
+		_, _ = client.CustomAttribute.DeleteCustomGroupAttribute(gid, key)
 	})
 }
 
 // CreateTestEpicWithOptions creates a test epic with the provided options.
 // The epic is automatically cleaned up when the test finishes.
-func CreateTestEpicWithOptions(t *testing.T, client *gitlab.Client, gid any, opts *gitlab.CreateEpicOptions) (*gitlab.Epic, error) {
+func CreateTestEpicWithOptions(t *testing.T, client *gitlab.Client, gid any, opts *gitlab.CreateEpicOptions) *gitlab.Epic {
 	t.Helper()
 
 	epic, _, err := client.Epics.CreateEpic(gid, opts, gitlab.WithContext(t.Context()))
-	if err != nil {
-		return nil, fmt.Errorf("failed to create epic: %w", err)
-	}
+	require.NoError(t, err, "Failed to create test epic")
 
 	// Add a cleanup function
 	t.Cleanup(func() {
-		_, err := client.Epics.DeleteEpic(gid, epic.IID, gitlab.WithContext(context.Background()))
+		_, err := client.Epics.DeleteEpic(gid, epic.IID)
 		require.NoError(t, err, "Failed to delete test epic")
 	})
 
-	return epic, nil
+	return epic
 }
 
 // CreateTestSecurityCategory creates a test security category with a random
@@ -412,7 +391,7 @@ func CreateTestSecurityCategory(t *testing.T, client *gitlab.Client, namespaceID
 	require.NoError(t, err, "Failed to create test security category")
 
 	t.Cleanup(func() {
-		_, err := client.SecurityCategories.DestroySecurityCategory(category.ID, gitlab.WithContext(context.Background()))
+		_, err := client.SecurityCategories.DestroySecurityCategory(category.ID)
 		require.NoError(t, err, "Failed to delete test security category")
 	})
 

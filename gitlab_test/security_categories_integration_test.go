@@ -3,7 +3,6 @@
 package gitlab_test
 
 import (
-	"context"
 	"math"
 	"testing"
 
@@ -34,7 +33,7 @@ func TestSecurityCategoryLifeCycle(t *testing.T) {
 
 	// clean up in case test fails too early
 	t.Cleanup(func() {
-		_, err := client.SecurityCategories.DestroySecurityCategory(category.ID, gitlab.WithContext(context.Background()))
+		_, err := client.SecurityCategories.DestroySecurityCategory(category.ID)
 		if err != nil {
 			t.Logf("failed to delete test security category in cleanup: %v", err)
 		}
