@@ -3,7 +3,6 @@
 package gitlab_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -19,8 +18,7 @@ func TestAchievementLifeCycle(t *testing.T) {
 	// GIVEN a test group (namespace) and a test user
 	group := CreateTestGroup(t, client)
 
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "CreateTestUser failed")
+	user := CreateTestUser(t, client)
 
 	// STEP 1: Create an achievement
 	// WHEN creating a new achievement in the group's namespace
@@ -35,7 +33,7 @@ func TestAchievementLifeCycle(t *testing.T) {
 
 	// clean up in case test fails too early
 	t.Cleanup(func() {
-		_, _, err := client.Achievements.DeleteAchievement(achievement.ID, gitlab.WithContext(context.Background()))
+		_, _, err := client.Achievements.DeleteAchievement(achievement.ID)
 		if err != nil {
 			t.Logf("failed to delete test achievement in cleanup: %v", err)
 		}
@@ -73,7 +71,7 @@ func TestAchievementLifeCycle(t *testing.T) {
 
 	// clean up in case test fails too early
 	t.Cleanup(func() {
-		_, _, err := client.Achievements.RevokeAchievement(userAchievement.ID, gitlab.WithContext(context.Background()))
+		_, _, err := client.Achievements.RevokeAchievement(userAchievement.ID)
 		if err != nil {
 			t.Logf("failed to revoke test user achievement in cleanup: %v", err)
 		}

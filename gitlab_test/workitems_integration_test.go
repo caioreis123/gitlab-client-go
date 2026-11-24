@@ -3,7 +3,6 @@
 package gitlab_test
 
 import (
-	"context"
 	"errors"
 	"slices"
 	"testing"
@@ -37,7 +36,7 @@ func TestWorkItemLifeCycle(t *testing.T) {
 
 	// clean up in case test fails too early
 	t.Cleanup(func() {
-		_, err := client.WorkItems.DeleteWorkItem(group.FullPath, createdWI.IID, gitlab.WithContext(context.Background()))
+		_, err := client.WorkItems.DeleteWorkItem(group.FullPath, createdWI.IID)
 		if err != nil && errors.Is(err, gitlab.ErrNotFound) {
 			return
 		}

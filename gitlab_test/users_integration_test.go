@@ -25,8 +25,7 @@ func Test_UsersListUsers_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the ListUsers function is called
 	users, _, err := client.Users.ListUsers(&gitlab.ListUsersOptions{
@@ -45,8 +44,7 @@ func Test_UsersGetUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the GetUser function is called with the user ID
 	retrievedUser, _, err := client.Users.GetUser(user.ID, &gitlab.GetUserOptions{})
@@ -65,11 +63,10 @@ func Test_UsersBlockUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the BlockUser function is called
-	_, err = client.Users.BlockUser(user.ID)
+	_, err := client.Users.BlockUser(user.ID)
 	require.NoError(t, err)
 
 	// THEN the user should be blocked successfully
@@ -86,10 +83,9 @@ func Test_UsersUnblockUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create and block a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
-	_, err = client.Users.BlockUser(user.ID)
+	_, err := client.Users.BlockUser(user.ID)
 	require.NoError(t, err, "Failed to block test user")
 
 	// WHEN the UnblockUser function is called
@@ -109,11 +105,10 @@ func Test_UsersBanUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the BanUser function is called
-	_, err = client.Users.BanUser(user.ID)
+	_, err := client.Users.BanUser(user.ID)
 	require.NoError(t, err)
 
 	// THEN the user should be banned successfully
@@ -129,10 +124,9 @@ func Test_UsersUnbanUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create and ban a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
-	_, err = client.Users.BanUser(user.ID)
+	_, err := client.Users.BanUser(user.ID)
 	require.NoError(t, err, "Failed to ban test user")
 
 	// WHEN the UnbanUser function is called
@@ -152,11 +146,10 @@ func Test_UsersDeactivateUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the DeactivateUser function is called
-	_, err = client.Users.DeactivateUser(user.ID)
+	_, err := client.Users.DeactivateUser(user.ID)
 	require.NoError(t, err)
 
 	// THEN the user should be deactivated successfully
@@ -172,10 +165,9 @@ func Test_UsersActivateUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create and deactivate a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
-	_, err = client.Users.DeactivateUser(user.ID)
+	_, err := client.Users.DeactivateUser(user.ID)
 	require.NoError(t, err, "Failed to deactivate test user")
 
 	// WHEN the ActivateUser function is called
@@ -195,8 +187,7 @@ func Test_UsersCreateUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// WHEN the CreateUser function is called with valid user data
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// THEN a new user should be created successfully
 	// Verify the user was created with expected properties
@@ -213,8 +204,7 @@ func Test_UsersModifyUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the ModifyUser function is called with updated data
 	newName := "Modified Test User"
@@ -272,8 +262,7 @@ func Test_UsersGetUserAssociationsCount_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the GetUserAssociationsCount function is called
 	associationsCount, _, err := client.Users.GetUserAssociationsCount(user.ID)
@@ -294,8 +283,7 @@ func Test_UsersGetUserMemberships_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the GetUserMemberships function is called
 	memberships, _, err := client.Users.GetUserMemberships(user.ID, &gitlab.GetUserMembershipOptions{})
@@ -313,8 +301,7 @@ func Test_UsersGetUserStatus_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the GetUserStatus function is called
 	status, _, err := client.Users.GetUserStatus(user.ID)
@@ -439,15 +426,14 @@ func Test_UsersDeleteUserIdentity_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// Note: This test may not work in all GitLab instances as it requires
 	// external identity providers to be configured. We'll test the API call
 	// but expect it might return an error for users without external identities.
 
 	// WHEN the DeleteUserIdentity function is called
-	_, err = client.Users.DeleteUserIdentity(user.ID, "github")
+	_, err := client.Users.DeleteUserIdentity(user.ID, "github")
 
 	// THEN the user's identity should be deleted successfully
 	// We don't assert NoError here because the user likely doesn't have
@@ -462,13 +448,12 @@ func Test_UsersGetSSHKeyForUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the GetSSHKeyForUser function is called
 	// Test GetSSHKeyForUser function with a non-existent key ID
 	// This should return an error since the user has no SSH keys
-	_, _, err = client.Users.GetSSHKeyForUser(user.ID, 1)
+	_, _, err := client.Users.GetSSHKeyForUser(user.ID, 1)
 
 	// THEN it should return the SSH key details or an appropriate error
 	assert.Error(t, err) // Expected to fail for non-existent SSH key
@@ -480,12 +465,11 @@ func Test_UsersDisableTwoFactor_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the DisableTwoFactor function is called
 	// This will likely return an error since the user doesn't have 2FA enabled
-	_, err = client.Users.DisableTwoFactor(user.ID)
+	_, err := client.Users.DisableTwoFactor(user.ID)
 
 	// THEN it should handle the request appropriately
 	// We expect this to fail since the user doesn't have 2FA enabled
@@ -568,12 +552,11 @@ func Test_UsersApproveUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the ApproveUser function is called
 	// This will likely return an error since the user is already active/approved
-	_, err = client.Users.ApproveUser(user.ID)
+	_, err := client.Users.ApproveUser(user.ID)
 
 	// THEN it should handle the request appropriately
 	// We expect this to fail since the user is already active
@@ -587,12 +570,11 @@ func Test_UsersRejectUser_Integration(t *testing.T) {
 	client := SetupIntegrationClient(t)
 
 	// Create a test user
-	user, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	user := CreateTestUser(t, client)
 
 	// WHEN the RejectUser function is called
 	// This will likely return an error since the user is already active
-	_, err = client.Users.RejectUser(user.ID)
+	_, err := client.Users.RejectUser(user.ID)
 
 	// THEN it should handle the request appropriately
 	// We expect this to fail since the user is already active
@@ -612,10 +594,8 @@ func Test_UsersListUsers_CustomAttributesFiltering_Integration(t *testing.T) {
 	// behind by an earlier run can't match the filter.
 	client := SetupIntegrationClient(t)
 
-	matching, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
-	other, err := CreateTestUser(t, client)
-	require.NoError(t, err, "Failed to create test user")
+	matching := CreateTestUser(t, client)
+	other := CreateTestUser(t, client)
 
 	location := fmt.Sprintf("antarctica-%d", time.Now().UnixNano())
 	SetTestUserCustomAttribute(t, client, matching.ID, "location", location)

@@ -3,7 +3,6 @@
 package gitlab_test
 
 import (
-	"context"
 	"fmt"
 	"maps"
 	"reflect"
@@ -290,13 +289,12 @@ func Test_GroupsCreateGroup_AllFields_Integration(t *testing.T) {
 	}
 
 	// Build a json-tag → Group struct field index for round-trip checks.
-	groupByJSON := indexByJSONTag(reflect.TypeOf(gitlab.Group{}))
+	groupByJSON := indexByJSONTag(reflect.TypeFor[gitlab.Group]())
 	suffix := time.Now().UnixNano()
 
-	optsT := reflect.TypeOf(gitlab.CreateGroupOptions{})
-	for i := 0; i < optsT.NumField(); i++ {
-		f := optsT.Field(i)
-		urlTag := strings.Split(f.Tag.Get("url"), ",")[0]
+	optsT := reflect.TypeFor[gitlab.CreateGroupOptions]()
+	for f := range optsT.Fields() {
+		urlTag, _, _ := strings.Cut(f.Tag.Get("url"), ",")
 		if urlTag == "" || urlTag == "-" {
 			// Either no API field (e.g. Avatar with url:"-") or no tag at all.
 			continue
@@ -326,7 +324,7 @@ func Test_GroupsCreateGroup_AllFields_Integration(t *testing.T) {
 			group, _, err := client.Groups.CreateGroup(opts, gitlab.WithContext(t.Context()))
 			require.NoErrorf(t, err, "create rejected field %q", urlTag)
 			t.Cleanup(func() {
-				_, _ = client.Groups.DeleteGroup(group.ID, nil, gitlab.WithContext(context.Background()))
+				_, _ = client.Groups.DeleteGroup(group.ID, nil)
 			})
 
 			// Round-trip the value if Group exposes it under the same JSON tag.
@@ -358,9 +356,8 @@ func getFieldVal(t *testing.T, f reflect.StructField, urlTag string, overrides m
 		return p
 	}
 	v, ok := autoTestValue(f.Type)
-	if !ok {
-		t.Fatalf("no auto-generated test value for type %s; add an entry to `overrides` for %q to cover this field", f.Type, urlTag)
-	}
+	require.Truef(t, ok,
+		"no auto-generated test value for type %s; add an entry to `overrides` for %q to cover this field", f.Type, urlTag)
 	return v
 }
 
@@ -368,9 +365,8 @@ func getFieldVal(t *testing.T, f reflect.StructField, urlTag string, overrides m
 // struct tag to the field, skipping fields with no tag or `json:"-"`.
 func indexByJSONTag(t reflect.Type) map[string]reflect.StructField {
 	out := map[string]reflect.StructField{}
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
-		tag := strings.Split(f.Tag.Get("json"), ",")[0]
+	for f := range t.Fields() {
+		tag, _, _ := strings.Cut(f.Tag.Get("json"), ",")
 		if tag != "" && tag != "-" {
 			out[tag] = f
 		}
@@ -378,7 +374,7 @@ func indexByJSONTag(t reflect.Type) map[string]reflect.StructField {
 	return out
 }
 
-// Test_GroupsUpdateGroup_AllFields_Integration is the update-endpoint analogue
+// Test_GroupsUpdateGroup_AllFields_Integration is the update-endpoint counterpart
 // of Test_GroupsCreateGroup_AllFields_Integration: iterates over every field
 // of UpdateGroupOptions via reflection, calls UpdateGroup on a fresh fixture
 // group, and verifies the result. Each pointer field becomes its own subtest,
@@ -462,12 +458,11 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 		"allowed_email_domains_list": "example.com",
 	}
 
-	groupByJSON := indexByJSONTag(reflect.TypeOf(gitlab.Group{}))
+	groupByJSON := indexByJSONTag(reflect.TypeFor[gitlab.Group]())
 
-	optsT := reflect.TypeOf(gitlab.UpdateGroupOptions{})
-	for i := 0; i < optsT.NumField(); i++ {
-		f := optsT.Field(i)
-		urlTag := strings.Split(f.Tag.Get("url"), ",")[0]
+	optsT := reflect.TypeFor[gitlab.UpdateGroupOptions]()
+	for f := range optsT.Fields() {
+		urlTag, _, _ := strings.Cut(f.Tag.Get("url"), ",")
 		if urlTag == "" || urlTag == "-" {
 			continue
 		}
@@ -516,7 +511,7 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 // of the given pointer type, for the simple types we know how to handle.
 // Returns (zero, false) for types that need a manual override.
 func autoTestValue(t reflect.Type) (reflect.Value, bool) {
-	if t.Kind() != reflect.Ptr {
+	if t.Kind() != reflect.Pointer {
 		return reflect.Value{}, false
 	}
 	elem := t.Elem()
@@ -528,7 +523,7 @@ func autoTestValue(t reflect.Type) (reflect.Value, bool) {
 	case reflect.String:
 		// Only handle the plain `string` type — named string types (enums)
 		// need a known-good value and must use an override.
-		if elem == reflect.TypeOf("") {
+		if elem == reflect.TypeFor[string]() {
 			p.Elem().SetString("integration test value")
 			return p, true
 		}
