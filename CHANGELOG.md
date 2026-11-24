@@ -1,3 +1,23 @@
+## 3.56.0
+
+### 🚀 Features
+
+- feat(services): add Packagist integration ([!3195](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3195)) by [uluzox](https://gitlab.com/uluzox)
+
+### 🔄 Other Changes
+
+- refactor: simplify loops with maps and slices packages ([!3187](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3187)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+- chore(deps): [security] update golang.org/x/text from 0.32.0 to 0.44.0 ([!3199](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3199)) by [GitLab Dependency Management](https://gitlab.com/service_account_project_65271576_7d002be284d77acb70d196cbd7b7b60f)
+- 2026-11-20 - Automated Review Updates to Agent Instructions ([!3193](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3193)) by [Patrick Rice](https://gitlab.com/PatrickRice)
+
+
+
+# [3.56.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.55.0...v3.56.0) (2026-11-24)
+
+### Features
+
+* **services:** add Packagist integration ([1ef65f3](https://gitlab.com/gitlab-org/api/client-go/commit/1ef65f325c4def49ac22910914096c36e9f22034))
+
 ## 3.55.0
 
 ### 🚀 Features
