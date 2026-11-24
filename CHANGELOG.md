@@ -1,3 +1,17 @@
+## 3.56.1
+
+### 🐛 Bug Fixes
+
+- fix(security): APIs that use `NoEscape` now reject URL segements with "." or ".." as a literal segement value ([!3196](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3196)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+## [3.56.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.56.0...v3.56.1) (2026-11-24)
+
+### Bug Fixes
+
+* **security:** APIs that use `NoEscape` now reject URL segements with "." or ".." as a literal segement value ([3e56eaf](https://gitlab.com/gitlab-org/api/client-go/commit/3e56eaf8feab25eb57128a89b225fda7369098c1))
+
 ## 3.56.0
 
 ### 🚀 Features
