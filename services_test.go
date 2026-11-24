@@ -819,6 +819,95 @@ func TestDeleteMattermostSlashCommandsService(t *testing.T) {
 	assert.NotNil(t, resp)
 }
 
+func TestGetPackagistService(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a project with a Packagist integration
+	mux.HandleFunc("/api/v4/projects/1/integrations/packagist", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{
+			"id": 1,
+			"slug": "packagist",
+			"active": true,
+			"properties": {
+				"username": "packagist-user",
+				"server": "https://packagist.example.com"
+			}
+		}`)
+	})
+
+	want := &PackagistService{
+		Service: Service{ID: 1, Slug: "packagist", Active: true},
+		Properties: &PackagistServiceProperties{
+			Username: "packagist-user",
+			Server:   "https://packagist.example.com",
+		},
+	}
+
+	// WHEN getting the Packagist integration
+	service, resp, err := client.Services.GetPackagistService(1)
+
+	// THEN the integration settings are returned
+	assert.NoError(t, err)
+	assert.NotNil(t, resp)
+	assert.Equal(t, want, service)
+}
+
+func TestSetPackagistService(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a project that accepts Packagist integration settings
+	mux.HandleFunc("/api/v4/projects/1/integrations/packagist", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testJSONBody(t, r, `{
+			"username": "packagist-user",
+			"token": "packagist-token",
+			"server": "https://packagist.example.com",
+			"push_events": true,
+			"merge_requests_events": false,
+			"tag_push_events": true,
+			"use_inherited_settings": false
+		}`)
+		fmt.Fprint(w, `{"id":1, "properties": {}}`)
+	})
+
+	opt := &SetPackagistServiceOptions{
+		Username:             new("packagist-user"),
+		Token:                new("packagist-token"),
+		Server:               new("https://packagist.example.com"),
+		PushEvents:           new(true),
+		MergeRequestsEvents:  new(false),
+		TagPushEvents:        new(true),
+		UseInheritedSettings: new(false),
+	}
+
+	// WHEN setting up the Packagist integration
+	_, resp, err := client.Services.SetPackagistService(1, opt)
+
+	// THEN the request succeeds
+	assert.NoError(t, err)
+	assert.NotNil(t, resp)
+}
+
+func TestDeletePackagistService(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a project with a Packagist integration
+	mux.HandleFunc("/api/v4/projects/1/integrations/packagist", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+	})
+
+	// WHEN deleting the Packagist integration
+	resp, err := client.Services.DeletePackagistService(1)
+
+	// THEN the request succeeds
+	assert.NoError(t, err)
+	assert.NotNil(t, resp)
+}
+
 func TestGetPipelinesEmailService(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

@@ -655,6 +655,50 @@ func (c *MockServicesServiceInterfaceDeleteMicrosoftTeamsServiceCall) DoAndRetur
 	return c
 }
 
+// DeletePackagistService mocks base method.
+func (m *MockServicesServiceInterface) DeletePackagistService(pid any, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeletePackagistService", varargs...)
+	ret0, _ := ret[0].(*gitlab.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeletePackagistService indicates an expected call of DeletePackagistService.
+func (mr *MockServicesServiceInterfaceMockRecorder) DeletePackagistService(pid any, options ...any) *MockServicesServiceInterfaceDeletePackagistServiceCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeletePackagistService", reflect.TypeOf((*MockServicesServiceInterface)(nil).DeletePackagistService), varargs...)
+	return &MockServicesServiceInterfaceDeletePackagistServiceCall{Call: call}
+}
+
+// MockServicesServiceInterfaceDeletePackagistServiceCall wrap *gomock.Call
+type MockServicesServiceInterfaceDeletePackagistServiceCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockServicesServiceInterfaceDeletePackagistServiceCall) Return(arg0 *gitlab.Response, arg1 error) *MockServicesServiceInterfaceDeletePackagistServiceCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockServicesServiceInterfaceDeletePackagistServiceCall) Do(f func(any, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockServicesServiceInterfaceDeletePackagistServiceCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockServicesServiceInterfaceDeletePackagistServiceCall) DoAndReturn(f func(any, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockServicesServiceInterfaceDeletePackagistServiceCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // DeletePipelinesEmailService mocks base method.
 func (m *MockServicesServiceInterface) DeletePipelinesEmailService(pid any, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
 	m.ctrl.T.Helper()
@@ -1589,6 +1633,51 @@ func (c *MockServicesServiceInterfaceGetMicrosoftTeamsServiceCall) Do(f func(any
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockServicesServiceInterfaceGetMicrosoftTeamsServiceCall) DoAndReturn(f func(any, ...gitlab.RequestOptionFunc) (*gitlab.MicrosoftTeamsService, *gitlab.Response, error)) *MockServicesServiceInterfaceGetMicrosoftTeamsServiceCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetPackagistService mocks base method.
+func (m *MockServicesServiceInterface) GetPackagistService(pid any, options ...gitlab.RequestOptionFunc) (*gitlab.PackagistService, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetPackagistService", varargs...)
+	ret0, _ := ret[0].(*gitlab.PackagistService)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetPackagistService indicates an expected call of GetPackagistService.
+func (mr *MockServicesServiceInterfaceMockRecorder) GetPackagistService(pid any, options ...any) *MockServicesServiceInterfaceGetPackagistServiceCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPackagistService", reflect.TypeOf((*MockServicesServiceInterface)(nil).GetPackagistService), varargs...)
+	return &MockServicesServiceInterfaceGetPackagistServiceCall{Call: call}
+}
+
+// MockServicesServiceInterfaceGetPackagistServiceCall wrap *gomock.Call
+type MockServicesServiceInterfaceGetPackagistServiceCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockServicesServiceInterfaceGetPackagistServiceCall) Return(arg0 *gitlab.PackagistService, arg1 *gitlab.Response, arg2 error) *MockServicesServiceInterfaceGetPackagistServiceCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockServicesServiceInterfaceGetPackagistServiceCall) Do(f func(any, ...gitlab.RequestOptionFunc) (*gitlab.PackagistService, *gitlab.Response, error)) *MockServicesServiceInterfaceGetPackagistServiceCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockServicesServiceInterfaceGetPackagistServiceCall) DoAndReturn(f func(any, ...gitlab.RequestOptionFunc) (*gitlab.PackagistService, *gitlab.Response, error)) *MockServicesServiceInterfaceGetPackagistServiceCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -2579,6 +2668,51 @@ func (c *MockServicesServiceInterfaceSetMicrosoftTeamsServiceCall) Do(f func(any
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockServicesServiceInterfaceSetMicrosoftTeamsServiceCall) DoAndReturn(f func(any, *gitlab.SetMicrosoftTeamsServiceOptions, ...gitlab.RequestOptionFunc) (*gitlab.MicrosoftTeamsService, *gitlab.Response, error)) *MockServicesServiceInterfaceSetMicrosoftTeamsServiceCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// SetPackagistService mocks base method.
+func (m *MockServicesServiceInterface) SetPackagistService(pid any, opt *gitlab.SetPackagistServiceOptions, options ...gitlab.RequestOptionFunc) (*gitlab.PackagistService, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid, opt}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetPackagistService", varargs...)
+	ret0, _ := ret[0].(*gitlab.PackagistService)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// SetPackagistService indicates an expected call of SetPackagistService.
+func (mr *MockServicesServiceInterfaceMockRecorder) SetPackagistService(pid, opt any, options ...any) *MockServicesServiceInterfaceSetPackagistServiceCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid, opt}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPackagistService", reflect.TypeOf((*MockServicesServiceInterface)(nil).SetPackagistService), varargs...)
+	return &MockServicesServiceInterfaceSetPackagistServiceCall{Call: call}
+}
+
+// MockServicesServiceInterfaceSetPackagistServiceCall wrap *gomock.Call
+type MockServicesServiceInterfaceSetPackagistServiceCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockServicesServiceInterfaceSetPackagistServiceCall) Return(arg0 *gitlab.PackagistService, arg1 *gitlab.Response, arg2 error) *MockServicesServiceInterfaceSetPackagistServiceCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockServicesServiceInterfaceSetPackagistServiceCall) Do(f func(any, *gitlab.SetPackagistServiceOptions, ...gitlab.RequestOptionFunc) (*gitlab.PackagistService, *gitlab.Response, error)) *MockServicesServiceInterfaceSetPackagistServiceCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockServicesServiceInterfaceSetPackagistServiceCall) DoAndReturn(f func(any, *gitlab.SetPackagistServiceOptions, ...gitlab.RequestOptionFunc) (*gitlab.PackagistService, *gitlab.Response, error)) *MockServicesServiceInterfaceSetPackagistServiceCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

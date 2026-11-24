@@ -30,6 +30,7 @@ var (
 	routeProjectsIDIntegrationsHarbor                 = route("projects/%s/integrations/harbor")
 	routeProjectsIDIntegrationsJira                   = route("projects/%s/integrations/jira")
 	routeProjectsIDIntegrationsMatrix                 = route("projects/%s/integrations/matrix")
+	routeProjectsIDIntegrationsPackagist              = route("projects/%s/integrations/packagist")
 	routeProjectsIDIntegrationsRedmine                = route("projects/%s/integrations/redmine")
 	routeProjectsIDServices                           = route("projects/%s/services")
 	routeProjectsIDServicesCustomIssueTracker         = route("projects/%s/services/custom-issue-tracker")
@@ -96,6 +97,9 @@ type (
 		GetMicrosoftTeamsService(pid any, options ...RequestOptionFunc) (*MicrosoftTeamsService, *Response, error)
 		SetMicrosoftTeamsService(pid any, opt *SetMicrosoftTeamsServiceOptions, options ...RequestOptionFunc) (*MicrosoftTeamsService, *Response, error)
 		DeleteMicrosoftTeamsService(pid any, options ...RequestOptionFunc) (*Response, error)
+		GetPackagistService(pid any, options ...RequestOptionFunc) (*PackagistService, *Response, error)
+		SetPackagistService(pid any, opt *SetPackagistServiceOptions, options ...RequestOptionFunc) (*PackagistService, *Response, error)
+		DeletePackagistService(pid any, options ...RequestOptionFunc) (*Response, error)
 		GetPipelinesEmailService(pid any, options ...RequestOptionFunc) (*PipelinesEmailService, *Response, error)
 		SetPipelinesEmailService(pid any, opt *SetPipelinesEmailServiceOptions, options ...RequestOptionFunc) (*PipelinesEmailService, *Response, error)
 		DeletePipelinesEmailService(pid any, options ...RequestOptionFunc) (*Response, error)
@@ -1424,6 +1428,80 @@ func (s *ServicesService) DeleteMicrosoftTeamsService(pid any, options ...Reques
 		s.client,
 		withMethod(http.MethodDelete),
 		withPath(routeProjectsIDServicesMicrosoftTeams, ProjectID{pid}),
+		withRequestOpts(options...),
+	)
+	return resp, err
+}
+
+// PackagistService represents Packagist service settings.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/project_integrations/#packagist
+type PackagistService struct {
+	Service
+	Properties *PackagistServiceProperties `json:"properties"`
+}
+
+// PackagistServiceProperties represents Packagist specific properties.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/project_integrations/#packagist
+type PackagistServiceProperties struct {
+	Username string `json:"username"`
+	Server   string `json:"server"`
+}
+
+// GetPackagistService gets Packagist service settings for a project.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/project_integrations/#get-packagist-settings
+func (s *ServicesService) GetPackagistService(pid any, options ...RequestOptionFunc) (*PackagistService, *Response, error) {
+	return do[*PackagistService](
+		s.client,
+		withMethod(http.MethodGet),
+		withPath(routeProjectsIDIntegrationsPackagist, ProjectID{pid}),
+		withRequestOpts(options...),
+	)
+}
+
+// SetPackagistServiceOptions represents the available SetPackagistService()
+// options.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/project_integrations/#set-up-packagist
+type SetPackagistServiceOptions struct {
+	Username             *string `url:"username,omitempty" json:"username,omitempty"`
+	Token                *string `url:"token,omitempty" json:"token,omitempty"`
+	Server               *string `url:"server,omitempty" json:"server,omitempty"`
+	PushEvents           *bool   `url:"push_events,omitempty" json:"push_events,omitempty"`
+	MergeRequestsEvents  *bool   `url:"merge_requests_events,omitempty" json:"merge_requests_events,omitempty"`
+	TagPushEvents        *bool   `url:"tag_push_events,omitempty" json:"tag_push_events,omitempty"`
+	UseInheritedSettings *bool   `url:"use_inherited_settings,omitempty" json:"use_inherited_settings,omitempty"`
+}
+
+// SetPackagistService sets Packagist service for a project.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/project_integrations/#set-up-packagist
+func (s *ServicesService) SetPackagistService(pid any, opt *SetPackagistServiceOptions, options ...RequestOptionFunc) (*PackagistService, *Response, error) {
+	return do[*PackagistService](
+		s.client,
+		withMethod(http.MethodPut),
+		withPath(routeProjectsIDIntegrationsPackagist, ProjectID{pid}),
+		withAPIOpts(opt),
+		withRequestOpts(options...),
+	)
+}
+
+// DeletePackagistService deletes Packagist service for a project.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/project_integrations/#disable-packagist
+func (s *ServicesService) DeletePackagistService(pid any, options ...RequestOptionFunc) (*Response, error) {
+	_, resp, err := do[none](
+		s.client,
+		withMethod(http.MethodDelete),
+		withPath(routeProjectsIDIntegrationsPackagist, ProjectID{pid}),
 		withRequestOpts(options...),
 	)
 	return resp, err
