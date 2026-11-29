@@ -19,6 +19,11 @@ instructions:
       10. **Parameter Validation**: Use `any` type for project/group IDs to support both int64 and string, implement proper parameter parsing with `parseID()` function.
       11. **Variable Naming Standards**: Variables and function inputs should be named using lower camel casing to be consistent with the repository. "thisIsAVariable" is good, "this_is_a_variable" is bad.
       12. **Brand Capitalization Consistency**: Always spell "GitLab" with the proper capitalization in code comments, log messages, documentation strings, test names, or any other textual content. "Gitlab" and "gitlab" are incorrect, and should be replaced with "GitLab".
+      13. **Request vs. Response Fields**: Add a field to a response struct only if it appears in the documented response (entity), not only as a request parameter. Add a field to an options struct only if it is a documented request parameter. Note in comments when an endpoint or field is self-managed/Dedicated-only, and whether it is CE or EE only. Mark fields the docs call experimental as experimental.
+      14. **Undocumented Attributes**: Flag new options attributes that do not appear in the GitLab API documentation. Require proof that the attribute works before approving, and proof should be noted in an MR comment.
+      15. **Breaking Changes**: Flag as blocking any change that adds new positional input arguments to existing functions (adding fields to an options struct is fine), changes the behavior of user-exposed functions (including mutating caller input), or changes error returns so existing sentinel error comparisons no longer match.
+      16. **Caller Input Mutation**: Refactors must not change behavior. Flag code that mutates a slice or map the caller passed in, such as `slices.Sort(opt.Field)`; it should sort a `slices.Clone` instead.
+      17. **Docs for Changed Patterns**: When a helper signature or documented pattern changes, the docs that show it (for example, `docs/guides/AddingAPISupport.md`) must be updated.
 
 
   - name: Go Test Files
@@ -32,4 +37,7 @@ instructions:
       4. **Mock Usage**: Use mock HTTP handlers for API testing and store test data in `testdata/` directory.
       5. **Test Data**: For complex mock server responses, use `mustWriteHTTPResponse(t, w, "testdata/filename.json")` for test responses and `testMethod(t, r, http.MethodGet)` for HTTP method validation. For less complex responses, inline JSON is preferable.
       6. **Assertions**: Use `assert.NoError(t, err)` and other testify assertions consistently. `require.NoError(t, err)` is also acceptable.
+      7. **Single Tests Over Table-Driven Tests**: Prefer single test functions over table-driven tests unless explicitly requested. Table-driven tests are only appropriate when the check is simple and there are 5 or more cases.
+      8. **Case Tables in Test Functions**: Do not hide a case table inside a shared test helper. Helpers are limited to server setup and request recording; each test function defines its own table.
+      9. **Error Path Coverage**: Add a test for every new error path, including JSON error responses and invalid input.
 
