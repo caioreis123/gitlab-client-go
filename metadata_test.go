@@ -41,7 +41,8 @@ func TestGetMetadata(t *testing.T) {
           "externalUrl": "wss://kas.gitlab.example.com",
           "externalK8sProxyUrl": "https://kas.gitlab.example.com/k8s-proxy",
           "version": "15.6.0-rc2"
-        }
+        },
+        "plan": "ultimate"
       }`)
 		})
 
@@ -56,6 +57,48 @@ func TestGetMetadata(t *testing.T) {
 			Version:             "15.6.0-rc2",
 		},
 		Enterprise: true,
+		Plan:       new("ultimate"),
 	}
 	assert.Equal(t, want, version)
+}
+
+func TestGetMetadata_NullPlan(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN an instance whose subscriptions are scoped to each namespace,
+	// which reports its plan as null
+	mux.HandleFunc("/api/v4/metadata",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodGet)
+			fmt.Fprint(w, `{"version": "19.7.0-pre", "revision": "016e8d8bdc3", "enterprise": true, "plan": null}`)
+		})
+
+	// WHEN the metadata is read
+	metadata, _, err := client.Metadata.GetMetadata()
+
+	// THEN the plan is nil
+	require.NoError(t, err)
+	assert.Nil(t, metadata.Plan)
+	assert.Equal(t, "19.7.0-pre", metadata.Version)
+}
+
+func TestGetMetadata_NoPlan(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN an instance on a release before 19.6, which sends no plan
+	mux.HandleFunc("/api/v4/metadata",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodGet)
+			fmt.Fprint(w, `{"version": "19.5.0-ee", "revision": "016e8d8bdc3", "enterprise": true}`)
+		})
+
+	// WHEN the metadata is read
+	metadata, _, err := client.Metadata.GetMetadata()
+
+	// THEN the plan is nil
+	require.NoError(t, err)
+	assert.Nil(t, metadata.Plan)
+	assert.Equal(t, "19.5.0-ee", metadata.Version)
 }
