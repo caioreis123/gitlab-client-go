@@ -42,6 +42,12 @@ type Metadata struct {
 	Revision   string      `json:"revision"`
 	KAS        MetadataKAS `json:"kas"`
 	Enterprise bool        `json:"enterprise"`
+
+	// Plan is the plan of the license the instance runs under, such as
+	// premium or ultimate, and free with no license or an expired trial.
+	// It is nil where subscriptions are scoped to each namespace, such as
+	// GitLab.com, and on GitLab releases before 19.6, which do not send it.
+	Plan *string `json:"plan"`
 }
 
 func (s Metadata) String() string {
