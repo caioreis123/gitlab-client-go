@@ -1,3 +1,22 @@
+## 3.58.0
+
+### 🚀 Features
+
+- feat(metadata): add the instance plan ([!3197](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3197)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- chore(deps): update docker docker tag to v29.10.1 ([!3202](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3202)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- test: enable golangci-lint for integration tests ([!3200](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3200)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+
+
+
+# [3.58.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.57.0...v3.58.0) (2026-11-29)
+
+### Features
+
+* **metadata:** add the instance plan ([63616d1](https://gitlab.com/gitlab-org/api/client-go/commit/63616d1ff0f6db78ac25f843554e736ff5d66b61))
+
 ## 3.57.0
 
 ### 🚀 Features
