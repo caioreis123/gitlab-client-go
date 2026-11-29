@@ -98,6 +98,14 @@ Assertions must exercise the new code path:
 - Use inputs that the code transforms (for example, path values that
   `PathEscape` changes, like `my-org/my-group`), not trivial ones.
 - Test boundaries: zero, negative, overflow and out-of-range values.
+- When decoding JSON, cover `null` elements and the difference between an
+  omitted, `null` and empty (`[]`) value. Reject invalid elements (for
+  example, `null` in an ID list) instead of silently decoding them to a zero
+  value. Decode once and validate the result, rather than unmarshaling the
+  same data twice.
+- Do not hide a case table inside a shared helper. If a helper is needed, limit
+  it to server setup and request recording. Keep each test's table in the test
+  function.
 - When code accepts several input forms (for example, a header as seconds or
   as an HTTP date), cover each form or document the gap.
 - Add a test for every new error path, including JSON error responses and
@@ -228,6 +236,11 @@ type CreateProjectOptions struct {
   attributes. If the docs are missing the attribute, open a docs MR first and
   link it.
 - Compare the struct against the docs for documented attributes it lacks.
+- Check request and response separately. Add a field to a response struct
+  only if it is in the documented response (entity), not just in the request
+  parameters. Add a field to an options struct only if it is a documented
+  request parameter. Note when an endpoint is only available on self-managed
+  or Dedicated instances.
 - Mark fields that the docs call experimental as experimental in the comment.
 - Note whether an endpoint or field is CE or EE only.
 - Verify that each docs URL and `#anchor` points to the correct section.
@@ -316,6 +329,15 @@ retry or blocking behavior, response handling).
   "opt-in now, default in the next major release".
 - Call out behavior changes in the MR description so release notes include
   them. Use a `feat` title (not `fix`) for user-visible behavior changes.
+- Refactors must not change behavior. Do not mutate a slice or map the caller
+  passed in (for example, `slices.Sort(opt.Field)` instead of sorting a
+  `slices.Clone`). It reorders the caller's data and races when options are
+  shared between goroutines.
+- When changing a helper signature or a documented pattern, update the docs
+  that show it (for example, `docs/guides/AddingAPISupport.md`).
+- When a change widens what existing error helpers match (for example,
+  `Unwrap` exposing `StatusCode` for more HTTP failures), say so in the MR
+  description.
 
 ### Naming and Idioms
 
