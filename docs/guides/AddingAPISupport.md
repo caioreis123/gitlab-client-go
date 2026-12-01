@@ -80,7 +80,8 @@ func (s *BranchesService) GetBranch(pid any, branch string, options ...RequestOp
 This is for pagination fields and custom search options.
 There is a reusable struct called `ListOptions` that encapsulates the pagination fields.
 Many `List` endpoints then add custom search parameters in this struct.
-All fields should be pointers, to distinguish between "unset" and "set to empty/zero/false".
+Use pointers for optional scalar fields when the API must distinguish an unset value from an explicit zero value, such as `0`, `false`, or `""`.
+Use plain slices for list options. Query encoding omits both nil and empty slices.
 
 > [!important]
 > Always add an options struct for `List` functions, even if it does not add any fields bar `ListOptions`.
@@ -123,7 +124,11 @@ func (s *BranchesService) ListBranches(pid any, opts *ListBranchesOptions, optio
 
 As with `List` endpoints, `Create` and `Update` endpoints need custom options structs.
 These are for query parameters or JSON request body fields.
-All fields should be pointers, to distinguish between "unset" and "set to empty/zero/false".
+Use pointers for optional scalar fields whose unset and zero values have different meanings.
+Use plain slices. For a JSON slice field that must send an explicit empty list, use `json:",omitzero"`.
+This tag omits a nil slice and encodes a non-nil empty slice as `[]`.
+See [Slice Fields](../../AGENTS.md#slice-fields) for details.
+
 For example, for `CreateBranch`:
 
 ```golang
