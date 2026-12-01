@@ -380,6 +380,10 @@ type (
 		//
 		// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/#mutationprojecttargetbranchruledestroy
 		DeleteTargetBranchRule(id int64, options ...RequestOptionFunc) (*Response, error)
+		// ClearRunnerCache clears the CI/CD runner cache for a project.
+		//
+		// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/mutations/#runnercacheclear
+		ClearRunnerCache(pid int64, options ...RequestOptionFunc) (*Response, error)
 	}
 
 	// ProjectsService handles communication with the repositories related methods

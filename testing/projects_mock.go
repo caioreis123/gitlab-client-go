@@ -221,6 +221,50 @@ func (c *MockProjectsServiceInterfaceChangeApprovalConfigurationCall) DoAndRetur
 	return c
 }
 
+// ClearRunnerCache mocks base method.
+func (m *MockProjectsServiceInterface) ClearRunnerCache(pid int64, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{pid}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ClearRunnerCache", varargs...)
+	ret0, _ := ret[0].(*gitlab.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ClearRunnerCache indicates an expected call of ClearRunnerCache.
+func (mr *MockProjectsServiceInterfaceMockRecorder) ClearRunnerCache(pid any, options ...any) *MockProjectsServiceInterfaceClearRunnerCacheCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{pid}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClearRunnerCache", reflect.TypeOf((*MockProjectsServiceInterface)(nil).ClearRunnerCache), varargs...)
+	return &MockProjectsServiceInterfaceClearRunnerCacheCall{Call: call}
+}
+
+// MockProjectsServiceInterfaceClearRunnerCacheCall wrap *gomock.Call
+type MockProjectsServiceInterfaceClearRunnerCacheCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockProjectsServiceInterfaceClearRunnerCacheCall) Return(arg0 *gitlab.Response, arg1 error) *MockProjectsServiceInterfaceClearRunnerCacheCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockProjectsServiceInterfaceClearRunnerCacheCall) Do(f func(int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockProjectsServiceInterfaceClearRunnerCacheCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockProjectsServiceInterfaceClearRunnerCacheCall) DoAndReturn(f func(int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockProjectsServiceInterfaceClearRunnerCacheCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // ConfigureProjectPullMirror mocks base method.
 func (m *MockProjectsServiceInterface) ConfigureProjectPullMirror(pid any, opt *gitlab.ConfigureProjectPullMirrorOptions, options ...gitlab.RequestOptionFunc) (*gitlab.ProjectPullMirrorDetails, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
