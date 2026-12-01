@@ -1,3 +1,22 @@
+## 3.59.0
+
+### 🚀 Features
+
+- feat(projects): add runner cache clear mutation ([!3189](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3189)) by [Himanshu Jha](https://gitlab.com/jhahimanshu653)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/oauth2 to v0.38.0 ([!3208](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3208)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- 2026-11-28 - Automated Review Updates to Agent Instructions ([!3205](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3205)) by [Duo Scheduled client-go Auto-created triggers for Review Analysis](https://gitlab.com/ai-scheduled-client-go-auto-created-triggers-for-review-analysis-gitlab-org)
+
+
+
+# [3.59.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.58.0...v3.59.0) (2026-12-01)
+
+### Features
+
+* **projects:** add runner cache clear mutation ([5748a64](https://gitlab.com/gitlab-org/api/client-go/commit/5748a64e2f57cbe327f0fc7267b1af05be6fec80))
+
 ## 3.58.0
 
 ### 🚀 Features
