@@ -10,7 +10,7 @@ This guide will assume that a development environment has already been set up by
 
 ## Step 1: Understand the API from GitLab
 
-For this guide, we use the [`branches API`](./branches.go) API as a step-by-step example.
+For this guide, we use the [`branches API`](../../branches.go) API as a step-by-step example.
 This code aligns to the [Branches API](https://docs.gitlab.com/api/branches/) exposed by GitLab.
 
 The documentation describes the URL, input parameters and JSON response for each endpoint.
