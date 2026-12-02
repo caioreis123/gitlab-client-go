@@ -1,3 +1,22 @@
+## 3.60.0
+
+### 🚀 Features
+
+- feat(event): add field note.internal ([!3172](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3172)) by [Thomas Decaux](https://gitlab.com/ebuildy)
+
+### 🔄 Other Changes
+
+- docs: fix broken relative links ([!3203](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3203)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+- docs: explain slice options in the API support guide ([!3206](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3206)) by [Himanshu Jha](https://gitlab.com/jhahimanshu653)
+
+
+
+# [3.60.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.59.0...v3.60.0) (2026-12-02)
+
+### Features
+
+* **event:** add field note.internal ([4c27560](https://gitlab.com/gitlab-org/api/client-go/commit/4c275600c304347d285dc21a14abe0f75f23e1e0))
+
 ## 3.59.0
 
 ### 🚀 Features
