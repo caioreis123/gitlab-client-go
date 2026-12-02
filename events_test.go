@@ -1,10 +1,12 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -398,4 +400,33 @@ func TestEventsService_ListProjectVisibleEvents(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, ces)
 	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+}
+
+func TestProjectEventNote_UnmarshalInternal(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a project event whose note is internal
+	data := []byte(`{
+		"id": 6,
+		"project_id": 15,
+		"action_name": "commented on",
+		"target_type": "Note",
+		"note": {
+			"id": 10,
+			"body": "secret",
+			"system": false,
+			"noteable_type": "Issue",
+			"internal": true,
+			"noteable_iid": 2
+		}
+	}`)
+
+	// WHEN it is unmarshaled
+	var event ProjectEvent
+	err := json.Unmarshal(data, &event)
+
+	// THEN the internal flag is set
+	require.NoError(t, err)
+	assert.True(t, event.Note.Internal)
+	assert.Equal(t, int64(2), event.Note.NoteableIID)
 }

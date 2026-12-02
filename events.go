@@ -205,6 +205,7 @@ type ProjectEventNote struct {
 	System       bool                   `json:"system"`
 	NoteableID   int64                  `json:"noteable_id"`
 	NoteableType string                 `json:"noteable_type"`
+	Internal     bool                   `json:"internal"`
 	NoteableIID  int64                  `json:"noteable_iid"`
 }
 
