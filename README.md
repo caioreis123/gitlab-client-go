@@ -290,7 +290,7 @@ func NewTestClient(t *testing.T) {
 
 The `newMockClusterAgentsService` must return a type that implements `gitlab.ClusterAgentsInterface`.
 
-You can have a look at [`testing/client.go`](/testing.client.go) how it's implemented for `gomock`.
+You can have a look at [`testing/client.go`](/testing/client.go) how it's implemented for `gomock`.
 
 ## Compatibility
 
