@@ -1,6 +1,7 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
@@ -271,6 +272,107 @@ func TestSecurityCategoriesService_DestroySecurityCategory(t *testing.T) {
 
 	// THEN it returns no error
 	assert.NoError(t, err)
+}
+
+func TestSecurityCategoriesService_DestroySecurityCategoryWithResult(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a category holding two attributes
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		var req GraphQLQuery
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		assert.Contains(t, req.Query, "deletedCategoryGid")
+		assert.Contains(t, req.Query, "deletedAttributesGid")
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, `{"data": {"securityCategoryDestroy": {
+			"deletedCategoryGid": "gid://gitlab/Security::Category/1",
+			"deletedAttributesGid": ["gid://gitlab/Security::Attribute/3", "gid://gitlab/Security::Attribute/4"],
+			"errors": []
+		}}}`)
+	})
+
+	// WHEN DestroySecurityCategoryWithResult is called
+	result, _, err := client.SecurityCategories.DestroySecurityCategoryWithResult(1)
+
+	// THEN it returns the deleted category and attribute IDs
+	require.NoError(t, err)
+	assert.Equal(t, &SecurityCategoryDestroyResult{
+		DeletedCategoryID:   1,
+		DeletedAttributeIDs: []int64{3, 4},
+	}, result)
+}
+
+func TestSecurityCategoriesService_DestroySecurityCategoryWithResult_noAttributes(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a category holding no attribute
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, `{"data": {"securityCategoryDestroy": {
+			"deletedCategoryGid": "gid://gitlab/Security::Category/1",
+			"deletedAttributesGid": [],
+			"errors": []
+		}}}`)
+	})
+
+	// WHEN DestroySecurityCategoryWithResult is called
+	result, _, err := client.SecurityCategories.DestroySecurityCategoryWithResult(1)
+
+	// THEN it returns an empty, non-nil list of deleted attributes
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), result.DeletedCategoryID)
+	assert.NotNil(t, result.DeletedAttributeIDs)
+	assert.Empty(t, result.DeletedAttributeIDs)
+}
+
+func TestSecurityCategoriesService_DestroySecurityCategoryWithResult_errors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API returns mutation errors
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, `{"data": {"securityCategoryDestroy": {"deletedCategoryGid": null, "deletedAttributesGid": null, "errors": ["Record not found"]}}}`)
+	})
+
+	// WHEN DestroySecurityCategoryWithResult is called with a non-existent ID
+	result, _, err := client.SecurityCategories.DestroySecurityCategoryWithResult(999)
+
+	// THEN it returns the mutation error and no result
+	assert.ErrorContains(t, err, "Record not found")
+	assert.Nil(t, result)
+}
+
+func TestSecurityCategoriesService_DestroySecurityCategoryWithResult_graphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN the API refuses the mutation with a top-level GraphQL error
+	// and HTTP 200
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, securityResourceNotAvailableBody("securityCategoryDestroy"))
+	})
+
+	// WHEN DestroySecurityCategoryWithResult is called
+	result, _, err := client.SecurityCategories.DestroySecurityCategoryWithResult(1)
+
+	// THEN it returns the GraphQL error and no result
+	assertSecurityResourceNotAvailable(t, err)
+	assert.Nil(t, result)
 }
 
 func TestSecurityCategoriesService_DestroySecurityCategory_errors(t *testing.T) {

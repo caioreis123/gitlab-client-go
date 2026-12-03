@@ -10,32 +10,45 @@ type (
 	// categories.
 	//
 	// GitLab API docs:
-	// https://docs.gitlab.com/api/graphql/reference/#securitycategory
+	// https://docs.gitlab.com/api/graphql/reference/objects/#securitycategory
 	SecurityCategoriesServiceInterface interface {
 		// CreateSecurityCategory creates a new security category.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategorycreate
+		// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorycreate
 		CreateSecurityCategory(namespaceID int64, opt *CreateSecurityCategoryOptions, options ...RequestOptionFunc) (*SecurityCategory, *Response, error)
 
 		// UpdateSecurityCategory updates an existing security category.
 		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategoryupdate
+		// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategoryupdate
 		UpdateSecurityCategory(id int64, namespaceID int64, opt *UpdateSecurityCategoryOptions, options ...RequestOptionFunc) (*SecurityCategory, *Response, error)
 
 		// DestroySecurityCategory deletes a security category and all its
 		// associated security attributes.
 		//
+		// Deprecated: use DestroySecurityCategoryWithResult instead, which
+		// also returns the IDs GitLab reports deleted. The two are merged in
+		// 4.0, where DestroySecurityCategory returns the result and
+		// DestroySecurityCategoryWithResult is removed.
+		//
 		// GitLab API docs:
-		// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategorydestroy
+		// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorydestroy
 		DestroySecurityCategory(id int64, options ...RequestOptionFunc) (*Response, error)
+
+		// DestroySecurityCategoryWithResult deletes a security category and
+		// all its associated security attributes, and returns the IDs GitLab
+		// reports deleted.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorydestroy
+		DestroySecurityCategoryWithResult(id int64, options ...RequestOptionFunc) (*SecurityCategoryDestroyResult, *Response, error)
 	}
 
 	// SecurityCategoriesService handles communication with the security category
 	// related methods of the GitLab API.
 	//
-	// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/#securitycategory
+	// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/objects/#securitycategory
 	SecurityCategoriesService struct {
 		client *Client
 	}
@@ -47,7 +60,7 @@ var _ SecurityCategoriesServiceInterface = (*SecurityCategoriesService)(nil)
 // category or attribute.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#securitycategoryeditablestate
+// https://docs.gitlab.com/api/graphql/reference/enums/#securitycategoryeditablestate
 type SecurityCategoryEditableState string
 
 const (
@@ -60,7 +73,7 @@ const (
 // security categories.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#securitycategorytemplatetype
+// https://docs.gitlab.com/api/graphql/reference/enums/#securitycategorytemplatetype
 type SecurityCategoryTemplateType string
 
 const (
@@ -70,9 +83,23 @@ const (
 	SecurityCategoryTemplateTypeExposure       SecurityCategoryTemplateType = "EXPOSURE"
 )
 
+// SecurityCategoryDestroyResult represents the result of a
+// DestroySecurityCategoryWithResult mutation.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorydestroy
+type SecurityCategoryDestroyResult struct {
+	// DeletedCategoryID is the ID of the deleted security category.
+	DeletedCategoryID int64
+
+	// DeletedAttributeIDs are the IDs of the security attributes deleted
+	// with the category. It is empty when the category had none.
+	DeletedAttributeIDs []int64
+}
+
 // SecurityCategory represents a GitLab security category.
 //
-// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/#securitycategory
+// GitLab API docs: https://docs.gitlab.com/api/graphql/reference/objects/#securitycategory
 type SecurityCategory struct {
 	ID                 int64
 	Name               string
@@ -114,7 +141,7 @@ func (c *securityCategoryGQL) unwrap() *SecurityCategory {
 // CreateSecurityCategory() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategorycreate
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorycreate
 type CreateSecurityCategoryOptions struct {
 	// Name of the security category. Required.
 	Name string
@@ -130,7 +157,7 @@ type CreateSecurityCategoryOptions struct {
 // UpdateSecurityCategory() options.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategoryupdate
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategoryupdate
 type UpdateSecurityCategoryOptions struct {
 	// Name of the security category.
 	Name *string
@@ -142,7 +169,7 @@ type UpdateSecurityCategoryOptions struct {
 // CreateSecurityCategory creates a new security category.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategorycreate
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorycreate
 func (s *SecurityCategoriesService) CreateSecurityCategory(namespaceID int64, opt *CreateSecurityCategoryOptions, options ...RequestOptionFunc) (*SecurityCategory, *Response, error) {
 	if opt == nil {
 		return nil, nil, errors.New("opt is required")
@@ -223,7 +250,7 @@ func (s *SecurityCategoriesService) CreateSecurityCategory(namespaceID int64, op
 // UpdateSecurityCategory updates an existing security category.
 //
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategoryupdate
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategoryupdate
 func (s *SecurityCategoriesService) UpdateSecurityCategory(id int64, namespaceID int64, opt *UpdateSecurityCategoryOptions, options ...RequestOptionFunc) (*SecurityCategory, *Response, error) {
 	categoryGID := gidGQL{Type: "Security::Category", Int64: id}
 	namespaceGID := gidGQL{Type: "Namespace", Int64: namespaceID}
@@ -303,15 +330,33 @@ func (s *SecurityCategoriesService) UpdateSecurityCategory(id int64, namespaceID
 // DestroySecurityCategory deletes a security category and all its associated
 // security attributes.
 //
+// Deprecated: use DestroySecurityCategoryWithResult instead, which also
+// returns the IDs GitLab reports deleted. The two are merged in 4.0, where
+// DestroySecurityCategory returns the result and
+// DestroySecurityCategoryWithResult is removed.
+//
 // GitLab API docs:
-// https://docs.gitlab.com/api/graphql/reference/#mutationsecuritycategorydestroy
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorydestroy
 func (s *SecurityCategoriesService) DestroySecurityCategory(id int64, options ...RequestOptionFunc) (*Response, error) {
+	_, resp, err := s.DestroySecurityCategoryWithResult(id, options...)
+	return resp, err
+}
+
+// DestroySecurityCategoryWithResult deletes a security category and all its
+// associated security attributes, and returns the IDs GitLab reports
+// deleted.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/graphql/reference/mutations/#securitycategorydestroy
+func (s *SecurityCategoriesService) DestroySecurityCategoryWithResult(id int64, options ...RequestOptionFunc) (*SecurityCategoryDestroyResult, *Response, error) {
 	categoryGID := gidGQL{Type: "Security::Category", Int64: id}
 
 	mutation := GraphQLQuery{
 		Query: `
 			mutation DestroySecurityCategory($input: SecurityCategoryDestroyInput!) {
 				securityCategoryDestroy(input: $input) {
+					deletedCategoryGid
+					deletedAttributesGid
 					errors
 				}
 			}
@@ -326,7 +371,9 @@ func (s *SecurityCategoriesService) DestroySecurityCategory(id int64, options ..
 	var result struct {
 		Data struct {
 			SecurityCategoryDestroy struct {
-				Errors []string `json:"errors"`
+				DeletedCategoryGID   *gidGQL  `json:"deletedCategoryGid"`
+				DeletedAttributesGID []gidGQL `json:"deletedAttributesGid"`
+				Errors               []string `json:"errors"`
 			} `json:"securityCategoryDestroy"`
 		} `json:"data"`
 		GenericGraphQLErrors
@@ -334,17 +381,28 @@ func (s *SecurityCategoriesService) DestroySecurityCategory(id int64, options ..
 
 	resp, err := s.client.GraphQL.Do(mutation, &result, options...)
 	if err != nil {
-		return resp, err
+		return nil, resp, err
 	}
 	if len(result.Errors) != 0 {
-		return resp, &GraphQLResponseError{
+		return nil, resp, &GraphQLResponseError{
 			Err:    errors.New("mutation.securityCategoryDestroy failed"),
 			Errors: result.GenericGraphQLErrors,
 		}
 	}
-	if len(result.Data.SecurityCategoryDestroy.Errors) > 0 {
-		return resp, fmt.Errorf("securityCategoryDestroy mutation errors: %v", result.Data.SecurityCategoryDestroy.Errors)
+	payload := result.Data.SecurityCategoryDestroy
+	if len(payload.Errors) > 0 {
+		return nil, resp, fmt.Errorf("securityCategoryDestroy mutation errors: %v", payload.Errors)
 	}
 
-	return resp, nil
+	ret := &SecurityCategoryDestroyResult{
+		DeletedAttributeIDs: make([]int64, 0, len(payload.DeletedAttributesGID)),
+	}
+	if payload.DeletedCategoryGID != nil {
+		ret.DeletedCategoryID = payload.DeletedCategoryGID.Int64
+	}
+	for _, gid := range payload.DeletedAttributesGID {
+		ret.DeletedAttributeIDs = append(ret.DeletedAttributeIDs, gid.Int64)
+	}
+
+	return ret, resp, nil
 }
