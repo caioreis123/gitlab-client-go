@@ -17,6 +17,7 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
 )
@@ -56,8 +57,15 @@ type SubmoduleCommit struct {
 	CommittedDate  *time.Time        `json:"committed_date"`
 	AuthoredDate   *time.Time        `json:"authored_date"`
 	Trailers       map[string]string `json:"trailers"`
-	// ExtendedTrailerValues maps each trailer to every value it has in the
-	// commit message, which is how GitLab sends extended_trailers.
+	// ExtendedTrailers maps each trailer to every value it has in the commit
+	// message, which is how GitLab sends extended_trailers. UnmarshalJSON
+	// fills it; until client-go v4.0 the JSON key stays on
+	// ExtendedTrailerValues, so encoding a SubmoduleCommit is unchanged.
+	ExtendedTrailers map[string][]string `json:"-"`
+	// ExtendedTrailerValues holds the same values as ExtendedTrailers.
+	//
+	// Deprecated: use ExtendedTrailers instead. To be removed in client-go
+	// v4.0.
 	ExtendedTrailerValues map[string][]string `json:"extended_trailers"`
 	WebURL                string              `json:"web_url"`
 	Status                *BuildStateValue    `json:"status"`
@@ -67,6 +75,34 @@ type SubmoduleCommit struct {
 
 func (r SubmoduleCommit) String() string {
 	return Stringify(r)
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface. It decodes
+// extended_trailers into both ExtendedTrailers and the deprecated
+// ExtendedTrailerValues.
+func (r *SubmoduleCommit) UnmarshalJSON(data []byte) error {
+	type alias SubmoduleCommit
+	raw := struct {
+		*alias
+		ExtendedTrailers json.RawMessage `json:"extended_trailers"`
+	}{
+		alias: (*alias)(r),
+	}
+
+	// As encoding/json does, decode as much as possible and return the first
+	// error.
+	err := json.Unmarshal(data, &raw)
+	if len(raw.ExtendedTrailers) == 0 {
+		// No "extended_trailers" field present.
+		return err
+	}
+	if e := json.Unmarshal(raw.ExtendedTrailers, &r.ExtendedTrailerValues); err == nil {
+		err = e
+	}
+	if e := json.Unmarshal(raw.ExtendedTrailers, &r.ExtendedTrailers); err == nil {
+		err = e
+	}
+	return err
 }
 
 // UpdateSubmoduleOptions represents the available UpdateSubmodule() options.

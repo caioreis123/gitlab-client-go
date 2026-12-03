@@ -1,0 +1,22 @@
+{
+  "id": "1e4a447b55902b2a3912e2266f33ec933fb5aa1a",
+  "short_id": "1e4a447b",
+  "created_at": "2026-11-08T18:06:23.000+00:00",
+  "parent_ids": [
+    "64bdcbeb5a49f545039124a6e95d2a75e94f64ec"
+  ],
+  "title": "Update the lib submodule",
+  "message": "Update the lib submodule\n\nSigned-off-by: John Doe <john@example.com>\nSigned-off-by: Jane Doe <jane@example.com>\nChangelog: changed",
+  "author_name": "Administrator",
+  "author_email": "gitlab_admin_4537a6@example.com",
+  "authored_date": "2026-11-08T18:06:23.000+00:00",
+  "committer_name": "Administrator",
+  "committer_email": "gitlab_admin_4537a6@example.com",
+  "committed_date": "2026-11-08T18:06:23.000+00:00",
+  "trailers": {},
+  "extended_trailers": {},
+  "web_url": "http://gitlab.example.com/root/app/-/commit/1e4a447b55902b2a3912e2266f33ec933fb5aa1a",
+  "status": null,
+  "project_id": 2,
+  "last_pipeline": null
+}
