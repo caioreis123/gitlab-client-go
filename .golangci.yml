@@ -42,8 +42,6 @@ linters:
     - whitespace
     - tparallel
     - paralleltest
-  disable:
-    - errcheck
   settings:
     depguard:
       rules:
@@ -152,6 +150,10 @@ linters:
       - path: ^testing/
         linters:
           - revive
+      # Exclude errcheck from tests - unchecked errors from mock HTTP handlers don't affect test results
+      - path: _test\.go$
+        linters:
+          - errcheck
       # Exclude goconst from test files - tests should use literal values for clarity
       - path: _test\.go$
         linters:

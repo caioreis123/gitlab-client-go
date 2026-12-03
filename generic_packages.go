@@ -135,7 +135,9 @@ func (s *GenericPackagesService) PublishPackageFile(pid any, packageName, packag
 
 	// Overwrite the method and body.
 	req.Method = http.MethodPut
-	req.SetBody(content)
+	if err := req.SetBody(content); err != nil {
+		return nil, nil, err
+	}
 
 	f := new(GenericPackagesFile)
 	resp, err := s.client.Do(req, f)

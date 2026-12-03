@@ -481,7 +481,9 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	}
 
 	// Set the default base URL.
-	c.setBaseURL(defaultBaseURL)
+	if err := c.setBaseURL(defaultBaseURL); err != nil {
+		return nil, err
+	}
 
 	// Apply any given client options.
 	for _, fn := range options {
@@ -1009,7 +1011,7 @@ func (c *Client) configureLimiter(ctx context.Context, headers http.Header) {
 
 			// Call the limiter once as we have already made a request
 			// to get the headers and the limiter is not aware of this.
-			c.limiter.Wait(ctx)
+			_ = c.limiter.Wait(ctx)
 		}
 	}
 }
@@ -1412,7 +1414,7 @@ func (c *Client) Do(req *retryablehttp.Request, v any) (*Response, error) {
 	_, isReader := v.(*bodyReader)
 	if !isReader {
 		defer func() {
-			io.Copy(io.Discard, resp.Body)
+			_, _ = io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 		}()
 	}
@@ -1430,7 +1432,7 @@ func (c *Client) Do(req *retryablehttp.Request, v any) (*Response, error) {
 		// in case the caller wants to inspect it further.
 		// If using bodyReader, still need to close the body on error
 		if isReader {
-			io.Copy(io.Discard, resp.Body)
+			_, _ = io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 		}
 		return response, err
