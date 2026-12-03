@@ -128,6 +128,51 @@ func (c *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryCall) DoAn
 	return c
 }
 
+// DestroySecurityCategoryWithResult mocks base method.
+func (m *MockSecurityCategoriesServiceInterface) DestroySecurityCategoryWithResult(id int64, options ...gitlab.RequestOptionFunc) (*gitlab.SecurityCategoryDestroyResult, *gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{id}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DestroySecurityCategoryWithResult", varargs...)
+	ret0, _ := ret[0].(*gitlab.SecurityCategoryDestroyResult)
+	ret1, _ := ret[1].(*gitlab.Response)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// DestroySecurityCategoryWithResult indicates an expected call of DestroySecurityCategoryWithResult.
+func (mr *MockSecurityCategoriesServiceInterfaceMockRecorder) DestroySecurityCategoryWithResult(id any, options ...any) *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{id}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DestroySecurityCategoryWithResult", reflect.TypeOf((*MockSecurityCategoriesServiceInterface)(nil).DestroySecurityCategoryWithResult), varargs...)
+	return &MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall{Call: call}
+}
+
+// MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall wrap *gomock.Call
+type MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall) Return(arg0 *gitlab.SecurityCategoryDestroyResult, arg1 *gitlab.Response, arg2 error) *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall) Do(f func(int64, ...gitlab.RequestOptionFunc) (*gitlab.SecurityCategoryDestroyResult, *gitlab.Response, error)) *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall) DoAndReturn(f func(int64, ...gitlab.RequestOptionFunc) (*gitlab.SecurityCategoryDestroyResult, *gitlab.Response, error)) *MockSecurityCategoriesServiceInterfaceDestroySecurityCategoryWithResultCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // UpdateSecurityCategory mocks base method.
 func (m *MockSecurityCategoriesServiceInterface) UpdateSecurityCategory(id, namespaceID int64, opt *gitlab.UpdateSecurityCategoryOptions, options ...gitlab.RequestOptionFunc) (*gitlab.SecurityCategory, *gitlab.Response, error) {
 	m.ctrl.T.Helper()
