@@ -17,10 +17,12 @@
 package gitlab
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -174,6 +176,22 @@ func TestPublishPackageFile_InvalidFileName(t *testing.T) {
 
 	// THEN the file name is rejected before a request is made
 	require.ErrorIs(t, err, ErrInvalidFileName)
+}
+
+func TestPublishPackageFile_ContentReadError(t *testing.T) {
+	t.Parallel()
+	// GIVEN a client
+	mux, client := setup(t)
+	mux.HandleFunc("/", func(_ http.ResponseWriter, _ *http.Request) {
+		assert.Fail(t, "no request should be sent when the content cannot be read")
+	})
+	errRead := errors.New("read failed")
+
+	// WHEN publishing a file whose content reader fails
+	_, _, err := client.GenericPackages.PublishPackageFile(1234, "foo", "0.1.2", "bar-baz.txt", iotest.ErrReader(errRead), &PublishPackageFileOptions{})
+
+	// THEN the read error is returned before a request is made
+	require.ErrorIs(t, err, errRead)
 }
 
 func TestDownloadPackageFile_InvalidFileName(t *testing.T) {
