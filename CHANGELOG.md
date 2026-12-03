@@ -1,3 +1,23 @@
+## 3.61.0
+
+### 🚀 Features
+
+- feat(security_categories): return what DestroySecurityCategory deleted ([!3198](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3198)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+- feat(repository_submodules): add ExtendedTrailers and deprecate ExtendedTrailerValues ([!3169](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3169)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+### 🔄 Other Changes
+
+- refactor: enable errcheck linter ([!3204](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3204)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+
+
+
+# [3.61.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.60.0...v3.61.0) (2026-12-03)
+
+### Features
+
+* **repository_submodules:** add ExtendedTrailers and deprecate ExtendedTrailerValues ([5275a27](https://gitlab.com/gitlab-org/api/client-go/commit/5275a271944a6c8706c31068464a10c0a4a16a77))
+* **security_categories:** return what DestroySecurityCategory deleted ([854b604](https://gitlab.com/gitlab-org/api/client-go/commit/854b604faad2976a19c612991890adf838527bd6))
+
 ## 3.60.0
 
 ### 🚀 Features
