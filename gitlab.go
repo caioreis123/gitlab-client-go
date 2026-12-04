@@ -1339,7 +1339,7 @@ func (r *Response) populatePageValues() {
 }
 
 func (r *Response) populateLinkValues() {
-	if link := r.Header.Get("Link"); link != "" {
+	if link := strings.Join(r.Header.Values("Link"), ", "); link != "" {
 		for link := range strings.SplitSeq(link, ",") {
 			parts := strings.Split(link, ";")
 			if len(parts) < 2 {

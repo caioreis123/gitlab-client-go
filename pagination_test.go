@@ -53,6 +53,36 @@ func TestPagination_Scan_KeysetBased(t *testing.T) {
 	assert.Equal(t, want, projects)
 }
 
+func TestPagination_Scan_KeysetBasedWithMultipleLinkHeaders(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a keyset-paginated endpoint returning separate Link header fields
+	mux, client := setup(t)
+	mux.HandleFunc("GET /api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Query().Get("id_before") {
+		case "":
+			w.Header().Add("Link", `<https://gitlab.example.com/api/v4/projects>; rel="first"`)
+			w.Header().Add("Link", `<https://gitlab.example.com/api/v4/projects?id_before=2>; rel="next"`)
+			fmt.Fprint(w, `[{"id":1}]`)
+		case "2":
+			fmt.Fprint(w, `[{"id":2}]`)
+		default:
+			assert.Failf(t, "received request with unexpected query", "%s", r.URL.RawQuery)
+		}
+	})
+
+	// WHEN collecting projects using the next-page link
+	opt := &ListProjectsOptions{ListOptions: ListOptions{Pagination: "keyset", OrderBy: "id"}}
+	projects, err := ScanAndCollect(func(p PaginationOptionFunc) ([]*Project, *Response, error) {
+		return client.Projects.ListProjects(opt, p)
+	})
+
+	// THEN the results include both pages
+	require.NoError(t, err)
+	require.Len(t, projects, 2)
+	assert.Equal(t, []*Project{{ID: 1}, {ID: 2}}, projects)
+}
+
 func TestPagination_Scan_Error(t *testing.T) {
 	t.Parallel()
 
