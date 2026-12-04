@@ -1,3 +1,17 @@
+## 3.61.1
+
+### 🐛 Bug Fixes
+
+- fix(client): handle repeated pagination Link headers ([!3207](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3207)) by [Himanshu Jha](https://gitlab.com/jhahimanshu653)
+
+
+
+## [3.61.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.61.0...v3.61.1) (2026-12-04)
+
+### Bug Fixes
+
+* **client:** handle repeated pagination Link headers ([20d273e](https://gitlab.com/gitlab-org/api/client-go/commit/20d273ed0be969ca48eb4ef81e5841f0baec2451))
+
 ## 3.61.0
 
 ### 🚀 Features
