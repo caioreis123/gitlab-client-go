@@ -1,3 +1,17 @@
+## 3.62.0
+
+### 🚀 Features
+
+- feat(merge_requests): Add ReRequestMergeRequestReview method ([!3160](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3160)) by [Balasankar 'Balu' C](https://gitlab.com/balasankarc)
+
+
+
+# [3.62.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.61.1...v3.62.0) (2026-12-07)
+
+### Features
+
+* **merge_requests:** Add ReRequestMergeRequestReview method ([2943b5b](https://gitlab.com/gitlab-org/api/client-go/commit/2943b5b2c7ffa7c957980fcdfd15069ac49832f6))
+
 ## 3.61.1
 
 ### 🐛 Bug Fixes
