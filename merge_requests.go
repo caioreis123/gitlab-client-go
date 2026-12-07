@@ -19,7 +19,10 @@ package gitlab
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -259,6 +262,15 @@ type (
 		// GitLab API docs:
 		// https://docs.gitlab.com/api/merge_requests/#retrieve-merge-request-dependencies
 		GetMergeRequestDependencies(pid any, mergeRequest int64, options ...RequestOptionFunc) ([]MergeRequestDependency, *Response, error)
+		// ReRequestMergeRequestReview re-requests a review from a user who is
+		// already a reviewer of the merge request. If the user already
+		// approved, GitLab removes their approval. projectPath must be the
+		// full namespace/project path, as the GraphQL mutation does not
+		// accept numeric project IDs.
+		//
+		// GitLab API docs:
+		// https://docs.gitlab.com/api/graphql/reference/#mutationmergerequestreviewerrereview
+		ReRequestMergeRequestReview(projectPath string, mergeRequest int64, userID int64, options ...RequestOptionFunc) (*Response, error)
 	}
 
 	// MergeRequestsService handles communication with the merge requests related
@@ -1206,6 +1218,51 @@ func (s *MergeRequestsService) GetMergeRequestDependencies(pid any, mergeRequest
 		withAPIOpts(nil),
 		withRequestOpts(options...),
 	)
+}
+
+const mergeRequestReviewerRereviewMutation = `
+	mutation MergeRequestReviewerRereview($projectPath: ID!, $iid: String!, $userId: UserID!) {
+		mergeRequestReviewerRereview(input: {projectPath: $projectPath, iid: $iid, userId: $userId}) {
+			errors
+		}
+	}
+`
+
+func (s *MergeRequestsService) ReRequestMergeRequestReview(projectPath string, mergeRequest int64, userID int64, options ...RequestOptionFunc) (*Response, error) {
+	mutation := GraphQLQuery{
+		Query: mergeRequestReviewerRereviewMutation,
+		Variables: map[string]any{
+			"projectPath": projectPath,
+			"iid":         strconv.FormatInt(mergeRequest, 10),
+			"userId":      gidGQL{"User", userID}.String(),
+		},
+	}
+
+	var result struct {
+		Data struct {
+			MergeRequestReviewerRereview *struct {
+				Errors []string `json:"errors"`
+			} `json:"mergeRequestReviewerRereview"`
+		} `json:"data"`
+		GenericGraphQLErrors
+	}
+
+	resp, err := s.client.GraphQL.Do(mutation, &result, options...)
+	if err != nil {
+		return resp, err
+	}
+	if err := graphQLErrors(result.GenericGraphQLErrors); err != nil {
+		return resp, err
+	}
+	payload := result.Data.MergeRequestReviewerRereview
+	if payload == nil {
+		return resp, errors.New("mergeRequestReviewerRereview mutation returned no payload")
+	}
+	if len(payload.Errors) > 0 {
+		return resp, fmt.Errorf("mergeRequestReviewerRereview mutation errors: %v", payload.Errors)
+	}
+
+	return resp, nil
 }
 
 func toBasic(mrs []*MergeRequest) []*BasicMergeRequest {

@@ -2237,3 +2237,98 @@ func TestMergeRequestsTimeTracking_NotFound(t *testing.T) {
 		})
 	}
 }
+
+func setupReRequestMergeRequestReview(t *testing.T, response string) *Client {
+	t.Helper()
+
+	mux, client := setup(t)
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		testGraphQLRequestBody(t, r, GraphQLQuery{
+			Query: mergeRequestReviewerRereviewMutation,
+			Variables: map[string]any{
+				"projectPath": "group/project",
+				"iid":         "23",
+				"userId":      "gid://gitlab/User/42",
+			},
+		})
+		fmt.Fprint(w, response)
+	})
+
+	return client
+}
+
+func TestMergeRequests_ReRequestMergeRequestReview(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQL endpoint that accepts the rereview mutation
+	client := setupReRequestMergeRequestReview(t, `{"data":{"mergeRequestReviewerRereview":{"errors":[]}}}`)
+
+	// WHEN a review is re-requested from user 42 on merge request !23
+	_, err := client.MergeRequests.ReRequestMergeRequestReview("group/project", 23, 42)
+
+	// THEN no error is returned
+	require.NoError(t, err)
+}
+
+func TestMergeRequests_ReRequestMergeRequestReview_mutationErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQL endpoint that returns mutation payload errors
+	client := setupReRequestMergeRequestReview(t, `{"data":{"mergeRequestReviewerRereview":{"errors":["Reviewer not found"]}}}`)
+
+	// WHEN a review is re-requested from user 42 on merge request !23
+	_, err := client.MergeRequests.ReRequestMergeRequestReview("group/project", 23, 42)
+
+	// THEN the payload errors are returned
+	assert.ErrorContains(t, err, "mergeRequestReviewerRereview mutation errors: [Reviewer not found]")
+}
+
+func TestMergeRequests_ReRequestMergeRequestReview_topLevelErrors(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQL endpoint that returns top-level GraphQL errors
+	client := setupReRequestMergeRequestReview(t, `{"data":{"mergeRequestReviewerRereview":null},"errors":[{"message":"The resource that you are attempting to access does not exist"}]}`)
+
+	// WHEN a review is re-requested from user 42 on merge request !23
+	_, err := client.MergeRequests.ReRequestMergeRequestReview("group/project", 23, 42)
+
+	// THEN the GraphQL error is returned
+	assert.ErrorContains(t, err, "The resource that you are attempting to access does not exist")
+}
+
+func TestMergeRequests_ReRequestMergeRequestReview_nullPayload(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQL endpoint that returns a null mutation payload
+	client := setupReRequestMergeRequestReview(t, `{"data":{"mergeRequestReviewerRereview":null}}`)
+
+	// WHEN a review is re-requested from user 42 on merge request !23
+	_, err := client.MergeRequests.ReRequestMergeRequestReview("group/project", 23, 42)
+
+	// THEN a missing payload error is returned
+	assert.ErrorContains(t, err, "mergeRequestReviewerRereview mutation returned no payload")
+}
+
+func TestMergeRequests_ReRequestMergeRequestReview_httpFailure(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQL endpoint that rejects the request with 403 Forbidden
+	mux, client := setup(t)
+	mux.HandleFunc("/api/graphql", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		assert.Equal(t, "forwarded", r.Header.Get("X-Test-Option"))
+		w.WriteHeader(http.StatusForbidden)
+		fmt.Fprint(w, `{"message":"403 Forbidden"}`)
+	})
+
+	// WHEN a review is re-requested with a request option
+	resp, err := client.MergeRequests.ReRequestMergeRequestReview(
+		"group/project", 23, 42, WithHeader("X-Test-Option", "forwarded"),
+	)
+
+	// THEN the HTTP error and response are returned
+	require.ErrorContains(t, err, "403")
+	require.NotNil(t, resp)
+	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+}

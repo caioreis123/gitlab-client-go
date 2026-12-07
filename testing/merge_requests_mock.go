@@ -1252,6 +1252,50 @@ func (c *MockMergeRequestsServiceInterfaceListRelatedIssuesCall) DoAndReturn(f f
 	return c
 }
 
+// ReRequestMergeRequestReview mocks base method.
+func (m *MockMergeRequestsServiceInterface) ReRequestMergeRequestReview(projectPath string, mergeRequest, userID int64, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{projectPath, mergeRequest, userID}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ReRequestMergeRequestReview", varargs...)
+	ret0, _ := ret[0].(*gitlab.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ReRequestMergeRequestReview indicates an expected call of ReRequestMergeRequestReview.
+func (mr *MockMergeRequestsServiceInterfaceMockRecorder) ReRequestMergeRequestReview(projectPath, mergeRequest, userID any, options ...any) *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{projectPath, mergeRequest, userID}, options...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReRequestMergeRequestReview", reflect.TypeOf((*MockMergeRequestsServiceInterface)(nil).ReRequestMergeRequestReview), varargs...)
+	return &MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall{Call: call}
+}
+
+// MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall wrap *gomock.Call
+type MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall) Return(arg0 *gitlab.Response, arg1 error) *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall) Do(f func(string, int64, int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall) DoAndReturn(f func(string, int64, int64, ...gitlab.RequestOptionFunc) (*gitlab.Response, error)) *MockMergeRequestsServiceInterfaceReRequestMergeRequestReviewCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // RebaseMergeRequest mocks base method.
 func (m *MockMergeRequestsServiceInterface) RebaseMergeRequest(pid any, mergeRequest int64, opt *gitlab.RebaseMergeRequestOptions, options ...gitlab.RequestOptionFunc) (*gitlab.Response, error) {
 	m.ctrl.T.Helper()
