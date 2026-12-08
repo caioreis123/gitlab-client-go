@@ -51,6 +51,7 @@ type WorkItem struct {
 	Status      *string      `json:"status,omitempty"`
 	Title       string       `json:"title"`
 	Description string       `json:"description"`
+	LockVersion *int64       `json:"lock_version"` // Nil if not requested; 0 is a valid version.
 	CreatedAt   *time.Time   `json:"created_at"`
 	UpdatedAt   *time.Time   `json:"updated_at"`
 	ClosedAt    *time.Time   `json:"closed_at"`
@@ -142,6 +143,7 @@ var workItemCEFields = []graphqlfields.Field{
 	{Name: "title", Fragment: "title"},
 	{Name: "description", Fragment: "description"},   //nolint:goconst
 	{Name: "confidential", Fragment: "confidential"}, //nolint:goconst
+	{Name: "lockVersion", Fragment: "lockVersion"},
 	{Name: "author", Fragment: `author {
   {{ template "UserCoreBasic" }}
 }`},
@@ -277,6 +279,7 @@ var workItemTemplate = template.Must(template.Must(userCoreBasicTemplate.Clone()
 	state
 	title
 	description
+	lockVersion
 	confidential
 	author {
 	  {{ template "UserCoreBasic" }}
@@ -1323,6 +1326,13 @@ type UpdateWorkItemOptions struct {
 	// Description of the work item.
 	Description *string
 
+	// WorkItem.LockVersion the caller last read. If the title or description
+	// changed since, an update that changes either fails with an error.
+	// Only sent when set: GitLab versions before 19.7 reject it.
+	//
+	// Experimental: introduced in GitLab 19.7.
+	LockVersion *int64
+
 	// Global IDs of assignees. An empty (non-nil) slice can be used to remove all assignees.
 	AssigneeIDs []int64
 
@@ -1371,9 +1381,10 @@ func (opt *UpdateWorkItemOptions) wrap(gid gidGQL) *workItemUpdateInputGQL {
 	}
 
 	input := &workItemUpdateInputGQL{
-		ID:         gid.String(),
-		Title:      opt.Title,
-		StateEvent: opt.StateEvent,
+		ID:          gid.String(),
+		Title:       opt.Title,
+		StateEvent:  opt.StateEvent,
+		LockVersion: opt.LockVersion,
 	}
 
 	if opt.Description != nil {
@@ -1524,6 +1535,7 @@ type workItemUpdateInputGQL struct {
 	ID                    string                                       `json:"id"`
 	Title                 *string                                      `json:"title,omitempty"`
 	StateEvent            *WorkItemStateEvent                          `json:"stateEvent,omitempty"`
+	LockVersion           *int64                                       `json:"lockVersion,omitempty"`
 	DescriptionWidget     *workItemWidgetDescriptionInputGQL           `json:"descriptionWidget,omitempty"`
 	AssigneesWidget       *workItemWidgetAssigneesInputGQL             `json:"assigneesWidget,omitempty"`
 	MilestoneWidget       *workItemWidgetMilestoneInputGQL             `json:"milestoneWidget,omitempty"`
@@ -1641,6 +1653,7 @@ type workItemGQL struct {
 	State        string              `json:"state"`
 	Title        string              `json:"title"`
 	Description  string              `json:"description"`
+	LockVersion  *int64              `json:"lockVersion"`
 	CreatedAt    *time.Time          `json:"createdAt"`
 	UpdatedAt    *time.Time          `json:"updatedAt"`
 	ClosedAt     *time.Time          `json:"closedAt"`
@@ -1660,6 +1673,7 @@ func (w workItemGQL) unwrap() *WorkItem {
 		State:        w.State,
 		Title:        w.Title,
 		Description:  w.Description,
+		LockVersion:  w.LockVersion,
 		CreatedAt:    w.CreatedAt,
 		UpdatedAt:    w.UpdatedAt,
 		ClosedAt:     w.ClosedAt,

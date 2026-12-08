@@ -55,6 +55,7 @@ func TestGetMergeRequest(t *testing.T) {
 	require.Equal(t, "## What does this MR do?\r\n\r\nThis adds the capability to destroy/hide designs.", mergeRequest.Description)
 	require.Equal(t, "https://gitlab.com/gitlab-org/gitlab-ee/merge_requests/14656", mergeRequest.WebURL)
 	require.Equal(t, "mergeable", mergeRequest.DetailedMergeStatus)
+	require.Equal(t, new(int64(12)), mergeRequest.LockVersion)
 	require.Equal(t, &BasicUser{
 		ID:        3614858,
 		Name:      "Alex Kalderimis",
@@ -1514,6 +1515,80 @@ func TestUpdateMergeRequest(t *testing.T) {
 	require.NotNil(t, resp)
 	assert.Equal(t, "Renamed", mr.Title)
 	assert.Equal(t, "closed", mr.State)
+}
+
+func TestUpdateMergeRequest_WithLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects lock_version in the body
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"description":  "New description",
+			"lock_version": float64(3),
+		})
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "description": "New description", "lock_version": 4}`)
+	})
+
+	// WHEN updating the merge request with the lock version last read
+	mr, _, err := client.MergeRequests.UpdateMergeRequest(1, 2, &UpdateMergeRequestOptions{
+		Description: new("New description"),
+		LockVersion: new(int64(3)),
+	})
+
+	// THEN the merge request is returned with the new lock version
+	require.NoError(t, err)
+	assert.Equal(t, new(int64(4)), mr.LockVersion)
+}
+
+func TestUpdateMergeRequest_WithZeroLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects a lock_version of 0 in the body
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"description":  "New description",
+			"lock_version": float64(0),
+		})
+		fmt.Fprint(w, `{"id": 5, "iid": 2, "description": "New description", "lock_version": 1}`)
+	})
+
+	// WHEN updating a merge request that was never edited, with lock version 0
+	mr, _, err := client.MergeRequests.UpdateMergeRequest(1, 2, &UpdateMergeRequestOptions{
+		Description: new("New description"),
+		LockVersion: new(int64(0)),
+	})
+
+	// THEN the zero lock version is sent, not dropped as unset
+	require.NoError(t, err)
+	assert.Equal(t, new(int64(1)), mr.LockVersion)
+}
+
+func TestUpdateMergeRequest_StaleLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server where the merge request changed after the caller read it
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/2", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		w.WriteHeader(http.StatusConflict)
+		fmt.Fprint(w, `{"message": "409 Conflict"}`)
+	})
+
+	// WHEN updating the merge request with a stale lock version
+	mr, resp, err := client.MergeRequests.UpdateMergeRequest(1, 2, &UpdateMergeRequestOptions{
+		Description: new("New description"),
+		LockVersion: new(int64(3)),
+	})
+
+	// THEN a 409 Conflict error is returned
+	require.Error(t, err)
+	assert.True(t, HasStatusCode(err, http.StatusConflict))
+	assert.Equal(t, http.StatusConflict, resp.StatusCode)
+	assert.Nil(t, mr)
 }
 
 func TestUpdateMergeRequest_InvalidIDType(t *testing.T) {

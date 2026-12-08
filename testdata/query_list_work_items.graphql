@@ -13,6 +13,7 @@
 	title
 	description
 	confidential
+	lockVersion
 	author {
 	  
 	id

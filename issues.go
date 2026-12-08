@@ -142,6 +142,7 @@ type Issue struct {
 	Title                string                 `json:"title"`
 	CreatedAt            *time.Time             `json:"created_at"`
 	MovedToID            int64                  `json:"moved_to_id"`
+	LockVersion          *int64                 `json:"lock_version"` // Single-issue responses, GitLab 19.7+.
 	Labels               Labels                 `json:"labels"`
 	LabelDetails         []*LabelDetails        `json:"label_details"`
 	Upvotes              int64                  `json:"upvotes"`
@@ -461,6 +462,7 @@ type UpdateIssueOptions struct {
 	Labels           *LabelOptions `url:"labels,comma,omitempty" json:"labels,omitempty"`
 	AddLabels        *LabelOptions `url:"add_labels,comma,omitempty" json:"add_labels,omitempty"`
 	RemoveLabels     *LabelOptions `url:"remove_labels,comma,omitempty" json:"remove_labels,omitempty"`
+	LockVersion      *int64        `url:"lock_version,omitempty" json:"lock_version,omitempty"` // Ignored before GitLab 19.7.
 	StateEvent       *string       `url:"state_event,omitempty" json:"state_event,omitempty"`
 	UpdatedAt        *time.Time    `url:"updated_at,omitempty" json:"updated_at,omitempty"`
 	DueDate          *ISOTime      `url:"due_date,omitempty" json:"due_date,omitempty"`

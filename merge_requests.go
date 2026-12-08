@@ -347,6 +347,7 @@ type MergeRequest struct {
 	User                        MergeRequestUser     `json:"user"`
 	LatestBuildStartedAt        *time.Time           `json:"latest_build_started_at"`
 	LatestBuildFinishedAt       *time.Time           `json:"latest_build_finished_at"`
+	LockVersion                 *int64               `json:"lock_version"` // Nil before GitLab 19.7.
 	FirstDeployedToProductionAt *time.Time           `json:"first_deployed_to_production_at"`
 	Pipeline                    *PipelineInfo        `json:"pipeline"`
 	HeadPipeline                *Pipeline            `json:"head_pipeline"`
@@ -907,6 +908,7 @@ type UpdateMergeRequestOptions struct {
 	Labels             *LabelOptions `url:"labels,comma,omitempty" json:"labels,omitempty"`
 	AddLabels          *LabelOptions `url:"add_labels,comma,omitempty" json:"add_labels,omitempty"`
 	RemoveLabels       *LabelOptions `url:"remove_labels,comma,omitempty" json:"remove_labels,omitempty"`
+	LockVersion        *int64        `url:"lock_version,omitempty" json:"lock_version,omitempty"` // Ignored before GitLab 19.7.
 	MilestoneID        *int64        `url:"milestone_id,omitempty" json:"milestone_id,omitempty"`
 	Milestone          *string       `url:"milestone,omitempty" json:"milestone,omitempty"`
 	MergeAfter         *time.Time    `url:"merge_after,omitempty" json:"merge_after,omitempty"`
