@@ -1,3 +1,21 @@
+## 3.63.0
+
+### 🚀 Features
+
+- feat: support lock_version on issue, merge request, and work item updates ([!3210](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3210)) by [Mario Celi](https://gitlab.com/mcelicalderonG)
+
+### 🔄 Other Changes
+
+- chore(deps): update module golang.org/x/sys to v0.50.0 ([!3209](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3209)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+
+
+
+# [3.63.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.62.0...v3.63.0) (2026-12-08)
+
+### Features
+
+* support lock_version on issue, merge request, and work item updates ([00f99df](https://gitlab.com/gitlab-org/api/client-go/commit/00f99df8bc96e8e0b92d4bde0ab1f3765e818709))
+
 ## 3.62.0
 
 ### 🚀 Features
