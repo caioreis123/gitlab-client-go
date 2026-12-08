@@ -104,6 +104,7 @@
   "changes_count": "35",
   "latest_build_started_at": "2019-08-19T09:51:06.545Z",
   "latest_build_finished_at": "2019-08-19T19:22:29.632Z",
+  "lock_version": 12,
   "first_deployed_to_production_at": null,
   "pipeline": {
     "id": 77056819,

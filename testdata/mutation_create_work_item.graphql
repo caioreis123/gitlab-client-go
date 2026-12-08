@@ -10,6 +10,7 @@ mutation CreateWorkItem($input: WorkItemCreateInput!) {
 	state
 	title
 	description
+	lockVersion
 	confidential
 	author {
 	  

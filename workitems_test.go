@@ -110,6 +110,7 @@ func TestGetWorkItem_SuccessfulResponse(t *testing.T) {
 		Status:      new("New"),
 		Title:       "Update Helm charts to use Argo Rollouts for progressive deployments",
 		Description: "## Overview\n\nUpdate Runway Helm charts to generate Argo Rollout resources ...",
+		LockVersion: new(int64(7)),
 		CreatedAt:   new(time.Date(2026, time.January, 6, 15, 9, 24, 0, time.UTC)),
 		UpdatedAt:   new(time.Date(2026, time.January, 9, 13, 6, 8, 0, time.UTC)),
 		WebURL:      "https://gitlab.com/gitlab-com/gl-infra/platform/runway/team/-/work_items/756",
@@ -330,6 +331,40 @@ func TestListWorkItems_SuccessfulResponseWithSingleWorkItem(t *testing.T) {
 			Title: "Phase 6: Rollout to Additional Services",
 		},
 	}, got)
+}
+
+func TestListWorkItems_LockVersionNotRequested(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+
+	// GIVEN a ListWorkItems request whose ReturnedFields leave out lockVersion
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		assert.NotContains(t, q.Query, "lockVersion")
+
+		writeResponse(t, w, strings.NewReader(`
+			{
+			  "data": {
+			    "namespace": {
+			      "workItems": {
+			        "nodes": [{"iid": "39", "title": "Never edited"}]
+			      }
+			    }
+			  }
+			}
+		`))
+	})
+
+	// WHEN ListWorkItems is called
+	got, _, err := client.WorkItems.ListWorkItems(
+		"gitlab-com/gl-infra/platform/runway/team",
+		&ListWorkItemsOptions{ReturnedFields: []string{"iid", "title"}},
+	)
+
+	// THEN LockVersion is nil, not 0, so it can't be sent as a stale version
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Nil(t, got[0].LockVersion)
 }
 
 func TestListWorkItems_EmptyResponseIsNotAnError(t *testing.T) {
@@ -1283,6 +1318,140 @@ func TestUpdateWorkItem_EmptySlicesClearAssigneesAndCRMContacts(t *testing.T) {
 	}, gotInput["crmContactsWidget"])
 }
 
+func TestUpdateWorkItem_WithLockVersion(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+
+	// GIVEN an UpdateWorkItem request that sends the lock version last read
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		// WHEN the query is for the work item ID lookup
+		if strings.Contains(q.Query, "GetWorkItemID") {
+			io.WriteString(w, `{"data":{"namespace":{"workItem":{"id":"gid://gitlab/WorkItem/179785913"}}}}`)
+			return
+		}
+
+		// WHEN the query is the update mutation
+		gotInput := q.Variables["input"].(map[string]any)
+		assert.InDelta(t, 3, gotInput["lockVersion"], 0)
+
+		writeResponse(t, w, bytes.NewReader(updateWorkItemResponse))
+	})
+
+	// WHEN UpdateWorkItem is called with a lock version
+	got, _, err := client.WorkItems.UpdateWorkItem(
+		"testing/unittest",
+		117869168,
+		&UpdateWorkItemOptions{Description: new("New description"), LockVersion: new(int64(3))},
+	)
+
+	// THEN the updated work item is returned without error
+	require.NoError(t, err)
+	assert.NotNil(t, got)
+}
+
+func TestUpdateWorkItem_WithZeroLockVersion(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+
+	// GIVEN an UpdateWorkItem request for a work item that was never edited
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		// WHEN the query is for the work item ID lookup
+		if strings.Contains(q.Query, "GetWorkItemID") {
+			io.WriteString(w, `{"data":{"namespace":{"workItem":{"id":"gid://gitlab/WorkItem/179785913"}}}}`)
+			return
+		}
+
+		// WHEN the query is the update mutation
+		gotInput := q.Variables["input"].(map[string]any)
+		require.Contains(t, gotInput, "lockVersion")
+		assert.InDelta(t, 0, gotInput["lockVersion"], 0)
+
+		writeResponse(t, w, bytes.NewReader(updateWorkItemResponse))
+	})
+
+	// WHEN UpdateWorkItem is called with lock version 0
+	_, _, err := client.WorkItems.UpdateWorkItem(
+		"testing/unittest",
+		117869168,
+		&UpdateWorkItemOptions{Description: new("New description"), LockVersion: new(int64(0))},
+	)
+
+	// THEN the zero lock version is sent, not dropped as unset
+	require.NoError(t, err)
+}
+
+func TestUpdateWorkItem_OmitsLockVersionWhenUnset(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+
+	// GIVEN an UpdateWorkItem request without a lock version
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		// WHEN the query is for the work item ID lookup
+		if strings.Contains(q.Query, "GetWorkItemID") {
+			io.WriteString(w, `{"data":{"namespace":{"workItem":{"id":"gid://gitlab/WorkItem/179785913"}}}}`)
+			return
+		}
+
+		// WHEN the query is the update mutation
+		gotInput := q.Variables["input"].(map[string]any)
+		assert.NotContains(t, gotInput, "lockVersion")
+
+		writeResponse(t, w, bytes.NewReader(updateWorkItemResponse))
+	})
+
+	// WHEN UpdateWorkItem is called without a lock version
+	_, _, err := client.WorkItems.UpdateWorkItem(
+		"testing/unittest",
+		117869168,
+		&UpdateWorkItemOptions{Description: new("New description")},
+	)
+
+	// THEN the argument is left out, which GitLab versions before 19.7 require
+	require.NoError(t, err)
+}
+
+func TestUpdateWorkItem_StaleLockVersion(t *testing.T) {
+	t.Parallel()
+
+	mux, client := setup(t)
+
+	// GIVEN a work item whose description changed after the caller read it
+	setupGraphQLHandler(t, mux, func(w http.ResponseWriter, q GraphQLQuery) {
+		// WHEN the query is for the work item ID lookup
+		if strings.Contains(q.Query, "GetWorkItemID") {
+			io.WriteString(w, `{"data":{"namespace":{"workItem":{"id":"gid://gitlab/WorkItem/179785913"}}}}`)
+			return
+		}
+
+		// WHEN the query is the update mutation, which returns the current
+		// work item along with the conflict error
+		writeResponse(t, w, strings.NewReader(`
+			{
+			  "data": {
+			    "workItemUpdate": {
+			      "workItem": {"id": "gid://gitlab/WorkItem/179785913", "iid": "756", "lockVersion": 4},
+			      "errors": ["Someone edited this work item at the same time you did. Read it again and reapply your changes."]
+			    }
+			  }
+			}
+		`))
+	})
+
+	// WHEN UpdateWorkItem is called with a stale lock version
+	got, _, err := client.WorkItems.UpdateWorkItem(
+		"testing/unittest",
+		117869168,
+		&UpdateWorkItemOptions{Description: new("New description"), LockVersion: new(int64(3))},
+	)
+
+	// THEN the conflict error is returned
+	require.ErrorContains(t, err, "Someone edited this work item at the same time you did.")
+	assert.Nil(t, got)
+}
+
 func TestUpdateWorkItem_WorkItemNotFoundDuringIDLookup(t *testing.T) {
 	t.Parallel()
 
@@ -1913,6 +2082,7 @@ func TestWorkItem_MarshalJSON_SnakeCaseKeys(t *testing.T) {
 		Status:       new("To do"),
 		Title:        "Title",
 		Description:  "Description",
+		LockVersion:  new(int64(4)),
 		CreatedAt:    &createdAt,
 		UpdatedAt:    &createdAt,
 		WebURL:       "https://gitlab.example.com/group/project/-/work_items/2",
@@ -1943,7 +2113,7 @@ func TestWorkItem_MarshalJSON_SnakeCaseKeys(t *testing.T) {
 
 	keys := slices.Collect(maps.Keys(raw))
 	assert.ElementsMatch(t, []string{
-		"id", "iid", "type", "state", "status", "title", "description",
+		"id", "iid", "type", "state", "status", "title", "description", "lock_version",
 		"created_at", "updated_at", "closed_at", "web_url", "author", "assignees",
 		"color", "confidential", "due_date", "health_status", "iteration_id",
 		"labels", "linked_items", "milestone_id", "parent", "children",
@@ -1951,6 +2121,7 @@ func TestWorkItem_MarshalJSON_SnakeCaseKeys(t *testing.T) {
 	}, keys)
 
 	assert.Equal(t, "2026-01-02", raw["due_date"])
+	assert.InDelta(t, 4, raw["lock_version"], 0)
 	assert.Equal(t, map[string]any{"namespace_path": "group", "iid": float64(9)}, raw["parent"])
 	assert.Equal(t, []any{
 		map[string]any{"namespace_path": "group/project", "iid": float64(10)},

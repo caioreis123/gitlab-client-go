@@ -10,6 +10,7 @@
                 "state": "OPEN",
                 "title": "Update Helm charts to use Argo Rollouts for progressive deployments",
                 "description": "## Overview\n\nUpdate Runway Helm charts to generate Argo Rollout resources ...",
+                "lockVersion": 7,
                 "confidential": false,
                 "author": {
                     "id": "gid://gitlab/User/5532616",

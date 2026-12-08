@@ -33,7 +33,7 @@ func TestGetIssue(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/projects/1/issues/5", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		fmt.Fprint(w, `{"id":1, "description": "This is test project", "author" : {"id" : 1, "name": "snehal"}, "assignees":[{"id":1}],"merge_requests_count": 1}`)
+		fmt.Fprint(w, `{"id":1, "description": "This is test project", "author" : {"id" : 1, "name": "snehal"}, "assignees":[{"id":1}],"merge_requests_count": 1, "lock_version": 3}`)
 	})
 
 	issue, _, err := client.Issues.GetIssue("1", 5)
@@ -45,9 +45,28 @@ func TestGetIssue(t *testing.T) {
 		Author:            &IssueAuthor{ID: 1, Name: "snehal"},
 		Assignees:         []*IssueAssignee{{ID: 1}},
 		MergeRequestCount: 1,
+		LockVersion:       new(int64(3)),
 	}
 
 	assert.Equal(t, want, issue)
+}
+
+func TestGetIssue_WithoutLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a GitLab version that does not return lock_version
+	mux.HandleFunc("/api/v4/projects/1/issues/5", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{"id":1, "title": "Title of issue"}`)
+	})
+
+	// WHEN retrieving the issue
+	issue, _, err := client.Issues.GetIssue("1", 5)
+
+	// THEN LockVersion is nil, so callers can tell the check is unsupported
+	require.NoError(t, err)
+	assert.Nil(t, issue.LockVersion)
 }
 
 func TestGetIssueByID(t *testing.T) {
@@ -653,6 +672,80 @@ func TestUpdateIssue(t *testing.T) {
 	}
 
 	assert.Equal(t, want, issue)
+}
+
+func TestUpdateIssue_WithLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects lock_version in the body
+	mux.HandleFunc("/api/v4/projects/1/issues/5", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"description":  "New description",
+			"lock_version": float64(3),
+		})
+		fmt.Fprint(w, `{"id": 1, "description": "New description", "lock_version": 4}`)
+	})
+
+	// WHEN updating the issue with the lock version last read
+	issue, _, err := client.Issues.UpdateIssue(1, 5, &UpdateIssueOptions{
+		Description: new("New description"),
+		LockVersion: new(int64(3)),
+	})
+
+	// THEN the issue is returned with the new lock version
+	require.NoError(t, err)
+	assert.Equal(t, new(int64(4)), issue.LockVersion)
+}
+
+func TestUpdateIssue_WithZeroLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that expects a lock_version of 0 in the body
+	mux.HandleFunc("/api/v4/projects/1/issues/5", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"description":  "New description",
+			"lock_version": float64(0),
+		})
+		fmt.Fprint(w, `{"id": 1, "description": "New description", "lock_version": 1}`)
+	})
+
+	// WHEN updating an issue that was never edited, with lock version 0
+	issue, _, err := client.Issues.UpdateIssue(1, 5, &UpdateIssueOptions{
+		Description: new("New description"),
+		LockVersion: new(int64(0)),
+	})
+
+	// THEN the zero lock version is sent, not dropped as unset
+	require.NoError(t, err)
+	assert.Equal(t, new(int64(1)), issue.LockVersion)
+}
+
+func TestUpdateIssue_StaleLockVersion(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server where the issue changed after the caller read it
+	mux.HandleFunc("/api/v4/projects/1/issues/5", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		w.WriteHeader(http.StatusConflict)
+		fmt.Fprint(w, `{"message": "409 Conflict"}`)
+	})
+
+	// WHEN updating the issue with a stale lock version
+	issue, resp, err := client.Issues.UpdateIssue(1, 5, &UpdateIssueOptions{
+		Description: new("New description"),
+		LockVersion: new(int64(3)),
+	})
+
+	// THEN a 409 Conflict error is returned
+	require.Error(t, err)
+	assert.True(t, HasStatusCode(err, http.StatusConflict))
+	assert.Equal(t, http.StatusConflict, resp.StatusCode)
+	assert.Nil(t, issue)
 }
 
 func TestUpdateIssue_ResetFields(t *testing.T) {

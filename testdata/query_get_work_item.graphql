@@ -10,6 +10,7 @@ query GetWorkItem($fullPath: ID!, $iid: String!) {
 	state
 	title
 	description
+	lockVersion
 	confidential
 	author {
 	  
