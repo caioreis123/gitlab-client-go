@@ -95,6 +95,9 @@ Assertions must exercise the new code path:
 - Send every new field in create and update tests, so a wrong struct tag is
   caught. Include the field in list and get fixtures too.
 - Cover both marshal and unmarshal when a type is used in both directions.
+- Decode into the type that owns the new field. A test that decodes into a
+  sibling type with a same-named field passes without the change. Check that
+  the test fails if the new field is removed.
 - Use inputs that the code transforms (for example, path values that
   `PathEscape` changes, like `my-org/my-group`), not trivial ones.
 - Test boundaries: zero, negative, overflow and out-of-range values.
@@ -216,6 +219,13 @@ Every function must reference the corresponding GitLab API documentation:
 // GitLab API docs: https://docs.gitlab.com/api/commits/#get-the-diff-of-a-commit
 ```
 
+#### GraphQL Documentation Links
+
+Link GraphQL operations to the specific reference page, not the `reference/`
+index anchor. Use `.../api/graphql/reference/mutations/#name` for mutations,
+`.../objects/#name` for objects and `.../enums/#name` for enums. When you
+touch a file, make the links in it consistent with this style.
+
 #### Field Ordering
 
 Struct fields and methods should be ordered to match the GitLab API documentation:
@@ -327,6 +337,12 @@ retry or blocking behavior, response handling).
   errors.
 - In the option or deprecation comment, name the major version plan, such as
   "opt-in now, default in the next major release".
+- When a new method or field replaces an existing one (for example, a
+  `WithResult` variant that returns data the old method dropped), add the
+  replacement and mark the old one `Deprecated:` in the same MR, on the
+  interface and the method. Name the replacement and the major version that
+  merges them. Do not leave a deprecation with nothing to migrate to. The
+  merge itself is a separate MR against the next major release.
 - Call out behavior changes in the MR description so release notes include
   them. Use a `feat` title (not `fix`) for user-visible behavior changes.
 - Refactors must not change behavior. Do not mutate a slice or map the caller

@@ -47,6 +47,22 @@ When you change a helper signature or a documented pattern, update every doc
 that shows it. For example, `docs/guides/AddingAPISupport.md` shows the helper
 pattern. Stale examples are a review finding.
 
+## Replacing a Method or Field
+
+When a change adds a new method or field that supersedes an existing one,
+do not remove or re-sign the old one. In the same MR:
+
+- Add the replacement, and make sure it is usable immediately.
+- Mark the old one `Deprecated:` on both the interface and the method, name the
+  replacement, and state the major version that merges them.
+- Leave the merge for a separate issue or MR targeting the next major release.
+
+## GraphQL Doc Links
+
+Use the specific reference page for GraphQL links (`reference/mutations/`,
+`reference/objects/`, `reference/enums/`), not the `reference/#anchor` index.
+Keep links in the touched file consistent with that style.
+
 ## Do Not Make Breaking Changes
 
 Changes are not allowed to be breaking unless the author is explicitly requesting
