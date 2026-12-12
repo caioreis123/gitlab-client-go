@@ -3,6 +3,7 @@ package gitlab
 import (
 	"bytes"
 	"fmt"
+	"mime/multipart"
 	"net/http"
 	"testing"
 	"time"
@@ -2161,4 +2162,62 @@ func TestSyncGroupWithLDAP(t *testing.T) {
 	// THEN the response carries the 202 status.
 	require.NotNil(t, resp)
 	assert.Equal(t, http.StatusAccepted, resp.StatusCode)
+}
+
+func TestCreateGroup_AvatarWithDownloadLimitLists(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form of a group creation
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/groups", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		fmt.Fprint(w, `{"id":1}`)
+	})
+
+	opt := &CreateGroupOptions{
+		Name:                                new("g"),
+		Path:                                new("g"),
+		UniqueProjectDownloadLimitAllowlist: &[]string{"alice", "bob"},
+		UniqueProjectDownloadLimitAlertlist: &[]int64{3, 4},
+		Avatar:                              &GroupAvatar{Filename: "avatar.png", Image: bytes.NewReader([]byte("avatar data"))},
+	}
+
+	// WHEN the group is created with an avatar and two values in each list
+	_, _, err := client.Groups.CreateGroup(opt)
+
+	// THEN the avatar and every value of both lists are sent as array fields
+	require.NoError(t, err)
+	assert.Equal(t, []string{"alice", "bob"}, form.Value["unique_project_download_limit_allowlist[]"])
+	assert.Equal(t, []string{"3", "4"}, form.Value["unique_project_download_limit_alertlist[]"])
+	assert.Equal(t, "avatar.png", form.File["avatar"][0].Filename)
+}
+
+func TestUpdateGroup_AvatarWithSingleAlertlistUser(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form of a group update
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/groups/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		fmt.Fprint(w, `{"id":1}`)
+	})
+
+	opt := &UpdateGroupOptions{
+		UniqueProjectDownloadLimitAlertlist: &[]int64{3},
+		Avatar:                              &GroupAvatar{Filename: "avatar.png", Image: bytes.NewReader([]byte("avatar data"))},
+	}
+
+	// WHEN the group is updated with an avatar and a single user ID in the alert list
+	_, _, err := client.Groups.UpdateGroup(1, opt)
+
+	// THEN the ID is still sent as an array field, because the API rejects a scalar
+	require.NoError(t, err)
+	assert.Equal(t, []string{"3"}, form.Value["unique_project_download_limit_alertlist[]"])
+	assert.NotContains(t, form.Value, "unique_project_download_limit_alertlist")
 }

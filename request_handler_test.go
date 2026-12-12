@@ -2,6 +2,7 @@ package gitlab
 
 import (
 	"encoding/json"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -681,6 +682,104 @@ func TestDoRequestUploadAvatar(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, 200, resp.StatusCode)
 	assert.Equal(t, int64(1), result.ID)
+}
+
+func TestDoRequestUploadWithMultiValueOption(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form fields of an avatar upload
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		w.Write([]byte(`{"id": 1}`))
+	})
+
+	opts := struct {
+		Name   string   `url:"name"`
+		Topics []string `url:"topics,omitempty"`
+	}{Name: "n", Topics: []string{"terraformed", "two"}}
+
+	// WHEN the options have a slice field with two values
+	_, _, err := do[*testProject](
+		client,
+		withMethod(http.MethodPut),
+		withPath("projects/1"),
+		withUpload(strings.NewReader("avatar data"), "avatar.png", UploadAvatar),
+		withAPIOpts(opts),
+	)
+
+	// THEN every value is sent as an array field, and the scalar field is unchanged
+	require.NoError(t, err)
+	assert.Equal(t, []string{"terraformed", "two"}, form.Value["topics[]"])
+	assert.NotContains(t, form.Value, "topics")
+	assert.Equal(t, []string{"n"}, form.Value["name"])
+}
+
+func TestDoRequestUploadWithSingleValueSliceOption(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form fields of an avatar upload
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		w.Write([]byte(`{"id": 1}`))
+	})
+
+	opts := struct {
+		Topics []string `url:"topics,omitempty"`
+	}{Topics: []string{"terraformed"}}
+
+	// WHEN the slice field has a single value
+	_, _, err := do[*testProject](
+		client,
+		withMethod(http.MethodPut),
+		withPath("projects/1"),
+		withUpload(strings.NewReader("avatar data"), "avatar.png", UploadAvatar),
+		withAPIOpts(opts),
+	)
+
+	// THEN it is sent under its own name, as before
+	require.NoError(t, err)
+	assert.Equal(t, []string{"terraformed"}, form.Value["topics"])
+	assert.NotContains(t, form.Value, "topics[]")
+}
+
+func TestDoRequestUploadWithBracketedMultiValueOption(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form fields of an avatar upload
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/groups/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		w.Write([]byte(`{"id": 1}`))
+	})
+
+	opts := struct {
+		AccessLevels []int `url:"allowed_to_push[][access_level],omitempty"`
+	}{AccessLevels: []int{30, 40}}
+
+	// WHEN a field name already marks an array with "[]"
+	_, _, err := do[*testProject](
+		client,
+		withMethod(http.MethodPut),
+		withPath("groups/1"),
+		withUpload(strings.NewReader("avatar data"), "avatar.png", UploadAvatar),
+		withAPIOpts(opts),
+	)
+
+	// THEN every value is sent under the same name, without a second "[]"
+	require.NoError(t, err)
+	assert.Equal(t, []string{"30", "40"}, form.Value["allowed_to_push[][access_level]"])
+	assert.NotContains(t, form.Value, "allowed_to_push[][access_level][]")
 }
 
 func TestDoRequestUploadErrorResponse(t *testing.T) {
