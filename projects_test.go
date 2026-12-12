@@ -970,6 +970,33 @@ func TestEditProject_AvatarWithTopics(t *testing.T) {
 	assert.Equal(t, "avatar.png", form.File["avatar"][0].Filename)
 }
 
+func TestEditProject_AvatarWithSingleCIIdTokenSubClaimComponent(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form of a project update
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		fmt.Fprint(w, `{"id":1}`)
+	})
+
+	opt := &EditProjectOptions{
+		CIIdTokenSubClaimComponents: &[]string{"project_path"},
+		Avatar:                      &ProjectAvatar{Filename: "avatar.png", Image: bytes.NewReader([]byte("avatar data"))},
+	}
+
+	// WHEN the project is updated with an avatar and a single sub claim component
+	_, _, err := client.Projects.EditProject(1, opt)
+
+	// THEN the component is still sent as an array field, because the API rejects a scalar
+	require.NoError(t, err)
+	assert.Equal(t, []string{"project_path"}, form.Value["ci_id_token_sub_claim_components[]"])
+	assert.NotContains(t, form.Value, "ci_id_token_sub_claim_components")
+}
+
 func TestUploadAvatar(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)
