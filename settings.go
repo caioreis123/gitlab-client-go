@@ -200,6 +200,7 @@ type Settings struct {
 	EmailRestrictions                                      string                    `json:"email_restrictions"`
 	EmailRestrictionsEnabled                               bool                      `json:"email_restrictions_enabled"`
 	EnableArtifactExternalRedirectWarningPage              bool                      `json:"enable_artifact_external_redirect_warning_page"`
+	EnableMemberPromotionManagement                        bool                      `json:"enable_member_promotion_management"`
 	EnabledGitAccessProtocol                               string                    `json:"enabled_git_access_protocol"`
 	EnforceCIInboundJobTokenScopeEnabled                   bool                      `json:"enforce_ci_inbound_job_token_scope_enabled"`
 	EnforceNamespaceStorageLimit                           bool                      `json:"enforce_namespace_storage_limit"`
@@ -738,6 +739,7 @@ type UpdateSettingsOptions struct {
 	EmailRestrictions                                      *string                                 `url:"email_restrictions,omitempty" json:"email_restrictions,omitempty"`
 	EmailRestrictionsEnabled                               *bool                                   `url:"email_restrictions_enabled,omitempty" json:"email_restrictions_enabled,omitempty"`
 	EnableArtifactExternalRedirectWarningPage              *bool                                   `url:"enable_artifact_external_redirect_warning_page,omitempty" json:"enable_artifact_external_redirect_warning_page,omitempty"`
+	EnableMemberPromotionManagement                        *bool                                   `url:"enable_member_promotion_management,omitempty" json:"enable_member_promotion_management,omitempty"`
 	EnabledGitAccessProtocol                               *string                                 `url:"enabled_git_access_protocol,omitempty" json:"enabled_git_access_protocol,omitempty"`
 	EnforceCIInboundJobTokenScopeEnabled                   *bool                                   `url:"enforce_ci_inbound_job_token_scope_enabled,omitempty" json:"enforce_ci_inbound_job_token_scope_enabled,omitempty"`
 	EnforceNamespaceStorageLimit                           *bool                                   `url:"enforce_namespace_storage_limit,omitempty" json:"enforce_namespace_storage_limit,omitempty"`

@@ -32,13 +32,13 @@ func TestGetSettings(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		fmt.Fprint(w, `{"id":1,    "default_projects_limit" : 100000}`)
+		fmt.Fprint(w, `{"id":1, "default_projects_limit":100000, "enable_member_promotion_management":true}`)
 	})
 
 	settings, _, err := client.Settings.GetSettings()
 	require.NoError(t, err)
 
-	want := &Settings{ID: 1, DefaultProjectsLimit: 100000}
+	want := &Settings{ID: 1, DefaultProjectsLimit: 100000, EnableMemberPromotionManagement: true}
 	assert.Equal(t, want, settings)
 }
 
@@ -48,11 +48,16 @@ func TestUpdateSettings(t *testing.T) {
 
 	mux.HandleFunc("/api/v4/application/settings", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)
+		testBodyJSON(t, r, map[string]any{
+			"default_projects_limit":             float64(100),
+			"enable_member_promotion_management": false,
+		})
 		fmt.Fprint(w, `{"default_projects_limit" : 100}`)
 	})
 
 	options := &UpdateSettingsOptions{
-		DefaultProjectsLimit: new(int64(100)),
+		DefaultProjectsLimit:            new(int64(100)),
+		EnableMemberPromotionManagement: new(false),
 	}
 	settings, _, err := client.Settings.UpdateSettings(options)
 	require.NoError(t, err)
