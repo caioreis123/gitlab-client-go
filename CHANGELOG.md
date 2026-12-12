@@ -1,3 +1,17 @@
+## 3.64.1
+
+### 🐛 Bug Fixes
+
+- fix(projects): send a single ci_id_token_sub_claim_components value as an array in upload requests ([!3223](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3223)) by [Frederico Frazao](https://gitlab.com/fredfrazao)
+
+
+
+## [3.64.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.64.0...v3.64.1) (2026-12-12)
+
+### Bug Fixes
+
+* **projects:** send a single ci_id_token_sub_claim_components value as an array in upload requests ([4c48fad](https://gitlab.com/gitlab-org/api/client-go/commit/4c48fad7acfbc61e64f489630bad163feaf01c14))
+
 ## 3.64.0
 
 ### 🚀 Features
