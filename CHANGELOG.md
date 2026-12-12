@@ -1,3 +1,24 @@
+## 3.63.1
+
+### 🐛 Bug Fixes
+
+- fix(upload): send every value of a slice option in upload requests ([!3211](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3211)) by [Frederico Frazao](https://gitlab.com/fredfrazao)
+
+### 🔄 Other Changes
+
+- chore(duo): allow the Go module proxy in Duo sessions ([!3218](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3218)) by [Ken Smith](https://gitlab.com/kensmith2)
+- chore: enable Software Factory ([!3217](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3217)) by [Kranthi Erusu](https://gitlab.com/kerusu)
+- chore(deps): update docker docker tag to v29.10.2 ([!3215](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3215)) by [GitLab Dependency Bot](https://gitlab.com/gitlab-dependency-update-bot)
+- docs: 2026-12-05 - Automated Review Updates to Agent Instructions ([!3214](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3214)) by [Duo Scheduled client-go Auto-created triggers for Review Analysis](https://gitlab.com/ai-scheduled-client-go-auto-created-triggers-for-review-analysis-gitlab-org)
+
+
+
+## [3.63.1](https://gitlab.com/gitlab-org/api/client-go/compare/v3.63.0...v3.63.1) (2026-12-12)
+
+### Bug Fixes
+
+* **upload:** send every value of a slice option in upload requests ([32da8f0](https://gitlab.com/gitlab-org/api/client-go/commit/32da8f0d4e7e968efd15efbd0a83cc3348fb3163))
+
 ## 3.63.0
 
 ### 🚀 Features
