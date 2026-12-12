@@ -88,7 +88,10 @@ Write one `Test*` function per scenario. Do not chain distinct scenarios
 (success, invalid ID, request-option error, 404) in one function, and do not use
 table-driven loops for them. A failed `require` in a chained test hides later
 cases, and `go test -run` cannot isolate them. Follow the split already used in
-the file.
+the file, except for subtests: write each new scenario as a standalone `Test*`
+function (for example `TestCallbackServer_GetToken_CanceledContext`), even if
+the file's existing tests use `t.Run`. Do not add another `t.Run` to an
+existing test, and do not convert the existing subtests unless asked.
 
 Assertions must exercise the new code path:
 
@@ -345,6 +348,11 @@ retry or blocking behavior, response handling).
   merge itself is a separate MR against the next major release.
 - Call out behavior changes in the MR description so release notes include
   them. Use a `feat` title (not `fix`) for user-visible behavior changes.
+  List indirect callers too. For example, a change to the shared upload
+  encoder also changes `ImportFromFile` and its `OverrideParams`.
+- When fixing a bug in a struct tag, encoder or helper, search for sibling
+  fields and callers with the same pattern. Fix them in the same MR if it
+  stays small, or name them in the MR description as a follow-up.
 - Refactors must not change behavior. Do not mutate a slice or map the caller
   passed in (for example, `slices.Sort(opt.Field)` instead of sorting a
   `slices.Clone`). It reorders the caller's data and races when options are
@@ -354,6 +362,21 @@ retry or blocking behavior, response handling).
 - When a change widens what existing error helpers match (for example,
   `Unwrap` exposing `StatusCode` for more HTTP failures), say so in the MR
   description.
+
+### GitLab Version Compatibility
+
+Do not break callers on older GitLab versions. As a rule of thumb, support the
+previous major GitLab release and later. Older versions may require an upgrade.
+
+- Check when a field, argument or endpoint was introduced in GitLab.
+- GraphQL rejects a query that selects a field the server does not know. Do
+  not add a field that is newer than the supported versions to a default
+  selection set or shared response template (for example `workItemTemplate`),
+  because every list, get, create and update call then fails on older
+  servers. Make the field opt-in (for example through `RequiredFields`) or
+  limit the change to REST.
+- Send a new request argument only when the caller sets it (a pointer with
+  `omitempty`), so older servers never see it.
 
 ### Naming and Idioms
 
@@ -430,6 +453,12 @@ type CreateUserOptions struct {
     Username *string `url:"username,omitempty" json:"username,omitempty"`
 }
 ```
+
+Response structs normally use non-pointer fields. Use a pointer when the zero
+value is meaningful and must be told apart from "not returned" (for example,
+a field the caller can leave out of `ReturnedFields`, or a value such as a
+lock version that is passed back in a later update). A plain `0` would
+otherwise cause a false conflict.
 
 ### Slice Fields
 

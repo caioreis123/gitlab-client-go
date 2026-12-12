@@ -24,6 +24,9 @@ instructions:
       15. **Breaking Changes**: Flag as blocking any change that adds new positional input arguments to existing functions (adding fields to an options struct is fine), changes the behavior of user-exposed functions (including mutating caller input), or changes error returns so existing sentinel error comparisons no longer match.
       16. **Caller Input Mutation**: Refactors must not change behavior. Flag code that mutates a slice or map the caller passed in, such as `slices.Sort(opt.Field)`; it should sort a `slices.Clone` instead.
       17. **Docs for Changed Patterns**: When a helper signature or documented pattern changes, the docs that show it (for example, `docs/guides/AddingAPISupport.md`) must be updated.
+      18. **Zero vs. Unset in Responses**: Flag a non-pointer response field where `0`/empty is meaningful and cannot be told apart from "not returned" or "not selected" (for example a lock version passed back in an update). It should be a pointer.
+      19. **GitLab Version Compatibility**: Flag a new field added to a GraphQL default selection set or shared template that does not exist on supported GitLab versions (previous major release and later), since older servers reject the whole query. It should be opt-in or REST-only. New request arguments must only be sent when set.
+      20. **Siblings and Indirect Callers**: When a bug fix changes a struct tag, encoder or helper, check for sibling fields with the same bug and for indirect callers (for example `ImportFromFile`), and require them in the MR description's behavior change table.
 
 
   - name: Go Test Files
@@ -40,4 +43,5 @@ instructions:
       7. **Single Tests Over Table-Driven Tests**: Prefer single test functions over table-driven tests unless explicitly requested. Table-driven tests are only appropriate when the check is simple and there are 5 or more cases.
       8. **Case Tables in Test Functions**: Do not hide a case table inside a shared test helper. Helpers are limited to server setup and request recording; each test function defines its own table.
       9. **Error Path Coverage**: Add a test for every new error path, including JSON error responses and invalid input.
+      10. **Standalone Tests Over Subtests**: New scenarios should be standalone `Test*` functions, not new `t.Run` subtests added to an existing test, even if the file already uses subtests.
 
