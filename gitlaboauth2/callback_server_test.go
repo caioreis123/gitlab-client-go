@@ -243,6 +243,30 @@ func TestCallbackServer_GetToken(t *testing.T) { //nolint:paralleltest
 		assert.Contains(t, err.Error(), "server failed")
 	})
 
+	t.Run("listen honors canceled context", func(t *testing.T) { //nolint:paralleltest
+		// GIVEN a canceled context and an address that requires name resolution
+		config := &oauth2.Config{
+			ClientID:    "test-client-id",
+			RedirectURL: "http://localhost:7171/auth/redirect",
+		}
+		browserFunc := func(url string) error {
+			assert.Fail(t, "browser must not be opened when listening fails")
+			return nil
+		}
+		server := NewCallbackServer(config, "localhost:0", browserFunc)
+
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+
+		// WHEN getting the token
+		token, err := server.GetToken(ctx)
+
+		// THEN listening fails with the context error
+		assert.Nil(t, token)
+		assert.ErrorIs(t, err, context.Canceled)
+		assert.ErrorContains(t, err, "server failed")
+	})
+
 	t.Run("ephemeral port assigned by OS", func(t *testing.T) { //nolint:paralleltest
 		// GIVEN a mock OAuth2 provider
 		mockProvider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
