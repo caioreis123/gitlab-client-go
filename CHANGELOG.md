@@ -1,3 +1,22 @@
+## 3.64.0
+
+### 🚀 Features
+
+- feat(settings): support member promotion management ([!3168](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3168)) by [Niklas Wagner](https://gitlab.com/Skaronator)
+
+### 🔄 Other Changes
+
+- feat(gitlaboauth2): use ListenConfig to honor context when listening ([!3213](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3213)) by [Oleksandr Redko](https://gitlab.com/alexandear)
+
+
+
+# [3.64.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.63.1...v3.64.0) (2026-12-12)
+
+### Features
+
+* **gitlaboauth2:** use ListenConfig to honor context when listening ([43b4bbe](https://gitlab.com/gitlab-org/api/client-go/commit/43b4bbe3905c77e6788e2a330ac5502d915f62d9))
+* **settings:** support member promotion management ([46e8e2f](https://gitlab.com/gitlab-org/api/client-go/commit/46e8e2fbdd9586a4720e534f7fd4af6633911803))
+
 ## 3.63.1
 
 ### 🐛 Bug Fixes
