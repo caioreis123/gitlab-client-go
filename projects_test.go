@@ -22,6 +22,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"strconv"
 	"testing"
@@ -912,6 +913,61 @@ func TestCreateProject(t *testing.T) {
 
 	want := &Project{ID: 1, MRDefaultTitleTemplate: "Default MR title", CICDCatalogEnabled: true}
 	assert.Equal(t, want, project)
+}
+
+func TestCreateProject_AvatarWithTopics(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form of a project creation
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/projects", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		fmt.Fprint(w, `{"id":1}`)
+	})
+
+	opt := &CreateProjectOptions{
+		Name:   new("n"),
+		Topics: &[]string{"terraformed", "two"},
+		Avatar: &ProjectAvatar{Filename: "avatar.png", Image: bytes.NewReader([]byte("avatar data"))},
+	}
+
+	// WHEN the project is created with an avatar and two topics
+	_, _, err := client.Projects.CreateProject(opt)
+
+	// THEN the avatar and both topics are sent
+	require.NoError(t, err)
+	assert.Equal(t, []string{"terraformed", "two"}, form.Value["topics[]"])
+	assert.Equal(t, "avatar.png", form.File["avatar"][0].Filename)
+}
+
+func TestEditProject_AvatarWithTopics(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	// GIVEN a server that records the multipart form of a project update
+	var form *multipart.Form
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		assert.NoError(t, r.ParseMultipartForm(32<<20))
+		form = r.MultipartForm
+		fmt.Fprint(w, `{"id":1}`)
+	})
+
+	opt := &EditProjectOptions{
+		Topics: &[]string{"terraformed", "two"},
+		Avatar: &ProjectAvatar{Filename: "avatar.png", Image: bytes.NewReader([]byte("avatar data"))},
+	}
+
+	// WHEN the project is updated with an avatar and two topics
+	_, _, err := client.Projects.EditProject(1, opt)
+
+	// THEN the avatar and both topics are sent
+	require.NoError(t, err)
+	assert.Equal(t, []string{"terraformed", "two"}, form.Value["topics[]"])
+	assert.Equal(t, "avatar.png", form.File["avatar"][0].Filename)
 }
 
 func TestUploadAvatar(t *testing.T) {

@@ -1195,11 +1195,30 @@ func (c *Client) NewRequestToURL(method string, u *url.URL, opt any, options []R
 	return req, nil
 }
 
+// writeFormField writes every value of a form field to a multipart writer.
+// A field with several values, like a slice option, is written as
+// "name[]" once per value, so the GitLab API reads it as an array.
+// Names that already contain "[]" keep their name, and a field with a
+// single value is written as is.
+func writeFormField(w *multipart.Writer, name string, values []string) error {
+	if len(values) > 1 && !strings.Contains(name, "[]") {
+		name += "[]"
+	}
+
+	for _, value := range values {
+		if err := w.WriteField(name, value); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // UploadRequest creates an API request for uploading a file. The method
 // expects a relative URL path that will be resolved relative to the base
 // URL of the Client. Relative URL paths should always be specified without
-// a preceding slash. If specified, the value pointed to by body is JSON
-// encoded and included as the request body.
+// a preceding slash. The file is sent as a multipart form, and the fields of
+// opt, if specified, are added to it as form fields.
 func (c *Client) UploadRequest(method, path string, content io.Reader, filename string, uploadType UploadType, opt any, options []RequestOptionFunc) (*retryablehttp.Request, error) {
 	u := *c.baseURL
 	unescaped, err := url.PathUnescape(path)
@@ -1236,8 +1255,8 @@ func (c *Client) UploadRequest(method, path string, content io.Reader, filename 
 		if err != nil {
 			return nil, err
 		}
-		for name := range fields {
-			if err = w.WriteField(name, fields.Get(name)); err != nil {
+		for name, values := range fields {
+			if err = writeFormField(w, name, values); err != nil {
 				return nil, err
 			}
 		}
