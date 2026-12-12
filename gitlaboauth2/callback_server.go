@@ -175,7 +175,8 @@ func (s *CallbackServer) GetToken(ctx context.Context) (*oauth2.Token, error) {
 	// Create the listener first so we know the actual bound port before
 	// generating the auth URL. Passing port 0 (e.g. addr ":0") lets the OS
 	// assign a free ephemeral port.
-	ln, err := net.Listen("tcp", s.addr)
+	var lc net.ListenConfig
+	ln, err := lc.Listen(ctx, "tcp", s.addr)
 	if err != nil {
 		return nil, fmt.Errorf("server failed: %w", err)
 	}

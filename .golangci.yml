@@ -31,6 +31,7 @@ linters:
     - misspell
     - modernize
     - nakedret
+    - noctx
     - nolintlint
     - revive
     - sloglint
@@ -150,6 +151,10 @@ linters:
       - path: ^testing/
         linters:
           - revive
+      # Exclude noctx from test files
+      - path: _test\.go$
+        linters:
+          - noctx
       # Exclude errcheck from tests - unchecked errors from mock HTTP handlers don't affect test results
       - path: _test\.go$
         linters:
