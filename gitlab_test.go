@@ -17,6 +17,7 @@
 package gitlab
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -447,6 +448,207 @@ func TestClientDo_notFoundWithDetailedNotFoundKeepsRequestURL(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	assert.ErrorContains(t, err, "GET "+client.BaseURL().String()+"projects/mygroup%2Fmyproject: 404")
 	assert.ErrorContains(t, err, "404 Project Not Found")
+}
+
+func TestClientDo_methodChangingRedirectFollowedByDefault(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a default client and a proxy that redirects a create with a 301
+	mux, client := setup(t)
+	mux.HandleFunc("/api/v4/projects/1/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusMovedPermanently)
+	})
+	mux.HandleFunc("/moved/api/v4/projects/1/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `[]`)
+	})
+
+	// WHEN a merge request is created
+	_, _, err := client.MergeRequests.CreateMergeRequest(1, &CreateMergeRequestOptions{Title: new("t")})
+
+	// THEN the redirect is followed with a GET, whose list fails to decode
+	assert.ErrorContains(t, err, "cannot unmarshal array")
+}
+
+func TestClientDo_methodChangingRedirectRefusedForCreate(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects, and a proxy that
+	// redirects a create with a 301
+	mux, client := setup(t, WithMethodChangingRedirectsRefused())
+	mux.HandleFunc("/api/v4/projects/1/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusMovedPermanently)
+	})
+	mux.HandleFunc("/moved/api/v4/projects/1/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		assert.Failf(t, "unexpected request", "%s after the redirect", r.Method)
+	})
+
+	// WHEN a merge request is created
+	_, _, err := client.MergeRequests.CreateMergeRequest(1, &CreateMergeRequestOptions{Title: new("t")})
+
+	// THEN the redirect is refused with an error that names it
+	require.ErrorIs(t, err, ErrMethodChangingRedirect)
+	assert.ErrorContains(t, err, fmt.Sprintf(
+		"the 301 redirect from %sprojects/1/merge_requests to %s/moved/api/v4/projects/1/merge_requests "+
+			"would resend this POST request as a GET without its body",
+		client.BaseURL(), strings.TrimSuffix(client.BaseURL().String(), "/api/v4/")))
+}
+
+func TestClientDo_methodChangingRedirectRefusedForUpdate(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects, and a proxy
+	// that redirects an update with a 303 to where a GET returns the
+	// unchanged resource
+	mux, client := setup(t, WithMethodChangingRedirectsRefused())
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusSeeOther)
+	})
+	mux.HandleFunc("/moved/api/v4/projects/1/merge_requests/1", func(w http.ResponseWriter, r *http.Request) {
+		assert.Failf(t, "unexpected request", "%s after the redirect", r.Method)
+		fmt.Fprint(w, `{"iid":1,"title":"old"}`)
+	})
+
+	// WHEN the merge request is updated
+	mr, _, err := client.MergeRequests.UpdateMergeRequest(1, 1, &UpdateMergeRequestOptions{Title: new("new")})
+
+	// THEN the update fails instead of returning the unchanged resource
+	require.ErrorIs(t, err, ErrMethodChangingRedirect)
+	assert.ErrorContains(t, err, "the 303 redirect")
+	assert.ErrorContains(t, err, "would resend this PUT request as a GET without its body")
+	assert.Nil(t, mr)
+}
+
+func TestClientDo_methodChangingRedirectNotRetried(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects and retries
+	// idempotent methods such as PUT, and a proxy that redirects an update
+	var attempts atomic.Int32
+	mux, client := setup(t, WithMethodChangingRedirectsRefused(), WithOnlyIdempotentRetries())
+	mux.HandleFunc("/api/v4/projects/1/merge_requests/1", func(w http.ResponseWriter, r *http.Request) {
+		attempts.Add(1)
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusFound)
+	})
+
+	// WHEN the merge request is updated
+	_, _, err := client.MergeRequests.UpdateMergeRequest(1, 1, &UpdateMergeRequestOptions{Title: new("new")})
+
+	// THEN the refused redirect is returned without a retry
+	require.ErrorIs(t, err, ErrMethodChangingRedirect)
+	assert.Equal(t, int32(1), attempts.Load())
+}
+
+func TestClientDo_permanentRedirectOfPostFollowedWithMethodChangingRedirectsRefused(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects, and a 308
+	// redirect of a POST, which keeps the method and body
+	mux, client := setup(t, WithMethodChangingRedirectsRefused())
+	mux.HandleFunc("/api/v4/test", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusPermanentRedirect)
+	})
+	mux.HandleFunc("/moved/api/v4/test", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPost)
+		_, _ = io.Copy(w, r.Body)
+	})
+	req, err := client.NewRequest(http.MethodPost, "test", map[string]string{"title": "t"}, nil)
+	require.NoError(t, err)
+
+	// WHEN the request is sent
+	var got bytes.Buffer
+	_, err = client.Do(req, &got)
+
+	// THEN the redirect is followed with the POST and its body
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"title":"t"}`, got.String())
+}
+
+func TestClientDo_redirectOfGetFollowedWithMethodChangingRedirectsRefused(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects, and a 301
+	// redirect of a GET
+	mux, client := setup(t, WithMethodChangingRedirectsRefused())
+	mux.HandleFunc("/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusMovedPermanently)
+	})
+	mux.HandleFunc("/moved/api/v4/projects/1", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		fmt.Fprint(w, `{"id":1}`)
+	})
+
+	// WHEN the project is requested
+	project, _, err := client.Projects.GetProject(1, nil)
+
+	// THEN the redirect is followed
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), project.ID)
+}
+
+func TestClientDo_redirectLoopStoppedWithMethodChangingRedirectsRefused(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects, and an endpoint
+	// that redirects to itself
+	mux, client := setup(t, WithMethodChangingRedirectsRefused())
+	mux.HandleFunc("/api/v4/test", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, r.URL.Path, http.StatusFound)
+	})
+	req, err := client.NewRequest(http.MethodGet, "test", nil, nil)
+	require.NoError(t, err)
+
+	// WHEN the request is sent
+	_, err = client.Do(req, nil)
+
+	// THEN the default limit of 10 redirects still applies
+	assert.ErrorContains(t, err, "stopped after 10 redirects")
+}
+
+func TestClientDo_customCheckRedirectKeptWithMethodChangingRedirectsRefused(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client that refuses method-changing redirects, built with an
+	// HTTP client whose own policy refuses every redirect
+	errCustom := errors.New("custom policy")
+	httpClient := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+		return errCustom
+	}}
+	mux, client := setup(t, WithHTTPClient(httpClient), WithMethodChangingRedirectsRefused())
+	mux.HandleFunc("/api/v4/test", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/moved"+r.URL.Path, http.StatusMovedPermanently)
+	})
+	getReq, err := client.NewRequest(http.MethodGet, "test", nil, nil)
+	require.NoError(t, err)
+	postReq, err := client.NewRequest(http.MethodPost, "test", nil, nil)
+	require.NoError(t, err)
+
+	// WHEN a GET and a POST are redirected
+	_, getErr := client.Do(getReq, nil)
+	_, postErr := client.Do(postReq, nil)
+
+	// THEN the custom policy decides the GET, and the POST is refused first
+	require.ErrorIs(t, getErr, errCustom)
+	require.ErrorIs(t, postErr, ErrMethodChangingRedirect)
+	assert.NotErrorIs(t, postErr, errCustom)
+}
+
+func TestNewClient_methodChangingRedirectsRefusedKeepsGivenHTTPClient(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN an HTTP client without a redirect policy
+	httpClient := &http.Client{}
+
+	// WHEN a client that refuses method-changing redirects is built with it
+	client, err := NewClient("", WithHTTPClient(httpClient), WithMethodChangingRedirectsRefused())
+
+	// THEN the policy is set on a copy, and the given client is unchanged
+	require.NoError(t, err)
+	assert.NotNil(t, client.HTTPClient().CheckRedirect)
+	assert.NotSame(t, httpClient, client.HTTPClient())
+	assert.Nil(t, httpClient.CheckRedirect)
 }
 
 func TestRequestWithContext(t *testing.T) {

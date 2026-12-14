@@ -235,6 +235,28 @@ func WithNilOptionsOmitted() ClientOptionFunc {
 	}
 }
 
+// WithMethodChangingRedirectsRefused makes the client refuse a redirect that
+// would resend a request with another method, and return an error that wraps
+// ErrMethodChangingRedirect instead. By default a 301, 302 or 303 answer to a
+// POST, PUT, PATCH or DELETE, as a proxy that moves http to https sends, is
+// followed with a GET without the body: a create then fails to decode the
+// list it gets back, and an update returns the unchanged resource without an
+// error.
+//
+// The refused request is not retried by the default retry policy, but
+// WithCustomRetry and WithRequestRetry bypass that check. Redirects that keep
+// the method, such as a 307 or 308, are still followed. With WithHTTPClient,
+// the policy is set on a copy of that client, and the client's own
+// CheckRedirect still decides every other redirect.
+//
+// This is expected to become the default behavior in the next major release.
+func WithMethodChangingRedirectsRefused() ClientOptionFunc {
+	return func(c *Client) error {
+		c.refuseMethodChangingRedirects = true
+		return nil
+	}
+}
+
 // WithRequestOptions can be used to configure default request options applied to every request.
 func WithRequestOptions(options ...RequestOptionFunc) ClientOptionFunc {
 	return func(c *Client) error {
