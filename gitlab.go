@@ -89,6 +89,11 @@ var (
 	// ErrEmptyResponse is returned when the API response is empty but expected to contain data
 	ErrEmptyResponse = errors.New("unexpected empty response")
 
+	// ErrMethodChangingRedirect is returned by a client built with
+	// WithMethodChangingRedirectsRefused for a redirect that would resend a
+	// request with another method.
+	ErrMethodChangingRedirect = errors.New("refusing a redirect that changes the request method")
+
 	// errUnauthenticated is an internal sentinel error to indicate that the auth source doesn't use any authentication
 	errUnauthenticated = errors.New("unauthenticated")
 )
@@ -148,6 +153,11 @@ type Client struct {
 	// detailedNotFoundErrors makes a 404 return a per-request *ErrorResponse
 	// instead of the shared ErrNotFound. Set via WithDetailedNotFoundErrors.
 	detailedNotFoundErrors bool
+
+	// refuseMethodChangingRedirects makes the HTTP client refuse a redirect
+	// that would resend a request with another method. Set via
+	// WithMethodChangingRedirectsRefused.
+	refuseMethodChangingRedirects bool
 
 	// configureLimiterOnce is used to make sure the limiter is configured exactly
 	// once and block all other calls until the initial (one) call is done.
@@ -509,6 +519,13 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 		c.client.HTTPClient.Jar = c.jar
 	}
 
+	// Set the policy on a copy, so a client given with WithHTTPClient is left as it is.
+	if c.refuseMethodChangingRedirects {
+		httpClient := *c.client.HTTPClient
+		httpClient.CheckRedirect = refuseMethodChangingRedirect(httpClient.CheckRedirect)
+		c.client.HTTPClient = &httpClient
+	}
+
 	// If no custom limiter was set using a client option, configure
 	// the default rate limiter with values that implicitly disable
 	// rate limiting until an initial HTTP call is done and we can
@@ -713,6 +730,30 @@ func chainInterceptors(rt http.RoundTripper, interceptors ...Interceptor) http.R
 	return rt
 }
 
+// refuseMethodChangingRedirect wraps the CheckRedirect policy next so that a
+// redirect that would resend a request with another method is refused.
+//
+// net/http follows a 301, 302 or 303 answer to a POST, PUT, PATCH or DELETE
+// by sending a GET without the body. Such an answer usually comes from a
+// proxy that moves http to https, and the GET then reaches another endpoint.
+func refuseMethodChangingRedirect(next func(*http.Request, []*http.Request) error) func(*http.Request, []*http.Request) error {
+	return func(req *http.Request, via []*http.Request) error {
+		if original := via[0]; req.Method != original.Method {
+			return fmt.Errorf("%w: the %d redirect from %s to %s would resend this %s request as a %s without its body",
+				ErrMethodChangingRedirect, req.Response.StatusCode, via[len(via)-1].URL.Redacted(),
+				req.URL.Redacted(), original.Method, req.Method)
+		}
+		if next != nil {
+			return next(req, via)
+		}
+		// A non-nil CheckRedirect replaces the net/http default, loop limit included.
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		return nil
+	}
+}
+
 func (c *Client) HTTPClient() *http.Client {
 	return c.client.HTTPClient
 }
@@ -731,6 +772,11 @@ func (c *Client) retryHTTPCheck(ctx context.Context, resp *http.Response, err er
 	}
 
 	if err != nil {
+		// The same redirect would be refused again.
+		if errors.Is(err, ErrMethodChangingRedirect) {
+			return false, nil
+		}
+
 		// Retry a method that is safe to repeat: doing so cannot duplicate a
 		// side effect, even if the error occurred after the request was written.
 		if resp != nil && resp.Request != nil && c.isMethodRetryable(resp.Request.Method) {
