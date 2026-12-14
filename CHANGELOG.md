@@ -1,3 +1,17 @@
+## 3.67.0
+
+### 🚀 Features
+
+- feat(groups): add missing CreateGroup and UpdateGroup options ([!3219](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3219)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.67.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.66.0...v3.67.0) (2026-12-14)
+
+### Features
+
+* **groups:** add missing CreateGroup and UpdateGroup options ([523e240](https://gitlab.com/gitlab-org/api/client-go/commit/523e2404faeb62a66fca0f7e2fc457c224c91914))
+
 ## 3.66.0
 
 ### 🚀 Features
