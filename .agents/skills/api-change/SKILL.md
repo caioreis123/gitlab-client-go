@@ -40,6 +40,27 @@ Notable exceptions to this rule on **option** structs include:
 Notable exceptions to this rule on **response** structs include:
 
 - time.Time entries, where an empty value is harder to check than `nil`, so we allow the use of pointers in Response structs.
+- Values where zero is meaningful and must be told apart from "not returned"
+  or "not selected", such as a lock version that is passed back in an update.
+  Use a pointer so an unrequested value is `nil`, and match sibling types
+  (for example `WorkItemREST.LockVersion`).
+
+## GitLab Version Compatibility
+
+Support the previous major GitLab release and later. Check when the field or
+argument was added in GitLab. GraphQL fails on selected fields the server does
+not know, so do not add a too-new field to a default selection set or shared
+template (for example `workItemTemplate`), since list, get, create and update
+all break on older servers. Make it opt-in (for example `RequiredFields`) or
+limit the change to REST. Send new request arguments only when set.
+
+## Siblings and Indirect Callers
+
+When fixing a bug in a struct tag, encoder or helper, search for sibling
+fields with the same pattern (for example other slice options that need the
+`brackets` tag) and fix them or list them as a follow-up. In the behavior
+change table of the MR description, include indirect callers of a shared
+helper (for example `ImportFromFile` through the upload encoder).
 
 ## Update Docs That Show a Pattern
 

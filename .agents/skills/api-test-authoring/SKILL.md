@@ -21,6 +21,13 @@ Do not hide a case table inside a shared test helper. Helpers are limited to
 server setup and request recording. Each test function defines its own table,
 so a reader can see every input and expected result without jumping to a helper.
 
+## Standalone Tests, Not Subtests
+
+Write each new scenario as its own `Test*` function, even when the surrounding
+file uses `t.Run`. A standalone test runs in isolation with `go test -run` and
+is not hidden by an earlier failure. Do not add to or convert existing
+subtests unless asked.
+
 ## Exercise the New Field
 
 Decode into the type that actually owns the new field. If a sibling type has a
