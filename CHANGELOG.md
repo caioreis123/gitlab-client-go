@@ -1,3 +1,21 @@
+## 3.65.0
+
+### 🚀 Features
+
+- feat(client): add option to refuse redirects that change the method ([!3212](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3212)) by [Giannis Kepas](https://gitlab.com/gkepas)
+
+### 🔄 Other Changes
+
+- docs: 2026-12-12 - Automated Review Updates to Agent Instructions ([!3220](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3220)) by [Duo Scheduled client-go Auto-created triggers for Review Analysis](https://gitlab.com/ai-scheduled-client-go-auto-created-triggers-for-review-analysis-gitlab-org)
+
+
+
+# [3.65.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.64.1...v3.65.0) (2026-12-14)
+
+### Features
+
+* **client:** add option to refuse redirects that change the method ([7ec9374](https://gitlab.com/gitlab-org/api/client-go/commit/7ec9374aca916d6f5b2a5ac2d87652ec6c0421ef))
+
 ## 3.64.1
 
 ### 🐛 Bug Fixes
