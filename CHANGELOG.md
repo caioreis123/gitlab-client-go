@@ -1,3 +1,17 @@
+## 3.66.0
+
+### 🚀 Features
+
+- feat(artifact_central): add Artifact Central GraphQL client ([!3226](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3226)) by [Tim Rizzi](https://gitlab.com/trizzi)
+
+
+
+# [3.66.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.65.0...v3.66.0) (2026-12-14)
+
+### Features
+
+* **artifact_central:** add Artifact Central GraphQL client ([698302a](https://gitlab.com/gitlab-org/api/client-go/commit/698302ad223bb232e8fa891f51b86e198332d325))
+
 ## 3.65.0
 
 ### 🚀 Features
