@@ -10,6 +10,7 @@ var serviceMap = map[any]any{
 	&AppearanceService{}:                          (*AppearanceServiceInterface)(nil),
 	&ApplicationStatisticsService{}:               (*ApplicationStatisticsServiceInterface)(nil),
 	&ApplicationsService{}:                        (*ApplicationsServiceInterface)(nil),
+	&ArtifactCentralService{}:                     (*ArtifactCentralServiceInterface)(nil),
 	&AttestationsService{}:                        (*AttestationsServiceInterface)(nil),
 	&AuditEventsService{}:                         (*AuditEventsServiceInterface)(nil),
 	&AvatarRequestsService{}:                      (*AvatarRequestsServiceInterface)(nil),

@@ -19,6 +19,7 @@ type testClientMocks struct {
 	MockAppearance                          *MockAppearanceServiceInterface
 	MockApplications                        *MockApplicationsServiceInterface
 	MockApplicationStatistics               *MockApplicationStatisticsServiceInterface
+	MockArtifactCentral                     *MockArtifactCentralServiceInterface
 	MockAttestations                        *MockAttestationsServiceInterface
 	MockAuditEvents                         *MockAuditEventsServiceInterface
 	MockAvatar                              *MockAvatarRequestsServiceInterface
@@ -193,6 +194,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 	mockAppearance := NewMockAppearanceServiceInterface(ctrl)
 	mockApplications := NewMockApplicationsServiceInterface(ctrl)
 	mockApplicationStatistics := NewMockApplicationStatisticsServiceInterface(ctrl)
+	mockArtifactCentral := NewMockArtifactCentralServiceInterface(ctrl)
 	mockAttestations := NewMockAttestationsServiceInterface(ctrl)
 	mockAuditEvents := NewMockAuditEventsServiceInterface(ctrl)
 	mockAvatar := NewMockAvatarRequestsServiceInterface(ctrl)
@@ -366,6 +368,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 		Appearance:                          mockAppearance,
 		Applications:                        mockApplications,
 		ApplicationStatistics:               mockApplicationStatistics,
+		ArtifactCentral:                     mockArtifactCentral,
 		Attestations:                        mockAttestations,
 		AuditEvents:                         mockAuditEvents,
 		Avatar:                              mockAvatar,
@@ -551,6 +554,7 @@ func newTestClientWithCtrl(ctrl *gomock.Controller, options ...gitlab.ClientOpti
 			MockAppearance:                          mockAppearance,
 			MockApplications:                        mockApplications,
 			MockApplicationStatistics:               mockApplicationStatistics,
+			MockArtifactCentral:                     mockArtifactCentral,
 			MockAttestations:                        mockAttestations,
 			MockAuditEvents:                         mockAuditEvents,
 			MockAvatar:                              mockAvatar,
