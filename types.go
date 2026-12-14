@@ -1151,6 +1151,23 @@ const (
 	DuoAvailabilityNeverOn    DuoAvailabilityValue = "never_on" // Displayed as "Always Off" in the UI
 )
 
+// PromptInjectionProtectionLevelValue represents a GitLab Duo prompt
+// injection protection level.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/groups/#options-for-ai_settings_attributes
+type PromptInjectionProtectionLevelValue string
+
+// List of available prompt injection protection levels.
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/groups/#options-for-ai_settings_attributes
+const (
+	PromptInjectionProtectionLevelNoChecks  PromptInjectionProtectionLevelValue = "no_checks"
+	PromptInjectionProtectionLevelLogOnly   PromptInjectionProtectionLevelValue = "log_only"
+	PromptInjectionProtectionLevelInterrupt PromptInjectionProtectionLevelValue = "interrupt"
+)
+
 // OrbitResponseFormatValue represents the response format for Orbit
 // API endpoints that support multiple output shapes.
 //

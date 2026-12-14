@@ -264,6 +264,7 @@ func Test_GroupsCreateGroup_AllFields_Integration(t *testing.T) {
 		"duo_features_enabled":        "Duo not yet enabled in CI",
 		"lock_duo_features_enabled":   "Duo not yet enabled in CI",
 		"experiment_features_enabled": "Duo not yet enabled in CI",
+		"ai_settings_attributes":      "Duo not yet enabled in CI",
 	}
 
 	skipPremium := map[string]struct{}{
@@ -400,6 +401,7 @@ func Test_GroupsUpdateGroup_AllFields_Integration(t *testing.T) {
 		"duo_features_enabled":        "Duo not yet enabled in CI",
 		"lock_duo_features_enabled":   "Duo not yet enabled in CI",
 		"experiment_features_enabled": "Duo not yet enabled in CI",
+		"ai_settings_attributes":      "Duo not yet enabled in CI",
 	}
 
 	// prerequisiteUpdates maps a field under test to a setup function run

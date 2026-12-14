@@ -1719,6 +1719,155 @@ func TestUpdateGroupWithDuoAvailabilityAlwaysOn(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestCreateGroup_DuoRemoteFlowsAndAISettings(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPost)
+			testBodyJSON(t, r, map[string]any{
+				"name":                          "g",
+				"path":                          "g",
+				"duo_remote_flows_availability": false,
+				"ai_settings_attributes": map[string]any{
+					"duo_agent_platform_enabled":        true,
+					"prompt_injection_protection_level": "interrupt",
+					"minimum_access_level_execute":      float64(30),
+				},
+			})
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	_, _, err := client.Groups.CreateGroup(&CreateGroupOptions{
+		Name:                       new("g"),
+		Path:                       new("g"),
+		DuoRemoteFlowsAvailability: new(false),
+		AISettingsAttributes: &GroupAISettingsAttributesOptions{
+			DuoAgentPlatformEnabled:        new(true),
+			PromptInjectionProtectionLevel: new(PromptInjectionProtectionLevelInterrupt),
+			MinimumAccessLevelExecute:      new(DeveloperPermissions),
+		},
+	})
+	require.NoError(t, err)
+}
+
+func TestUpdateGroup_SettingsAndLocks(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			testBodyJSON(t, r, map[string]any{
+				"built_in_project_templates_enabled":        true,
+				"lock_built_in_project_templates_enabled":   true,
+				"service_access_tokens_expiration_enforced": false,
+				"duo_remote_flows_availability":             true,
+				"require_sha_for_merge":                     true,
+				"lock_require_sha_for_merge":                false,
+				"ai_audit_events_storage_enabled":           true,
+				"lock_ai_audit_events_storage_enabled":      true,
+				"ai_governance_enabled":                     true,
+				"lock_ai_governance_enabled":                false,
+			})
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	_, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{
+		BuiltInProjectTemplatesEnabled:        new(true),
+		LockBuiltInProjectTemplatesEnabled:    new(true),
+		ServiceAccessTokensExpirationEnforced: new(false),
+		DuoRemoteFlowsAvailability:            new(true),
+		RequireSHAForMerge:                    new(true),
+		LockRequireSHAForMerge:                new(false),
+		AIAuditEventsStorageEnabled:           new(true),
+		LockAIAuditEventsStorageEnabled:       new(true),
+		AIGovernanceEnabled:                   new(true),
+		LockAIGovernanceEnabled:               new(false),
+	})
+	require.NoError(t, err)
+}
+
+func TestUpdateGroup_AISettingsAttributes(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			testBodyJSON(t, r, map[string]any{
+				"ai_settings_attributes": map[string]any{
+					"ai_catalog_restricted_to_group_hierarchy": true,
+					"ai_usage_data_collection_enabled":         false,
+					"allow_all_unix_sockets":                   false,
+					"allow_project_extension":                  true,
+					"duo_agent_platform_enabled":               true,
+					"duo_workflow_file_attachments_enabled":    true,
+					"duo_workflow_mcp_enabled":                 true,
+					"foundational_agents_default_enabled":      false,
+					"include_recommended_allowed":              true,
+					"prompt_injection_protection_level":        "log_only",
+					"require_sandbox":                          true,
+					"web_search_enabled":                       false,
+					"minimum_access_level_enable_on_projects":  float64(40),
+					"minimum_access_level_execute":             float64(10),
+					"minimum_access_level_execute_async":       float64(30),
+					"minimum_access_level_manage":              float64(50),
+				},
+			})
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	_, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{
+		AISettingsAttributes: &GroupAISettingsAttributesOptions{
+			AICatalogRestrictedToGroupHierarchy: new(true),
+			AIUsageDataCollectionEnabled:        new(false),
+			AllowAllUnixSockets:                 new(false),
+			AllowProjectExtension:               new(true),
+			DuoAgentPlatformEnabled:             new(true),
+			DuoWorkflowFileAttachmentsEnabled:   new(true),
+			DuoWorkflowMCPEnabled:               new(true),
+			FoundationalAgentsDefaultEnabled:    new(false),
+			IncludeRecommendedAllowed:           new(true),
+			PromptInjectionProtectionLevel:      new(PromptInjectionProtectionLevelLogOnly),
+			RequireSandbox:                      new(true),
+			WebSearchEnabled:                    new(false),
+			MinimumAccessLevelEnableOnProjects:  new(MaintainerPermissions),
+			MinimumAccessLevelExecute:           new(GuestPermissions),
+			MinimumAccessLevelExecuteAsync:      new(DeveloperPermissions),
+			MinimumAccessLevelManage:            new(OwnerPermissions),
+		},
+	})
+	require.NoError(t, err)
+}
+
+func TestUpdateGroup_AISettingsAttributesWithAvatar(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/groups/1",
+		func(w http.ResponseWriter, r *http.Request) {
+			testMethod(t, r, http.MethodPut)
+			testFormBody(t, r, "duo_remote_flows_availability", "true")
+			testFormBody(t, r, "ai_settings_attributes[duo_workflow_mcp_enabled]", "false")
+			testFormBody(t, r, "ai_settings_attributes[prompt_injection_protection_level]", "no_checks")
+			testFormBody(t, r, "ai_settings_attributes[minimum_access_level_manage]", "40")
+			fmt.Fprint(w, `{"id": 1}`)
+		})
+
+	_, _, err := client.Groups.UpdateGroup(1, &UpdateGroupOptions{
+		Avatar:                     &GroupAvatar{Image: new(bytes.Buffer), Filename: "avatar.png"},
+		DuoRemoteFlowsAvailability: new(true),
+		AISettingsAttributes: &GroupAISettingsAttributesOptions{
+			DuoWorkflowMCPEnabled:          new(false),
+			PromptInjectionProtectionLevel: new(PromptInjectionProtectionLevelNoChecks),
+			MinimumAccessLevelManage:       new(MaintainerPermissions),
+		},
+	})
+	require.NoError(t, err)
+}
+
 func TestCreateGroupDefaultBranchSettingsWithAvatar(t *testing.T) {
 	t.Parallel()
 	mux, client := setup(t)

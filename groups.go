@@ -678,6 +678,11 @@ type CreateGroupOptions struct {
 
 	WebBasedCommitSigningEnabled *bool `url:"web_based_commit_signing_enabled,omitempty" json:"web_based_commit_signing_enabled,omitempty"`
 	AllowPersonalSnippets        *bool `url:"allow_personal_snippets,omitempty" json:"allow_personal_snippets,omitempty"`
+
+	AISettingsAttributes *GroupAISettingsAttributesOptions `url:"ai_settings_attributes,omitempty" json:"ai_settings_attributes,omitempty"`
+
+	// The following fields are Premium and Ultimate only.
+	DuoRemoteFlowsAvailability *bool `url:"duo_remote_flows_availability,omitempty" json:"duo_remote_flows_availability,omitempty"`
 }
 
 // DefaultBranchProtectionDefaultsOptions represents the available options for
@@ -722,6 +727,40 @@ func (d *DefaultBranchProtectionDefaultsOptions) EncodeValues(key string, v *url
 	}
 
 	return nil
+}
+
+// GroupAISettingsAttributesOptions represents the available options for
+// using ai_settings_attributes in CreateGroup() or UpdateGroup().
+//
+// GitLab API docs:
+// https://docs.gitlab.com/api/groups/#options-for-ai_settings_attributes
+type GroupAISettingsAttributesOptions struct {
+	AllowAllUnixSockets            *bool                                `url:"allow_all_unix_sockets,omitempty" json:"allow_all_unix_sockets,omitempty"`
+	AllowProjectExtension          *bool                                `url:"allow_project_extension,omitempty" json:"allow_project_extension,omitempty"`
+	IncludeRecommendedAllowed      *bool                                `url:"include_recommended_allowed,omitempty" json:"include_recommended_allowed,omitempty"`
+	PromptInjectionProtectionLevel *PromptInjectionProtectionLevelValue `url:"prompt_injection_protection_level,omitempty" json:"prompt_injection_protection_level,omitempty"`
+
+	// The following fields are Premium and Ultimate only.
+	AICatalogRestrictedToGroupHierarchy *bool `url:"ai_catalog_restricted_to_group_hierarchy,omitempty" json:"ai_catalog_restricted_to_group_hierarchy,omitempty"`
+
+	// The following fields are available on Premium and Ultimate, and on the
+	// Free tier on GitLab.com with GitLab Credits.
+	DuoAgentPlatformEnabled *bool `url:"duo_agent_platform_enabled,omitempty" json:"duo_agent_platform_enabled,omitempty"`
+	DuoWorkflowMCPEnabled   *bool `url:"duo_workflow_mcp_enabled,omitempty" json:"duo_workflow_mcp_enabled,omitempty"`
+
+	// The following fields apply only on GitLab.com.
+	AIUsageDataCollectionEnabled      *bool `url:"ai_usage_data_collection_enabled,omitempty" json:"ai_usage_data_collection_enabled,omitempty"`
+	DuoWorkflowFileAttachmentsEnabled *bool `url:"duo_workflow_file_attachments_enabled,omitempty" json:"duo_workflow_file_attachments_enabled,omitempty"`
+	FoundationalAgentsDefaultEnabled  *bool `url:"foundational_agents_default_enabled,omitempty" json:"foundational_agents_default_enabled,omitempty"`
+	RequireSandbox                    *bool `url:"require_sandbox,omitempty" json:"require_sandbox,omitempty"`
+	WebSearchEnabled                  *bool `url:"web_search_enabled,omitempty" json:"web_search_enabled,omitempty"`
+
+	// The minimum access levels are available only when the
+	// dap_group_customizable_permissions feature flag is enabled.
+	MinimumAccessLevelEnableOnProjects *AccessLevelValue `url:"minimum_access_level_enable_on_projects,omitempty" json:"minimum_access_level_enable_on_projects,omitempty"`
+	MinimumAccessLevelExecute          *AccessLevelValue `url:"minimum_access_level_execute,omitempty" json:"minimum_access_level_execute,omitempty"`
+	MinimumAccessLevelExecuteAsync     *AccessLevelValue `url:"minimum_access_level_execute_async,omitempty" json:"minimum_access_level_execute_async,omitempty"`
+	MinimumAccessLevelManage           *AccessLevelValue `url:"minimum_access_level_manage,omitempty" json:"minimum_access_level_manage,omitempty"`
 }
 
 func (s *GroupsService) CreateGroup(opt *CreateGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
@@ -827,6 +866,21 @@ type UpdateGroupOptions struct {
 
 	WebBasedCommitSigningEnabled *bool `url:"web_based_commit_signing_enabled,omitempty" json:"web_based_commit_signing_enabled,omitempty"`
 	AllowPersonalSnippets        *bool `url:"allow_personal_snippets,omitempty" json:"allow_personal_snippets,omitempty"`
+
+	RequireSHAForMerge     *bool `url:"require_sha_for_merge,omitempty" json:"require_sha_for_merge,omitempty"`
+	LockRequireSHAForMerge *bool `url:"lock_require_sha_for_merge,omitempty" json:"lock_require_sha_for_merge,omitempty"`
+
+	AISettingsAttributes *GroupAISettingsAttributesOptions `url:"ai_settings_attributes,omitempty" json:"ai_settings_attributes,omitempty"`
+
+	// The following fields are Premium and Ultimate only.
+	BuiltInProjectTemplatesEnabled        *bool `url:"built_in_project_templates_enabled,omitempty" json:"built_in_project_templates_enabled,omitempty"`
+	LockBuiltInProjectTemplatesEnabled    *bool `url:"lock_built_in_project_templates_enabled,omitempty" json:"lock_built_in_project_templates_enabled,omitempty"`
+	ServiceAccessTokensExpirationEnforced *bool `url:"service_access_tokens_expiration_enforced,omitempty" json:"service_access_tokens_expiration_enforced,omitempty"`
+	DuoRemoteFlowsAvailability            *bool `url:"duo_remote_flows_availability,omitempty" json:"duo_remote_flows_availability,omitempty"`
+	AIAuditEventsStorageEnabled           *bool `url:"ai_audit_events_storage_enabled,omitempty" json:"ai_audit_events_storage_enabled,omitempty"`
+	LockAIAuditEventsStorageEnabled       *bool `url:"lock_ai_audit_events_storage_enabled,omitempty" json:"lock_ai_audit_events_storage_enabled,omitempty"`
+	AIGovernanceEnabled                   *bool `url:"ai_governance_enabled,omitempty" json:"ai_governance_enabled,omitempty"`
+	LockAIGovernanceEnabled               *bool `url:"lock_ai_governance_enabled,omitempty" json:"lock_ai_governance_enabled,omitempty"`
 }
 
 func (s *GroupsService) UpdateGroup(gid any, opt *UpdateGroupOptions, options ...RequestOptionFunc) (*Group, *Response, error) {
