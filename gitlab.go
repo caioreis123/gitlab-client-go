@@ -202,6 +202,7 @@ type Client struct {
 	Appearance                          AppearanceServiceInterface
 	Applications                        ApplicationsServiceInterface
 	ApplicationStatistics               ApplicationStatisticsServiceInterface
+	ArtifactCentral                     ArtifactCentralServiceInterface
 	Attestations                        AttestationsServiceInterface
 	AuditEvents                         AuditEventsServiceInterface
 	Avatar                              AvatarRequestsServiceInterface
@@ -548,6 +549,7 @@ func NewAuthSourceClient(as AuthSource, options ...ClientOptionFunc) (*Client, e
 	c.Appearance = &AppearanceService{client: c}
 	c.Applications = &ApplicationsService{client: c}
 	c.ApplicationStatistics = &ApplicationStatisticsService{client: c}
+	c.ArtifactCentral = &ArtifactCentralService{client: c}
 	c.Attestations = &AttestationsService{client: c}
 	c.AuditEvents = &AuditEventsService{client: c}
 	c.Avatar = &AvatarRequestsService{client: c}
