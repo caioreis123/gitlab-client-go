@@ -116,6 +116,10 @@ func (f SnippetFile) String() string {
 // https://docs.gitlab.com/api/snippets/#list-all-snippets-for-current-user
 type ListSnippetsOptions struct {
 	ListOptions
+	// CreatedAfter Return snippets created on or after the specified time.
+	CreatedAfter *time.Time `url:"created_after,omitempty" json:"created_after,omitempty"`
+	// CreatedBefore Return snippets created on or before the specified time.
+	CreatedBefore *time.Time `url:"created_before,omitempty" json:"created_before,omitempty"`
 }
 
 // ListSnippets gets a list of snippets.

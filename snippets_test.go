@@ -2,8 +2,10 @@ package gitlab
 
 import (
 	"fmt"
+	"github.com/stretchr/testify/assert"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -193,4 +195,25 @@ func TestSnippetsService_ListAllSnippets(t *testing.T) {
 
 	want := []*Snippet{{ID: 113, Title: "Internal Snippet"}, {ID: 114, Title: "Private Snippet"}}
 	require.Equal(t, want, ss)
+}
+
+func TestListSnippets_SyncListSnippetsOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/snippets", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		assert.Equal(t, "2025-01-02T03:04:05Z", r.URL.Query().Get("created_after"))
+		assert.Equal(t, "2025-01-02T03:04:05Z", r.URL.Query().Get("created_before"))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("[]"))
+	})
+
+	opt := &ListSnippetsOptions{
+		CreatedAfter:  Ptr(time.Date(2025, 1, 2, 3, 4, 5, 0, time.UTC)),
+		CreatedBefore: Ptr(time.Date(2025, 1, 2, 3, 4, 5, 0, time.UTC)),
+	}
+
+	_, _, err := client.Snippets.ListSnippets(opt)
+	assert.NoError(t, err)
 }
