@@ -61,10 +61,30 @@ type Settings struct {
 	CILintLimitPerUser                                     int64                     `json:"ci_lint_limit_per_user"`
 	ConcurrentPullRequestImportJobsLimit                   int64                     `json:"concurrent_pull_request_import_jobs_limit"`
 	ConcurrentRelationBatchExportLimit                     int64                     `json:"concurrent_relation_batch_export_limit"`
-	ConcurrentRelationExportLimit                          int64                     `json:"concurrent_relation_export_limit"`
+	ConcurrentRelationExportLimit                          int64                     `json:"concurrent_relation_export_limit"` // Requires the limit_concurrent_project_exports feature flag (GitLab 19.4, on by default from GitLab 19.7). See https://docs.gitlab.com/api/settings/
+	CreateOrganizationAPILimit                             int64                     `json:"create_organization_api_limit"`
+	DiscussionsResolveLimit                                int64                     `json:"discussions_resolve_limit"`
+	DraftNotesCreateLimit                                  int64                     `json:"draft_notes_create_limit"`
+	GitPushPerProjectLimit                                 int64                     `json:"git_push_per_project_limit"` // Beta. Requires the rate_limit_git_push_per_project feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	GitPushPipelineLimit                                   int64                     `json:"git_push_pipeline_limit"`
+	GitHubGistsImportLimit                                 int64                     `json:"github_gists_import_limit"`
+	GitLabShellOperationPerActorLimit                      int64                     `json:"gitlab_shell_operation_per_actor_limit"` // Beta. Requires the rate_limit_gitlab_shell_operation_per_actor feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDBSecondsPerIPLimit                                int64                     `json:"glql_db_seconds_per_ip_limit"`           // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDBSecondsPerQueryLimit                             int64                     `json:"glql_db_seconds_per_query_limit"`        // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDBSecondsPerUserLimit                              int64                     `json:"glql_db_seconds_per_user_limit"`         // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDuoDBSecondsPerUserLimit                           int64                     `json:"glql_duo_db_seconds_per_user_limit"`     // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GroupAPILimit                                          int64                     `json:"group_api_limit"`
+	GroupArchiveUnarchiveAPILimit                          int64                     `json:"group_archive_unarchive_api_limit"`
 	GroupAuditEventsAPILimit                               int64                     `json:"group_audit_events_api_limit"`
+	GroupCreateLimit                                       int64                     `json:"group_create_limit"` // Requires the namespace_create_rate_limit feature flag (GitLab 19.3, off by default). See https://docs.gitlab.com/api/settings/
+	GroupHooksCreateLimit                                  int64                     `json:"group_hooks_create_limit"`
+	GroupInvitedGroupsAPILimit                             int64                     `json:"group_invited_groups_api_limit"`
+	GroupProjectsAPILimit                                  int64                     `json:"group_projects_api_limit"`
+	GroupRelationsExportDownloadLimit                      int64                     `json:"group_relations_export_download_limit"`
+	GroupRelationsExportLimit                              int64                     `json:"group_relations_export_limit"`
 	GroupSecretsLimit                                      int64                     `json:"group_secrets_limit"`
+	GroupSharedGroupsAPILimit                              int64                     `json:"group_shared_groups_api_limit"`
+	GroupsAPILimit                                         int64                     `json:"groups_api_limit"`
 	ID                                                     int64                     `json:"id"`
 	AbuseNotificationEmail                                 string                    `json:"abuse_notification_email"`
 	AdminMode                                              bool                      `json:"admin_mode"`
@@ -262,16 +282,20 @@ type Settings struct {
 	IncludeOptionalMetricsInServicePing                    bool                      `json:"include_optional_metrics_in_service_ping"`
 	InProductMarketingEmailsEnabled                        bool                      `json:"in_product_marketing_emails_enabled"`
 	InvisibleCaptchaEnabled                                bool                      `json:"invisible_captcha_enabled"`
+	IssuableCSVImportLimit                                 int64                     `json:"issuable_csv_import_limit"` // Beta. Requires the issuable_csv_import_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	IssuesCreateLimit                                      int64                     `json:"issues_create_limit"`
 	JiraConnectApplicationKey                              string                    `json:"jira_connect_application_key"`
 	JiraConnectPublicKeyStorageEnabled                     bool                      `json:"jira_connect_public_key_storage_enabled"`
 	JiraConnectProxyURL                                    string                    `json:"jira_connect_proxy_url"`
-	JobPlayLimitPerUserProject                             int64                     `json:"job_play_limit_per_user_project"`
-	JobRetryLimitPerUserProject                            int64                     `json:"job_retry_limit_per_user_project"`
+	JobCancelLimitPerUserProject                           int64                     `json:"job_cancel_limit_per_user_project"`
+	JobEraseLimitPerUserProject                            int64                     `json:"job_erase_limit_per_user_project"` // Requires the rate_limit_job_erase feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
+	JobPlayLimitPerUserProject                             int64                     `json:"job_play_limit_per_user_project"`  // Requires the rate_limit_job_play feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
+	JobRetryLimitPerUserProject                            int64                     `json:"job_retry_limit_per_user_project"` // Requires the rate_limit_job_retry feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
 	KeepLatestArtifact                                     bool                      `json:"keep_latest_artifact"`
 	KrokiEnabled                                           bool                      `json:"kroki_enabled"`
 	KrokiFormats                                           map[string]bool           `json:"kroki_formats"`
 	KrokiURL                                               string                    `json:"kroki_url"`
+	LabelDeleteLimit                                       int64                     `json:"label_delete_limit"` // Beta. Requires the label_delete_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	LocalMarkdownVersion                                   int64                     `json:"local_markdown_version"`
 	LockDuoFeaturesEnabled                                 bool                      `json:"lock_duo_features_enabled"`
 	LockMembershipsToLDAP                                  bool                      `json:"lock_memberships_to_ldap"`
@@ -280,6 +304,7 @@ type Settings struct {
 	MailgunSigningKey                                      string                    `json:"mailgun_signing_key"`
 	MaintenanceMode                                        bool                      `json:"maintenance_mode"`
 	MaintenanceModeMessage                                 string                    `json:"maintenance_mode_message"`
+	MarkdownUploadLimitMegabytesPerDay                     int64                     `json:"markdown_upload_limit_megabytes_per_day"` // Beta. Requires the markdown_uploads_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	MavenPackageRequestsForwarding                         bool                      `json:"maven_package_requests_forwarding"`
 	MaxArtifactsSize                                       int64                     `json:"max_artifacts_size"`
 	MaxAttachmentSize                                      int64                     `json:"max_attachment_size"`
@@ -298,7 +323,13 @@ type Settings struct {
 	MaxTerraformStateSizeBytes                             int64                     `json:"max_terraform_state_size_bytes"`
 	MaxYAMLDepth                                           int64                     `json:"max_yaml_depth"`
 	MaxYAMLSizeBytes                                       int64                     `json:"max_yaml_size_bytes"`
+	MembersDeleteLimit                                     int64                     `json:"members_delete_limit"`
+	MergeRequestDiffResourcesRequestLimit                  int64                     `json:"merge_request_diff_resources_request_limit"` // Beta. Enforced only with the merge_request_diff_resources_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	MergeRequestDiffsPageRequestLimit                      int64                     `json:"merge_request_diffs_page_request_limit"`     // Beta. Enforced only with the merge_request_diffs_page_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	MergeRequestsCreateLimit                               int64                     `json:"merge_requests_create_limit"`
+	MergeRequestsRebaseLimit                               int64                     `json:"merge_requests_rebase_limit"` // Beta. Requires the merge_requests_rebase_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	MetricsMethodCallThreshold                             int64                     `json:"metrics_method_call_threshold"`
+	MilestoneDestroyLimit                                  int64                     `json:"milestone_destroy_limit"` // Beta. Requires the milestone_destroy_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	MinimumPasswordLength                                  int64                     `json:"minimum_password_length"`
 	MirrorAvailable                                        bool                      `json:"mirror_available"`
 	MirrorCapacityThreshold                                int64                     `json:"mirror_capacity_threshold"`
@@ -306,6 +337,8 @@ type Settings struct {
 	MirrorMaxDelay                                         int64                     `json:"mirror_max_delay"`
 	NPMPackageRequestsForwarding                           bool                      `json:"npm_package_requests_forwarding"`
 	NotesCreateLimit                                       int64                     `json:"notes_create_limit"`
+	NotesCreateLimitAllowlistRaw                           string                    `json:"notes_create_limit_allowlist_raw"`
+	NotesUpdateLimit                                       int64                     `json:"notes_update_limit"`
 	NotifyOnUnknownSignIn                                  bool                      `json:"notify_on_unknown_sign_in"`
 	NugetSkipMetadataURLValidation                         bool                      `json:"nuget_skip_metadata_url_validation"`
 	O11yProvisionerURL                                     string                    `json:"o11y_provisioner_url"`
@@ -314,7 +347,10 @@ type Settings struct {
 	PackageMetadataPURLTypes                               []int64                   `json:"package_metadata_purl_types"`
 	PackageRegistryAllowAnyoneToPullOption                 bool                      `json:"package_registry_allow_anyone_to_pull_option"`
 	PackageRegistryCleanupPoliciesWorkerCapacity           int64                     `json:"package_registry_cleanup_policies_worker_capacity"`
+	PagesDeploymentsAPILimit                               int64                     `json:"pages_deployments_api_limit"` // Beta. Enforced only with the pages_deployments_api_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	PagesDomainCreateLimit                                 int64                     `json:"pages_domain_create_limit"`   // Enforced only with the pages_domain_rate_limits feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	PagesDomainVerificationEnabled                         bool                      `json:"pages_domain_verification_enabled"`
+	PagesDomainVerifyLimit                                 int64                     `json:"pages_domain_verify_limit"` // Enforced only with the pages_domain_rate_limits feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	PagesUniqueDomainDefaultEnabled                        bool                      `json:"pages_unique_domain_default_enabled"`
 	PasswordAuthenticationEnabledForGit                    bool                      `json:"password_authentication_enabled_for_git"`
 	PasswordAuthenticationEnabledForWeb                    bool                      `json:"password_authentication_enabled_for_web"`
@@ -325,29 +361,52 @@ type Settings struct {
 	PerformanceBarAllowedGroupPath                         string                    `json:"performance_bar_allowed_group_path"`
 	PersonalAccessTokenPrefix                              string                    `json:"personal_access_token_prefix"`
 	PipelineCancelLimitPerUserProject                      int64                     `json:"pipeline_cancel_limit_per_user_project"`
+	PipelineDeleteLimitPerUserProject                      int64                     `json:"pipeline_delete_limit_per_user_project"` // Requires the rate_limit_pipeline_delete feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
 	PipelineLimitPerProjectUserSha                         int64                     `json:"pipeline_limit_per_project_user_sha"`
 	PipelineLimitPerUser                                   int64                     `json:"pipeline_limit_per_user"`
-	PipelineRetryLimitPerUserProject                       int64                     `json:"pipeline_retry_limit_per_user_project"`
+	PipelineRetryLimitPerUserProject                       int64                     `json:"pipeline_retry_limit_per_user_project"`       // Requires the rate_limit_pipeline_retry feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
+	PipelineScheduleManagementLimitPerUser                 int64                     `json:"pipeline_schedule_management_limit_per_user"` // Requires the rate_limit_pipeline_schedule_management feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	PipelineTriggerManagementLimitPerUser                  int64                     `json:"pipeline_trigger_management_limit_per_user"`  // Requires the rate_limit_pipeline_trigger_management feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	PlantumlEnabled                                        bool                      `json:"plantuml_enabled"`
 	PlantumlURL                                            string                    `json:"plantuml_url"`
 	PollingIntervalMultiplier                              float64                   `json:"polling_interval_multiplier,string"`
 	PreventMergeRequestsAuthorApproval                     bool                      `json:"prevent_merge_requests_author_approval"`
 	PreventMergeRequestsCommittersApproval                 bool                      `json:"prevent_merge_requests_committers_approval"`
+	ProjectAPILimit                                        int64                     `json:"project_api_limit"`
 	ProjectAuditEventsAPILimit                             int64                     `json:"project_audit_events_api_limit"`
+	ProjectCreateLimit                                     int64                     `json:"project_create_limit"` // Requires the namespace_create_rate_limit feature flag (GitLab 19.3, off by default). See https://docs.gitlab.com/api/settings/
 	ProjectDownloadExportLimit                             int64                     `json:"project_download_export_limit"`
 	ProjectExportEnabled                                   bool                      `json:"project_export_enabled"`
 	ProjectExportLimit                                     int64                     `json:"project_export_limit"`
+	ProjectHooksCreateLimit                                int64                     `json:"project_hooks_create_limit"`
 	ProjectImportLimit                                     int64                     `json:"project_import_limit"`
+	ProjectInvitedGroupsAPILimit                           int64                     `json:"project_invited_groups_api_limit"`
 	ProjectJobsAPIRateLimit                                int64                     `json:"project_jobs_api_rate_limit"`
+	ProjectMembersAPILimit                                 int64                     `json:"project_members_api_limit"`
+	ProjectRelationsExportDownloadLimit                    int64                     `json:"project_relations_export_download_limit"`
+	ProjectRelationsExportLimit                            int64                     `json:"project_relations_export_limit"`
+	ProjectRepositoriesArchiveLimit                        int64                     `json:"project_repositories_archive_limit"`                 // Beta. Requires the archive_rate_limit feature flag. Enforced only with the cross_project_archive_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesArchiveUnauthenticatedLimit         int64                     `json:"project_repositories_archive_unauthenticated_limit"` // Beta. Requires the archive_rate_limit feature flag. Enforced only with the cross_project_archive_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesBlameLimit                          int64                     `json:"project_repositories_blame_limit"`
+	ProjectRepositoriesBlameUnauthenticatedLimit           int64                     `json:"project_repositories_blame_unauthenticated_limit"`
+	ProjectRepositoriesBlobsBatchLimit                     int64                     `json:"project_repositories_blobs_batch_limit"`             // The endpoint requires the repository_blobs_batch_api feature flag (GitLab 19.3, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesCompareLimit                        int64                     `json:"project_repositories_compare_limit"`                 // Requires the compare_api_rate_limit feature flag (GitLab 19.7, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesCompareUnauthenticatedLimit         int64                     `json:"project_repositories_compare_unauthenticated_limit"` // Requires the compare_api_rate_limit feature flag (GitLab 19.7, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoryCommitsAPILimit                       int64                     `json:"project_repository_commits_api_limit"`               // Requires the rate_limit_project_repository_commits_api feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	ProjectRunnerTokenExpirationInterval                   int64                     `json:"project_runner_token_expiration_interval"`
 	ProjectSecretsLimit                                    int64                     `json:"project_secrets_limit"`
+	ProjectsAPILimit                                       int64                     `json:"projects_api_limit"`
 	ProjectsAPIRateLimitUnauthenticated                    int64                     `json:"projects_api_rate_limit_unauthenticated"`
 	PrometheusMetricsEnabled                               bool                      `json:"prometheus_metrics_enabled"`
+	ProtectedBranchWriteLimit                              int64                     `json:"protected_branch_write_limit"` // Beta. Requires the protected_branch_write_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	ProtectedCIVariables                                   bool                      `json:"protected_ci_variables"`
 	PseudonymizerEnabled                                   bool                      `json:"pseudonymizer_enabled"`
 	PushEventActivitiesLimit                               int64                     `json:"push_event_activities_limit"`
 	PushEventHooksLimit                                    int64                     `json:"push_event_hooks_limit"`
 	PyPIPackageRequestsForwarding                          bool                      `json:"pypi_package_requests_forwarding"`
+	ReleaseEvidenceCollectionsLimitPerUser                 int64                     `json:"release_evidence_collections_limit_per_user"` // Requires the rate_limit_release_evidence_collections_per_user feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ReleaseWritesLimitPerProject                           int64                     `json:"release_writes_limit_per_project"`            // Requires the rate_limit_release_writes_per_project feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ReleaseWritesLimitPerUser                              int64                     `json:"release_writes_limit_per_user"`               // Requires the rate_limit_release_writes_per_user feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	RSAKeyRestriction                                      int64                     `json:"rsa_key_restriction"`
 	RateLimitingResponseText                               string                    `json:"rate_limiting_response_text"`
 	RawBlobRequestLimit                                    int64                     `json:"raw_blob_request_limit"`
@@ -367,9 +426,13 @@ type Settings struct {
 	RequirePersonalAccessTokenExpiry                       bool                      `json:"require_personal_access_token_expiry"`
 	RequireTwoFactorAuthentication                         bool                      `json:"require_two_factor_authentication"`
 	RestrictedVisibilityLevels                             []VisibilityValue         `json:"restricted_visibility_levels"`
+	RunnerJobListCompletedStatusesLimitPerUser             int64                     `json:"runner_job_list_completed_statuses_limit_per_user"` // Requires the ci_rate_limit_runner_job_list_completed_statuses feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	RunnerJobListProjectFilteredLimitPerUser               int64                     `json:"runner_job_list_project_filtered_limit_per_user"`   // Requires the ci_rate_limit_rest_runner_job_list_project_filtered feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	RunnerJobsEndpointsAPILimit                            int64                     `json:"runner_jobs_endpoints_api_limit"`
 	RunnerJobsPatchTraceAPILimit                           int64                     `json:"runner_jobs_patch_trace_api_limit"`
 	RunnerJobsRequestAPILimit                              int64                     `json:"runner_jobs_request_api_limit"`
+	RunnerManagerCreationLimit                             int64                     `json:"runner_manager_creation_limit"`
+	RunnerManagerListLimitPerUser                          int64                     `json:"runner_manager_list_limit_per_user"` // Requires the ci_rate_limit_rest_runner_manager_list feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	RunnerTokenExpirationInterval                          int64                     `json:"runner_token_expiration_interval"`
 	ScanExecutionPoliciesActionLimit                       int64                     `json:"scan_execution_policies_action_limit"`
 	ScanExecutionPoliciesScheduleLimit                     int64                     `json:"scan_execution_policies_schedule_limit"`
@@ -422,6 +485,7 @@ type Settings struct {
 	StaticObjectsExternalStorageAuthToken                  string                    `json:"static_objects_external_storage_auth_token"`
 	StaticObjectsExternalStorageURL                        string                    `json:"static_objects_external_storage_url"`
 	SuggestPipelineEnabled                                 bool                      `json:"suggest_pipeline_enabled"`
+	SystemHooksCreateLimit                                 int64                     `json:"system_hooks_create_limit"`
 	TagsCreateLimit                                        int64                     `json:"tags_create_limit"`
 	TerminalMaxSessionTime                                 int64                     `json:"terminal_max_session_time"`
 	Terms                                                  string                    `json:"terms"`
@@ -480,6 +544,7 @@ type Settings struct {
 	ThrottleUnauthenticatedWebPeriodInSeconds              int64                     `json:"throttle_unauthenticated_web_period_in_seconds"`
 	ThrottleUnauthenticatedWebRequestsPerPeriod            int64                     `json:"throttle_unauthenticated_web_requests_per_period"`
 	TimeTrackingLimitToHours                               bool                      `json:"time_tracking_limit_to_hours"`
+	TodosListAPILimit                                      int64                     `json:"todos_list_api_limit"` // Beta. Requires the todos_list_api_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	TwoFactorGracePeriod                                   int64                     `json:"two_factor_grace_period"`
 	UnconfirmedUsersDeleteAfterDays                        int64                     `json:"unconfirmed_users_delete_after_days"`
 	UniqueIPsLimitEnabled                                  bool                      `json:"unique_ips_limit_enabled"`
@@ -491,12 +556,15 @@ type Settings struct {
 	UsagePingEnabled                                       bool                      `json:"usage_ping_enabled"`
 	UsagePingFeaturesEnabled                               bool                      `json:"usage_ping_features_enabled"`
 	UseClickhouseForAnalytics                              bool                      `json:"use_clickhouse_for_analytics"`
+	UserContributedProjectsAPILimit                        int64                     `json:"user_contributed_projects_api_limit"`
 	UserDeactivationEmailsEnabled                          bool                      `json:"user_deactivation_emails_enabled"`
 	UserDefaultExternal                                    bool                      `json:"user_default_external"`
 	UserDefaultInternalRegex                               string                    `json:"user_default_internal_regex"`
 	UserDefaultsToPrivateProfile                           bool                      `json:"user_defaults_to_private_profile"`
 	UserOauthApplications                                  bool                      `json:"user_oauth_applications"`
+	UserProjectsAPILimit                                   int64                     `json:"user_projects_api_limit"`
 	UserShowAddSSHKeyMessage                               bool                      `json:"user_show_add_ssh_key_message"`
+	UserStarredProjectsAPILimit                            int64                     `json:"user_starred_projects_api_limit"`
 	UsersAPILimitFollowers                                 int64                     `json:"users_api_limit_followers"`
 	UsersAPILimitFollowing                                 int64                     `json:"users_api_limit_following"`
 	UsersAPILimitGPGKey                                    int64                     `json:"users_api_limit_gpg_key"`
@@ -515,6 +583,10 @@ type Settings struct {
 	WhatsNewVariant                                        string                    `json:"whats_new_variant"`
 	WikiPageMaxContentBytes                                int64                     `json:"wiki_page_max_content_bytes"`
 	LockMembershipsToSAML                                  bool                      `json:"lock_memberships_to_saml"`
+	WikiReadRequestLimitUnauthenticated                    int64                     `json:"wiki_read_request_limit_unauthenticated"` // Beta. Requires the wiki_read_unauthenticated_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	WorkItemHierarchyAddChildrenLimit                      int64                     `json:"work_item_hierarchy_add_children_limit"`  // Beta. Requires the work_item_hierarchy_add_children_limits feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	WorkItemMoveLimit                                      int64                     `json:"work_item_move_limit"`                    // Beta. Requires the work_item_move_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	WorkItemUpdateLimit                                    int64                     `json:"work_item_update_limit"`                  // Beta. Requires the work_item_update_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 
 	// Deprecated: Use DefaultBranchProtectionDefaults instead.
 	DefaultBranchProtection int64 `json:"default_branch_protection"`
@@ -644,7 +716,7 @@ type UpdateSettingsOptions struct {
 	ConcurrentGitHubImportJobsLimit                        *int64                                  `url:"concurrent_github_import_jobs_limit,omitempty" json:"concurrent_github_import_jobs_limit,omitempty"`
 	ConcurrentPullRequestImportJobsLimit                   *int64                                  `url:"concurrent_pull_request_import_jobs_limit,omitempty" json:"concurrent_pull_request_import_jobs_limit,omitempty"`
 	ConcurrentRelationBatchExportLimit                     *int64                                  `url:"concurrent_relation_batch_export_limit,omitempty" json:"concurrent_relation_batch_export_limit,omitempty"`
-	ConcurrentRelationExportLimit                          *int64                                  `url:"concurrent_relation_export_limit,omitempty" json:"concurrent_relation_export_limit,omitempty"` // Requires the limit_concurrent_project_exports feature flag (GitLab 19.4, off by default). See https://docs.gitlab.com/api/settings/
+	ConcurrentRelationExportLimit                          *int64                                  `url:"concurrent_relation_export_limit,omitempty" json:"concurrent_relation_export_limit,omitempty"` // Requires the limit_concurrent_project_exports feature flag (GitLab 19.4, on by default from GitLab 19.7). See https://docs.gitlab.com/api/settings/
 	ContainerExpirationPoliciesEnableHistoricEntries       *bool                                   `url:"container_expiration_policies_enable_historic_entries,omitempty" json:"container_expiration_policies_enable_historic_entries,omitempty"`
 	ContainerRegistryCleanupTagsServiceMaxListSize         *int64                                  `url:"container_registry_cleanup_tags_service_max_list_size,omitempty" json:"container_registry_cleanup_tags_service_max_list_size,omitempty"`
 	ContainerRegistryDeleteTagsServiceTimeout              *int64                                  `url:"container_registry_delete_tags_service_timeout,omitempty" json:"container_registry_delete_tags_service_timeout,omitempty"`
@@ -657,8 +729,11 @@ type UpdateSettingsOptions struct {
 	ContainerRegistryImportStartMaxRetries                 *int64                                  `url:"container_registry_import_start_max_retries,omitempty" json:"container_registry_import_start_max_retries,omitempty"`
 	ContainerRegistryImportTargetPlan                      *string                                 `url:"container_registry_import_target_plan,omitempty" json:"container_registry_import_target_plan,omitempty"`
 	ContainerRegistryTokenExpireDelay                      *int64                                  `url:"container_registry_token_expire_delay,omitempty" json:"container_registry_token_expire_delay,omitempty"`
+	CreateOrganizationAPILimit                             *int64                                  `url:"create_organization_api_limit,omitempty" json:"create_organization_api_limit,omitempty"`
 	CustomHTTPCloneURLRoot                                 *string                                 `url:"custom_http_clone_url_root,omitempty" json:"custom_http_clone_url_root,omitempty"`
+	DiscussionsResolveLimit                                *int64                                  `url:"discussions_resolve_limit,omitempty" json:"discussions_resolve_limit,omitempty"`
 	DNSRebindingProtectionEnabled                          *bool                                   `url:"dns_rebinding_protection_enabled,omitempty" json:"dns_rebinding_protection_enabled,omitempty"`
+	DraftNotesCreateLimit                                  *int64                                  `url:"draft_notes_create_limit,omitempty" json:"draft_notes_create_limit,omitempty"`
 	DSAKeyRestriction                                      *int64                                  `url:"dsa_key_restriction,omitempty" json:"dsa_key_restriction,omitempty"`
 	DeactivateDormantUsers                                 *bool                                   `url:"deactivate_dormant_users,omitempty" json:"deactivate_dormant_users,omitempty"`
 	DeactivateDormantUsersPeriod                           *int64                                  `url:"deactivate_dormant_users_period,omitempty" json:"deactivate_dormant_users_period,omitempty"`
@@ -760,29 +835,46 @@ type UpdateSettingsOptions struct {
 	FlocEnabled                                            *bool                                   `url:"floc_enabled,omitempty" json:"floc_enabled,omitempty"`
 	GeoNodeAllowedIPs                                      *string                                 `url:"geo_node_allowed_ips,omitempty" json:"geo_node_allowed_ips,omitempty"`
 	GeoStatusTimeout                                       *int64                                  `url:"geo_status_timeout,omitempty" json:"geo_status_timeout,omitempty"`
+	GitPushPerProjectLimit                                 *int64                                  `url:"git_push_per_project_limit,omitempty" json:"git_push_per_project_limit,omitempty"` // Beta. Requires the rate_limit_git_push_per_project feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	GitPushPipelineLimit                                   *int64                                  `url:"git_push_pipeline_limit,omitempty" json:"git_push_pipeline_limit,omitempty"`
 	GitRateLimitUsersAlertlist                             *[]int64                                `url:"git_rate_limit_users_alertlist,omitempty" json:"git_rate_limit_users_alertlist,omitempty"`
 	GitTwoFactorSessionExpiry                              *int64                                  `url:"git_two_factor_session_expiry,omitempty" json:"git_two_factor_session_expiry,omitempty"`
 	GitalyTimeoutDefault                                   *int64                                  `url:"gitaly_timeout_default,omitempty" json:"gitaly_timeout_default,omitempty"`
 	GitalyTimeoutFast                                      *int64                                  `url:"gitaly_timeout_fast,omitempty" json:"gitaly_timeout_fast,omitempty"`
 	GitalyTimeoutMedium                                    *int64                                  `url:"gitaly_timeout_medium,omitempty" json:"gitaly_timeout_medium,omitempty"`
+	GitHubGistsImportLimit                                 *int64                                  `url:"github_gists_import_limit,omitempty" json:"github_gists_import_limit,omitempty"`
 	GitlabDedicatedInstance                                *bool                                   `url:"gitlab_dedicated_instance,omitempty" json:"gitlab_dedicated_instance,omitempty"`
 	GitlabEnvironmentToolkitInstance                       *bool                                   `url:"gitlab_environment_toolkit_instance,omitempty" json:"gitlab_environment_toolkit_instance,omitempty"`
 	GitlabShellOperationLimit                              *int64                                  `url:"gitlab_shell_operation_limit,omitempty" json:"gitlab_shell_operation_limit,omitempty"`
+	GitLabShellOperationPerActorLimit                      *int64                                  `url:"gitlab_shell_operation_per_actor_limit,omitempty" json:"gitlab_shell_operation_per_actor_limit,omitempty"` // Beta. Requires the rate_limit_gitlab_shell_operation_per_actor feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	GitpodEnabled                                          *bool                                   `url:"gitpod_enabled,omitempty" json:"gitpod_enabled,omitempty"`
 	GitpodURL                                              *string                                 `url:"gitpod_url,omitempty" json:"gitpod_url,omitempty"`
 	GitRateLimitUsersAllowlist                             *[]string                               `url:"git_rate_limit_users_allowlist,omitempty" json:"git_rate_limit_users_allowlist,omitempty"`
 	GloballyAllowedIPs                                     *string                                 `url:"globally_allowed_ips,omitempty" json:"globally_allowed_ips,omitempty"`
+	GLQLDBSecondsPerIPLimit                                *int64                                  `url:"glql_db_seconds_per_ip_limit,omitempty" json:"glql_db_seconds_per_ip_limit,omitempty"`             // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDBSecondsPerQueryLimit                             *int64                                  `url:"glql_db_seconds_per_query_limit,omitempty" json:"glql_db_seconds_per_query_limit,omitempty"`       // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDBSecondsPerUserLimit                              *int64                                  `url:"glql_db_seconds_per_user_limit,omitempty" json:"glql_db_seconds_per_user_limit,omitempty"`         // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	GLQLDuoDBSecondsPerUserLimit                           *int64                                  `url:"glql_duo_db_seconds_per_user_limit,omitempty" json:"glql_duo_db_seconds_per_user_limit,omitempty"` // Experimental. Enforced only with the enforce_glql_db_time_budgets feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	GrafanaEnabled                                         *bool                                   `url:"grafana_enabled,omitempty" json:"grafana_enabled,omitempty"`
 	GrafanaURL                                             *string                                 `url:"grafana_url,omitempty" json:"grafana_url,omitempty"`
 	GravatarEnabled                                        *bool                                   `url:"gravatar_enabled,omitempty" json:"gravatar_enabled,omitempty"`
+	GroupAPILimit                                          *int64                                  `url:"group_api_limit,omitempty" json:"group_api_limit,omitempty"`
+	GroupArchiveUnarchiveAPILimit                          *int64                                  `url:"group_archive_unarchive_api_limit,omitempty" json:"group_archive_unarchive_api_limit,omitempty"`
 	GroupAuditEventsAPILimit                               *int64                                  `url:"group_audit_events_api_limit,omitempty" json:"group_audit_events_api_limit,omitempty"`
+	GroupCreateLimit                                       *int64                                  `url:"group_create_limit,omitempty" json:"group_create_limit,omitempty"` // Requires the namespace_create_rate_limit feature flag (GitLab 19.3, off by default). See https://docs.gitlab.com/api/settings/
 	GroupDownloadExportLimit                               *int64                                  `url:"group_download_export_limit,omitempty" json:"group_download_export_limit,omitempty"`
 	GroupExportLimit                                       *int64                                  `url:"group_export_limit,omitempty" json:"group_export_limit,omitempty"`
+	GroupHooksCreateLimit                                  *int64                                  `url:"group_hooks_create_limit,omitempty" json:"group_hooks_create_limit,omitempty"`
 	GroupImportLimit                                       *int64                                  `url:"group_import_limit,omitempty" json:"group_import_limit,omitempty"`
+	GroupInvitedGroupsAPILimit                             *int64                                  `url:"group_invited_groups_api_limit,omitempty" json:"group_invited_groups_api_limit,omitempty"`
 	GroupOwnersCanManageDefaultBranchProtection            *bool                                   `url:"group_owners_can_manage_default_branch_protection,omitempty" json:"group_owners_can_manage_default_branch_protection,omitempty"`
+	GroupProjectsAPILimit                                  *int64                                  `url:"group_projects_api_limit,omitempty" json:"group_projects_api_limit,omitempty"`
+	GroupRelationsExportDownloadLimit                      *int64                                  `url:"group_relations_export_download_limit,omitempty" json:"group_relations_export_download_limit,omitempty"`
+	GroupRelationsExportLimit                              *int64                                  `url:"group_relations_export_limit,omitempty" json:"group_relations_export_limit,omitempty"`
 	GroupRunnerTokenExpirationInterval                     *int64                                  `url:"group_runner_token_expiration_interval,omitempty" json:"group_runner_token_expiration_interval,omitempty"`
 	GroupSecretsLimit                                      *int64                                  `url:"group_secrets_limit,omitempty" json:"group_secrets_limit,omitempty"`
+	GroupSharedGroupsAPILimit                              *int64                                  `url:"group_shared_groups_api_limit,omitempty" json:"group_shared_groups_api_limit,omitempty"`
+	GroupsAPILimit                                         *int64                                  `url:"groups_api_limit,omitempty" json:"groups_api_limit,omitempty"`
 	HTMLEmailsEnabled                                      *bool                                   `url:"html_emails_enabled,omitempty" json:"html_emails_enabled,omitempty"`
 	HashedStorageEnabled                                   *bool                                   `url:"hashed_storage_enabled,omitempty" json:"hashed_storage_enabled,omitempty"`
 	HelpPageDocumentationBaseURL                           *string                                 `url:"help_page_documentation_base_url,omitempty" json:"help_page_documentation_base_url,omitempty"`
@@ -803,16 +895,20 @@ type UpdateSettingsOptions struct {
 	IncludeOptionalMetricsInServicePing                    *bool                                   `url:"include_optional_metrics_in_service_ping,omitempty" json:"include_optional_metrics_in_service_ping,omitempty"`
 	InProductMarketingEmailsEnabled                        *bool                                   `url:"in_product_marketing_emails_enabled,omitempty" json:"in_product_marketing_emails_enabled,omitempty"`
 	InvisibleCaptchaEnabled                                *bool                                   `url:"invisible_captcha_enabled,omitempty" json:"invisible_captcha_enabled,omitempty"`
+	IssuableCSVImportLimit                                 *int64                                  `url:"issuable_csv_import_limit,omitempty" json:"issuable_csv_import_limit,omitempty"` // Beta. Requires the issuable_csv_import_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	IssuesCreateLimit                                      *int64                                  `url:"issues_create_limit,omitempty" json:"issues_create_limit,omitempty"`
 	JiraConnectApplicationKey                              *string                                 `url:"jira_connect_application_key,omitempty" json:"jira_connect_application_key,omitempty"`
 	JiraConnectPublicKeyStorageEnabled                     *bool                                   `url:"jira_connect_public_key_storage_enabled,omitempty" json:"jira_connect_public_key_storage_enabled,omitempty"`
 	JiraConnectProxyURL                                    *string                                 `url:"jira_connect_proxy_url,omitempty" json:"jira_connect_proxy_url,omitempty"`
-	JobPlayLimitPerUserProject                             *int64                                  `url:"job_play_limit_per_user_project,omitempty" json:"job_play_limit_per_user_project,omitempty"`   // Requires the rate_limit_job_play feature flag (GitLab 19.5, off by default). See https://docs.gitlab.com/api/settings/
-	JobRetryLimitPerUserProject                            *int64                                  `url:"job_retry_limit_per_user_project,omitempty" json:"job_retry_limit_per_user_project,omitempty"` // Requires the rate_limit_job_retry feature flag (GitLab 19.5, off by default). See https://docs.gitlab.com/api/settings/
+	JobCancelLimitPerUserProject                           *int64                                  `url:"job_cancel_limit_per_user_project,omitempty" json:"job_cancel_limit_per_user_project,omitempty"`
+	JobEraseLimitPerUserProject                            *int64                                  `url:"job_erase_limit_per_user_project,omitempty" json:"job_erase_limit_per_user_project,omitempty"` // Requires the rate_limit_job_erase feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
+	JobPlayLimitPerUserProject                             *int64                                  `url:"job_play_limit_per_user_project,omitempty" json:"job_play_limit_per_user_project,omitempty"`   // Requires the rate_limit_job_play feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
+	JobRetryLimitPerUserProject                            *int64                                  `url:"job_retry_limit_per_user_project,omitempty" json:"job_retry_limit_per_user_project,omitempty"` // Requires the rate_limit_job_retry feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
 	KeepLatestArtifact                                     *bool                                   `url:"keep_latest_artifact,omitempty" json:"keep_latest_artifact,omitempty"`
 	KrokiEnabled                                           *bool                                   `url:"kroki_enabled,omitempty" json:"kroki_enabled,omitempty"`
 	KrokiFormats                                           *map[string]bool                        `url:"kroki_formats,omitempty" json:"kroki_formats,omitempty"`
 	KrokiURL                                               *string                                 `url:"kroki_url,omitempty" json:"kroki_url,omitempty"`
+	LabelDeleteLimit                                       *int64                                  `url:"label_delete_limit,omitempty" json:"label_delete_limit,omitempty"` // Beta. Requires the label_delete_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	LocalMarkdownVersion                                   *int64                                  `url:"local_markdown_version,omitempty" json:"local_markdown_version,omitempty"`
 	LockDuoFeaturesEnabled                                 *bool                                   `url:"lock_duo_features_enabled,omitempty" json:"lock_duo_features_enabled,omitempty"`
 	LockMembershipsToLDAP                                  *bool                                   `url:"lock_memberships_to_ldap,omitempty" json:"lock_memberships_to_ldap,omitempty"`
@@ -821,6 +917,7 @@ type UpdateSettingsOptions struct {
 	MailgunSigningKey                                      *string                                 `url:"mailgun_signing_key,omitempty" json:"mailgun_signing_key,omitempty"`
 	MaintenanceMode                                        *bool                                   `url:"maintenance_mode,omitempty" json:"maintenance_mode,omitempty"`
 	MaintenanceModeMessage                                 *string                                 `url:"maintenance_mode_message,omitempty" json:"maintenance_mode_message,omitempty"`
+	MarkdownUploadLimitMegabytesPerDay                     *int64                                  `url:"markdown_upload_limit_megabytes_per_day,omitempty" json:"markdown_upload_limit_megabytes_per_day,omitempty"` // Beta. Requires the markdown_uploads_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	MavenPackageRequestsForwarding                         *bool                                   `url:"maven_package_requests_forwarding,omitempty" json:"maven_package_requests_forwarding,omitempty"`
 	MaxArtifactsSize                                       *int64                                  `url:"max_artifacts_size,omitempty" json:"max_artifacts_size,omitempty"`
 	MaxAttachmentSize                                      *int64                                  `url:"max_attachment_size,omitempty" json:"max_attachment_size,omitempty"`
@@ -839,7 +936,13 @@ type UpdateSettingsOptions struct {
 	MaxTerraformStateSizeBytes                             *int64                                  `url:"max_terraform_state_size_bytes,omitempty" json:"max_terraform_state_size_bytes,omitempty"`
 	MaxYAMLDepth                                           *int64                                  `url:"max_yaml_depth,omitempty" json:"max_yaml_depth,omitempty"`
 	MaxYAMLSizeBytes                                       *int64                                  `url:"max_yaml_size_bytes,omitempty" json:"max_yaml_size_bytes,omitempty"`
+	MembersDeleteLimit                                     *int64                                  `url:"members_delete_limit,omitempty" json:"members_delete_limit,omitempty"`
+	MergeRequestDiffResourcesRequestLimit                  *int64                                  `url:"merge_request_diff_resources_request_limit,omitempty" json:"merge_request_diff_resources_request_limit,omitempty"` // Beta. Enforced only with the merge_request_diff_resources_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	MergeRequestDiffsPageRequestLimit                      *int64                                  `url:"merge_request_diffs_page_request_limit,omitempty" json:"merge_request_diffs_page_request_limit,omitempty"`         // Beta. Enforced only with the merge_request_diffs_page_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	MergeRequestsCreateLimit                               *int64                                  `url:"merge_requests_create_limit,omitempty" json:"merge_requests_create_limit,omitempty"`
+	MergeRequestsRebaseLimit                               *int64                                  `url:"merge_requests_rebase_limit,omitempty" json:"merge_requests_rebase_limit,omitempty"` // Beta. Requires the merge_requests_rebase_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	MetricsMethodCallThreshold                             *int64                                  `url:"metrics_method_call_threshold,omitempty" json:"metrics_method_call_threshold,omitempty"`
+	MilestoneDestroyLimit                                  *int64                                  `url:"milestone_destroy_limit,omitempty" json:"milestone_destroy_limit,omitempty"` // Beta. Requires the milestone_destroy_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	MinimumPasswordLength                                  *int64                                  `url:"minimum_password_length,omitempty" json:"minimum_password_length,omitempty"`
 	MirrorAvailable                                        *bool                                   `url:"mirror_available,omitempty" json:"mirror_available,omitempty"`
 	MirrorCapacityThreshold                                *int64                                  `url:"mirror_capacity_threshold,omitempty" json:"mirror_capacity_threshold,omitempty"`
@@ -847,6 +950,8 @@ type UpdateSettingsOptions struct {
 	MirrorMaxDelay                                         *int64                                  `url:"mirror_max_delay,omitempty" json:"mirror_max_delay,omitempty"`
 	NPMPackageRequestsForwarding                           *bool                                   `url:"npm_package_requests_forwarding,omitempty" json:"npm_package_requests_forwarding,omitempty"`
 	NotesCreateLimit                                       *int64                                  `url:"notes_create_limit,omitempty" json:"notes_create_limit,omitempty"`
+	NotesCreateLimitAllowlistRaw                           *string                                 `url:"notes_create_limit_allowlist_raw,omitempty" json:"notes_create_limit_allowlist_raw,omitempty"`
+	NotesUpdateLimit                                       *int64                                  `url:"notes_update_limit,omitempty" json:"notes_update_limit,omitempty"`
 	NotifyOnUnknownSignIn                                  *bool                                   `url:"notify_on_unknown_sign_in,omitempty" json:"notify_on_unknown_sign_in,omitempty"`
 	NugetSkipMetadataURLValidation                         *bool                                   `url:"nuget_skip_metadata_url_validation,omitempty" json:"nuget_skip_metadata_url_validation,omitempty"`
 	O11yProvisionerAPIKey                                  *string                                 `url:"o11y_provisioner_api_key,omitempty" json:"o11y_provisioner_api_key,omitempty"`
@@ -856,7 +961,10 @@ type UpdateSettingsOptions struct {
 	PackageMetadataPURLTypes                               *[]int64                                `url:"package_metadata_purl_types,omitempty" json:"package_metadata_purl_types,omitempty"`
 	PackageRegistryAllowAnyoneToPullOption                 *bool                                   `url:"package_registry_allow_anyone_to_pull_option,omitempty" json:"package_registry_allow_anyone_to_pull_option,omitempty"`
 	PackageRegistryCleanupPoliciesWorkerCapacity           *int64                                  `url:"package_registry_cleanup_policies_worker_capacity,omitempty" json:"package_registry_cleanup_policies_worker_capacity,omitempty"`
+	PagesDeploymentsAPILimit                               *int64                                  `url:"pages_deployments_api_limit,omitempty" json:"pages_deployments_api_limit,omitempty"` // Beta. Enforced only with the pages_deployments_api_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	PagesDomainCreateLimit                                 *int64                                  `url:"pages_domain_create_limit,omitempty" json:"pages_domain_create_limit,omitempty"`     // Enforced only with the pages_domain_rate_limits feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	PagesDomainVerificationEnabled                         *bool                                   `url:"pages_domain_verification_enabled,omitempty" json:"pages_domain_verification_enabled,omitempty"`
+	PagesDomainVerifyLimit                                 *int64                                  `url:"pages_domain_verify_limit,omitempty" json:"pages_domain_verify_limit,omitempty"` // Enforced only with the pages_domain_rate_limits feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	PagesUniqueDomainDefaultEnabled                        *bool                                   `url:"pages_unique_domain_default_enabled,omitempty" json:"pages_unique_domain_default_enabled,omitempty"`
 	PasswordAuthenticationEnabledForGit                    *bool                                   `url:"password_authentication_enabled_for_git,omitempty" json:"password_authentication_enabled_for_git,omitempty"`
 	PasswordAuthenticationEnabledForWeb                    *bool                                   `url:"password_authentication_enabled_for_web,omitempty" json:"password_authentication_enabled_for_web,omitempty"`
@@ -867,29 +975,52 @@ type UpdateSettingsOptions struct {
 	PerformanceBarAllowedGroupPath                         *string                                 `url:"performance_bar_allowed_group_path,omitempty" json:"performance_bar_allowed_group_path,omitempty"`
 	PersonalAccessTokenPrefix                              *string                                 `url:"personal_access_token_prefix,omitempty" json:"personal_access_token_prefix,omitempty"`
 	PipelineCancelLimitPerUserProject                      *int64                                  `url:"pipeline_cancel_limit_per_user_project,omitempty" json:"pipeline_cancel_limit_per_user_project,omitempty"`
+	PipelineDeleteLimitPerUserProject                      *int64                                  `url:"pipeline_delete_limit_per_user_project,omitempty" json:"pipeline_delete_limit_per_user_project,omitempty"` // Requires the rate_limit_pipeline_delete feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
 	PipelineLimitPerUser                                   *int64                                  `url:"pipeline_limit_per_user,omitempty" json:"pipeline_limit_per_user,omitempty"`
-	PipelineRetryLimitPerUserProject                       *int64                                  `url:"pipeline_retry_limit_per_user_project,omitempty" json:"pipeline_retry_limit_per_user_project,omitempty"` // Requires the rate_limit_pipeline_retry feature flag (GitLab 19.5, off by default). See https://docs.gitlab.com/api/settings/
+	PipelineRetryLimitPerUserProject                       *int64                                  `url:"pipeline_retry_limit_per_user_project,omitempty" json:"pipeline_retry_limit_per_user_project,omitempty"`             // Requires the rate_limit_pipeline_retry feature flag on GitLab 19.5 (off by default). Generally available in GitLab 19.6. See https://docs.gitlab.com/api/settings/
+	PipelineScheduleManagementLimitPerUser                 *int64                                  `url:"pipeline_schedule_management_limit_per_user,omitempty" json:"pipeline_schedule_management_limit_per_user,omitempty"` // Requires the rate_limit_pipeline_schedule_management feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	PipelineTriggerManagementLimitPerUser                  *int64                                  `url:"pipeline_trigger_management_limit_per_user,omitempty" json:"pipeline_trigger_management_limit_per_user,omitempty"`   // Requires the rate_limit_pipeline_trigger_management feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	PlantumlEnabled                                        *bool                                   `url:"plantuml_enabled,omitempty" json:"plantuml_enabled,omitempty"`
 	PlantumlURL                                            *string                                 `url:"plantuml_url,omitempty" json:"plantuml_url,omitempty"`
 	PipelineLimitPerProjectUserSha                         *int64                                  `url:"pipeline_limit_per_project_user_sha,omitempty" json:"pipeline_limit_per_project_user_sha,omitempty"`
 	PollingIntervalMultiplier                              *float64                                `url:"polling_interval_multiplier,omitempty" json:"polling_interval_multiplier,omitempty"`
 	PreventMergeRequestsAuthorApproval                     *bool                                   `url:"prevent_merge_requests_author_approval,omitempty" json:"prevent_merge_requests_author_approval,omitempty"`
 	PreventMergeRequestsCommittersApproval                 *bool                                   `url:"prevent_merge_requests_committers_approval,omitempty" json:"prevent_merge_requests_committers_approval,omitempty"`
+	ProjectAPILimit                                        *int64                                  `url:"project_api_limit,omitempty" json:"project_api_limit,omitempty"`
 	ProjectAuditEventsAPILimit                             *int64                                  `url:"project_audit_events_api_limit,omitempty" json:"project_audit_events_api_limit,omitempty"`
+	ProjectCreateLimit                                     *int64                                  `url:"project_create_limit,omitempty" json:"project_create_limit,omitempty"` // Requires the namespace_create_rate_limit feature flag (GitLab 19.3, off by default). See https://docs.gitlab.com/api/settings/
 	ProjectDownloadExportLimit                             *int64                                  `url:"project_download_export_limit,omitempty" json:"project_download_export_limit,omitempty"`
 	ProjectExportEnabled                                   *bool                                   `url:"project_export_enabled,omitempty" json:"project_export_enabled,omitempty"`
 	ProjectExportLimit                                     *int64                                  `url:"project_export_limit,omitempty" json:"project_export_limit,omitempty"`
+	ProjectHooksCreateLimit                                *int64                                  `url:"project_hooks_create_limit,omitempty" json:"project_hooks_create_limit,omitempty"`
 	ProjectImportLimit                                     *int64                                  `url:"project_import_limit,omitempty" json:"project_import_limit,omitempty"`
+	ProjectInvitedGroupsAPILimit                           *int64                                  `url:"project_invited_groups_api_limit,omitempty" json:"project_invited_groups_api_limit,omitempty"`
 	ProjectJobsAPIRateLimit                                *int64                                  `url:"project_jobs_api_rate_limit,omitempty" json:"project_jobs_api_rate_limit,omitempty"`
+	ProjectMembersAPILimit                                 *int64                                  `url:"project_members_api_limit,omitempty" json:"project_members_api_limit,omitempty"`
+	ProjectRelationsExportDownloadLimit                    *int64                                  `url:"project_relations_export_download_limit,omitempty" json:"project_relations_export_download_limit,omitempty"`
+	ProjectRelationsExportLimit                            *int64                                  `url:"project_relations_export_limit,omitempty" json:"project_relations_export_limit,omitempty"`
+	ProjectRepositoriesArchiveLimit                        *int64                                  `url:"project_repositories_archive_limit,omitempty" json:"project_repositories_archive_limit,omitempty"`                                 // Beta. Requires the archive_rate_limit feature flag. Enforced only with the cross_project_archive_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesArchiveUnauthenticatedLimit         *int64                                  `url:"project_repositories_archive_unauthenticated_limit,omitempty" json:"project_repositories_archive_unauthenticated_limit,omitempty"` // Beta. Requires the archive_rate_limit feature flag. Enforced only with the cross_project_archive_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesBlameLimit                          *int64                                  `url:"project_repositories_blame_limit,omitempty" json:"project_repositories_blame_limit,omitempty"`
+	ProjectRepositoriesBlameUnauthenticatedLimit           *int64                                  `url:"project_repositories_blame_unauthenticated_limit,omitempty" json:"project_repositories_blame_unauthenticated_limit,omitempty"`
+	ProjectRepositoriesBlobsBatchLimit                     *int64                                  `url:"project_repositories_blobs_batch_limit,omitempty" json:"project_repositories_blobs_batch_limit,omitempty"`                         // The endpoint requires the repository_blobs_batch_api feature flag (GitLab 19.3, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesCompareLimit                        *int64                                  `url:"project_repositories_compare_limit,omitempty" json:"project_repositories_compare_limit,omitempty"`                                 // Requires the compare_api_rate_limit feature flag (GitLab 19.7, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoriesCompareUnauthenticatedLimit         *int64                                  `url:"project_repositories_compare_unauthenticated_limit,omitempty" json:"project_repositories_compare_unauthenticated_limit,omitempty"` // Requires the compare_api_rate_limit feature flag (GitLab 19.7, off by default). See https://docs.gitlab.com/api/settings/
+	ProjectRepositoryCommitsAPILimit                       *int64                                  `url:"project_repository_commits_api_limit,omitempty" json:"project_repository_commits_api_limit,omitempty"`                             // Requires the rate_limit_project_repository_commits_api feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	ProjectRunnerTokenExpirationInterval                   *int64                                  `url:"project_runner_token_expiration_interval,omitempty" json:"project_runner_token_expiration_interval,omitempty"`
 	ProjectSecretsLimit                                    *int64                                  `url:"project_secrets_limit,omitempty" json:"project_secrets_limit,omitempty"`
+	ProjectsAPILimit                                       *int64                                  `url:"projects_api_limit,omitempty" json:"projects_api_limit,omitempty"`
 	ProjectsAPIRateLimitUnauthenticated                    *int64                                  `url:"projects_api_rate_limit_unauthenticated,omitempty" json:"projects_api_rate_limit_unauthenticated,omitempty"`
 	PrometheusMetricsEnabled                               *bool                                   `url:"prometheus_metrics_enabled,omitempty" json:"prometheus_metrics_enabled,omitempty"`
+	ProtectedBranchWriteLimit                              *int64                                  `url:"protected_branch_write_limit,omitempty" json:"protected_branch_write_limit,omitempty"` // Beta. Requires the protected_branch_write_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	ProtectedCIVariables                                   *bool                                   `url:"protected_ci_variables,omitempty" json:"protected_ci_variables,omitempty"`
 	PseudonymizerEnabled                                   *bool                                   `url:"pseudonymizer_enabled,omitempty" json:"pseudonymizer_enabled,omitempty"`
 	PushEventActivitiesLimit                               *int64                                  `url:"push_event_activities_limit,omitempty" json:"push_event_activities_limit,omitempty"`
 	PushEventHooksLimit                                    *int64                                  `url:"push_event_hooks_limit,omitempty" json:"push_event_hooks_limit,omitempty"`
 	PyPIPackageRequestsForwarding                          *bool                                   `url:"pypi_package_requests_forwarding,omitempty" json:"pypi_package_requests_forwarding,omitempty"`
+	ReleaseEvidenceCollectionsLimitPerUser                 *int64                                  `url:"release_evidence_collections_limit_per_user,omitempty" json:"release_evidence_collections_limit_per_user,omitempty"` // Requires the rate_limit_release_evidence_collections_per_user feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ReleaseWritesLimitPerProject                           *int64                                  `url:"release_writes_limit_per_project,omitempty" json:"release_writes_limit_per_project,omitempty"`                       // Requires the rate_limit_release_writes_per_project feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	ReleaseWritesLimitPerUser                              *int64                                  `url:"release_writes_limit_per_user,omitempty" json:"release_writes_limit_per_user,omitempty"`                             // Requires the rate_limit_release_writes_per_user feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	RSAKeyRestriction                                      *int64                                  `url:"rsa_key_restriction,omitempty" json:"rsa_key_restriction,omitempty"`
 	RateLimitingResponseText                               *string                                 `url:"rate_limiting_response_text,omitempty" json:"rate_limiting_response_text,omitempty"`
 	RawBlobRequestLimit                                    *int64                                  `url:"raw_blob_request_limit,omitempty" json:"raw_blob_request_limit,omitempty"`
@@ -909,9 +1040,13 @@ type UpdateSettingsOptions struct {
 	RequirePersonalAccessTokenExpiry                       *bool                                   `url:"require_personal_access_token_expiry,omitempty" json:"require_personal_access_token_expiry,omitempty"`
 	RequireTwoFactorAuthentication                         *bool                                   `url:"require_two_factor_authentication,omitempty" json:"require_two_factor_authentication,omitempty"`
 	RestrictedVisibilityLevels                             *[]VisibilityValue                      `url:"restricted_visibility_levels,omitempty" json:"restricted_visibility_levels,omitempty"`
+	RunnerJobListCompletedStatusesLimitPerUser             *int64                                  `url:"runner_job_list_completed_statuses_limit_per_user,omitempty" json:"runner_job_list_completed_statuses_limit_per_user,omitempty"` // Requires the ci_rate_limit_runner_job_list_completed_statuses feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	RunnerJobListProjectFilteredLimitPerUser               *int64                                  `url:"runner_job_list_project_filtered_limit_per_user,omitempty" json:"runner_job_list_project_filtered_limit_per_user,omitempty"`     // Requires the ci_rate_limit_rest_runner_job_list_project_filtered feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	RunnerJobsEndpointsAPILimit                            *int64                                  `url:"runner_jobs_endpoints_api_limit,omitempty" json:"runner_jobs_endpoints_api_limit,omitempty"`
 	RunnerJobsPatchTraceAPILimit                           *int64                                  `url:"runner_jobs_patch_trace_api_limit,omitempty" json:"runner_jobs_patch_trace_api_limit,omitempty"`
 	RunnerJobsRequestAPILimit                              *int64                                  `url:"runner_jobs_request_api_limit,omitempty" json:"runner_jobs_request_api_limit,omitempty"`
+	RunnerManagerCreationLimit                             *int64                                  `url:"runner_manager_creation_limit,omitempty" json:"runner_manager_creation_limit,omitempty"`
+	RunnerManagerListLimitPerUser                          *int64                                  `url:"runner_manager_list_limit_per_user,omitempty" json:"runner_manager_list_limit_per_user,omitempty"` // Requires the ci_rate_limit_rest_runner_manager_list feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	RunnerTokenExpirationInterval                          *int64                                  `url:"runner_token_expiration_interval,omitempty" json:"runner_token_expiration_interval,omitempty"`
 	ScanExecutionPoliciesActionLimit                       *int64                                  `url:"scan_execution_policies_action_limit,omitempty" json:"scan_execution_policies_action_limit,omitempty"`
 	ScanExecutionPoliciesScheduleLimit                     *int64                                  `url:"scan_execution_policies_schedule_limit,omitempty" json:"scan_execution_policies_schedule_limit,omitempty"`
@@ -964,6 +1099,7 @@ type UpdateSettingsOptions struct {
 	StaticObjectsExternalStorageAuthToken                  *string                                 `url:"static_objects_external_storage_auth_token,omitempty" json:"static_objects_external_storage_auth_token,omitempty"`
 	StaticObjectsExternalStorageURL                        *string                                 `url:"static_objects_external_storage_url,omitempty" json:"static_objects_external_storage_url,omitempty"`
 	SuggestPipelineEnabled                                 *bool                                   `url:"suggest_pipeline_enabled,omitempty" json:"suggest_pipeline_enabled,omitempty"`
+	SystemHooksCreateLimit                                 *int64                                  `url:"system_hooks_create_limit,omitempty" json:"system_hooks_create_limit,omitempty"`
 	TagsCreateLimit                                        *int64                                  `url:"tags_create_limit,omitempty" json:"tags_create_limit,omitempty"`
 	TerminalMaxSessionTime                                 *int64                                  `url:"terminal_max_session_time,omitempty" json:"terminal_max_session_time,omitempty"`
 	Terms                                                  *string                                 `url:"terms,omitempty" json:"terms,omitempty"`
@@ -1022,6 +1158,7 @@ type UpdateSettingsOptions struct {
 	ThrottleUnauthenticatedWebPeriodInSeconds              *int64                                  `url:"throttle_unauthenticated_web_period_in_seconds,omitempty" json:"throttle_unauthenticated_web_period_in_seconds,omitempty"`
 	ThrottleUnauthenticatedWebRequestsPerPeriod            *int64                                  `url:"throttle_unauthenticated_web_requests_per_period,omitempty" json:"throttle_unauthenticated_web_requests_per_period,omitempty"`
 	TimeTrackingLimitToHours                               *bool                                   `url:"time_tracking_limit_to_hours,omitempty" json:"time_tracking_limit_to_hours,omitempty"`
+	TodosListAPILimit                                      *int64                                  `url:"todos_list_api_limit,omitempty" json:"todos_list_api_limit,omitempty"` // Beta. Requires the todos_list_api_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 	TwoFactorGracePeriod                                   *int64                                  `url:"two_factor_grace_period,omitempty" json:"two_factor_grace_period,omitempty"`
 	UnconfirmedUsersDeleteAfterDays                        *int64                                  `url:"unconfirmed_users_delete_after_days,omitempty" json:"unconfirmed_users_delete_after_days,omitempty"`
 	UniqueIPsLimitEnabled                                  *bool                                   `url:"unique_ips_limit_enabled,omitempty" json:"unique_ips_limit_enabled,omitempty"`
@@ -1032,13 +1169,16 @@ type UpdateSettingsOptions struct {
 	UsagePingEnabled                                       *bool                                   `url:"usage_ping_enabled,omitempty" json:"usage_ping_enabled,omitempty"`
 	UsagePingFeaturesEnabled                               *bool                                   `url:"usage_ping_features_enabled,omitempty" json:"usage_ping_features_enabled,omitempty"`
 	UseClickhouseForAnalytics                              *bool                                   `url:"use_clickhouse_for_analytics,omitempty" json:"use_clickhouse_for_analytics,omitempty"`
+	UserContributedProjectsAPILimit                        *int64                                  `url:"user_contributed_projects_api_limit,omitempty" json:"user_contributed_projects_api_limit,omitempty"`
 	UserDeactivationEmailsEnabled                          *bool                                   `url:"user_deactivation_emails_enabled,omitempty" json:"user_deactivation_emails_enabled,omitempty"`
 	UserDefaultExternal                                    *bool                                   `url:"user_default_external,omitempty" json:"user_default_external,omitempty"`
 	UserDefaultInternalRegex                               *string                                 `url:"user_default_internal_regex,omitempty" json:"user_default_internal_regex,omitempty"`
 	UserDefaultsToPrivateProfile                           *bool                                   `url:"user_defaults_to_private_profile,omitempty" json:"user_defaults_to_private_profile,omitempty"`
 	UserEmailLookupLimit                                   *int64                                  `url:"user_email_lookup_limit,omitempty" json:"user_email_lookup_limit,omitempty"`
 	UserOauthApplications                                  *bool                                   `url:"user_oauth_applications,omitempty" json:"user_oauth_applications,omitempty"`
+	UserProjectsAPILimit                                   *int64                                  `url:"user_projects_api_limit,omitempty" json:"user_projects_api_limit,omitempty"`
 	UserShowAddSSHKeyMessage                               *bool                                   `url:"user_show_add_ssh_key_message,omitempty" json:"user_show_add_ssh_key_message,omitempty"`
+	UserStarredProjectsAPILimit                            *int64                                  `url:"user_starred_projects_api_limit,omitempty" json:"user_starred_projects_api_limit,omitempty"`
 	UsersAPILimitFollowers                                 *int64                                  `url:"users_api_limit_followers,omitempty" json:"users_api_limit_followers,omitempty"`
 	UsersAPILimitFollowing                                 *int64                                  `url:"users_api_limit_following,omitempty" json:"users_api_limit_following,omitempty"`
 	UsersAPILimitGPGKey                                    *int64                                  `url:"users_api_limit_gpg_key,omitempty" json:"users_api_limit_gpg_key,omitempty"`
@@ -1057,6 +1197,10 @@ type UpdateSettingsOptions struct {
 	WhatsNewVariant                                        *string                                 `url:"whats_new_variant,omitempty" json:"whats_new_variant,omitempty"`
 	WikiPageMaxContentBytes                                *int64                                  `url:"wiki_page_max_content_bytes,omitempty" json:"wiki_page_max_content_bytes,omitempty"`
 	LockMembershipsToSAML                                  *bool                                   `url:"lock_memberships_to_saml,omitempty" json:"lock_memberships_to_saml,omitempty"`
+	WikiReadRequestLimitUnauthenticated                    *int64                                  `url:"wiki_read_request_limit_unauthenticated,omitempty" json:"wiki_read_request_limit_unauthenticated,omitempty"` // Beta. Requires the wiki_read_unauthenticated_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	WorkItemHierarchyAddChildrenLimit                      *int64                                  `url:"work_item_hierarchy_add_children_limit,omitempty" json:"work_item_hierarchy_add_children_limit,omitempty"`   // Beta. Requires the work_item_hierarchy_add_children_limits feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	WorkItemMoveLimit                                      *int64                                  `url:"work_item_move_limit,omitempty" json:"work_item_move_limit,omitempty"`                                       // Beta. Requires the work_item_move_rate_limit_enforce feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
+	WorkItemUpdateLimit                                    *int64                                  `url:"work_item_update_limit,omitempty" json:"work_item_update_limit,omitempty"`                                   // Beta. Requires the work_item_update_rate_limit feature flag (GitLab 19.6, off by default). See https://docs.gitlab.com/api/settings/
 
 	// Deprecated: Use AbuseNotificationEmail instead.
 	AdminNotificationEmail *string `url:"admin_notification_email,omitempty" json:"admin_notification_email,omitempty"`
