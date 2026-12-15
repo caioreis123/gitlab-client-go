@@ -109,13 +109,27 @@ type (
 
 var _ GraphQLInterface = (*GraphQL)(nil)
 
+// graphQLRequestFailed stands in for the text of Err in the message of a
+// GraphQLResponseError built without one.
+const graphQLRequestFailed = "GraphQL request failed"
+
+// Error returns the text of Err followed by the messages of the GraphQL
+// errors GitLab returned. A GraphQLResponseError built without Err reports
+// "GraphQL request failed" in its place.
 func (e *GraphQLResponseError) Error() string {
 	if len(e.Errors.Errors) == 0 {
+		if e.Err == nil {
+			return graphQLRequestFailed + " (no additional error messages)"
+		}
 		return fmt.Sprintf("%s (no additional error messages)", e.Err)
 	}
 
 	var sb strings.Builder
-	sb.WriteString(e.Err.Error())
+	if e.Err == nil {
+		sb.WriteString(graphQLRequestFailed)
+	} else {
+		sb.WriteString(e.Err.Error())
+	}
 	sb.WriteString(" (GraphQL errors: ")
 
 	for i, err := range e.Errors.Errors {
