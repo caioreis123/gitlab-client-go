@@ -1595,8 +1595,12 @@ type ErrorResponse struct {
 	Message    string
 }
 
+// Error returns the method and URL of the failed request, the status code
+// and the message. An ErrorResponse without a request URL, such as
+// ErrNotFound or one built from a response a custom transport returned,
+// reports the status code and the message alone.
 func (e *ErrorResponse) Error() string {
-	if e.Response == nil {
+	if e.Response == nil || e.Response.Request == nil || e.Response.Request.URL == nil {
 		if e.Message != "" {
 			return fmt.Sprintf("%d %s", e.StatusCode, e.Message)
 		}

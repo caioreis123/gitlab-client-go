@@ -1845,6 +1845,131 @@ func TestErrorResponsePreservesURLEncoding(t *testing.T) {
 	assert.NotContains(t, errorResponse.Error(), unescapedPath)
 }
 
+func TestErrorResponse_Error_responseWithoutRequest(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN an ErrorResponse whose response carries no request
+	errResp := &ErrorResponse{
+		StatusCode: http.StatusBadRequest,
+		Response:   &http.Response{StatusCode: http.StatusBadRequest},
+		Message:    "bad request",
+	}
+
+	// WHEN its message is read
+	var got string
+	require.NotPanics(t, func() { got = errResp.Error() })
+
+	// THEN it reports the status code and the message
+	assert.Equal(t, "400 bad request", got)
+}
+
+func TestErrorResponse_Error_responseWithoutRequestOrMessage(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN an ErrorResponse with no message whose response carries no
+	// request
+	errResp := &ErrorResponse{
+		StatusCode: http.StatusBadRequest,
+		Response:   &http.Response{StatusCode: http.StatusBadRequest},
+	}
+
+	// WHEN its message is read
+	var got string
+	require.NotPanics(t, func() { got = errResp.Error() })
+
+	// THEN it reports the status code alone
+	assert.Equal(t, "HTTP 400", got)
+}
+
+func TestErrorResponse_Error_requestWithoutURL(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN an ErrorResponse whose response carries a request without a URL
+	errResp := &ErrorResponse{
+		StatusCode: http.StatusBadRequest,
+		Response: &http.Response{
+			StatusCode: http.StatusBadRequest,
+			Request:    &http.Request{Method: http.MethodGet},
+		},
+		Message: "bad request",
+	}
+
+	// WHEN its message is read
+	var got string
+	require.NotPanics(t, func() { got = errResp.Error() })
+
+	// THEN it reports the status code and the message
+	assert.Equal(t, "400 bad request", got)
+}
+
+func TestErrorResponse_Error_requestWithURL(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN an ErrorResponse whose response carries a request with a URL
+	reqURL, err := url.Parse("https://gitlab.example.com/api/v4/projects/1")
+	require.NoError(t, err)
+	errResp := &ErrorResponse{
+		StatusCode: http.StatusBadRequest,
+		Response: &http.Response{
+			StatusCode: http.StatusBadRequest,
+			Request:    &http.Request{Method: http.MethodGet, URL: reqURL},
+		},
+		Message: "bad request",
+	}
+
+	// WHEN its message is read
+	got := errResp.Error()
+
+	// THEN it reports the method, the URL, the status code and the message
+	assert.Equal(t, "GET https://gitlab.example.com/api/v4/projects/1: 400 bad request", got)
+}
+
+func TestCheckResponse_responseWithoutRequest(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a 400 response that carries no request, as
+	// httptest.ResponseRecorder builds one
+	rec := httptest.NewRecorder()
+	rec.WriteHeader(http.StatusBadRequest)
+	fmt.Fprint(rec, `{"message":"bad request"}`)
+
+	// WHEN the response is checked
+	err := CheckResponse(rec.Result())
+
+	// THEN the error reports the status and the message
+	require.Error(t, err)
+	var got string
+	require.NotPanics(t, func() { got = err.Error() })
+	assert.Equal(t, "400 {message: bad request}", got)
+}
+
+func TestClientDo_transportResponseWithoutRequest(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a client whose transport answers with a 400 response that
+	// carries no request
+	transport := StubRoundTripper(func(*http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusBadRequest,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       io.NopCloser(strings.NewReader(`{"message":"bad request"}`)),
+		}, nil
+	})
+	client, err := NewClient("", WithHTTPClient(&http.Client{Transport: transport}))
+	require.NoError(t, err)
+	req, err := client.NewRequest(http.MethodGet, "test", nil, nil)
+	require.NoError(t, err)
+
+	// WHEN the request is sent
+	_, err = client.Do(req, nil)
+
+	// THEN the error reports the status and the message
+	require.Error(t, err)
+	var got string
+	require.NotPanics(t, func() { got = err.Error() })
+	assert.Equal(t, "400 {message: bad request}", got)
+}
+
 func TestNewClient_auth(t *testing.T) {
 	t.Parallel()
 

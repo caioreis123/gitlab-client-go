@@ -554,6 +554,57 @@ func TestGraphQL_Do_ErrorNoMessages(t *testing.T) {
 	assert.ErrorContains(t, err, `{key: whuat} (no additional error messages)`)
 }
 
+func TestGraphQLResponseError_Error_errWithMessages(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQLResponseError with Err and two GraphQL error messages
+	gqlErr := &GraphQLResponseError{
+		Err: errors.New("query failed"),
+		Errors: GenericGraphQLErrors{Errors: []struct {
+			Message string `json:"message"`
+		}{{Message: "first"}, {Message: "second"}}},
+	}
+
+	// WHEN its message is read
+	got := gqlErr.Error()
+
+	// THEN it reports Err followed by the messages
+	assert.Equal(t, "query failed (GraphQL errors: first, second)", got)
+}
+
+func TestGraphQLResponseError_Error_noErrWithMessages(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQLResponseError without Err and with two GraphQL error
+	// messages
+	gqlErr := &GraphQLResponseError{
+		Errors: GenericGraphQLErrors{Errors: []struct {
+			Message string `json:"message"`
+		}{{Message: "first"}, {Message: "second"}}},
+	}
+
+	// WHEN its message is read
+	var got string
+	require.NotPanics(t, func() { got = gqlErr.Error() })
+
+	// THEN it reports the stand-in for Err followed by the messages
+	assert.Equal(t, "GraphQL request failed (GraphQL errors: first, second)", got)
+}
+
+func TestGraphQLResponseError_Error_noErrWithoutMessages(t *testing.T) {
+	t.Parallel()
+
+	// GIVEN a GraphQLResponseError without Err or GraphQL error messages
+	gqlErr := &GraphQLResponseError{}
+
+	// WHEN its message is read
+	var got string
+	require.NotPanics(t, func() { got = gqlErr.Error() })
+
+	// THEN it reports the stand-in for Err
+	assert.Equal(t, "GraphQL request failed (no additional error messages)", got)
+}
+
 func TestGraphQL_Do_NotFoundWithJSONBody(t *testing.T) {
 	t.Parallel()
 
