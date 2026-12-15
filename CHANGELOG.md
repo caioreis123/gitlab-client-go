@@ -1,3 +1,25 @@
+## 3.68.0
+
+### 🚀 Features
+
+- feat(settings): add missing rate limit fields ([!3216](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3216)) by [Frederico Frazao](https://gitlab.com/fredfrazao)
+
+### 🐛 Bug Fixes
+
+- fix(client): avoid nil pointer panics in Error() of two error types ([!3227](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3227)) by [José M. Requena Plens](https://gitlab.com/jmrp)
+
+
+
+# [3.68.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.67.0...v3.68.0) (2026-12-15)
+
+### Bug Fixes
+
+* **client:** avoid nil pointer panics in Error() of two error types ([84d979c](https://gitlab.com/gitlab-org/api/client-go/commit/84d979c6d55096d3e955d05bb5b1b2b5f47ac0e7))
+
+### Features
+
+* **settings:** add missing rate limit fields ([022e856](https://gitlab.com/gitlab-org/api/client-go/commit/022e856377028a981d91554c0647747c64e0979b))
+
 ## 3.67.0
 
 ### 🚀 Features
