@@ -141,6 +141,18 @@ type NotificationSettingsOptions struct {
 	ReopenIssue               *bool                   `url:"reopen_issue,omitempty" json:"reopen_issue,omitempty"`
 	ReopenMergeRequest        *bool                   `url:"reopen_merge_request,omitempty" json:"reopen_merge_request,omitempty"`
 	SuccessPipeline           *bool                   `url:"success_pipeline,omitempty" json:"success_pipeline,omitempty"`
+	// NewRelease Turn on notifications for new releases.
+	NewRelease *bool `url:"new_release,omitempty" json:"new_release,omitempty"`
+	// ChangeReviewerMergeRequest Notifications for reviewer changes.
+	ChangeReviewerMergeRequest *bool `url:"change_reviewer_merge_request,omitempty" json:"change_reviewer_merge_request,omitempty"`
+	// ServiceAccountFailedPipeline Enable/disable failed pipeline notification.
+	ServiceAccountFailedPipeline *bool `url:"service_account_failed_pipeline,omitempty" json:"service_account_failed_pipeline,omitempty"`
+	// ServiceAccountSuccessPipeline Enable/disable success pipeline notification.
+	ServiceAccountSuccessPipeline *bool `url:"service_account_success_pipeline,omitempty" json:"service_account_success_pipeline,omitempty"`
+	// ServiceAccountFixedPipeline Enable/disable fixed pipeline notification.
+	ServiceAccountFixedPipeline *bool `url:"service_account_fixed_pipeline,omitempty" json:"service_account_fixed_pipeline,omitempty"`
+	// Approver Notifications for eligible merge request approvals.
+	Approver *bool `url:"approver,omitempty" json:"approver,omitempty"`
 }
 
 func (s *NotificationSettingsService) UpdateGlobalSettings(opt *NotificationSettingsOptions, options ...RequestOptionFunc) (*NotificationSettings, *Response, error) {

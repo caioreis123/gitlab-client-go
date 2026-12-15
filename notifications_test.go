@@ -18,6 +18,7 @@ package gitlab
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"testing"
 
@@ -257,4 +258,35 @@ func TestUpdateSettingsForGroup(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
 	assert.Equal(t, "group@example.com", settings.NotificationEmail)
+}
+
+func TestUpdateGlobalSettings_SyncNotificationSettingsOptions(t *testing.T) {
+	t.Parallel()
+	mux, client := setup(t)
+
+	mux.HandleFunc("/api/v4/notification_settings", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodPut)
+		rawBody, readErr := io.ReadAll(r.Body)
+		assert.NoError(t, readErr)
+		assert.Contains(t, string(rawBody), "new_release")
+		assert.Contains(t, string(rawBody), "change_reviewer_merge_request")
+		assert.Contains(t, string(rawBody), "service_account_failed_pipeline")
+		assert.Contains(t, string(rawBody), "service_account_success_pipeline")
+		assert.Contains(t, string(rawBody), "service_account_fixed_pipeline")
+		assert.Contains(t, string(rawBody), "approver")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("{}"))
+	})
+
+	opt := &NotificationSettingsOptions{
+		NewRelease:                    Ptr(true),
+		ChangeReviewerMergeRequest:    Ptr(true),
+		ServiceAccountFailedPipeline:  Ptr(true),
+		ServiceAccountSuccessPipeline: Ptr(true),
+		ServiceAccountFixedPipeline:   Ptr(true),
+		Approver:                      Ptr(true),
+	}
+
+	_, _, err := client.NotificationSettings.UpdateGlobalSettings(opt)
+	assert.NoError(t, err)
 }
